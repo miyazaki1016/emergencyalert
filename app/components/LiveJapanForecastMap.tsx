@@ -8,7 +8,7 @@ import {
 } from "../../lib/weather/rain/nationalForecastMapOverlay";
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
-import { solarRaster } from "../../lib/weather/solarAmbience";
+import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
 import styles from "./live-japan-forecast-map.module.css";
 
 const colors = { 30: "#FF9900", 50: "#FF2800", 80: "#B40068" };
@@ -110,6 +110,59 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
       cleanup = () => { window.clearInterval(timer); layer.remove(); };
     });
     return () => { disposed = true; cleanup?.(); };
+  }, [map, glow]);
+
+  useEffect(() => {
+    if (!map || !glow) return;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    const controller = new AbortController();
+    void (async () => {
+      const response = await fetch("/viirs/manifest.json", { signal: controller.signal });
+      if (!response.ok) return;
+      const manifest = await response.json();
+      if (!manifest.credit || !manifest.sha256 || !manifest.sourceUrl) return;
+      const L = await import("leaflet");
+      if (disposed) return;
+      const pane = map.getPane("viirsLights") ?? map.createPane("viirsLights");
+      pane.style.zIndex = "260";
+      pane.style.pointerEvents = "none";
+      const layer = L.gridLayer({ pane: "viirsLights", minZoom: 2, maxNativeZoom: 7, bounds: [[23,122],[47,155]], attribution: String(manifest.credit).replace(/[&<>"']/g, "") });
+      const tiles = new Map<HTMLCanvasElement, { image: HTMLImageElement; coords: {x:number;y:number;z:number} }>();
+      function paint(canvas: HTMLCanvasElement, image: HTMLImageElement, coords: {x:number;y:number;z:number}) {
+        const ctx = canvas.getContext("2d");
+        if (!ctx || !image.complete || !image.naturalWidth) return;
+        ctx.clearRect(0,0,256,256);
+        ctx.drawImage(image,0,0,256,256);
+        const pixels = ctx.getImageData(0,0,256,256);
+        const sun = sunPosition(new Date());
+        const n = 2 ** coords.z;
+        for (let y=0;y<256;y++) {
+          const lat = Math.atan(Math.sinh(Math.PI*(1-2*(coords.y+(y+.5)/256)/n)))*180/Math.PI;
+          for (let x=0;x<256;x++) {
+            const lon = (coords.x+(x+.5)/256)/n*360-180;
+            const t = Math.max(0,Math.min(1,(-solarAltitude(lat,lon,sun)-1)/12));
+            pixels.data[(y*256+x)*4+3] *= t*t*(3-2*t);
+          }
+        }
+        ctx.putImageData(pixels,0,0);
+      }
+      layer.createTile = (coords, done) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 256;
+        const image = new Image();
+        tiles.set(canvas,{image,coords});
+        image.onload = () => { if (!disposed && tiles.has(canvas)) paint(canvas,image,coords); done?.(undefined,canvas); };
+        image.onerror = () => { done?.(new Error("VIIRS tile unavailable"),canvas); };
+        image.src = `/viirs/${coords.z}/${coords.x}/${coords.y}.png`;
+        return canvas;
+      };
+      layer.on("tileunload", event => tiles.delete(event.tile as HTMLCanvasElement));
+      layer.addTo(map);
+      const timer = window.setInterval(() => { for (const [canvas,{image,coords}] of tiles) paint(canvas,image,coords); },120_000);
+      cleanup = () => { window.clearInterval(timer); layer.remove(); tiles.clear(); };
+    })().catch(() => { /* No observed night-light data: do not fabricate lights. */ });
+    return () => { disposed = true; controller.abort(); cleanup?.(); };
   }, [map, glow]);
 
   useEffect(() => {
