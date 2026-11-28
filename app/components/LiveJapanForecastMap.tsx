@@ -95,7 +95,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
     let cleanup: (() => void) | undefined;
     void import("leaflet").then(L => {
       if (disposed) return;
-      const pane = map.createPane("solarAmbience");
+      const pane = map.getPane("solarAmbience") ?? map.createPane("solarAmbience");
       pane.style.zIndex = "250";
       pane.style.pointerEvents = "none";
       const layer = L.layerGroup().addTo(map);
@@ -107,7 +107,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
       };
       render();
       const timer = window.setInterval(render, 120_000);
-      cleanup = () => { window.clearInterval(timer); layer.remove(); pane.remove(); };
+      cleanup = () => { window.clearInterval(timer); layer.remove(); };
     });
     return () => { disposed = true; cleanup?.(); };
   }, [map, glow]);
@@ -164,6 +164,8 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
             marker.style.boxShadow = tier === 80 ? `0 0 8px 4px ${colors[tier]}, 0 0 22px 8px ${colors[tier]}88` : tier === 50 ? `0 0 8px 3px ${colors[tier]}` : "none";
             marker.style.width = marker.style.height = tier === 80 ? "12px" : tier === 50 ? "9px" : "5px";
             marker.style.margin = "auto";
+            marker.style.border = "0";
+            marker.style.transform = `translateY(${(FORECAST_MARKER_SIZE - (tier === 80 ? 12 : tier === 50 ? 9 : 5)) / 2}px)`;
           }
           const title = areas.map(area => area.municipality).join("、");
           const point = L.marker(location, {
@@ -205,7 +207,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
     return () => { disposed = true; removeLayers?.(); };
   }, [map, frame, peaks, caseSlugs, glow]);
 
-  return <div className={styles.mapShell}>
+  return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""}`}>
     <div ref={element} className={styles.map} role="region" aria-label="日本地図・全国の大雨予報" />
     <button type="button" className={styles.overview} disabled={!map} onClick={() => {
       if (!map) return;
