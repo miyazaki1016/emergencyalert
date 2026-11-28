@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { LatLng, Map as LeafletMap } from "leaflet";
+import type { LatLng, Map as LeafletMap, Coords, DoneCallback } from "leaflet";
 import { forecastTime, type NationalForecastFrame } from "../../lib/weather/rain/nationalForecastSnapshot";
 import {
   FORECAST_COVERAGE_ZOOM, FORECAST_MARKER_SIZE, forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay,
 } from "../../lib/weather/rain/nationalForecastMapOverlay";
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
+import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
 import styles from "./live-japan-forecast-map.module.css";
 
 const colors = { 30: "#FF9900", 50: "#FF2800", 80: "#B40068" };
@@ -61,7 +62,8 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
   return content;
 }
 
-export default function LiveJapanForecastMap({ frame, peaks, caseSlugs }: {
+export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = false }: {
+  glow?: boolean;
   frame?: NationalForecastFrame;
   peaks: ReadonlyMap<string, { time: string }>;
   caseSlugs: ActiveRainCaseSlugs;
@@ -86,6 +88,87 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs }: {
     });
     return () => { disposed = true; instance?.remove(); };
   }, []);
+
+  useEffect(() => {
+    if (!map || !glow) return;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    void import("leaflet").then(L => {
+      if (disposed) return;
+      const pane = map.getPane("solarAmbience") ?? map.createPane("solarAmbience");
+      pane.style.zIndex = "250";
+      pane.style.pointerEvents = "none";
+      const layer = L.layerGroup().addTo(map);
+      const render = () => {
+        const url = solarRaster(new Date());
+        if (!url) return;
+        layer.clearLayers();
+        L.imageOverlay(url, [[-85.05112878, -180], [85.05112878, 180]], { pane: "solarAmbience", interactive: false }).addTo(layer);
+      };
+      render();
+      const timer = window.setInterval(render, 120_000);
+      cleanup = () => { window.clearInterval(timer); layer.remove(); };
+    });
+    return () => { disposed = true; cleanup?.(); };
+  }, [map, glow]);
+
+  useEffect(() => {
+    if (!map || !glow) return;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    const controller = new AbortController();
+    void (async () => {
+      const response = await fetch("/viirs/manifest.json", { signal: controller.signal });
+      if (!response.ok) return;
+      const manifest = await response.json();
+      if (!manifest.credit || !manifest.sha256 || !manifest.sourceUrl) return;
+      const L = await import("leaflet");
+      if (disposed) return;
+      const pane = map.getPane("viirsLights") ?? map.createPane("viirsLights");
+      pane.style.zIndex = "260";
+      pane.style.pointerEvents = "none";
+      const options = { pane: "viirsLights", minZoom: 2, maxNativeZoom: 7, bounds: L.latLngBounds([[23,122],[47,155]]), attribution: String(manifest.credit).replace(/[&<>"']/g, "") };
+      const tiles = new Map<HTMLCanvasElement, { image: HTMLImageElement; coords: {x:number;y:number;z:number} }>();
+      function paint(canvas: HTMLCanvasElement, image: HTMLImageElement, coords: {x:number;y:number;z:number}) {
+        const ctx = canvas.getContext("2d");
+        if (!ctx || !image.complete || !image.naturalWidth) return;
+        ctx.clearRect(0,0,256,256);
+        ctx.drawImage(image,0,0,256,256);
+        const pixels = ctx.getImageData(0,0,256,256);
+        const sun = sunPosition(new Date());
+        const n = 2 ** coords.z;
+        for (let y=0;y<256;y++) {
+          const lat = Math.atan(Math.sinh(Math.PI*(1-2*(coords.y+(y+.5)/256)/n)))*180/Math.PI;
+          for (let x=0;x<256;x++) {
+            const lon = (coords.x+(x+.5)/256)/n*360-180;
+            const t = Math.max(0,Math.min(1,(-solarAltitude(lat,lon,sun)-1)/12));
+            pixels.data[(y*256+x)*4+3] *= t*t*(3-2*t);
+          }
+        }
+        ctx.putImageData(pixels,0,0);
+      }
+      class ViirsGridLayer extends L.GridLayer {
+      protected createTile(coords: Coords, done: DoneCallback): HTMLElement {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 256;
+        const image = new Image();
+        tiles.set(canvas,{image,coords});
+        image.onload = () => { if (!disposed && tiles.has(canvas)) paint(canvas,image,coords); done(undefined,canvas); };
+        image.onerror = () => { done?.(new Error("VIIRS tile unavailable"),canvas); };
+        image.src = `/viirs/${coords.z}/${coords.x}/${coords.y}.png`;
+        return canvas;
+      }
+      }
+      const layer = new ViirsGridLayer(options);
+      layer.on("tileunload", event => {
+        if (event.tile instanceof HTMLCanvasElement) tiles.delete(event.tile);
+      });
+      layer.addTo(map);
+      const timer = window.setInterval(() => { for (const [canvas,{image,coords}] of tiles) paint(canvas,image,coords); },120_000);
+      cleanup = () => { window.clearInterval(timer); layer.remove(); tiles.clear(); };
+    })().catch(() => { /* No observed night-light data: do not fabricate lights. */ });
+    return () => { disposed = true; controller.abort(); cleanup?.(); };
+  }, [map, glow]);
 
   useEffect(() => {
     if (!map || !frame) return;
@@ -133,7 +216,15 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs }: {
           marker.dataset.tier = String(tier);
           marker.dataset.municipalities = String(areas.length);
           marker.style.backgroundColor = colors[tier];
-          marker.textContent = String(tier);
+          marker.textContent = glow ? "" : String(tier);
+          if (glow) {
+            marker.style.backgroundColor = colors[tier];
+            marker.style.boxShadow = tier === 80 ? `0 0 8px 4px ${colors[tier]}, 0 0 22px 8px ${colors[tier]}88` : tier === 50 ? `0 0 8px 3px ${colors[tier]}` : "none";
+            marker.style.width = marker.style.height = tier === 80 ? "12px" : tier === 50 ? "9px" : "5px";
+            marker.style.margin = "auto";
+            marker.style.border = "0";
+            marker.style.transform = `translateY(${(FORECAST_MARKER_SIZE - (tier === 80 ? 12 : tier === 50 ? 9 : 5)) / 2}px)`;
+          }
           const title = areas.map(area => area.municipality).join("、");
           const point = L.marker(location, {
             icon: L.divIcon({ className: "", html: marker, iconSize: [FORECAST_MARKER_SIZE, FORECAST_MARKER_SIZE] }),
@@ -172,9 +263,9 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs }: {
       };
     });
     return () => { disposed = true; removeLayers?.(); };
-  }, [map, frame, peaks, caseSlugs]);
+  }, [map, frame, peaks, caseSlugs, glow]);
 
-  return <div className={styles.mapShell}>
+  return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""}`}>
     <div ref={element} className={styles.map} role="region" aria-label="日本地図・全国の大雨予報" />
     <button type="button" className={styles.overview} disabled={!map} onClick={() => {
       if (!map) return;

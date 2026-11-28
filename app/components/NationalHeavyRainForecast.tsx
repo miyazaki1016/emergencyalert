@@ -107,7 +107,7 @@ function ForecastBand({ frames, basetime, extended, tileVersions, caseSlugs }: {
   );
 }
 
-export default function NationalHeavyRainForecast({ view = "map" }: { view?: "map" | "list" }) {
+export default function NationalHeavyRainForecast({ view = "map", glow = false }: { view?: "map" | "list"; glow?: boolean }) {
   const [band, setBand] = useState<ForecastMapBand>("all");
   const [time, setTime] = useState<number | null>(null);
   const [forecast, setForecast] = useState<NationalForecastSnapshot | null>();
@@ -165,7 +165,12 @@ export default function NationalHeavyRainForecast({ view = "map" }: { view?: "ma
   }, [forecast]);
 
   const { slots, activeTime, peaks, frame, hasCoverage } = useMemo(
-    () => forecastMapSelection(forecast, band, time), [forecast, band, time],
+    () => {
+      const initial = forecastMapSelection(forecast, band, time);
+      if (!glow || initial.activeTime !== null) return initial;
+      const next = initial.slots.find(slot => slot.time > Date.now());
+      return next ? forecastMapSelection(forecast, band, next.time) : { ...initial, frame: undefined, peaks: new Map(), hasCoverage: false };
+    }, [forecast, band, time, glow],
   );
   const activeSlot = slots.find(slot => slot.time === activeTime);
   const selectedTimeLabel = activeSlot
@@ -195,6 +200,11 @@ export default function NationalHeavyRainForecast({ view = "map" }: { view?: "ma
   const latestTime = (forecast?.extendedFrames?.filter(frame => !frame.basetimes || frame.basetimes.length).slice(-1)[0] ?? forecast?.frames.filter(frame => !frame.basetimes || frame.basetimes.length).slice(-1)[0])?.validTime;
   const waitingForUpdate = forecast && Date.now() - forecastTime(forecast.basetime) > NATIONAL_FORECAST_FRESHNESS_MS;
 
+  if (glow) return <section className={styles.glowTheater} aria-label="LIVE JAPAN 光の地図">
+    <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} glow />
+    <div className={styles.glowStatus} role="status">{!hasCoverage ? "予報データ未取得" : selectedTimeLabel + "の予報"}{waitingForUpdate ? "・更新待ち" : ""}{frame?.incomplete ? "・一部未取得" : ""}</div>
+  </section>;
+
   return (
     <section className={styles.forecast} aria-labelledby={view === "map" ? "live-japan-heading" : "national-rain-heading"}>
       {view === "map" ? <section aria-labelledby="live-japan-heading" className={styles.band}>
@@ -203,7 +213,7 @@ export default function NationalHeavyRainForecast({ view = "map" }: { view?: "ma
           expired={expired || timeExpired} setTime={chooseTime} formatTime={time => formatTime.format(time)}
           label={selectedTimeLabel} />
         <div className={styles.forecastMapShell}>
-          <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} />
+          <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} glow={glow} />
           <output className={styles.timelineTime} htmlFor="forecast-map-time">{selectedTimeLabel}</output>
         </div>
         <div className={styles.controls} aria-label="予報帯">
