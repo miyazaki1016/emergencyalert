@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { LatLng, Map as LeafletMap } from "leaflet";
+import type { LatLng, Map as LeafletMap, Coords, DoneCallback } from "leaflet";
 import { forecastTime, type NationalForecastFrame } from "../../lib/weather/rain/nationalForecastSnapshot";
 import {
   FORECAST_COVERAGE_ZOOM, FORECAST_MARKER_SIZE, forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay,
@@ -127,7 +127,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
       const pane = map.getPane("viirsLights") ?? map.createPane("viirsLights");
       pane.style.zIndex = "260";
       pane.style.pointerEvents = "none";
-      const layer = L.gridLayer({ pane: "viirsLights", minZoom: 2, maxNativeZoom: 7, bounds: [[23,122],[47,155]], attribution: String(manifest.credit).replace(/[&<>"']/g, "") });
+      const options = { pane: "viirsLights", minZoom: 2, maxNativeZoom: 7, bounds: L.latLngBounds([[23,122],[47,155]]), attribution: String(manifest.credit).replace(/[&<>"']/g, "") };
       const tiles = new Map<HTMLCanvasElement, { image: HTMLImageElement; coords: {x:number;y:number;z:number} }>();
       function paint(canvas: HTMLCanvasElement, image: HTMLImageElement, coords: {x:number;y:number;z:number}) {
         const ctx = canvas.getContext("2d");
@@ -147,16 +147,19 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
         }
         ctx.putImageData(pixels,0,0);
       }
-      layer.createTile = (coords, done) => {
+      class ViirsGridLayer extends L.GridLayer {
+      protected createTile(coords: Coords, done: DoneCallback): HTMLElement {
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = 256;
         const image = new Image();
         tiles.set(canvas,{image,coords});
-        image.onload = () => { if (!disposed && tiles.has(canvas)) paint(canvas,image,coords); done?.(undefined,canvas); };
+        image.onload = () => { if (!disposed && tiles.has(canvas)) paint(canvas,image,coords); done(undefined,canvas); };
         image.onerror = () => { done?.(new Error("VIIRS tile unavailable"),canvas); };
         image.src = `/viirs/${coords.z}/${coords.x}/${coords.y}.png`;
         return canvas;
-      };
+      }
+      }
+      const layer = new ViirsGridLayer(options);
       layer.on("tileunload", event => tiles.delete(event.tile as HTMLCanvasElement));
       layer.addTo(map);
       const timer = window.setInterval(() => { for (const [canvas,{image,coords}] of tiles) paint(canvas,image,coords); },120_000);
