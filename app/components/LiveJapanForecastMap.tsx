@@ -160,7 +160,9 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
       }
       }
       const layer = new ViirsGridLayer(options);
-      layer.on("tileunload", event => tiles.delete(event.tile as HTMLCanvasElement));
+      layer.on("tileunload", event => {
+        if (event.tile instanceof HTMLCanvasElement) tiles.delete(event.tile);
+      });
       layer.addTo(map);
       const timer = window.setInterval(() => { for (const [canvas,{image,coords}] of tiles) paint(canvas,image,coords); },120_000);
       cleanup = () => { window.clearInterval(timer); layer.remove(); tiles.clear(); };
