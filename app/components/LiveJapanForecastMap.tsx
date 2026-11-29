@@ -6,6 +6,7 @@ import { forecastTime, type NationalForecastFrame } from "../../lib/weather/rain
 import {
   FORECAST_COVERAGE_ZOOM, FORECAST_MARKER_SIZE, forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay,
 } from "../../lib/weather/rain/nationalForecastMapOverlay";
+import { GLOW_INITIAL_ZOOM, initialGlowCenter } from "../../lib/weather/rain/nationalForecastMap";
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
@@ -69,6 +70,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
   caseSlugs: ActiveRainCaseSlugs;
 }) {
   const element = useRef<HTMLDivElement>(null);
+  const initialViewApplied = useRef(false);
   const [map, setMap] = useState<LeafletMap>();
   useEffect(() => {
     let disposed = false;
@@ -88,6 +90,16 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
     });
     return () => { disposed = true; instance?.remove(); };
   }, []);
+
+  // Case #361: frame the glow map once, when the first frame arrives —
+  // Nagano at zoom 6.5 when quiet, otherwise the densest cluster of the
+  // strongest tier. Never re-frame after that; the 全体表示 button and the
+  // user's own pan/zoom keep control.
+  useEffect(() => {
+    if (!map || !glow || !frame || initialViewApplied.current) return;
+    initialViewApplied.current = true;
+    map.setView(initialGlowCenter(frame.municipalities, representatives), GLOW_INITIAL_ZOOM, { animate: false });
+  }, [map, frame, glow]);
 
   useEffect(() => {
     if (!map || !glow) return;
