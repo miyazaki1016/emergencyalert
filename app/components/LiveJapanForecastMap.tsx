@@ -12,7 +12,7 @@ import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solar
 import styles from "./live-japan-forecast-map.module.css";
 
 const colors = { 30: "#FF9900", 50: "#FF2800", 80: "#B40068" };
-const japan: [[number, number], [number, number]] = [[23.6, 122.4], [46.0, 154.3]];
+const japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];
 const regionalZoom = 7;
 const municipalZoom = 9;
 const labelTime = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" });
@@ -21,7 +21,7 @@ type Area = NationalForecastFrame["municipalities"][number];
 type MarkerGroup = { location: LatLng; areas: Area[] };
 
 function overview(map: LeafletMap) {
-  map.fitBounds(japan, { padding: [18, 18], maxZoom: 5, animate: true });
+  map.fitBounds(japan, { padding: [18, 18], maxZoom: 6, animate: true });
 }
 
 function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs) {
