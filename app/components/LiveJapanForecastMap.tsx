@@ -219,11 +219,11 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
           marker.textContent = glow ? "" : String(tier);
           if (glow) {
             marker.style.backgroundColor = colors[tier];
-            marker.style.boxShadow = tier === 80 ? `0 0 8px 4px ${colors[tier]}, 0 0 22px 8px ${colors[tier]}88` : tier === 50 ? `0 0 8px 3px ${colors[tier]}` : "none";
-            marker.style.width = marker.style.height = tier === 80 ? "12px" : tier === 50 ? "9px" : "5px";
+            marker.style.boxShadow = tier === 80 ? `0 0 8px 4px ${colors[tier]}, 0 0 22px 8px ${colors[tier]}88` : tier === 50 ? `0 0 8px 3px ${colors[tier]}` : `0 0 6px 2px ${colors[tier]}99`;
+            marker.style.width = marker.style.height = tier === 80 ? "12px" : tier === 50 ? "9px" : "7px";
             marker.style.margin = "auto";
             marker.style.border = "0";
-            marker.style.transform = `translateY(${(FORECAST_MARKER_SIZE - (tier === 80 ? 12 : tier === 50 ? 9 : 5)) / 2}px)`;
+            marker.style.transform = `translateY(${(FORECAST_MARKER_SIZE - (tier === 80 ? 12 : tier === 50 ? 9 : 7)) / 2}px)`;
           }
           const title = areas.map(area => area.municipality).join("、");
           const point = L.marker(location, {
