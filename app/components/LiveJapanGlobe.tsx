@@ -9,8 +9,8 @@ import {
 } from "../../lib/weather/rain/nationalForecastMap";
 import {
   forecastTime,
-  readNationalForecastSnapshotForDisplay,
   type NationalForecastFrame,
+  type NationalForecastSnapshot,
 } from "../../lib/weather/rain/nationalForecastSnapshot";
 import { solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
@@ -384,9 +384,23 @@ export default function LiveJapanGlobe({
           cache: "no-store",
         });
         if (!response.ok) return;
-        const snapshot = readNationalForecastSnapshotForDisplay(
-          await response.json(),
-        );
+        const raw: unknown = await response.json();
+        // The endpoint returns a tile-built snapshot whose frame counts
+        // vary by edition (future frames only; the extended band runs
+        // from +10 min). The strict canonical reader
+        // (readNationalForecastSnapshotForDisplay) rejects that shape
+        // outright and silently drops the extended band even when it
+        // passes, which left the globe blank on most editions (case
+        // #373). The flat top reads the same response as-is, so the
+        // globe does the same behind a minimal shape guard.
+        if (
+          !raw ||
+          typeof raw !== "object" ||
+          !Array.isArray((raw as NationalForecastSnapshot).frames)
+        ) {
+          return;
+        }
+        const snapshot = raw as NationalForecastSnapshot;
         // Same initial selection as the flat glow view (case #367): the
         // earliest future slot, not the all-times peak — with time = null
         // forecastMapSelection merges every valid time, which made the
