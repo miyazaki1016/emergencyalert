@@ -5,6 +5,7 @@ import {
   projectPoint,
   scaleForSpan,
   visibleSpanDeg,
+  GLOBE_CLUSTER_SPAN_FACTOR,
   GLOBE_MIN_SPAN_DEG,
   GLOBE_QUIET_SPAN_DEG,
 } from "./globeProjection";
@@ -52,16 +53,21 @@ describe("framingSpanDeg", () => {
     expect(span).toBe(GLOBE_MIN_SPAN_DEG);
   });
 
-  it("widens with the cluster spread", () => {
-    const span = framingSpanDeg(
-      [
-        [38.5, 139.0],
-        [41.0, 142.0],
-      ],
-      [39.77, 140.47],
+  it("widens with the cluster spread, tightened by the cluster factor", () => {
+    const center: [number, number] = [40.0, 140.5];
+    const bounds: [[number, number], [number, number]] = [
+      [36.0, 136.0],
+      [44.0, 145.0],
+    ];
+    const radius = Math.max(
+      angularDistanceDeg(center[0], center[1], 36.0, 136.0),
+      angularDistanceDeg(center[0], center[1], 36.0, 145.0),
+      angularDistanceDeg(center[0], center[1], 44.0, 136.0),
+      angularDistanceDeg(center[0], center[1], 44.0, 145.0),
     );
-    expect(span).toBeGreaterThan(3);
-    expect(span).toBeLessThan(10);
+    const span = framingSpanDeg(bounds, center);
+    expect(span).toBeCloseTo(2 * radius * GLOBE_CLUSTER_SPAN_FACTOR, 6);
+    expect(span).toBeLessThan(2 * radius);
   });
 });
 
