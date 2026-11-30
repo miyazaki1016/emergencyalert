@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-11-30T16:45:05.771489+00:00
+更新 (UTC): 2026-11-30T19:18:14.203115+00:00
 
 ## 全案件
 
@@ -256,6 +256,7 @@
 | [diagnostic/bare-five-minute-cron-259](cases/branch-c861726c59dfd3e9.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [codex/verify-jma-png-palette-20260923](cases/branch-c8b61bf965f00d0f.md) | 雨量・全国検知・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/event-driven-ledger-proposals-20261101](cases/branch-ca1310f5dea43c82.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/rain-case-extended-band-386](cases/branch-ca2d6d2c4ed054af.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [handover/lrpm-artifact-220](cases/branch-ca454f2bb90e5f74.md) | 雨量・全国検知・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/jma-20-30-palette](cases/branch-ca92b955ca33f812.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/rain-returning-copy](cases/branch-cabb52134bbaf69f.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -559,6 +560,7 @@
 | [fix: improve Japanese address search normalization](cases/pr-4.md) | その他の開発：日本語住所検索の正規化を改善 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Keep short rain gaps in the same episode](cases/pr-40.md) | 雨量・全国検知：短い雨の途切れを同一エピソードとして扱う | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [地球儀に月の軌跡と太陽（マーカー＋軌跡）を出す（#399）](cases/pr-400.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [延長帯のみの大雨でも事案を生成し「事案を見る」を表示する（#386）](cases/pr-401.md) | 雨量・全国検知・画面・表示：雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Keep rain check prompt and button together](cases/pr-41.md) | 雨量・全国検知・画面・表示：雨確認の案内とボタンを一緒に表示 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Refresh EmergencyAlert mobile design](cases/pr-42.md) | 画面・表示：モバイル画面のデザインを更新 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten rain-blue visual theme](cases/pr-43.md) | 雨量・全国検知・画面・表示：雨を示す青色テーマを明るく調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
