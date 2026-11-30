@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-11-30T04:52:18.633703+00:00
+更新 (UTC): 2026-11-30T05:17:22.291067+00:00
 
 ## 全案件
 
@@ -107,6 +107,7 @@
 | [fix/inventory-delta-string-details-20261102](cases/branch-4fd3d1bdc2b892c1.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/visual-map-picker](cases/branch-50e63eed8ecf47eb.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [automation/ledger-facts-41439012181](cases/branch-512ee974c7b0695a.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/globe-min-span-375](cases/branch-52653d589df73af0.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/map-location-picker](cases/branch-52dac5d3c9480200.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/feedback-compact-list-20261021](cases/branch-5437e621b3e2f897.md) | 雨量・全国検知・通知・配信・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/jaspic-oauth-stage-ts-20261108](cases/branch-5471c028848cfd01.md) | 通知・配信・認証・安全性：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -527,6 +528,7 @@
 | [地球儀の雨ドットを平面のように強く光らせる (#369)](cases/pr-370.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [事案ページの「答え合わせ」を「リプレイ」に置き換える (#371)](cases/pr-372.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [地球儀が雨を描けない版があるのを修正 (#373)](cases/pr-374.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [地球儀の初期フレーミングの最小スパンを2度へ (#375)](cases/pr-376.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Add severe rain forecast alert layer](cases/pr-38.md) | 雨量・全国検知：強い雨の予測通知層を追加 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Make rain notifications context-aware](cases/pr-39.md) | 雨量・全国検知・通知・配信：雨通知を前後の状況に合わせる | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [fix: improve Japanese address search normalization](cases/pr-4.md) | その他の開発：日本語住所検索の正規化を改善 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -716,7 +718,7 @@
 - lib/research/severeRainConsistency.ts：[branch-e887abe92356f2f8](cases/branch-e887abe92356f2f8.md), [pr-109](cases/pr-109.md)
 - lib/supabase/browser.ts：[branch-b3e8dd2806e3ba6e](cases/branch-b3e8dd2806e3ba6e.md), [pr-80](cases/pr-80.md)
 - lib/weather/globeProjection.test.ts：[pr-366](cases/pr-366.md), [pr-368](cases/pr-368.md)
-- lib/weather/globeProjection.ts：[pr-366](cases/pr-366.md), [pr-368](cases/pr-368.md)
+- lib/weather/globeProjection.ts：[pr-366](cases/pr-366.md), [pr-368](cases/pr-368.md), [pr-376](cases/pr-376.md)
 - lib/weather/providers/jma/JmaEarlyRainForecastProvider.ts：[branch-d157f5472723004f](cases/branch-d157f5472723004f.md), [pr-20](cases/pr-20.md)
 - lib/weather/providers/jma/JmaPublicImageProvider.measurement.test.ts：[branch-06febc013000a880](cases/branch-06febc013000a880.md), [pr-98](cases/pr-98.md)
 - lib/weather/providers/jma/JmaPublicImageProvider.test.ts：[branch-60fdc910109714c5](cases/branch-60fdc910109714c5.md), [branch-c8b61bf965f00d0f](cases/branch-c8b61bf965f00d0f.md), [pr-1](cases/pr-1.md), [pr-33](cases/pr-33.md), [pr-47](cases/pr-47.md)
