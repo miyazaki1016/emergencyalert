@@ -6,7 +6,7 @@ import { forecastTime, type NationalForecastFrame } from "../../lib/weather/rain
 import {
   FORECAST_COVERAGE_ZOOM, FORECAST_MARKER_SIZE, forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay,
 } from "../../lib/weather/rain/nationalForecastMapOverlay";
-import { GLOW_INITIAL_ZOOM, initialGlowCenter } from "../../lib/weather/rain/nationalForecastMap";
+import { GLOW_CLUSTER_MAX_ZOOM, GLOW_INITIAL_ZOOM, initialGlowBounds, initialGlowCenter } from "../../lib/weather/rain/nationalForecastMap";
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
@@ -95,10 +95,20 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
   // Nagano at zoom 6.5 when quiet, otherwise the densest cluster of the
   // strongest tier. Never re-frame after that; the 全体表示 button and the
   // user's own pan/zoom keep control.
+  // Case #363: the zoom follows the cluster's spread — fit the winning
+  // cluster's bounds, clamped to [6.5, 8], so a tight cluster opens
+  // closer and a wide one keeps every glowing point in frame.
   useEffect(() => {
     if (!map || !glow || !frame || initialViewApplied.current) return;
     initialViewApplied.current = true;
-    map.setView(initialGlowCenter(frame.municipalities, representatives), GLOW_INITIAL_ZOOM, { animate: false });
+    const center = initialGlowCenter(frame.municipalities, representatives);
+    let zoom = GLOW_INITIAL_ZOOM;
+    const bounds = initialGlowBounds(frame.municipalities, representatives);
+    if (bounds) {
+      const fitted = map.getBoundsZoom(bounds, false, [24, 24]);
+      zoom = Math.min(GLOW_CLUSTER_MAX_ZOOM, Math.max(GLOW_INITIAL_ZOOM, fitted));
+    }
+    map.setView(center, zoom, { animate: false });
   }, [map, frame, glow]);
 
   useEffect(() => {

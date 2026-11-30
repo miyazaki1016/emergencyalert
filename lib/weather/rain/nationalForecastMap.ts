@@ -21,11 +21,11 @@ function distanceKm(a: [number, number], b: [number, number]) {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-export function initialGlowCenter(
+function densestTopTierCluster(
   areas: readonly Pick<Municipality, "code" | "minimumMmPerHour">[],
   points: Record<string, number[] | undefined>,
-): [number, number] {
-  if (!areas.length) return [...GLOW_QUIET_CENTER];
+): { code: string; point: [number, number] }[] | null {
+  if (!areas.length) return null;
   const topTier = Math.max(...areas.map(area => area.minimumMmPerHour));
   const candidates = areas
     .filter(area => area.minimumMmPerHour === topTier)
@@ -34,7 +34,7 @@ export function initialGlowCenter(
       Array.isArray(candidate.point) && candidate.point.length >= 2)
     .map(candidate => ({ code: candidate.code, point: [candidate.point[0], candidate.point[1]] as [number, number] }))
     .sort((a, b) => a.code.localeCompare(b.code));
-  if (!candidates.length) return [...GLOW_QUIET_CENTER];
+  if (!candidates.length) return null;
   let winner: { neighbors: typeof candidates; total: number } | undefined;
   for (const candidate of candidates) {
     const neighbors = candidates.filter(other => distanceKm(candidate.point, other.point) <= GLOW_CLUSTER_RADIUS_KM);
@@ -44,10 +44,45 @@ export function initialGlowCenter(
       winner = { neighbors, total };
     }
   }
-  const group = winner!.neighbors;
+  return winner!.neighbors;
+}
+
+export function initialGlowCenter(
+  areas: readonly Pick<Municipality, "code" | "minimumMmPerHour">[],
+  points: Record<string, number[] | undefined>,
+): [number, number] {
+  const group = densestTopTierCluster(areas, points);
+  if (!group) return [...GLOW_QUIET_CENTER];
   return [
     group.reduce((sum, candidate) => sum + candidate.point[0], 0) / group.length,
     group.reduce((sum, candidate) => sum + candidate.point[1], 0) / group.length,
+  ];
+}
+
+// Case #363: the initial zoom follows the winning cluster's spread, so a
+// tight cluster opens closer than the fixed 6.5 while a wide one keeps
+// every glowing point in frame. The bounds carry a margin (a quarter of
+// the span, at least 0.12 degrees) so edge points are not on the screen
+// edge; the component clamps the fitted zoom to [6.5, 8].
+export const GLOW_CLUSTER_MAX_ZOOM = 8;
+
+export function initialGlowBounds(
+  areas: readonly Pick<Municipality, "code" | "minimumMmPerHour">[],
+  points: Record<string, number[] | undefined>,
+): [[number, number], [number, number]] | null {
+  const group = densestTopTierCluster(areas, points);
+  if (!group) return null;
+  const lats = group.map(candidate => candidate.point[0]);
+  const lons = group.map(candidate => candidate.point[1]);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons);
+  const maxLon = Math.max(...lons);
+  const latMargin = Math.max((maxLat - minLat) * 0.25, 0.12);
+  const lonMargin = Math.max((maxLon - minLon) * 0.25, 0.12);
+  return [
+    [minLat - latMargin, minLon - lonMargin],
+    [maxLat + latMargin, maxLon + lonMargin],
   ];
 }
 

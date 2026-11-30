@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forecastMapSelection, GLOW_QUIET_CENTER, initialGlowCenter } from "./nationalForecastMap";
+import { forecastMapSelection, GLOW_QUIET_CENTER, initialGlowBounds, initialGlowCenter } from "./nationalForecastMap";
 import { forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay } from "./nationalForecastMapOverlay";
 import { forecastTime, type NationalForecastFrame, type NationalForecastSnapshot } from "./nationalForecastSnapshot";
 
@@ -124,6 +124,64 @@ describe("initialGlowCenter (case #361)", () => {
       { "46201": [31.59, 130.55], "01101": [43.06, 141.35] },
     );
     expect(center).toEqual([43.06, 141.35]);
+  });
+});
+
+describe("initialGlowBounds (case #363)", () => {
+  const area = (code: string, minimumMmPerHour: 30 | 50 | 80) => ({ code, minimumMmPerHour });
+  const expectBounds = (
+    bounds: [[number, number], [number, number]] | null,
+    expected: [[number, number], [number, number]],
+  ) => {
+    expect(bounds).not.toBeNull();
+    expect(bounds![0][0]).toBeCloseTo(expected[0][0], 6);
+    expect(bounds![0][1]).toBeCloseTo(expected[0][1], 6);
+    expect(bounds![1][0]).toBeCloseTo(expected[1][0], 6);
+    expect(bounds![1][1]).toBeCloseTo(expected[1][1], 6);
+  };
+
+  it("returns null when the frame has no rain areas", () => {
+    expect(initialGlowBounds([], {})).toBeNull();
+  });
+
+  it("returns null when no area has a representative point", () => {
+    expect(initialGlowBounds([area("99999", 80)], {})).toBeNull();
+  });
+
+  it("gives a single municipality the minimum margin on every side", () => {
+    expectBounds(
+      initialGlowBounds([area("04201", 80)], { "04201": [38.27, 140.87] }),
+      [[38.15, 140.75], [38.39, 140.99]],
+    );
+  });
+
+  it("frames only the strongest tier's cluster, ignoring weaker tiers nearby", () => {
+    expectBounds(
+      initialGlowBounds(
+        [area("04201", 80), area("04101", 50), area("04102", 50)],
+        { "04201": [38.27, 140.87], "04101": [38.3, 140.9], "04102": [38.24, 140.84] },
+      ),
+      [[38.15, 140.75], [38.39, 140.99]],
+    );
+  });
+
+  it("expands a wide cluster by a quarter of its span", () => {
+    expectBounds(
+      initialGlowBounds(
+        [area("01101", 80), area("01102", 80)],
+        { "01101": [40.0, 140.0], "01102": [40.7, 140.5] },
+      ),
+      [[39.825, 139.875], [40.875, 140.625]],
+    );
+  });
+
+  it("keeps a tight cluster's bounds small, so the fitted zoom can rise above 6.5", () => {
+    const bounds = initialGlowBounds(
+      [area("13101", 30), area("13102", 30)],
+      { "13101": [35.68, 139.77], "13102": [35.65, 139.75] },
+    );
+    expect(bounds![1][0] - bounds![0][0]).toBeCloseTo(0.27, 6);
+    expect(bounds![1][1] - bounds![0][1]).toBeCloseTo(0.26, 6);
   });
 });
 
