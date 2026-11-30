@@ -55,6 +55,10 @@ const NIGHT_VEIL_MAX_ALPHA = 0.62;
 // urban clusters accumulate into a glowing area instead of pinpricks.
 const NIGHT_LIGHT_HALO_MIN_INTENSITY = 0.3;
 const NIGHT_LIGHT_HALO_RADIUS_FACTOR = 4;
+// Radius grows with the visible span so dense city clusters merge into a
+// glowing area on wide views; at the base span the look is unchanged.
+const GLOBE_LIGHT_SCALE_BASE_SPAN_DEG = 7;
+const GLOBE_LIGHT_SCALE_MAX = 2.6;
 const TIER_COLORS: Record<number, string> = {
   30: "#FF9900",
   50: "#FF2800",
@@ -275,13 +279,17 @@ export default function LiveJapanGlobe({
     // rural point stays a point.
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
+    const lightScale = Math.min(
+      GLOBE_LIGHT_SCALE_MAX,
+      Math.max(1, span / GLOBE_LIGHT_SCALE_BASE_SPAN_DEG),
+    );
     for (const [lat, lon, intensity] of LIGHTS) {
       const alt = solarAltitude(lat, lon, sun);
       if (alt >= 1.5) continue;
       const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);
       if (!p.visible) continue;
       const alpha = Math.min(1, (1.5 - alt) / 9) * (0.2 + 0.8 * intensity);
-      const core = 0.7 + intensity * 1.5;
+      const core = (0.7 + intensity * 1.5) * lightScale;
       if (intensity >= NIGHT_LIGHT_HALO_MIN_INTENSITY) {
         const haloR = core * NIGHT_LIGHT_HALO_RADIUS_FACTOR;
         const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
