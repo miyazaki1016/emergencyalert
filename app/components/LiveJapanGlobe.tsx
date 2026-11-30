@@ -24,6 +24,17 @@ import {
   visibleSpanDeg,
   GLOBE_QUIET_SPAN_DEG,
 } from "../../lib/weather/globeProjection";
+import {
+  entryFromLines,
+  type TleEntry,
+} from "../../lib/weather/satellites/tle";
+import {
+  DISPLAY_REGION,
+  groundTrack,
+  inRegion,
+  satelliteGeoAt,
+  type GeoPoint,
+} from "../../lib/weather/satellites/passes";
 import styles from "./live-japan-globe.module.css";
 
 // LIVE JAPAN globe face (case #365). The globe is the "show" side of the top
@@ -82,6 +93,11 @@ const LIGHTS = globeLights as unknown as [number, number, number][];
 
 type View = { lat: number; lon: number; scale: number };
 
+type SatelliteData = {
+  iss: TleEntry | null;
+  trains: { id: string; members: TleEntry[] }[];
+};
+
 export default function LiveJapanGlobe({
   onEnterFlat,
 }: {
@@ -102,6 +118,10 @@ export default function LiveJapanGlobe({
   const onEnterFlatRef = useRef(onEnterFlat);
   onEnterFlatRef.current = onEnterFlat;
   const [label, setLabel] = useState("");
+  const satRef = useRef<SatelliteData | null>(null);
+  const satHitsRef = useRef<{ x: number; y: number }[]>([]);
+  const satNoticeRef = useRef("");
+  const [satNotice, setSatNotice] = useState("");
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -290,6 +310,73 @@ export default function LiveJapanGlobe({
       ctx.restore();
     }
 
+    // Satellites (case #379): ground tracks and flowing light dots for
+    // the ISS and any qualifying Starlink train whose subpoint is inside
+    // the display window. Nothing is drawn when no pass is near Japan —
+    // the layer is event-shaped, not always-on. Positions are SGP4
+    // predictions from CelesTrak TLE, recomputed on every draw.
+    const sat = satRef.current;
+    satHitsRef.current = [];
+    if (sat) {
+      const drawTrack = (entry: TleEntry) => {
+        const track = groundTrack(entry, now, 45, 60);
+        ctx.beginPath();
+        let started = false;
+        for (const g of track) {
+          const p = projectPoint(g.lat, g.lon, view.lat, view.lon, R, cx, cy);
+          if (!p.visible) {
+            started = false;
+            continue;
+          }
+          if (!started) {
+            ctx.moveTo(p.x, p.y);
+            started = true;
+          } else {
+            ctx.lineTo(p.x, p.y);
+          }
+        }
+        ctx.strokeStyle = "rgba(160, 220, 255, 0.45)";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      };
+      const drawDot = (g: GeoPoint, core: number) => {
+        const p = projectPoint(g.lat, g.lon, view.lat, view.lon, R, cx, cy);
+        if (!p.visible) return;
+        const haloR = core * 5;
+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+        halo.addColorStop(0, "rgba(190,230,255,0.65)");
+        halo.addColorStop(0.35, "rgba(150,210,255,0.30)");
+        halo.addColorStop(1, "rgba(150,210,255,0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(235,248,255,0.98)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, core, 0, Math.PI * 2);
+        ctx.fill();
+        satHitsRef.current.push({ x: p.x, y: p.y });
+      };
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      if (sat.iss) {
+        const g = satelliteGeoAt(sat.iss, now);
+        if (g && inRegion(g, DISPLAY_REGION)) {
+          drawTrack(sat.iss);
+          drawDot(g, 3.0);
+        }
+      }
+      for (const train of sat.trains) {
+        const geos = train.members
+          .map((m) => satelliteGeoAt(m, now))
+          .filter((g): g is GeoPoint => g !== null);
+        if (!geos.some((g) => inRegion(g, DISPLAY_REGION))) continue;
+        drawTrack(train.members[0]);
+        for (const g of geos) drawDot(g, 1.9);
+      }
+      ctx.restore();
+    }
+
     // Atmosphere rim, only when the whole disc is on screen.
     if (R <= Math.min(w, h) * 0.75) {
       ctx.beginPath();
@@ -442,6 +529,82 @@ export default function LiveJapanGlobe({
     return () => clearInterval(id);
   }, [draw]);
 
+  // Satellite data (case #379): our own API route selects the ISS and
+  // the qualifying trains from CelesTrak TLE (cached server-side for
+  // hours). Refetched every 30 minutes; failures simply leave the
+  // satellite layer off and never affect the rain globe.
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const response = await fetch("/api/satellites/tle");
+        if (!response.ok) return;
+        const payload = (await response.json()) as {
+          iss: { name: string; line1: string; line2: string } | null;
+          trains: {
+            id: string;
+            members: { name: string; line1: string; line2: string }[];
+          }[];
+        };
+        if (!alive) return;
+        satRef.current = {
+          iss: payload.iss
+            ? entryFromLines(payload.iss.name, payload.iss.line1, payload.iss.line2)
+            : null,
+          trains: payload.trains
+            .map((t) => ({
+              id: t.id,
+              members: t.members
+                .map((m) => entryFromLines(m.name, m.line1, m.line2))
+                .filter((e): e is TleEntry => e !== null),
+            }))
+            .filter((t) => t.members.length > 0),
+        };
+        draw();
+      } catch {
+        // Keep the previous data; the next refresh retries.
+      }
+    };
+    void load();
+    const id = setInterval(load, 30 * 60_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [draw]);
+
+  // Satellites move fast: while one is in the display window, redraw
+  // every 5 seconds so the light actually flows, and keep the notice
+  // chip in sync.
+  useEffect(() => {
+    const id = setInterval(() => {
+      const sat = satRef.current;
+      if (!sat) return;
+      const now = new Date();
+      const near = (entry: TleEntry | null): boolean => {
+        if (!entry) return false;
+        const g = satelliteGeoAt(entry, now);
+        return !!g && inRegion(g, DISPLAY_REGION);
+      };
+      const issNear = near(sat.iss);
+      const trainNear = sat.trains.some((t) => t.members.some((m) => near(m)));
+      const notice =
+        issNear && trainNear
+          ? "ISSとスターリンクトレインが日本付近を通過中"
+          : issNear
+            ? "ISSが日本付近を通過中"
+            : trainNear
+              ? "スターリンクトレインが日本付近を通過中"
+              : "";
+      if (notice !== satNoticeRef.current) {
+        satNoticeRef.current = notice;
+        setSatNotice(notice);
+      }
+      if (notice) draw();
+    }, 5_000);
+    return () => clearInterval(id);
+  }, [draw]);
+
   // Drag to rotate, pinch / wheel to zoom, tap to hand over to the flat map.
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -499,6 +662,19 @@ export default function LiveJapanGlobe({
     const onUp = (event: PointerEvent) => {
       pointers.delete(event.pointerId);
       if (pointers.size === 0 && moved < 7) {
+        // A tap on a satellite dot goes to the satellite layer top
+        // (case #379); any other tap hands over to the flat map.
+        const rect = canvas.getBoundingClientRect();
+        const tx = event.clientX - rect.left;
+        const ty = event.clientY - rect.top;
+        if (
+          satHitsRef.current.some(
+            (hit) => Math.hypot(hit.x - tx, hit.y - ty) < 30,
+          )
+        ) {
+          window.location.assign("/satellites");
+          return;
+        }
         onEnterFlatRef.current();
       }
     };
@@ -547,6 +723,11 @@ export default function LiveJapanGlobe({
           初期に戻す
         </button>
       </div>
+      {satNotice && (
+        <a href="/satellites" className={styles.globeSatNotice}>
+          {satNotice} — 通過リストへ
+        </a>
+      )}
       <div className={styles.globeLegend}>
         {label && <div className={styles.globeTime}>{label}</div>}
         <div className={styles.globeTiers}>
