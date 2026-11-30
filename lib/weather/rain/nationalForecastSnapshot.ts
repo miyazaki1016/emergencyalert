@@ -1,5 +1,14 @@
 export const NATIONAL_FORECAST_FRESHNESS_MS = 15 * 60_000;
 
+/**
+ * Case #353: a frame stays recordable for this long after its valid time.
+ * Scan cycles and the case-ingest step run minutes behind the edition they
+ * process; without this grace a delayed cycle silently drops the edition's
+ * first frame(s). This bounds recording only — live display cutoffs and the
+ * freshness window above are unchanged.
+ */
+export const NATIONAL_FORECAST_RECORD_GRACE_MS = 10 * 60_000;
+
 const STRENGTHS = [30, 50, 80] as const;
 
 export type RadarTile = { x: number; y: number };

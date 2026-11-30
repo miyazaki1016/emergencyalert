@@ -38,6 +38,20 @@ describe("national rain case input", () => {
       .toMatchObject({ complete: true, band: "extended" });
   });
 
+  it("records the first frames when the ingest runs after their valid time", () => {
+    const late = base + 12 * 60_000;
+    const rows = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].flatMap(lead => version(lead));
+    rows.find(row => row.valid_time === caseStamp(base + 5 * 60_000) && row.x === 13 && row.y === 5)!
+      .payload = { pending: [], tiles: { "900/400": [hit] } };
+    const planned = planNationalRainCaseVersion(rows, late, localTiles)!;
+    expect(planned.p_base).toBe(new Date(base).toISOString());
+    expect(planned.p_batch.find(slot => slot.validTime === "2026-11-25T12:10:00.000Z"))
+      .toMatchObject({ band: "detail", municipalities: [hit] });
+    expect(planned.p_batch.find(slot => slot.validTime === "2026-11-25T12:15:00.000Z"))
+      .toMatchObject({ band: "detail" });
+    expect(planned.p_batch.map(slot => slot.validTime)).toContain("2026-11-25T12:40:00.000Z");
+  });
+
   it("does not advance on extended-only input or an old completed detail version", () => {
     expect(planNationalRainCaseVersion(version(35), now, localTiles)).toBeUndefined();
     expect(planNationalRainCaseVersion(version(25, 10), now, localTiles)).toBeUndefined();
@@ -49,11 +63,14 @@ describe("national rain case input", () => {
     const older = version(10, 5)[0];
     const extended = version(35).filter(tile => tile.x === 14 && tile.y === 6);
     const batch = planNationalRainCaseVersion([...current, older, ...extended], now, localTiles)!.p_batch;
-    expect(batch[0]).toMatchObject({ complete: false, completeMunicipalities: ["01202", "16205"] });
+    // Since #353 the batch also records the already-elapsed +5 slot (unknown:
+    // no rows were read for it), so slots are looked up by valid time.
+    expect(batch.find(slot => slot.validTime === "2026-11-25T12:15:00.000Z"))
+      .toMatchObject({ complete: false, completeMunicipalities: ["01202", "16205"] });
     expect(batch.find(slot => slot.band === "extended")).toMatchObject({
       complete: false, completeMunicipalities: ["16205"],
     });
-    expect(batch[1].completeMunicipalities).toEqual([]);
+    expect(batch.find(slot => slot.validTime === "2026-11-25T12:20:00.000Z")!.completeMunicipalities).toEqual([]);
   });
 
   it("uses municipal geometry across wide-tile boundaries", () => {

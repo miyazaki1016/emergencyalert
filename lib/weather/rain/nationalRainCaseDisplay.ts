@@ -99,9 +99,11 @@ function radarStamp(value: string) {
   return new Date(forecastTime(value)).toISOString().slice(0, 19).replace(/[-:T]/g, "");
 }
 
-export function caseRadarFrames(incident: RainCase, version: RainCaseVersion, band: CaseBand, now = Date.now()) {
+export function caseRadarFrames(incident: RainCase, version: RainCaseVersion, band: CaseBand) {
+  // Case #353: the case page is a record — frames whose valid time has
+  // already passed stay playable instead of leaving a hole at the head.
   const frames: NationalForecastFrame[] = version.slots
-    .filter(slot => slot.band === band && forecastTime(slot.validTime) > now)
+    .filter(slot => slot.band === band)
     .map(slot => ({
       validTime: radarStamp(slot.validTime),
       tileCoverage: slot.state !== "unknown" ? slot.tileCoverage ?? undefined : undefined,

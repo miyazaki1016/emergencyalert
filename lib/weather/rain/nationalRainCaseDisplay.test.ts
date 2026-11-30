@@ -58,10 +58,26 @@ describe("rain case display", () => {
       basetime: i === 1 ? null : "20261125120500", radarTile: tile,
       tileCoverage: [{ x: Math.floor(tile.x / 64), y: Math.floor(tile.y / 64), basetime: "20261125120500" }],
     }));
-    const result = caseRadarFrames(incident, version(incident.first_base, slots), "detail", base);
+    const result = caseRadarFrames(incident, version(incident.first_base, slots), "detail");
     expect(result).toHaveLength(5);
     expect(result[0]).toMatchObject({ basetime: "20261125120500", validTime: "20261125121000", tile });
     expect(result[1]).toMatchObject({ basetime: undefined, validTime: "20261125121500" });
-    expect(caseRadarFrames(incident, version(incident.first_base, slots), "extended", base)).toEqual([]);
+    expect(caseRadarFrames(incident, version(incident.first_base, slots), "extended")).toEqual([]);
+  });
+
+  it("keeps frames whose valid time has passed so the record has no hole at its head", () => {
+    const base = Date.parse(incident.first_base);
+    const slots: CaseSlot[] = Array.from({ length: 6 }, (_, i) => ({
+      validTime: new Date(base + (i + 1) * 300_000).toISOString(),
+      band: "detail", state: "rain", tier: 30,
+      basetime: "20261125120500", radarTile: tile,
+      tileCoverage: [{ x: Math.floor(tile.x / 64), y: Math.floor(tile.y / 64), basetime: "20261125120500" }],
+    }));
+    // The old future-only filter returned no frames at all once every slot
+    // of the version had elapsed; the recorded frames must stay playable.
+    const result = caseRadarFrames(incident, version(incident.first_base, slots), "detail");
+    expect(result.map(frame => frame.validTime)).toEqual([
+      "20261125121000", "20261125121500", "20261125122000", "20261125122500", "20261125123000",
+    ]);
   });
 });

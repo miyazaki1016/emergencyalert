@@ -8,9 +8,13 @@ import { forecastTime, type NationalForecastFrame, type RadarTile } from "./nati
  */
 export const RAIN_LAYER_OPACITY = 0.7;
 
+export function forecastRadarBackground(tile: RadarTile) {
+  return `https://cyberjapandata.gsi.go.jp/xyz/pale/10/${tile.x}/${tile.y}.png`;
+}
+
 export function forecastRadarSources(basetime: string, validTime: string, tile: RadarTile) {
   return {
-    background: `https://cyberjapandata.gsi.go.jp/xyz/pale/10/${tile.x}/${tile.y}.png`,
+    background: forecastRadarBackground(tile),
     rain: buildJmaRainTileUrl({ basetime, validtime: validTime }, 10, tile.x, tile.y),
   };
 }

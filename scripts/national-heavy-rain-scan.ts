@@ -8,7 +8,7 @@ import { locateJmaRainPixelsAtLeast1mm } from "../lib/weather/rain/lightRainProo
 import { municipalitiesForLightRainTile } from "../lib/weather/rain/lightRainMunicipalities";
 import { matchHeavyRainPixelsToMasks } from "../lib/weather/rain/lightRainPixelMasks";
 import { openNationwidePixelMasks } from "../lib/weather/rain/lightRainPixelMaskLoader";
-import { forecastTime } from "../lib/weather/rain/nationalForecastSnapshot";
+import { forecastTime, NATIONAL_FORECAST_RECORD_GRACE_MS } from "../lib/weather/rain/nationalForecastSnapshot";
 import { forecastTileCycleFailed, scanForecastRegionWithinBudget } from "../lib/weather/rain/nationalForecastScanCycle";
 import { NATIONAL_FORECAST_WIDE_TILES, type ForecastTilePayload, type ForecastTileVersion } from "../lib/weather/rain/nationalForecastTiles";
 import { affectedAdministrativeAreas, type AdministrativeArea } from "../lib/weather/rain/lightRainAdministrativeAreas";
@@ -197,7 +197,6 @@ async function main() {
   if (!url || !key) throw new Error("Missing forecast storage credentials");
   const db = createClient(url, key, { auth: { persistSession: false } });
   const now = Date.now();
-  const stamp = utcStamp(now);
   const { error: cleanupError } = await db.from(TABLE).delete().lt("valid_time", utcStamp(now - 24 * 60 * MINUTE));
   if (cleanupError) throw new Error("FORECAST_TILE_CLEANUP_FAILED");
 
@@ -215,7 +214,9 @@ async function main() {
     const base = forecastTime(basetime);
     const valid = forecastTime(validtime);
     const lead = (valid - base) / MINUTE;
-    if (!(base <= now && valid > now && lead >= 5 && lead <= 60 && lead % 5 === 0)) continue;
+    // Case #353: a cycle that enumerates after the first frame's valid time
+    // still queues it, within the record grace; live display stays future-only.
+    if (!(base <= now && valid > now - NATIONAL_FORECAST_RECORD_GRACE_MS && lead >= 5 && lead <= 60 && lead % 5 === 0)) continue;
     for (const [x, y] of NATIONAL_FORECAST_WIDE_TILES) {
       const row = { base_time: basetime, valid_time: validtime, extended: lead > 30, x, y, payload: null };
       newRows.set(`${validtime}/${basetime}/${x}/${y}`, row);
@@ -226,7 +227,7 @@ async function main() {
     if (error) throw new Error("FORECAST_TILE_QUEUE_WRITE_FAILED");
   }
   const { data, error } = await db.from(TABLE)
-    .select("valid_time,base_time,extended,x,y,payload").gt("valid_time", stamp)
+    .select("valid_time,base_time,extended,x,y,payload").gt("valid_time", utcStamp(now - NATIONAL_FORECAST_RECORD_GRACE_MS))
     .order("base_time", { ascending: false }).order("valid_time");
   if (error) throw new Error("FORECAST_TILE_QUEUE_READ_FAILED");
 
@@ -258,8 +259,8 @@ async function main() {
     const satisfied = new Set<string>();
     await Promise.all(regions.map(([region, versions]) => runRegion(async () => {
       const row = versions[pass];
-      if (!row || cycleSignal.aborted || forecastTime(row.valid_time) <= Date.now()) return;
-      const signal = AbortSignal.any([cycleSignal, AbortSignal.timeout(Math.max(1, forecastTime(row.valid_time) - Date.now()))]);
+      if (!row || cycleSignal.aborted || forecastTime(row.valid_time) + NATIONAL_FORECAST_RECORD_GRACE_MS <= Date.now()) return;
+      const signal = AbortSignal.any([cycleSignal, AbortSignal.timeout(Math.max(1, forecastTime(row.valid_time) + NATIONAL_FORECAST_RECORD_GRACE_MS - Date.now()))]);
       const result = await scanForecastRegionWithinBudget(cycleSignal, signal, () => scanRegion(row, indexed, signal));
       if (result.status === "deferred") {
         budgetDeferred++;
@@ -271,7 +272,7 @@ async function main() {
         return;
       }
       const { payload } = result;
-      if (!payload || forecastTime(row.valid_time) <= Date.now()) return;
+      if (!payload || forecastTime(row.valid_time) + NATIONAL_FORECAST_RECORD_GRACE_MS <= Date.now()) return;
       const { error } = await db.from(TABLE).update({ payload, updated_at: new Date().toISOString() })
         .match({ base_time: row.base_time, valid_time: row.valid_time, extended: row.extended, x: row.x, y: row.y })
         .abortSignal(AbortSignal.timeout(8_000));

@@ -1,5 +1,5 @@
 import { affectedAdministrativeAreas, type AdministrativeArea } from "./lightRainAdministrativeAreas";
-import { forecastTime, NATIONAL_FORECAST_FRESHNESS_MS, type NationalForecastFrame } from "./nationalForecastSnapshot";
+import { forecastTime, NATIONAL_FORECAST_FRESHNESS_MS, NATIONAL_FORECAST_RECORD_GRACE_MS, type NationalForecastFrame } from "./nationalForecastSnapshot";
 import { buildNationalTileForecast, NATIONAL_FORECAST_WIDE_TILES, type ForecastTileVersion } from "./nationalForecastTiles";
 
 const STEP = 300_000;
@@ -26,7 +26,9 @@ export function municipalityCaseTiles(areas: AdministrativeArea[]) {
 export function planNationalRainCaseVersion(
   rows: ForecastTileVersion[], now: number, tilesByCode: ReadonlyMap<string, readonly string[]>,
 ) {
-  const forecast = buildNationalTileForecast(rows, now);
+  // Case #353: record an edition's first frames even when this ingest runs
+  // after their valid time; the live display keeps its own future-only cutoff.
+  const forecast = buildNationalTileForecast(rows, now, now - NATIONAL_FORECAST_RECORD_GRACE_MS);
   if (!forecast) return;
   // An extended-only advance cannot move the detailed episode cursor.
   const newest = forecast.frames.flatMap(frame => frame.basetimes ?? []).sort().at(-1);
@@ -39,7 +41,7 @@ export function planNationalRainCaseVersion(
     const result = [];
     for (let lead = first; lead <= last; lead += STEP) {
       const epoch = base + lead;
-      if (epoch <= now) continue;
+      if (epoch <= now - NATIONAL_FORECAST_RECORD_GRACE_MS) continue;
       const frame = byTime.get(epoch);
       const coverage = frame?.tileCoverage ?? [];
       // The public snapshot may display older complete tiles while waiting
