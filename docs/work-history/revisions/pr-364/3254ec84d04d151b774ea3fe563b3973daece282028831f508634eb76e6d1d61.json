@@ -1,0 +1,590 @@
+{
+  "id": "pr-364",
+  "number": 364,
+  "title": "トップ地図の初期ズームを雨クラスタの広がりに連動させる（#363）",
+  "topics": [
+    "雨量・全国検知",
+    "画面・表示"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\nIssue #363 の実装。トップ地図（グロー表示）の初期ズームを、雨クラスタの広がりに連動させる（#361 の拡張）。\n\n- `lib/weather/rain/nationalForecastMap.ts`\n  - `initialGlowCenter` の勝ち近傍の選択を内部関数 `densestTopTierCluster` に切り出し（重心の挙動は不変）。\n  - `initialGlowBounds` を追加：勝ち近傍の範囲に余白（広がりの25%、最小 0.12°）を付けた bounds を返す。静穏・代表点なしでは null。\n  - `GLOW_CLUSTER_MAX_ZOOM = 8` を追加。\n- `app/components/LiveJapanForecastMap.tsx`\n  - 初期画角の適用で、bounds がある場合は `map.getBoundsZoom(bounds, false)`（余白は bounds 側で確保） を [6.5, 8] に収めて `setView`。無い場合は従来どおり長野・6.5（静穏）または重心・6.5。\n- `lib/weather/rain/nationalForecastMap.test.ts`\n  - `initialGlowBounds` の単体テスト6件を追加。\n\n## 受入条件（Issue #363）との対応\n\n- K1: ズームは広がり連動で 6.5〜8.0、単一点は上限 8.0（fit 結果のクランプ＋単一点テスト）。\n- K2: 広い近傍では fit が下限側に寄り、全点が余白つき bounds の内側（bounds の定義とテスト）。\n- K3: 静穏時は従来どおり。初期表示のみ・全体表示・非グロー表示は不変（適用箇所は #361 の effect 内のみ）。\n- K4: テスト追加＋CI。\n- K5: 表示のみ。判定・通知・データには触れない。\n\n## 照合\n\n- 案件側の着手前照合は合格済み（Issue #363、REVIEW_RECORDED、実行 46335992261）。\n- 本 PR の候補8件は本文末尾の判断記録のとおり（pr-362／pr-355／pr-357／pr-359／pr-313 は extend、pr-318／pr-303／pr-297 は distinct）。\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-362\", \"decision\": \"extend\", \"reason\": \"#361 の初期画角（重心・ズーム6.5固定）を直接拡張し、ズームだけを広がり連動に変えるため。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-362.md\"}, {\"id\": \"pr-355\", \"decision\": \"extend\", \"reason\": \"グロー表示そのものの土台（#354 フェーズ1）で、本 PR はその初期表示の上に乗るため。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-355.md\"}, {\"id\": \"pr-357\", \"decision\": \"extend\", \"reason\": \"#356 の初期表示の範囲・ズーム調整と同じ初期画角の系譜で、その上に乗るため。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-357.md\"}, {\"id\": \"pr-359\", \"decision\": \"extend\", \"reason\": \"#358 のグロー階調表示と同じコンポーネントの初期表示の変更で、系譜を継ぐため。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-359.md\"}, {\"id\": \"pr-313\", \"decision\": \"extend\", \"reason\": \"地図の見やすさ改善（#311）のマーカーと初期表示の系譜に連なる変更のため。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-313.md\"}, {\"id\": \"pr-318\", \"decision\": \"distinct\", \"reason\": \"事案ページへの導線と API の案件で、初期ズームの導出とは対象が異なるため。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-318.md\"}, {\"id\": \"pr-303\", \"decision\": \"distinct\", \"reason\": \"地図・一覧の集計修正の案件で、初期画角のズーム決定とは無関係のため。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-303.md\"}, {\"id\": \"pr-297\", \"decision\": \"distinct\", \"reason\": \"トップ地図の初回導入の案件で、本 PR の変更点（ズーム導出）とは対象が異なるため。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-297.md\"}]} -->\n",
+  "snapshot_head": "f8dff2168b2a8024f4371b4956b9d57d82c24e6c",
+  "snapshot_consistent": true,
+  "head": "f8dff2168b2a8024f4371b4956b9d57d82c24e6c",
+  "base": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+  "base_ref": "main",
+  "head_ref": "feat/glow-map-cluster-zoom-363",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-11-30T01:42:40Z",
+  "merge_commit_sha": "ac3de4b5955893858630693514cf46753af95874",
+  "updated_at": "2026-11-30T01:42:40Z",
+  "code_facts": [
+    {
+      "file": "app/components/LiveJapanForecastMap.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (bounds) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/app/components/LiveJapanForecastMap.tsx"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"initialGlowBounds (case #363)\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(bounds).not.toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(bounds![0][0]).toBeCloseTo(expected[0][0], 6);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(bounds![0][1]).toBeCloseTo(expected[0][1], 6);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(bounds![1][0]).toBeCloseTo(expected[1][0], 6);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(bounds![1][1]).toBeCloseTo(expected[1][1], 6);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"returns null when the frame has no rain areas\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(initialGlowBounds([], {})).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"returns null when no area has a representative point\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(initialGlowBounds([area(\"99999\", 80)], {})).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"gives a single municipality the minimum margin on every side\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"frames only the strongest tier's cluster, ignoring weaker tiers nearby\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function densestTopTierCluster(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!areas.length) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!candidates.length) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function initialGlowCenter(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!group) return [...GLOW_QUIET_CENTER];",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const GLOW_CLUSTER_MAX_ZOOM = 8;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function initialGlowBounds(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!group) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/components/LiveJapanForecastMap.tsx",
+      "status": "modified",
+      "additions": 12,
+      "deletions": 2,
+      "patch": "diff --git a/app/components/LiveJapanForecastMap.tsx b/app/components/LiveJapanForecastMap.tsx\nindex 6e430bf4..90c7b1c3 100644\n--- a/app/components/LiveJapanForecastMap.tsx\n+++ b/app/components/LiveJapanForecastMap.tsx\n@@ -6,7 +6,7 @@ import { forecastTime, type NationalForecastFrame } from \"../../lib/weather/rain\n import {\n   FORECAST_COVERAGE_ZOOM, FORECAST_MARKER_SIZE, forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay,\n } from \"../../lib/weather/rain/nationalForecastMapOverlay\";\n-import { GLOW_INITIAL_ZOOM, initialGlowCenter } from \"../../lib/weather/rain/nationalForecastMap\";\n+import { GLOW_CLUSTER_MAX_ZOOM, GLOW_INITIAL_ZOOM, initialGlowBounds, initialGlowCenter } from \"../../lib/weather/rain/nationalForecastMap\";\n import { rainCaseHref, type ActiveRainCaseSlugs } from \"../../lib/weather/rain/nationalRainCaseDisplay\";\n import municipalityPoints from \"../../lib/weather/rain/nationalMapMunicipalityPoints.json\";\n import { solarRaster, solarAltitude, sunPosition } from \"../../lib/weather/solarAmbience\";\n@@ -95,10 +95,20 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f\n   // Nagano at zoom 6.5 when quiet, otherwise the densest cluster of the\n   // strongest tier. Never re-frame after that; the 全体表示 button and the\n   // user's own pan/zoom keep control.\n+  // Case #363: the zoom follows the cluster's spread — fit the winning\n+  // cluster's bounds, clamped to [6.5, 8], so a tight cluster opens\n+  // closer and a wide one keeps every glowing point in frame.\n   useEffect(() => {\n     if (!map || !glow || !frame || initialViewApplied.current) return;\n     initialViewApplied.current = true;\n-    map.setView(initialGlowCenter(frame.municipalities, representatives), GLOW_INITIAL_ZOOM, { animate: false });\n+    const center = initialGlowCenter(frame.municipalities, representatives);\n+    let zoom = GLOW_INITIAL_ZOOM;\n+    const bounds = initialGlowBounds(frame.municipalities, representatives);\n+    if (bounds) {\n+      const fitted = map.getBoundsZoom(bounds, false);\n+      zoom = Math.min(GLOW_CLUSTER_MAX_ZOOM, Math.max(GLOW_INITIAL_ZOOM, fitted));\n+    }\n+    map.setView(center, zoom, { animate: false });\n   }, [map, frame, glow]);\n \n   useEffect(() => {\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/app/components/LiveJapanForecastMap.tsx",
+      "source": {
+        "path": "app/components/LiveJapanForecastMap.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport { useEffect, useRef, useState } from \"react\";\nimport type { LatLng, Map as LeafletMap, Coords, DoneCallback } from \"leaflet\";\nimport { forecastTime, type NationalForecastFrame } from \"../../lib/weather/rain/nationalForecastSnapshot\";\nimport {\n  FORECAST_COVERAGE_ZOOM, FORECAST_MARKER_SIZE, forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay,\n} from \"../../lib/weather/rain/nationalForecastMapOverlay\";\nimport { GLOW_CLUSTER_MAX_ZOOM, GLOW_INITIAL_ZOOM, initialGlowBounds, initialGlowCenter } from \"../../lib/weather/rain/nationalForecastMap\";\nimport { rainCaseHref, type ActiveRainCaseSlugs } from \"../../lib/weather/rain/nationalRainCaseDisplay\";\nimport municipalityPoints from \"../../lib/weather/rain/nationalMapMunicipalityPoints.json\";\nimport { solarRaster, solarAltitude, sunPosition } from \"../../lib/weather/solarAmbience\";\nimport styles from \"./live-japan-forecast-map.module.css\";\n\nconst colors = { 30: \"#FF9900\", 50: \"#FF2800\", 80: \"#B40068\" };\nconst japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];\nconst regionalZoom = 7;\nconst municipalZoom = 9;\nconst labelTime = new Intl.DateTimeFormat(\"ja-JP\", { timeZone: \"Asia/Tokyo\", hour: \"2-digit\", minute: \"2-digit\" });\nconst representatives: Record<string, number[] | undefined> = municipalityPoints;\ntype Area = NationalForecastFrame[\"municipalities\"][number];\ntype MarkerGroup = { location: LatLng; areas: Area[] };\n\nfunction overview(map: LeafletMap) {\n  map.fitBounds(japan, { padding: [18, 18], maxZoom: 6, animate: true });\n}\n\nfunction popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs) {\n  const content = document.createElement(\"div\");\n  content.className = styles.markerDetails;\n  const showArea = (area: Area) => {\n    const name = document.createElement(\"strong\");\n    name.textContent = `${area.prefecture} ${area.municipality}`;\n    const detail = document.createElement(\"span\");\n    const time = peaks.get(area.code)?.time;\n    const hours = time ? `${labelTime.format(forecastTime(time))}の予報・` : \"\";\n    detail.textContent = `${hours}${area.minimumMmPerHour} mm/h以上`;\n    content.replaceChildren(name, detail);\n  };\n  if (areas.length === 1) {\n    showArea(areas[0]);\n  } else {\n    for (const area of areas) {\n      const href = rainCaseHref(caseSlugs[area.code], area.code);\n      if (href) {\n        const link = document.createElement(\"a\");\n        link.href = href;\n        link.textContent = `${area.prefecture} ${area.municipality}の事案を見る`;\n        content.append(link);\n        continue;\n      }\n      const button = document.createElement(\"button\");\n      button.type = \"button\";\n      button.textContent = `${area.prefecture} ${area.municipality}・${area.minimumMmPerHour} mm/h以上`;\n      button.onclick = () => {\n        showArea(area);\n        content.tabIndex = -1;\n        content.focus();\n      };\n      content.append(button);\n    }\n  }\n  return content;\n}\n\nexport default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = false }: {\n  glow?: boolean;\n  frame?: NationalForecastFrame;\n  peaks: ReadonlyMap<string, { time: string }>;\n  caseSlugs: ActiveRainCaseSlugs;\n}) {\n  const element = useRef<HTMLDivElement>(null);\n  const initialViewApplied = useRef(false);\n  const [map, setMap] = useState<LeafletMap>();\n  useEffect(() => {\n    let disposed = false;\n    let instance: LeafletMap | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed || !element.current) return;\n      instance = L.map(element.current, {\n        minZoom: 2, maxZoom: municipalZoom, zoomSnap: 0.25, zoomControl: false, scrollWheelZoom: false,\n      });\n      overview(instance);\n      L.control.zoom({ position: \"bottomright\" }).addTo(instance);\n      L.tileLayer(\"https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png\", {\n        attribution: '<a href=\"https://maps.gsi.go.jp/development/ichiran.html\">地理院タイル</a>',\n      }).addTo(instance);\n      instance.attributionControl.addAttribution('<a href=\"https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html\">行政区域データ（加工）</a>');\n      setMap(instance);\n    });\n    return () => { disposed = true; instance?.remove(); };\n  }, []);\n\n  // Case #361: frame the glow map once, when the first frame arrives —\n  // Nagano at zoom 6.5 when quiet, otherwise the densest cluster of the\n  // strongest tier. Never re-frame after that; the 全体表示 button and the\n  // user's own pan/zoom keep control.\n  // Case #363: the zoom follows the cluster's spread — fit the winning\n  // cluster's bounds, clamped to [6.5, 8], so a tight cluster opens\n  // closer and a wide one keeps every glowing point in frame.\n  useEffect(() => {\n    if (!map || !glow || !frame || initialViewApplied.current) return;\n    initialViewApplied.current = true;\n    const center = initialGlowCenter(frame.municipalities, representatives);\n    let zoom = GLOW_INITIAL_ZOOM;\n    const bounds = initialGlowBounds(frame.municipalities, representatives);\n    if (bounds) {\n      const fitted = map.getBoundsZoom(bounds, false);\n      zoom = Math.min(GLOW_CLUSTER_MAX_ZOOM, Math.max(GLOW_INITIAL_ZOOM, fitted));\n    }\n    map.setView(center, zoom, { animate: false });\n  }, [map, frame, glow]);\n\n  useEffect(() => {\n    if (!map || !glow) return;\n    let disposed = false;\n    let cleanup: (() => void) | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed) return;\n      const pane = map.getPane(\"solarAmbience\") ?? map.createPane(\"solarAmbience\");\n      pane.style.zIndex = \"250\";\n      pane.style.pointerEvents = \"none\";\n      const layer = L.layerGroup().addTo(map);\n      const render = () => {\n        const url = solarRaster(new Date());\n        if (!url) return;\n        layer.clearLayers();\n        L.imageOverlay(url, [[-85.05112878, -180], [85.05112878, 180]], { pane: \"solarAmbience\", interactive: false }).addTo(layer);\n      };\n      render();\n      const timer = window.setInterval(render, 120_000);\n      cleanup = () => { window.clearInterval(timer); layer.remove(); };\n    });\n    return () => { disposed = true; cleanup?.(); };\n  }, [map, glow]);\n\n  useEffect(() => {\n    if (!map || !glow) return;\n    let disposed = false;\n    let cleanup: (() => void) | undefined;\n    const controller = new AbortController();\n    void (async () => {\n      const response = await fetch(\"/viirs/manifest.json\", { signal: controller.signal });\n      if (!response.ok) return;\n      const manifest = await response.json();\n      if (!manifest.credit || !manifest.sha256 || !manifest.sourceUrl) return;\n      const L = await import(\"leaflet\");\n      if (disposed) return;\n      const pane = map.getPane(\"viirsLights\") ?? map.createPane(\"viirsLights\");\n      pane.style.zIndex = \"260\";\n      pane.style.pointerEvents = \"none\";\n      const options = { pane: \"viirsLights\", minZoom: 2, maxNativeZoom: 7, bounds: L.latLngBounds([[23,122],[47,155]]), attribution: String(manifest.credit).replace(/[&<>\"']/g, \"\") };\n      const tiles = new Map<HTMLCanvasElement, { image: HTMLImageElement; coords: {x:number;y:number;z:number} }>();\n      function paint(canvas: HTMLCanvasElement, image: HTMLImageElement, coords: {x:number;y:number;z:number}) {\n        const ctx = canvas.getContext(\"2d\");\n        if (!ctx || !image.complete || !image.naturalWidth) return;\n        ctx.clearRect(0,0,256,256);\n        ctx.drawImage(image,0,0,256,256);\n        const pixels = ctx.getImageData(0,0,256,256);\n        const sun = sunPosition(new Date());\n        const n = 2 ** coords.z;\n        for (let y=0;y<256;y++) {\n          const lat = Math.atan(Math.sinh(Math.PI*(1-2*(coords.y+(y+.5)/256)/n)))*180/Math.PI;\n          for (let x=0;x<256;x++) {\n            const lon = (coords.x+(x+.5)/256)/n*360-180;\n            const t = Math.max(0,Math.min(1,(-solarAltitude(lat,lon,sun)-1)/12));\n            pixels.data[(y*256+x)*4+3] *= t*t*(3-2*t);\n          }\n        }\n        ctx.putImageData(pixels,0,0);\n      }\n      class ViirsGridLayer extends L.GridLayer {\n      protected createTile(coords: Coords, done: DoneCallback): HTMLElement {\n        const canvas = document.createElement(\"canvas\");\n        canvas.width = canvas.height = 256;\n        const image = new Image();\n        tiles.set(canvas,{image,coords});\n        image.onload = () => { if (!disposed && tiles.has(canvas)) paint(canvas,image,coords); done(undefined,canvas); };\n        image.onerror = () => { done?.(new Error(\"VIIRS tile unavailable\"),canvas); };\n        image.src = `/viirs/${coords.z}/${coords.x}/${coords.y}.png`;\n        return canvas;\n      }\n      }\n      const layer = new ViirsGridLayer(options);\n      layer.on(\"tileunload\", event => {\n        if (event.tile instanceof HTMLCanvasElement) tiles.delete(event.tile);\n      });\n      layer.addTo(map);\n      const timer = window.setInterval(() => { for (const [canvas,{image,coords}] of tiles) paint(canvas,image,coords); },120_000);\n      cleanup = () => { window.clearInterval(timer); layer.remove(); tiles.clear(); };\n    })().catch(() => { /* No observed night-light data: do not fabricate lights. */ });\n    return () => { disposed = true; controller.abort(); cleanup?.(); };\n  }, [map, glow]);\n\n  useEffect(() => {\n    if (!map || !frame) return;\n    let disposed = false;\n    let removeLayers: (() => void) | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed) return;\n      const masks = L.layerGroup().addTo(map);\n      const markers = L.layerGroup().addTo(map);\n      for (const tile of frame.tileCoverage ?? []) {\n        if (tile.basetime) continue;\n        const { url, southwest, northeast } = missingLandOverlay(tile.x, tile.y);\n        const bounds = L.latLngBounds(\n          map.unproject(southwest, FORECAST_COVERAGE_ZOOM),\n          map.unproject(northeast, FORECAST_COVERAGE_ZOOM),\n        );\n        L.imageOverlay(url, bounds, { opacity: 0.65, interactive: false }).addTo(masks);\n      }\n\n      function renderMarkers() {\n        if (!map) return;\n        markers.clearLayers();\n        const zoom = map.getZoom();\n        const groups = new Map<string, MarkerGroup>();\n        for (const area of frame?.municipalities ?? []) {\n          const representative = representatives[area.code];\n          const tile = area.radarTile;\n          const individual = representative && (zoom >= regionalZoom || !tile);\n          if (!individual && !tile) continue;\n          const key = individual ? area.code : `${tile!.x}/${tile!.y}`;\n          const group = groups.get(key);\n          if (group) group.areas.push(area);\n          else {\n            const location = individual ? L.latLng(representative[0], representative[1])\n              : map.unproject([(tile!.x + 0.5) * 256, (tile!.y + 0.5) * 256], 10);\n            groups.set(key, { location, areas: [area] });\n          }\n        }\n        const points = [...groups.values()];\n        for (const { areas, location } of points) {\n          const tier = areas.reduce((largest, area) =>\n            area.minimumMmPerHour > largest ? area.minimumMmPerHour : largest, areas[0].minimumMmPerHour);\n          const marker = document.createElement(\"span\");\n          marker.className = styles.areaMarker;\n          marker.dataset.tier = String(tier);\n          marker.dataset.municipalities = String(areas.length);\n          marker.style.backgroundColor = colors[tier];\n          marker.textContent = glow ? \"\" : String(tier);\n          if (glow) {\n            marker.style.backgroundColor = colors[tier];\n            marker.style.boxShadow = tier === 80 ? `0 0 8px 4px ${colors[tier]}, 0 0 22px 8px ${colors[tier]}88` : tier === 50 ? `0 0 8px 3px ${colors[tier]}` : `0 0 6px 2px ${colors[tier]}99`;\n            marker.style.width = marker.style.height = tier === 80 ? \"12px\" : tier === 50 ? \"9px\" : \"7px\";\n            marker.style.margin = \"auto\";\n            marker.style.border = \"0\";\n            marker.style.transform = `translateY(${(FORECAST_MARKER_SIZE - (tier === 80 ? 12 : tier === 50 ? 9 : 7)) / 2}px)`;\n          }\n          const title = areas.map(area => area.municipality).join(\"、\");\n          const point = L.marker(location, {\n            icon: L.divIcon({ className: \"\", html: marker, iconSize: [FORECAST_MARKER_SIZE, FORECAST_MARKER_SIZE] }),\n            title,\n            zIndexOffset: forecastMarkerZIndex(tier),\n          }).addTo(markers);\n          point.getElement()?.setAttribute(\"aria-label\", title);\n          point.on(\"click\", () => {\n            if (zoom < municipalZoom) {\n              map.closePopup();\n              map.flyTo(location, zoom < regionalZoom ? regionalZoom : municipalZoom, { duration: 0.65 });\n              return;\n            }\n            const origin = map.latLngToLayerPoint(location);\n            const nearby = points.filter(candidate => forecastMarkersOverlap(origin, map.latLngToLayerPoint(candidate.location)))\n              .flatMap(candidate => candidate.areas)\n              .sort((a, b) => b.minimumMmPerHour - a.minimumMmPerHour);\n            const caseHref = nearby.length === 1 ? rainCaseHref(caseSlugs[nearby[0].code], nearby[0].code) : undefined;\n            if (caseHref) {\n              window.location.assign(caseHref);\n              return;\n            }\n            L.popup({ className: styles.markerPopup }).setLatLng(location)\n              .setContent(popupDetails(nearby, peaks, caseSlugs)).openOn(map);\n          });\n        }\n      }\n\n      renderMarkers();\n      map.on(\"zoomend\", renderMarkers);\n      removeLayers = () => {\n        map.off(\"zoomend\", renderMarkers);\n        map.closePopup();\n        markers.remove();\n        masks.remove();\n      };\n    });\n    return () => { disposed = true; removeLayers?.(); };\n  }, [map, frame, peaks, caseSlugs, glow]);\n\n  return <div className={`${styles.mapShell} ${glow ? styles.glowShell : \"\"}`}>\n    <div ref={element} className={styles.map} role=\"region\" aria-label=\"日本地図・全国の大雨予報\" />\n    <button type=\"button\" className={styles.overview} disabled={!map} onClick={() => {\n      if (!map) return;\n      map.closePopup();\n      overview(map);\n    }}>全体表示</button>\n  </div>;\n}\n",
+        "sha256": "28c857769863f333afd3ae6dc55b0f5e308d031e10baf0976670a45933c71c28"
+      }
+    },
+    {
+      "path": "lib/weather/rain/nationalForecastMap.test.ts",
+      "status": "modified",
+      "additions": 59,
+      "deletions": 1,
+      "patch": "diff --git a/lib/weather/rain/nationalForecastMap.test.ts b/lib/weather/rain/nationalForecastMap.test.ts\nindex c5ef89a3..0a056c1f 100644\n--- a/lib/weather/rain/nationalForecastMap.test.ts\n+++ b/lib/weather/rain/nationalForecastMap.test.ts\n@@ -1,5 +1,5 @@\n import { describe, expect, it } from \"vitest\";\n-import { forecastMapSelection, GLOW_QUIET_CENTER, initialGlowCenter } from \"./nationalForecastMap\";\n+import { forecastMapSelection, GLOW_QUIET_CENTER, initialGlowBounds, initialGlowCenter } from \"./nationalForecastMap\";\n import { forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay } from \"./nationalForecastMapOverlay\";\n import { forecastTime, type NationalForecastFrame, type NationalForecastSnapshot } from \"./nationalForecastSnapshot\";\n \n@@ -127,6 +127,64 @@ describe(\"initialGlowCenter (case #361)\", () => {\n   });\n });\n \n+describe(\"initialGlowBounds (case #363)\", () => {\n+  const area = (code: string, minimumMmPerHour: 30 | 50 | 80) => ({ code, minimumMmPerHour });\n+  const expectBounds = (\n+    bounds: [[number, number], [number, number]] | null,\n+    expected: [[number, number], [number, number]],\n+  ) => {\n+    expect(bounds).not.toBeNull();\n+    expect(bounds![0][0]).toBeCloseTo(expected[0][0], 6);\n+    expect(bounds![0][1]).toBeCloseTo(expected[0][1], 6);\n+    expect(bounds![1][0]).toBeCloseTo(expected[1][0], 6);\n+    expect(bounds![1][1]).toBeCloseTo(expected[1][1], 6);\n+  };\n+\n+  it(\"returns null when the frame has no rain areas\", () => {\n+    expect(initialGlowBounds([], {})).toBeNull();\n+  });\n+\n+  it(\"returns null when no area has a representative point\", () => {\n+    expect(initialGlowBounds([area(\"99999\", 80)], {})).toBeNull();\n+  });\n+\n+  it(\"gives a single municipality the minimum margin on every side\", () => {\n+    expectBounds(\n+      initialGlowBounds([area(\"04201\", 80)], { \"04201\": [38.27, 140.87] }),\n+      [[38.15, 140.75], [38.39, 140.99]],\n+    );\n+  });\n+\n+  it(\"frames only the strongest tier's cluster, ignoring weaker tiers nearby\", () => {\n+    expectBounds(\n+      initialGlowBounds(\n+        [area(\"04201\", 80), area(\"04101\", 50), area(\"04102\", 50)],\n+        { \"04201\": [38.27, 140.87], \"04101\": [38.3, 140.9], \"04102\": [38.24, 140.84] },\n+      ),\n+      [[38.15, 140.75], [38.39, 140.99]],\n+    );\n+  });\n+\n+  it(\"expands a wide cluster by a quarter of its span\", () => {\n+    expectBounds(\n+      initialGlowBounds(\n+        [area(\"01101\", 80), area(\"01102\", 80)],\n+        { \"01101\": [40.0, 140.0], \"01102\": [40.7, 140.5] },\n+      ),\n+      [[39.825, 139.875], [40.875, 140.625]],\n+    );\n+  });\n+\n+  it(\"keeps a tight cluster's bounds small, so the fitted zoom can rise above 6.5\", () => {\n+    const bounds = initialGlowBounds(\n+      [area(\"13101\", 30), area(\"13102\", 30)],\n+      { \"13101\": [35.68, 139.77], \"13102\": [35.65, 139.75] },\n+    );\n+    expect(bounds![1][0] - bounds![0][0]).toBeCloseTo(0.27, 6);\n+    expect(bounds![1][1] - bounds![0][1]).toBeCloseTo(0.26, 6);\n+  });\n+});\n+\n describe(\"national forecast map layers\", () => {\n   it(\"aligns the ocean-transparent polygon hatch to the missing tile\", () => {\n     const overlay = missingLandOverlay(14, 6);\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts",
+      "source": {
+        "path": "lib/weather/rain/nationalForecastMap.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport { forecastMapSelection, GLOW_QUIET_CENTER, initialGlowBounds, initialGlowCenter } from \"./nationalForecastMap\";\nimport { forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay } from \"./nationalForecastMapOverlay\";\nimport { forecastTime, type NationalForecastFrame, type NationalForecastSnapshot } from \"./nationalForecastSnapshot\";\n\nconst base = \"20261125090000\";\nconst municipality = (code: string, minimumMmPerHour: 30 | 50 | 80) => ({\n  code, municipality: code, prefecture: \"石川県\", minimumMmPerHour, basetime: base,\n});\nfunction frame(minute: number, ...municipalities: NationalForecastFrame[\"municipalities\"]): NationalForecastFrame {\n  return { validTime: new Date(forecastTime(base) + minute * 60_000).toISOString(), municipalities };\n}\nfunction snapshot(frames: NationalForecastFrame[], extendedFrames?: NationalForecastFrame[]): NationalForecastSnapshot {\n  return { source: \"JMA\", n03Version: \"20260101\", basetime: base, tileVersions: true, frames, extendedFrames };\n}\n\ndescribe(\"national forecast map\", () => {\n  it(\"aggregates both bands, with the same coverage and maximum as the list heading\", () => {\n    const detail = Array.from({ length: 6 }, (_, i) => frame((i + 1) * 5, municipality(\"shared\", 30), municipality(\"detail\", 50)));\n    const extended = Array.from({ length: 11 }, (_, i) => frame(35 + i * 5, municipality(\"extended\", 50)));\n    extended[2].municipalities.push(municipality(\"shared\", 80));\n    const forecast = snapshot(detail, extended);\n    const allAreas = [...detail, ...extended].flatMap(item => item.municipalities);\n    const { frame: combined, peaks } = forecastMapSelection(forecast, \"all\", null);\n    expect(combined?.municipalities).toHaveLength(new Set(allAreas.map(area => area.code)).size);\n    expect(peaks.get(\"shared\")).toEqual({ area: municipality(\"shared\", 80), time: extended[2].validTime });\n    expect(Math.max(...combined!.municipalities.map(area => area.minimumMmPerHour)))\n      .toBe(Math.max(...allAreas.map(area => area.minimumMmPerHour)));\n    expect(forecastMapSelection(forecast, \"detail\", null).peaks.has(\"extended\")).toBe(false);\n    expect(forecastMapSelection(forecast, \"extended\", null).peaks.has(\"detail\")).toBe(false);\n    expect(forecastMapSelection(forecast, \"all\", forecastTime(detail[0].validTime)).peaks.has(\"extended\")).toBe(false);\n    expect(forecastMapSelection(forecast, \"all\", null).peaks.size).toBe(3);\n  });\n\n  it(\"marks only interior gaps and makes a missing time selectable\", () => {\n    const forecast = snapshot([frame(10), frame(20)], [frame(35), frame(40)]);\n    const detail = forecastMapSelection(forecast, \"detail\", null);\n    expect(detail.slots.map(slot => slot.missing)).toEqual([false, true, false]);\n    expect(forecastMapSelection(forecast, \"extended\", null).slots.map(slot => slot.missing)).toEqual([false, false]);\n    const selected = forecastMapSelection(forecast, \"detail\", detail.slots[1].time);\n    expect(selected).toMatchObject({ activeTime: detail.slots[1].time, hasCoverage: false });\n    expect(selected.frame).toBeUndefined();\n    expect(forecastMapSelection(forecast, \"detail\", detail.slots[2].time).frame?.incomplete).toBe(false);\n    expect(forecastMapSelection(snapshot([frame(10), frame(15)]), \"all\", null).frame?.incomplete).toBe(false);\n  });\n\n  it(\"hatches only tiles without a completed version in the selection\", () => {\n    const unavailable = { x: 14, y: 6 };\n    const other = { x: 13, y: 6 };\n    const forecast = snapshot([\n      { ...frame(5), tileCoverage: [unavailable, other], incomplete: true },\n      { ...frame(10), tileCoverage: [{ ...unavailable, basetime: base }, other], incomplete: true },\n    ]);\n    expect(forecastMapSelection(forecast, \"all\", null).frame?.tileCoverage?.filter(tile => !tile.basetime)).toEqual([other]);\n    const first = forecastMapSelection(forecast, \"all\", forecastTime(forecast.frames[0].validTime));\n    expect(first.frame?.tileCoverage).toEqual([unavailable, other]);\n    expect(first.hasCoverage).toBe(false);\n  });\n\n  it(\"shows a fallback with municipalities but without invented tile coverage or gaps\", () => {\n    const fallback = { ...snapshot([frame(5, municipality(\"fallback\", 30)), frame(15)]), tileVersions: undefined };\n    const result = forecastMapSelection(fallback, \"all\", null);\n    expect(result.hasCoverage).toBe(true);\n    expect(result.frame?.municipalities).toEqual([municipality(\"fallback\", 30)]);\n    expect(result.frame?.tileCoverage).toBeUndefined();\n    expect(result.slots.map(slot => slot.missing)).toEqual([false, false]);\n  });\n});\n\ndescribe(\"initialGlowCenter (case #361)\", () => {\n  const area = (code: string, minimumMmPerHour: 30 | 50 | 80) => ({ code, minimumMmPerHour });\n\n  it(\"opens on Nagano when the frame has no rain areas\", () => {\n    expect(initialGlowCenter([], {})).toEqual(GLOW_QUIET_CENTER);\n  });\n\n  it(\"opens on Nagano when no area has a representative point\", () => {\n    expect(initialGlowCenter([area(\"99999\", 80)], {})).toEqual(GLOW_QUIET_CENTER);\n  });\n\n  it(\"centers on a single strongest-tier municipality\", () => {\n    const center = initialGlowCenter(\n      [area(\"04201\", 80), area(\"04101\", 30)],\n      { \"04201\": [38.27, 140.87], \"04101\": [38.3, 140.9] },\n    );\n    expect(center).toEqual([38.27, 140.87]);\n  });\n\n  it(\"prefers the strongest tier over a denser weaker cluster\", () => {\n    const center = initialGlowCenter(\n      [area(\"23101\", 50), area(\"23102\", 50), area(\"23103\", 50), area(\"04201\", 80)],\n      {\n        \"23101\": [35.18, 136.9], \"23102\": [35.0, 136.95], \"23103\": [35.3, 137.0],\n        \"04201\": [38.27, 140.87],\n      },\n    );\n    expect(center).toEqual([38.27, 140.87]);\n  });\n\n  it(\"centers on the densest cluster of the strongest tier, not the midpoint of all clusters\", () => {\n    const center = initialGlowCenter(\n      [area(\"01101\", 80), area(\"01102\", 80), area(\"40101\", 80), area(\"40102\", 80), area(\"40103\", 80)],\n      {\n        \"01101\": [43.06, 141.35], \"01102\": [43.2, 141.6],\n        \"40101\": [33.6, 130.4], \"40102\": [33.4, 130.3], \"40103\": [33.5, 130.7],\n      },\n    );\n    expect(center[0]).toBeCloseTo((33.6 + 33.4 + 33.5) / 3, 6);\n    expect(center[1]).toBeCloseTo((130.4 + 130.3 + 130.7) / 3, 6);\n  });\n\n  it(\"uses the 30mm cluster when no stronger tier is present\", () => {\n    const center = initialGlowCenter(\n      [area(\"13101\", 30), area(\"13102\", 30)],\n      { \"13101\": [35.68, 139.77], \"13102\": [35.65, 139.75] },\n    );\n    expect(center[0]).toBeCloseTo((35.68 + 35.65) / 2, 6);\n    expect(center[1]).toBeCloseTo((139.77 + 139.75) / 2, 6);\n  });\n\n  it(\"breaks ties between equal single-municipality clusters by municipality code\", () => {\n    const center = initialGlowCenter(\n      [area(\"46201\", 80), area(\"01101\", 80)],\n      { \"46201\": [31.59, 130.55], \"01101\": [43.06, 141.35] },\n    );\n    expect(center).toEqual([43.06, 141.35]);\n  });\n});\n\ndescribe(\"initialGlowBounds (case #363)\", () => {\n  const area = (code: string, minimumMmPerHour: 30 | 50 | 80) => ({ code, minimumMmPerHour });\n  const expectBounds = (\n    bounds: [[number, number], [number, number]] | null,\n    expected: [[number, number], [number, number]],\n  ) => {\n    expect(bounds).not.toBeNull();\n    expect(bounds![0][0]).toBeCloseTo(expected[0][0], 6);\n    expect(bounds![0][1]).toBeCloseTo(expected[0][1], 6);\n    expect(bounds![1][0]).toBeCloseTo(expected[1][0], 6);\n    expect(bounds![1][1]).toBeCloseTo(expected[1][1], 6);\n  };\n\n  it(\"returns null when the frame has no rain areas\", () => {\n    expect(initialGlowBounds([], {})).toBeNull();\n  });\n\n  it(\"returns null when no area has a representative point\", () => {\n    expect(initialGlowBounds([area(\"99999\", 80)], {})).toBeNull();\n  });\n\n  it(\"gives a single municipality the minimum margin on every side\", () => {\n    expectBounds(\n      initialGlowBounds([area(\"04201\", 80)], { \"04201\": [38.27, 140.87] }),\n      [[38.15, 140.75], [38.39, 140.99]],\n    );\n  });\n\n  it(\"frames only the strongest tier's cluster, ignoring weaker tiers nearby\", () => {\n    expectBounds(\n      initialGlowBounds(\n        [area(\"04201\", 80), area(\"04101\", 50), area(\"04102\", 50)],\n        { \"04201\": [38.27, 140.87], \"04101\": [38.3, 140.9], \"04102\": [38.24, 140.84] },\n      ),\n      [[38.15, 140.75], [38.39, 140.99]],\n    );\n  });\n\n  it(\"expands a wide cluster by a quarter of its span\", () => {\n    expectBounds(\n      initialGlowBounds(\n        [area(\"01101\", 80), area(\"01102\", 80)],\n        { \"01101\": [40.0, 140.0], \"01102\": [40.7, 140.5] },\n      ),\n      [[39.825, 139.875], [40.875, 140.625]],\n    );\n  });\n\n  it(\"keeps a tight cluster's bounds small, so the fitted zoom can rise above 6.5\", () => {\n    const bounds = initialGlowBounds(\n      [area(\"13101\", 30), area(\"13102\", 30)],\n      { \"13101\": [35.68, 139.77], \"13102\": [35.65, 139.75] },\n    );\n    expect(bounds![1][0] - bounds![0][0]).toBeCloseTo(0.27, 6);\n    expect(bounds![1][1] - bounds![0][1]).toBeCloseTo(0.26, 6);\n  });\n});\n\ndescribe(\"national forecast map layers\", () => {\n  it(\"aligns the ocean-transparent polygon hatch to the missing tile\", () => {\n    const overlay = missingLandOverlay(14, 6);\n    expect(overlay.southwest).toEqual([3584, 1792]);\n    expect(overlay.northeast).toEqual([3840, 1536]);\n    const svg = decodeURIComponent(overlay.url.split(\",\")[1]);\n    expect(svg).toContain('viewBox=\"3584 1536 256 256\"');\n    expect(svg).toMatch(/<path d=\"M[\\d.]+ [\\d.]+L[^\"]+Z\" fill=\"url\\(#missing\\)\" fill-rule=\"evenodd\"/);\n    expect(svg).not.toContain(\"<rect\");\n  });\n\n  it(\"puts stronger markers in front and identifies nearby markers across tile groups\", () => {\n    expect(forecastMarkerZIndex(80)).toBeGreaterThan(forecastMarkerZIndex(50));\n    expect(forecastMarkerZIndex(50)).toBeGreaterThan(forecastMarkerZIndex(30));\n    const origin = { x: 100, y: 100 };\n    expect(forecastMarkersOverlap(origin, { x: 110, y: 125 })).toBe(true);\n    expect(forecastMarkersOverlap(origin, { x: 110, y: 132 })).toBe(false);\n  });\n});\n",
+        "sha256": "36174151564a984a714742a7b78c5ae45c7f9e8026e25c986b0f550e3a864a56"
+      }
+    },
+    {
+      "path": "lib/weather/rain/nationalForecastMap.ts",
+      "status": "modified",
+      "additions": 40,
+      "deletions": 5,
+      "patch": "diff --git a/lib/weather/rain/nationalForecastMap.ts b/lib/weather/rain/nationalForecastMap.ts\nindex 289a78a1..77f4bf6e 100644\n--- a/lib/weather/rain/nationalForecastMap.ts\n+++ b/lib/weather/rain/nationalForecastMap.ts\n@@ -21,11 +21,11 @@ function distanceKm(a: [number, number], b: [number, number]) {\n   return 2 * 6371 * Math.asin(Math.sqrt(h));\n }\n \n-export function initialGlowCenter(\n+function densestTopTierCluster(\n   areas: readonly Pick<Municipality, \"code\" | \"minimumMmPerHour\">[],\n   points: Record<string, number[] | undefined>,\n-): [number, number] {\n-  if (!areas.length) return [...GLOW_QUIET_CENTER];\n+): { code: string; point: [number, number] }[] | null {\n+  if (!areas.length) return null;\n   const topTier = Math.max(...areas.map(area => area.minimumMmPerHour));\n   const candidates = areas\n     .filter(area => area.minimumMmPerHour === topTier)\n@@ -34,7 +34,7 @@ export function initialGlowCenter(\n       Array.isArray(candidate.point) && candidate.point.length >= 2)\n     .map(candidate => ({ code: candidate.code, point: [candidate.point[0], candidate.point[1]] as [number, number] }))\n     .sort((a, b) => a.code.localeCompare(b.code));\n-  if (!candidates.length) return [...GLOW_QUIET_CENTER];\n+  if (!candidates.length) return null;\n   let winner: { neighbors: typeof candidates; total: number } | undefined;\n   for (const candidate of candidates) {\n     const neighbors = candidates.filter(other => distanceKm(candidate.point, other.point) <= GLOW_CLUSTER_RADIUS_KM);\n@@ -44,13 +44,48 @@ export function initialGlowCenter(\n       winner = { neighbors, total };\n     }\n   }\n-  const group = winner!.neighbors;\n+  return winner!.neighbors;\n+}\n+\n+export function initialGlowCenter(\n+  areas: readonly Pick<Municipality, \"code\" | \"minimumMmPerHour\">[],\n+  points: Record<string, number[] | undefined>,\n+): [number, number] {\n+  const group = densestTopTierCluster(areas, points);\n+  if (!group) return [...GLOW_QUIET_CENTER];\n   return [\n     group.reduce((sum, candidate) => sum + candidate.point[0], 0) / group.length,\n     group.reduce((sum, candidate) => sum + candidate.point[1], 0) / group.length,\n   ];\n }\n \n+// Case #363: the initial zoom follows the winning cluster's spread, so a\n+// tight cluster opens closer than the fixed 6.5 while a wide one keeps\n+// every glowing point in frame. The bounds carry a margin (a quarter of\n+// the span, at least 0.12 degrees) so edge points are not on the screen\n+// edge; the component clamps the fitted zoom to [6.5, 8].\n+export const GLOW_CLUSTER_MAX_ZOOM = 8;\n+\n+export function initialGlowBounds(\n+  areas: readonly Pick<Municipality, \"code\" | \"minimumMmPerHour\">[],\n+  points: Record<string, number[] | undefined>,\n+): [[number, number], [number, number]] | null {\n+  const group = densestTopTierCluster(areas, points);\n+  if (!group) return null;\n+  const lats = group.map(candidate => candidate.point[0]);\n+  const lons = group.map(candidate => candidate.point[1]);\n+  const minLat = Math.min(...lats);\n+  const maxLat = Math.max(...lats);\n+  const minLon = Math.min(...lons);\n+  const maxLon = Math.max(...lons);\n+  const latMargin = Math.max((maxLat - minLat) * 0.25, 0.12);\n+  const lonMargin = Math.max((maxLon - minLon) * 0.25, 0.12);\n+  return [\n+    [minLat - latMargin, minLon - lonMargin],\n+    [maxLat + latMargin, maxLon + lonMargin],\n+  ];\n+}\n+\n export function forecastMapSelection(\n   forecast: NationalForecastSnapshot | null | undefined,\n   band: ForecastMapBand,\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts",
+      "source": {
+        "path": "lib/weather/rain/nationalForecastMap.ts",
+        "coverage": "全文",
+        "text": "import { forecastTime, type NationalForecastFrame, type NationalForecastSnapshot } from \"./nationalForecastSnapshot\";\n\nexport type ForecastMapBand = \"all\" | \"detail\" | \"extended\";\ntype Municipality = NationalForecastFrame[\"municipalities\"][number];\nconst FIVE_MINUTES = 5 * 60_000;\n\n// Case #361: the glow map's initial view. Quiet times open on Nagano at\n// zoom 6.5; when rain is present the view opens on the densest cluster of\n// the strongest tier in the initial frame, at the same zoom.\nexport const GLOW_INITIAL_ZOOM = 6.5;\nexport const GLOW_QUIET_CENTER: [number, number] = [36.65, 138.19];\nconst GLOW_CLUSTER_RADIUS_KM = 100;\n\nfunction distanceKm(a: [number, number], b: [number, number]) {\n  const rad = Math.PI / 180;\n  const dLat = (b[0] - a[0]) * rad;\n  const dLon = (b[1] - a[1]) * rad;\n  const lat1 = a[0] * rad;\n  const lat2 = b[0] * rad;\n  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;\n  return 2 * 6371 * Math.asin(Math.sqrt(h));\n}\n\nfunction densestTopTierCluster(\n  areas: readonly Pick<Municipality, \"code\" | \"minimumMmPerHour\">[],\n  points: Record<string, number[] | undefined>,\n): { code: string; point: [number, number] }[] | null {\n  if (!areas.length) return null;\n  const topTier = Math.max(...areas.map(area => area.minimumMmPerHour));\n  const candidates = areas\n    .filter(area => area.minimumMmPerHour === topTier)\n    .map(area => ({ code: area.code, point: points[area.code] }))\n    .filter((candidate): candidate is { code: string; point: [number, number] } =>\n      Array.isArray(candidate.point) && candidate.point.length >= 2)\n    .map(candidate => ({ code: candidate.code, point: [candidate.point[0], candidate.point[1]] as [number, number] }))\n    .sort((a, b) => a.code.localeCompare(b.code));\n  if (!candidates.length) return null;\n  let winner: { neighbors: typeof candidates; total: number } | undefined;\n  for (const candidate of candidates) {\n    const neighbors = candidates.filter(other => distanceKm(candidate.point, other.point) <= GLOW_CLUSTER_RADIUS_KM);\n    const total = neighbors.reduce((sum, other) => sum + distanceKm(candidate.point, other.point), 0);\n    if (!winner || neighbors.length > winner.neighbors.length\n      || (neighbors.length === winner.neighbors.length && total < winner.total)) {\n      winner = { neighbors, total };\n    }\n  }\n  return winner!.neighbors;\n}\n\nexport function initialGlowCenter(\n  areas: readonly Pick<Municipality, \"code\" | \"minimumMmPerHour\">[],\n  points: Record<string, number[] | undefined>,\n): [number, number] {\n  const group = densestTopTierCluster(areas, points);\n  if (!group) return [...GLOW_QUIET_CENTER];\n  return [\n    group.reduce((sum, candidate) => sum + candidate.point[0], 0) / group.length,\n    group.reduce((sum, candidate) => sum + candidate.point[1], 0) / group.length,\n  ];\n}\n\n// Case #363: the initial zoom follows the winning cluster's spread, so a\n// tight cluster opens closer than the fixed 6.5 while a wide one keeps\n// every glowing point in frame. The bounds carry a margin (a quarter of\n// the span, at least 0.12 degrees) so edge points are not on the screen\n// edge; the component clamps the fitted zoom to [6.5, 8].\nexport const GLOW_CLUSTER_MAX_ZOOM = 8;\n\nexport function initialGlowBounds(\n  areas: readonly Pick<Municipality, \"code\" | \"minimumMmPerHour\">[],\n  points: Record<string, number[] | undefined>,\n): [[number, number], [number, number]] | null {\n  const group = densestTopTierCluster(areas, points);\n  if (!group) return null;\n  const lats = group.map(candidate => candidate.point[0]);\n  const lons = group.map(candidate => candidate.point[1]);\n  const minLat = Math.min(...lats);\n  const maxLat = Math.max(...lats);\n  const minLon = Math.min(...lons);\n  const maxLon = Math.max(...lons);\n  const latMargin = Math.max((maxLat - minLat) * 0.25, 0.12);\n  const lonMargin = Math.max((maxLon - minLon) * 0.25, 0.12);\n  return [\n    [minLat - latMargin, minLon - lonMargin],\n    [maxLat + latMargin, maxLon + lonMargin],\n  ];\n}\n\nexport function forecastMapSelection(\n  forecast: NationalForecastSnapshot | null | undefined,\n  band: ForecastMapBand,\n  time: number | null,\n) {\n  const detail = forecast?.frames ?? [];\n  const extended = forecast?.extendedFrames ?? [];\n  const bandFrames = band === \"detail\" ? detail : band === \"extended\" ? extended : [...detail, ...extended];\n  const framesByTime = new Map<number, NationalForecastFrame[]>();\n  for (const frame of bandFrames) {\n    const timestamp = forecastTime(frame.validTime);\n    const simultaneous = framesByTime.get(timestamp) ?? [];\n    simultaneous.push(frame);\n    framesByTime.set(timestamp, simultaneous);\n  }\n\n  const times = [...framesByTime.keys()].sort((a, b) => a - b);\n  const slots: { time: number; missing: boolean }[] = [];\n  for (const [index, timestamp] of times.entries()) {\n    const previous = times[index - 1];\n    if (forecast?.tileVersions && previous !== undefined) {\n      for (let gap = previous + FIVE_MINUTES; gap < timestamp; gap += FIVE_MINUTES) {\n        slots.push({ time: gap, missing: true });\n      }\n    }\n    slots.push({ time: timestamp, missing: false });\n  }\n  const activeTime = slots.some(slot => slot.time === time) ? time : null;\n  const visible = activeTime === null ? bandFrames : framesByTime.get(activeTime) ?? [];\n  const peaks = new Map<string, { area: Municipality; time: string }>();\n  const tiles = new Map<string, NonNullable<NationalForecastFrame[\"tileCoverage\"]>[number]>();\n  for (const item of visible) {\n    for (const area of item.municipalities) {\n      const previous = peaks.get(area.code);\n      if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) {\n        peaks.set(area.code, { area, time: item.validTime });\n      }\n    }\n    if (!forecast?.tileVersions) continue;\n    for (const tile of item.tileCoverage ?? []) {\n      const key = `${tile.x}/${tile.y}`;\n      const previous = tiles.get(key);\n      if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) {\n        tiles.set(key, tile);\n      }\n    }\n  }\n\n  const frame = visible.length ? {\n    ...visible[0],\n    municipalities: [...peaks.values()].map(peak => peak.area),\n    incomplete: (activeTime === null && slots.some(slot => slot.missing)) || visible.some(item =>\n      item.incomplete || (forecast?.tileVersions && item.tileCoverage?.some(tile => !tile.basetime))),\n    tileCoverage: forecast?.tileVersions && tiles.size ? [...tiles.values()] : undefined,\n  } : undefined;\n  const hasCoverage = visible.some(item =>\n    !forecast?.tileVersions || !item.tileCoverage || item.tileCoverage.some(tile => tile.basetime));\n  return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };\n}\n",
+        "sha256": "742665ad6f12b37baae086a522eb822cd1e47eff01698eb8e1d708b620e32ede"
+      }
+    }
+  ],
+  "file_count": 3,
+  "reported_file_count": 3,
+  "commits": [
+    {
+      "sha": "5e31f0384bd9a72b1cf4d50a0becdd604ba4b6e0",
+      "message": "トップ地図の初期ズームを雨クラスタの広がりに連動させる（#363）\n\ninitialGlowBounds で勝ち近傍の範囲（余白つき）を返し、初期画角の fit ズームを 6.5〜8.0 に収める。中心は #361 の重心のまま、静穏時は長野・6.5。\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/5e31f0384bd9a72b1cf4d50a0becdd604ba4b6e0"
+    },
+    {
+      "sha": "f8dff2168b2a8024f4371b4956b9d57d82c24e6c",
+      "message": "getBoundsZoom の padding 引数を外す（Leaflet 型付け対応、#363）\n\nbounds 側に余白を持たせているため padding は不要。型エラーで CI の verify が落ちたための修正。\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/f8dff2168b2a8024f4371b4956b9d57d82c24e6c"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "f8dff2168b2a8024f4371b4956b9d57d82c24e6c",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336485509",
+      "id": 46336485509,
+      "updated_at": "2026-11-30T01:42:50Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "f8dff2168b2a8024f4371b4956b9d57d82c24e6c",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336485497",
+      "id": 46336485497,
+      "updated_at": "2026-11-30T01:42:59Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "f8dff2168b2a8024f4371b4956b9d57d82c24e6c",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336325592",
+      "id": 46336325592,
+      "updated_at": "2026-11-30T01:41:26Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "f8dff2168b2a8024f4371b4956b9d57d82c24e6c",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336308895",
+      "id": 46336308895,
+      "updated_at": "2026-11-30T01:41:06Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "f8dff2168b2a8024f4371b4956b9d57d82c24e6c",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336308852",
+      "id": 46336308852,
+      "updated_at": "2026-11-30T01:41:06Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "f8dff2168b2a8024f4371b4956b9d57d82c24e6c",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336308901",
+      "id": 46336308901,
+      "updated_at": "2026-11-30T01:41:52Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "ac3de4b5955893858630693514cf46753af95874",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336489932",
+      "id": 46336489932,
+      "updated_at": "2026-11-30T01:42:47Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "ac3de4b5955893858630693514cf46753af95874",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336489944",
+      "id": 46336489944,
+      "updated_at": "2026-11-30T01:42:47Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "ac3de4b5955893858630693514cf46753af95874",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336489939",
+      "id": 46336489939,
+      "updated_at": "2026-11-30T01:42:59Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "FIVE_MINUTES",
+    "GLOW_CLUSTER_MAX_ZOOM",
+    "GLOW_CLUSTER_RADIUS_KM",
+    "GLOW_INITIAL_ZOOM",
+    "GLOW_QUIET_CENTER",
+    "L",
+    "LiveJapanForecastMap",
+    "ViirsGridLayer",
+    "activeTime",
+    "allAreas",
+    "area",
+    "bandFrames",
+    "base",
+    "bounds",
+    "button",
+    "candidate",
+    "candidates",
+    "canvas",
+    "caseHref",
+    "center",
+    "cleanup",
+    "colors",
+    "content",
+    "controller",
+    "ctx",
+    "dLat",
+    "dLon",
+    "densestTopTierCluster",
+    "detail",
+    "disposed",
+    "distanceKm",
+    "element",
+    "expectBounds",
+    "extended",
+    "fallback",
+    "first",
+    "fitted",
+    "forecast",
+    "forecastMapSelection",
+    "frame",
+    "framesByTime",
+    "gap",
+    "group",
+    "groups",
+    "h",
+    "hasCoverage",
+    "hours",
+    "href",
+    "image",
+    "individual",
+    "initialGlowBounds",
+    "initialGlowCenter",
+    "initialViewApplied",
+    "instance",
+    "item",
+    "japan",
+    "key",
+    "labelTime",
+    "lat",
+    "lat1"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-297.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/docs/work-history/cases/pr-297.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-303.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/docs/work-history/cases/pr-303.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-313.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/docs/work-history/cases/pr-313.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-318.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/docs/work-history/cases/pr-318.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-355.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/docs/work-history/cases/pr-355.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-357.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/docs/work-history/cases/pr-357.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-359.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/docs/work-history/cases/pr-359.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-362.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/docs/work-history/cases/pr-362.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "9530cb74dbac3aa73d2e3f0e5292ff0d232418d5833ac48a4944a57242c10f2f",
+  "ci_digest": "48548ca3cd77c1211e337723e401791f491a25bd20b1f64e4824e23d7f1019e3",
+  "collected_at": "2026-11-30T01:42:57.836640+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "aggregates both bands, with the same coverage and maximum as the list heading",
+      "condition": "aggregates both bands, with the same coverage and maximum as the list heading",
+      "behavior": "if (forecast?.tileVersions && previous !== undefined) { ／ if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) { ／ if (!forecast?.tileVersions) continue; ／ if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) { ／ return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };",
+      "verification": "テストの期待値: expect(combined?.municipalities).toHaveLength(new Set(allAreas.map(area => area.code)).size); ／ expect(peaks.get(\"shared\")).toEqual({ area: municipality(\"shared\", 80), time: extended[2].validTime }); ／ expect(Math.max(...combined!.municipalities.map(area => area.minimumMmPerHour))) .toBe(Math.max(...allAreas.map(area => area.minimumMmPerHour))); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L18"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "marks only interior gaps and makes a missing time selectable",
+      "condition": "marks only interior gaps and makes a missing time selectable",
+      "behavior": "if (forecast?.tileVersions && previous !== undefined) { ／ if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) { ／ if (!forecast?.tileVersions) continue; ／ if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) { ／ return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };",
+      "verification": "テストの期待値: expect(detail.slots.map(slot => slot.missing)).toEqual([false, true, false]); ／ expect(forecastMapSelection(forecast, \"extended\", null).slots.map(slot => slot.missing)).toEqual([false, false]); ／ expect(selected).toMatchObject({ activeTime: detail.slots[1].time, hasCoverage: false }); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L35"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "hatches only tiles without a completed version in the selection",
+      "condition": "hatches only tiles without a completed version in the selection",
+      "behavior": "if (forecast?.tileVersions && previous !== undefined) { ／ if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) { ／ if (!forecast?.tileVersions) continue; ／ if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) { ／ return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };",
+      "verification": "テストの期待値: expect(forecastMapSelection(forecast, \"all\", null).frame?.tileCoverage?.filter(tile => !tile.basetime)).toEqual([other]); ／ expect(first.frame?.tileCoverage).toEqual([unavailable, other]); ／ expect(first.hasCoverage).toBe(false); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L47"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "shows a fallback with municipalities but without invented tile coverage or gaps",
+      "condition": "shows a fallback with municipalities but without invented tile coverage or gaps",
+      "behavior": "if (forecast?.tileVersions && previous !== undefined) { ／ if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) { ／ if (!forecast?.tileVersions) continue; ／ if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) { ／ return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };",
+      "verification": "テストの期待値: expect(result.hasCoverage).toBe(true); ／ expect(result.frame?.municipalities).toEqual([municipality(\"fallback\", 30)]); ／ expect(result.frame?.tileCoverage).toBeUndefined(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L60"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "opens on Nagano when the frame has no rain areas",
+      "condition": "opens on Nagano when the frame has no rain areas",
+      "behavior": "if (!group) return [...GLOW_QUIET_CENTER]; ／ return [",
+      "verification": "テストの期待値: expect(initialGlowCenter([], {})).toEqual(GLOW_QUIET_CENTER); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L73"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "opens on Nagano when no area has a representative point",
+      "condition": "opens on Nagano when no area has a representative point",
+      "behavior": "if (!group) return [...GLOW_QUIET_CENTER]; ／ return [",
+      "verification": "テストの期待値: expect(initialGlowCenter([area(\"99999\", 80)], {})).toEqual(GLOW_QUIET_CENTER); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L77"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "centers on a single strongest-tier municipality",
+      "condition": "centers on a single strongest-tier municipality",
+      "behavior": "if (!group) return [...GLOW_QUIET_CENTER]; ／ return [",
+      "verification": "テストの期待値: expect(center).toEqual([38.27, 140.87]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L81"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "prefers the strongest tier over a denser weaker cluster",
+      "condition": "prefers the strongest tier over a denser weaker cluster",
+      "behavior": "if (!group) return [...GLOW_QUIET_CENTER]; ／ return [",
+      "verification": "テストの期待値: expect(center).toEqual([38.27, 140.87]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L89"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "centers on the densest cluster of the strongest tier, not the midpoint of all clusters",
+      "condition": "centers on the densest cluster of the strongest tier, not the midpoint of all clusters",
+      "behavior": "if (!group) return [...GLOW_QUIET_CENTER]; ／ return [",
+      "verification": "テストの期待値: expect(center[0]).toBeCloseTo((33.6 + 33.4 + 33.5) / 3, 6); ／ expect(center[1]).toBeCloseTo((130.4 + 130.3 + 130.7) / 3, 6); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L100"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "uses the 30mm cluster when no stronger tier is present",
+      "condition": "uses the 30mm cluster when no stronger tier is present",
+      "behavior": "if (!group) return [...GLOW_QUIET_CENTER]; ／ return [",
+      "verification": "テストの期待値: expect(center[0]).toBeCloseTo((35.68 + 35.65) / 2, 6); ／ expect(center[1]).toBeCloseTo((139.77 + 139.75) / 2, 6); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L112"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "breaks ties between equal single-municipality clusters by municipality code",
+      "condition": "breaks ties between equal single-municipality clusters by municipality code",
+      "behavior": "if (!group) return [...GLOW_QUIET_CENTER]; ／ return [",
+      "verification": "テストの期待値: expect(center).toEqual([43.06, 141.35]); ／ expect(bounds).not.toBeNull(); expect(bounds![0][0]).toBeCloseTo(expected[0][0], 6); ／ expect(bounds![0][1]).toBeCloseTo(expected[0][1], 6); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L121"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "returns null when the frame has no rain areas",
+      "condition": "returns null when the frame has no rain areas",
+      "behavior": "if (!group) return null; ／ return [",
+      "verification": "テストの期待値: expect(initialGlowBounds([], {})).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L69",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L143"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "returns null when no area has a representative point",
+      "condition": "returns null when no area has a representative point",
+      "behavior": "if (!group) return null; ／ return [",
+      "verification": "テストの期待値: expect(initialGlowBounds([area(\"99999\", 80)], {})).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L69",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L147"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "keeps a tight cluster's bounds small, so the fitted zoom can rise above 6.5",
+      "condition": "keeps a tight cluster's bounds small, so the fitted zoom can rise above 6.5",
+      "behavior": "if (!group) return null; ／ return [",
+      "verification": "テストの期待値: expect(bounds![1][0] - bounds![0][0]).toBeCloseTo(0.27, 6); ／ expect(bounds![1][1] - bounds![0][1]).toBeCloseTo(0.26, 6); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.ts#L69",
+        "https://github.com/miyazaki1016/emergencyalert/blob/f8dff2168b2a8024f4371b4956b9d57d82c24e6c/lib/weather/rain/nationalForecastMap.test.ts#L178"
+      ]
+    }
+  ]
+}

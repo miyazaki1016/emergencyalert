@@ -1,0 +1,3832 @@
+{
+  "id": "pr-362",
+  "number": 362,
+  "title": "光の地図：初期表示の画角ルール（長野中心／最強の雨の密集地・zoom 6.5） (#361)",
+  "topics": [
+    "雨量・全国検知",
+    "画面・表示"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\n案件 #361「光の地図：初期表示の画角ルール」の実装。ユーザーの決定（2026-11-29）に基づき、トップの光の地図の **初期表示だけ** を変える。\n\n- 静かなとき（初期フレームに 30mm 以上の自治体が無い）：長野中心（36.65, 138.19）・zoom 6.5 で開く\n- 大雨のとき：初期フレームの最高階級（80 → 50 → 30）の最も密集した塊の中心・zoom 6.5 で開く\n- 自動の画角付けは初期表示の1回だけ。新版到着・時刻変更・ユーザーのパン／ズーム後に中心を戻さない\n- 「全体表示」ボタン（#356 の bounds への fit）は従来どおり変更なし\n\n案件：https://github.com/miyazaki1016/emergencyalert/issues/361\n方向：https://github.com/miyazaki1016/emergencyalert/issues/256#issuecomment-7255665903\n準備パッケージ：https://github.com/miyazaki1016/emergencyalert/issues/287#issuecomment-7255666451\n\n## 変更内容\n\n- `lib/weather/rain/nationalForecastMap.ts`：純粋関数 `initialGlowCenter(areas, points)` を追加。最高階級の自治体を候補に、半径 100km 以内の候補数が最大の自治体の近傍集合の重心を返す（同点時は近傍距離合計→自治体コード順で決定的に選ぶ）。候補が無ければ長野中心。定数 `GLOW_INITIAL_ZOOM = 6.5`、`GLOW_QUIET_CENTER` も同所に置く。\n- `app/components/LiveJapanForecastMap.tsx`：glow 表示のときだけ、地図と最初のフレームが揃った時点で1回だけ `map.setView(...)` を適用（ref で適用済みを記録）。`overview()` と全体表示ボタンは不変。glow でない表示には適用しない。\n- `lib/weather/rain/nationalForecastMap.test.ts`：合成ケース7件を追加（雨なし→長野／代表点なし→長野／単独80／階級優先（50の密集より80の単独）／離れた2塊では密集側の重心／30mmのみ／同点時のコード順）。\n\n## 着手前照合\n\n- 案件 Issue 側：合格（REVIEW_RECORDED／publication_status=confirmed／preflight_job_result=success、実行 https://github.com/miyazaki1016/emergencyalert/actions/runs/46261139344 、基準 main `63496c9c2978`）。候補8件はすべて distinct として案件本文に記録済み。\n- 本PR側の候補8件への判断は本文末尾の history-preflight に記録済み。\n\n## テスト・検証\n\n- 純粋関数のロジックは同一実装の JS ミラーで7ケース全て期待どおりの出力を確認済み（雨なし→長野、密集塊の重心 [33.5000, 130.4667] 等）。\n- 単体テストは CI の `test:unit` で実行される（本PRの CI 結果で確認する）。\n\n## 受入条件との対応（案件 #361）\n\n- Z1：`initialGlowCenter` の空・候補なしフォールバック＋テスト2件\n- Z2：階級優先＋密集塊の重心＋テスト4件\n- Z3：コンポーネント側は ref で1回だけ適用。フレーム差し替えでは再適用しない\n- Z4：`overview()`・全体表示ボタン・一覧表示には触れていない\n- Z5：CI 全ジョブ成功をマージ前に確認する。判定・通知・スキャンのコードは含まない\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-355\", \"decision\": \"extend\", \"reason\": \"光の地図フェーズ1の本体（全画面トップ＋夜の光＋雨ドット）。本PRはその初期表示だけを差し替える続きの変更\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/355\"}, {\"id\": \"pr-357\", \"decision\": \"extend\", \"reason\": \"案件#356の初期表示bounds変更。全体表示のboundsはそのまま引き継ぎ、初期表示の決め方だけを本PRが置き換える\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/357\"}, {\"id\": \"pr-359\", \"decision\": \"extend\", \"reason\": \"案件#358の30mm発光。同じglow表示の系譜にあり、本PRはその初期画角を扱う\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/359\"}, {\"id\": \"pr-313\", \"decision\": \"extend\", \"reason\": \"案件#311の地図の見やすさ改善（同じ地図コンポーネントの系譜）。本PRは初期画角に限る続きの変更\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/313\"}, {\"id\": \"pr-318\", \"decision\": \"distinct\", \"reason\": \"事案ページへの導線（active-cases APIとリンク）の変更であり、初期表示の画角決定とは関心が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/318\"}, {\"id\": \"pr-303\", \"decision\": \"distinct\", \"reason\": \"案件#301の地図・一覧の集約修正であり、初期表示の中心・倍率の決定とは関心が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/303\"}, {\"id\": \"pr-297\", \"decision\": \"distinct\", \"reason\": \"全国大雨予報の地図をトップに公開した土台の変更であり、本PRの初期画角ルールとは関心が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/297\"}, {\"id\": \"pr-59\", \"decision\": \"distinct\", \"reason\": \"全国候補抽出とN03照合のデータパイプライン検証であり、表示側の初期画角とは別レイヤー（案件#361のIssue側でもdistinct記録済み）\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/59\"}]} -->\n",
+  "snapshot_head": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+  "snapshot_consistent": true,
+  "head": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+  "base": "63496c9c29780c0ff730c9c62ff90e9039fd48f3",
+  "base_ref": "main",
+  "head_ref": "feat/glow-map-initial-framing-361",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-11-29T12:21:58Z",
+  "merge_commit_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+  "updated_at": "2026-11-29T12:21:58Z",
+  "code_facts": [
+    {
+      "file": "app/components/LiveJapanForecastMap.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!map || !glow || !frame || initialViewApplied.current) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/app/components/LiveJapanForecastMap.tsx"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"initialGlowCenter (case #361)\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"opens on Nagano when the frame has no rain areas\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(initialGlowCenter([], {})).toEqual(GLOW_QUIET_CENTER);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"opens on Nagano when no area has a representative point\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(initialGlowCenter([area(\"99999\", 80)], {})).toEqual(GLOW_QUIET_CENTER);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"centers on a single strongest-tier municipality\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(center).toEqual([38.27, 140.87]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"prefers the strongest tier over a denser weaker cluster\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(center).toEqual([38.27, 140.87]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"centers on the densest cluster of the strongest tier, not the midpoint of all clusters\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(center[0]).toBeCloseTo((33.6 + 33.4 + 33.5) / 3, 6);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(center[1]).toBeCloseTo((130.4 + 130.3 + 130.7) / 3, 6);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const GLOW_INITIAL_ZOOM = 6.5;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const GLOW_CLUSTER_RADIUS_KM = 100;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function distanceKm(a: [number, number], b: [number, number]) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function initialGlowCenter(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!areas.length) return [...GLOW_QUIET_CENTER];",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!candidates.length) return [...GLOW_QUIET_CENTER];",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalForecastMap.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!winner || neighbors.length > winner.neighbors.length",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/components/LiveJapanForecastMap.tsx",
+      "status": "modified",
+      "additions": 12,
+      "deletions": 0,
+      "patch": "diff --git a/app/components/LiveJapanForecastMap.tsx b/app/components/LiveJapanForecastMap.tsx\nindex 2b5187e7..6e430bf4 100644\n--- a/app/components/LiveJapanForecastMap.tsx\n+++ b/app/components/LiveJapanForecastMap.tsx\n@@ -6,6 +6,7 @@ import { forecastTime, type NationalForecastFrame } from \"../../lib/weather/rain\n import {\n   FORECAST_COVERAGE_ZOOM, FORECAST_MARKER_SIZE, forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay,\n } from \"../../lib/weather/rain/nationalForecastMapOverlay\";\n+import { GLOW_INITIAL_ZOOM, initialGlowCenter } from \"../../lib/weather/rain/nationalForecastMap\";\n import { rainCaseHref, type ActiveRainCaseSlugs } from \"../../lib/weather/rain/nationalRainCaseDisplay\";\n import municipalityPoints from \"../../lib/weather/rain/nationalMapMunicipalityPoints.json\";\n import { solarRaster, solarAltitude, sunPosition } from \"../../lib/weather/solarAmbience\";\n@@ -69,6 +70,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f\n   caseSlugs: ActiveRainCaseSlugs;\n }) {\n   const element = useRef<HTMLDivElement>(null);\n+  const initialViewApplied = useRef(false);\n   const [map, setMap] = useState<LeafletMap>();\n   useEffect(() => {\n     let disposed = false;\n@@ -89,6 +91,16 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f\n     return () => { disposed = true; instance?.remove(); };\n   }, []);\n \n+  // Case #361: frame the glow map once, when the first frame arrives —\n+  // Nagano at zoom 6.5 when quiet, otherwise the densest cluster of the\n+  // strongest tier. Never re-frame after that; the 全体表示 button and the\n+  // user's own pan/zoom keep control.\n+  useEffect(() => {\n+    if (!map || !glow || !frame || initialViewApplied.current) return;\n+    initialViewApplied.current = true;\n+    map.setView(initialGlowCenter(frame.municipalities, representatives), GLOW_INITIAL_ZOOM, { animate: false });\n+  }, [map, frame, glow]);\n+\n   useEffect(() => {\n     if (!map || !glow) return;\n     let disposed = false;\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/app/components/LiveJapanForecastMap.tsx",
+      "source": {
+        "path": "app/components/LiveJapanForecastMap.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport { useEffect, useRef, useState } from \"react\";\nimport type { LatLng, Map as LeafletMap, Coords, DoneCallback } from \"leaflet\";\nimport { forecastTime, type NationalForecastFrame } from \"../../lib/weather/rain/nationalForecastSnapshot\";\nimport {\n  FORECAST_COVERAGE_ZOOM, FORECAST_MARKER_SIZE, forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay,\n} from \"../../lib/weather/rain/nationalForecastMapOverlay\";\nimport { GLOW_INITIAL_ZOOM, initialGlowCenter } from \"../../lib/weather/rain/nationalForecastMap\";\nimport { rainCaseHref, type ActiveRainCaseSlugs } from \"../../lib/weather/rain/nationalRainCaseDisplay\";\nimport municipalityPoints from \"../../lib/weather/rain/nationalMapMunicipalityPoints.json\";\nimport { solarRaster, solarAltitude, sunPosition } from \"../../lib/weather/solarAmbience\";\nimport styles from \"./live-japan-forecast-map.module.css\";\n\nconst colors = { 30: \"#FF9900\", 50: \"#FF2800\", 80: \"#B40068\" };\nconst japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];\nconst regionalZoom = 7;\nconst municipalZoom = 9;\nconst labelTime = new Intl.DateTimeFormat(\"ja-JP\", { timeZone: \"Asia/Tokyo\", hour: \"2-digit\", minute: \"2-digit\" });\nconst representatives: Record<string, number[] | undefined> = municipalityPoints;\ntype Area = NationalForecastFrame[\"municipalities\"][number];\ntype MarkerGroup = { location: LatLng; areas: Area[] };\n\nfunction overview(map: LeafletMap) {\n  map.fitBounds(japan, { padding: [18, 18], maxZoom: 6, animate: true });\n}\n\nfunction popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs) {\n  const content = document.createElement(\"div\");\n  content.className = styles.markerDetails;\n  const showArea = (area: Area) => {\n    const name = document.createElement(\"strong\");\n    name.textContent = `${area.prefecture} ${area.municipality}`;\n    const detail = document.createElement(\"span\");\n    const time = peaks.get(area.code)?.time;\n    const hours = time ? `${labelTime.format(forecastTime(time))}の予報・` : \"\";\n    detail.textContent = `${hours}${area.minimumMmPerHour} mm/h以上`;\n    content.replaceChildren(name, detail);\n  };\n  if (areas.length === 1) {\n    showArea(areas[0]);\n  } else {\n    for (const area of areas) {\n      const href = rainCaseHref(caseSlugs[area.code], area.code);\n      if (href) {\n        const link = document.createElement(\"a\");\n        link.href = href;\n        link.textContent = `${area.prefecture} ${area.municipality}の事案を見る`;\n        content.append(link);\n        continue;\n      }\n      const button = document.createElement(\"button\");\n      button.type = \"button\";\n      button.textContent = `${area.prefecture} ${area.municipality}・${area.minimumMmPerHour} mm/h以上`;\n      button.onclick = () => {\n        showArea(area);\n        content.tabIndex = -1;\n        content.focus();\n      };\n      content.append(button);\n    }\n  }\n  return content;\n}\n\nexport default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = false }: {\n  glow?: boolean;\n  frame?: NationalForecastFrame;\n  peaks: ReadonlyMap<string, { time: string }>;\n  caseSlugs: ActiveRainCaseSlugs;\n}) {\n  const element = useRef<HTMLDivElement>(null);\n  const initialViewApplied = useRef(false);\n  const [map, setMap] = useState<LeafletMap>();\n  useEffect(() => {\n    let disposed = false;\n    let instance: LeafletMap | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed || !element.current) return;\n      instance = L.map(element.current, {\n        minZoom: 2, maxZoom: municipalZoom, zoomSnap: 0.25, zoomControl: false, scrollWheelZoom: false,\n      });\n      overview(instance);\n      L.control.zoom({ position: \"bottomright\" }).addTo(instance);\n      L.tileLayer(\"https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png\", {\n        attribution: '<a href=\"https://maps.gsi.go.jp/development/ichiran.html\">地理院タイル</a>',\n      }).addTo(instance);\n      instance.attributionControl.addAttribution('<a href=\"https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html\">行政区域データ（加工）</a>');\n      setMap(instance);\n    });\n    return () => { disposed = true; instance?.remove(); };\n  }, []);\n\n  // Case #361: frame the glow map once, when the first frame arrives —\n  // Nagano at zoom 6.5 when quiet, otherwise the densest cluster of the\n  // strongest tier. Never re-frame after that; the 全体表示 button and the\n  // user's own pan/zoom keep control.\n  useEffect(() => {\n    if (!map || !glow || !frame || initialViewApplied.current) return;\n    initialViewApplied.current = true;\n    map.setView(initialGlowCenter(frame.municipalities, representatives), GLOW_INITIAL_ZOOM, { animate: false });\n  }, [map, frame, glow]);\n\n  useEffect(() => {\n    if (!map || !glow) return;\n    let disposed = false;\n    let cleanup: (() => void) | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed) return;\n      const pane = map.getPane(\"solarAmbience\") ?? map.createPane(\"solarAmbience\");\n      pane.style.zIndex = \"250\";\n      pane.style.pointerEvents = \"none\";\n      const layer = L.layerGroup().addTo(map);\n      const render = () => {\n        const url = solarRaster(new Date());\n        if (!url) return;\n        layer.clearLayers();\n        L.imageOverlay(url, [[-85.05112878, -180], [85.05112878, 180]], { pane: \"solarAmbience\", interactive: false }).addTo(layer);\n      };\n      render();\n      const timer = window.setInterval(render, 120_000);\n      cleanup = () => { window.clearInterval(timer); layer.remove(); };\n    });\n    return () => { disposed = true; cleanup?.(); };\n  }, [map, glow]);\n\n  useEffect(() => {\n    if (!map || !glow) return;\n    let disposed = false;\n    let cleanup: (() => void) | undefined;\n    const controller = new AbortController();\n    void (async () => {\n      const response = await fetch(\"/viirs/manifest.json\", { signal: controller.signal });\n      if (!response.ok) return;\n      const manifest = await response.json();\n      if (!manifest.credit || !manifest.sha256 || !manifest.sourceUrl) return;\n      const L = await import(\"leaflet\");\n      if (disposed) return;\n      const pane = map.getPane(\"viirsLights\") ?? map.createPane(\"viirsLights\");\n      pane.style.zIndex = \"260\";\n      pane.style.pointerEvents = \"none\";\n      const options = { pane: \"viirsLights\", minZoom: 2, maxNativeZoom: 7, bounds: L.latLngBounds([[23,122],[47,155]]), attribution: String(manifest.credit).replace(/[&<>\"']/g, \"\") };\n      const tiles = new Map<HTMLCanvasElement, { image: HTMLImageElement; coords: {x:number;y:number;z:number} }>();\n      function paint(canvas: HTMLCanvasElement, image: HTMLImageElement, coords: {x:number;y:number;z:number}) {\n        const ctx = canvas.getContext(\"2d\");\n        if (!ctx || !image.complete || !image.naturalWidth) return;\n        ctx.clearRect(0,0,256,256);\n        ctx.drawImage(image,0,0,256,256);\n        const pixels = ctx.getImageData(0,0,256,256);\n        const sun = sunPosition(new Date());\n        const n = 2 ** coords.z;\n        for (let y=0;y<256;y++) {\n          const lat = Math.atan(Math.sinh(Math.PI*(1-2*(coords.y+(y+.5)/256)/n)))*180/Math.PI;\n          for (let x=0;x<256;x++) {\n            const lon = (coords.x+(x+.5)/256)/n*360-180;\n            const t = Math.max(0,Math.min(1,(-solarAltitude(lat,lon,sun)-1)/12));\n            pixels.data[(y*256+x)*4+3] *= t*t*(3-2*t);\n          }\n        }\n        ctx.putImageData(pixels,0,0);\n      }\n      class ViirsGridLayer extends L.GridLayer {\n      protected createTile(coords: Coords, done: DoneCallback): HTMLElement {\n        const canvas = document.createElement(\"canvas\");\n        canvas.width = canvas.height = 256;\n        const image = new Image();\n        tiles.set(canvas,{image,coords});\n        image.onload = () => { if (!disposed && tiles.has(canvas)) paint(canvas,image,coords); done(undefined,canvas); };\n        image.onerror = () => { done?.(new Error(\"VIIRS tile unavailable\"),canvas); };\n        image.src = `/viirs/${coords.z}/${coords.x}/${coords.y}.png`;\n        return canvas;\n      }\n      }\n      const layer = new ViirsGridLayer(options);\n      layer.on(\"tileunload\", event => {\n        if (event.tile instanceof HTMLCanvasElement) tiles.delete(event.tile);\n      });\n      layer.addTo(map);\n      const timer = window.setInterval(() => { for (const [canvas,{image,coords}] of tiles) paint(canvas,image,coords); },120_000);\n      cleanup = () => { window.clearInterval(timer); layer.remove(); tiles.clear(); };\n    })().catch(() => { /* No observed night-light data: do not fabricate lights. */ });\n    return () => { disposed = true; controller.abort(); cleanup?.(); };\n  }, [map, glow]);\n\n  useEffect(() => {\n    if (!map || !frame) return;\n    let disposed = false;\n    let removeLayers: (() => void) | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed) return;\n      const masks = L.layerGroup().addTo(map);\n      const markers = L.layerGroup().addTo(map);\n      for (const tile of frame.tileCoverage ?? []) {\n        if (tile.basetime) continue;\n        const { url, southwest, northeast } = missingLandOverlay(tile.x, tile.y);\n        const bounds = L.latLngBounds(\n          map.unproject(southwest, FORECAST_COVERAGE_ZOOM),\n          map.unproject(northeast, FORECAST_COVERAGE_ZOOM),\n        );\n        L.imageOverlay(url, bounds, { opacity: 0.65, interactive: false }).addTo(masks);\n      }\n\n      function renderMarkers() {\n        if (!map) return;\n        markers.clearLayers();\n        const zoom = map.getZoom();\n        const groups = new Map<string, MarkerGroup>();\n        for (const area of frame?.municipalities ?? []) {\n          const representative = representatives[area.code];\n          const tile = area.radarTile;\n          const individual = representative && (zoom >= regionalZoom || !tile);\n          if (!individual && !tile) continue;\n          const key = individual ? area.code : `${tile!.x}/${tile!.y}`;\n          const group = groups.get(key);\n          if (group) group.areas.push(area);\n          else {\n            const location = individual ? L.latLng(representative[0], representative[1])\n              : map.unproject([(tile!.x + 0.5) * 256, (tile!.y + 0.5) * 256], 10);\n            groups.set(key, { location, areas: [area] });\n          }\n        }\n        const points = [...groups.values()];\n        for (const { areas, location } of points) {\n          const tier = areas.reduce((largest, area) =>\n            area.minimumMmPerHour > largest ? area.minimumMmPerHour : largest, areas[0].minimumMmPerHour);\n          const marker = document.createElement(\"span\");\n          marker.className = styles.areaMarker;\n          marker.dataset.tier = String(tier);\n          marker.dataset.municipalities = String(areas.length);\n          marker.style.backgroundColor = colors[tier];\n          marker.textContent = glow ? \"\" : String(tier);\n          if (glow) {\n            marker.style.backgroundColor = colors[tier];\n            marker.style.boxShadow = tier === 80 ? `0 0 8px 4px ${colors[tier]}, 0 0 22px 8px ${colors[tier]}88` : tier === 50 ? `0 0 8px 3px ${colors[tier]}` : `0 0 6px 2px ${colors[tier]}99`;\n            marker.style.width = marker.style.height = tier === 80 ? \"12px\" : tier === 50 ? \"9px\" : \"7px\";\n            marker.style.margin = \"auto\";\n            marker.style.border = \"0\";\n            marker.style.transform = `translateY(${(FORECAST_MARKER_SIZE - (tier === 80 ? 12 : tier === 50 ? 9 : 7)) / 2}px)`;\n          }\n          const title = areas.map(area => area.municipality).join(\"、\");\n          const point = L.marker(location, {\n            icon: L.divIcon({ className: \"\", html: marker, iconSize: [FORECAST_MARKER_SIZE, FORECAST_MARKER_SIZE] }),\n            title,\n            zIndexOffset: forecastMarkerZIndex(tier),\n          }).addTo(markers);\n          point.getElement()?.setAttribute(\"aria-label\", title);\n          point.on(\"click\", () => {\n            if (zoom < municipalZoom) {\n              map.closePopup();\n              map.flyTo(location, zoom < regionalZoom ? regionalZoom : municipalZoom, { duration: 0.65 });\n              return;\n            }\n            const origin = map.latLngToLayerPoint(location);\n            const nearby = points.filter(candidate => forecastMarkersOverlap(origin, map.latLngToLayerPoint(candidate.location)))\n              .flatMap(candidate => candidate.areas)\n              .sort((a, b) => b.minimumMmPerHour - a.minimumMmPerHour);\n            const caseHref = nearby.length === 1 ? rainCaseHref(caseSlugs[nearby[0].code], nearby[0].code) : undefined;\n            if (caseHref) {\n              window.location.assign(caseHref);\n              return;\n            }\n            L.popup({ className: styles.markerPopup }).setLatLng(location)\n              .setContent(popupDetails(nearby, peaks, caseSlugs)).openOn(map);\n          });\n        }\n      }\n\n      renderMarkers();\n      map.on(\"zoomend\", renderMarkers);\n      removeLayers = () => {\n        map.off(\"zoomend\", renderMarkers);\n        map.closePopup();\n        markers.remove();\n        masks.remove();\n      };\n    });\n    return () => { disposed = true; removeLayers?.(); };\n  }, [map, frame, peaks, caseSlugs, glow]);\n\n  return <div className={`${styles.mapShell} ${glow ? styles.glowShell : \"\"}`}>\n    <div ref={element} className={styles.map} role=\"region\" aria-label=\"日本地図・全国の大雨予報\" />\n    <button type=\"button\" className={styles.overview} disabled={!map} onClick={() => {\n      if (!map) return;\n      map.closePopup();\n      overview(map);\n    }}>全体表示</button>\n  </div>;\n}\n",
+        "sha256": "73141d975bdbf664d2fce2fc6774ddb0659f555a2253199a14e5e7c5b0205eba"
+      }
+    },
+    {
+      "path": "lib/weather/rain/nationalForecastMap.test.ts",
+      "status": "modified",
+      "additions": 61,
+      "deletions": 1,
+      "patch": "diff --git a/lib/weather/rain/nationalForecastMap.test.ts b/lib/weather/rain/nationalForecastMap.test.ts\nindex c943be51..c5ef89a3 100644\n--- a/lib/weather/rain/nationalForecastMap.test.ts\n+++ b/lib/weather/rain/nationalForecastMap.test.ts\n@@ -1,5 +1,5 @@\n import { describe, expect, it } from \"vitest\";\n-import { forecastMapSelection } from \"./nationalForecastMap\";\n+import { forecastMapSelection, GLOW_QUIET_CENTER, initialGlowCenter } from \"./nationalForecastMap\";\n import { forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay } from \"./nationalForecastMapOverlay\";\n import { forecastTime, type NationalForecastFrame, type NationalForecastSnapshot } from \"./nationalForecastSnapshot\";\n \n@@ -67,6 +67,66 @@ describe(\"national forecast map\", () => {\n   });\n });\n \n+describe(\"initialGlowCenter (case #361)\", () => {\n+  const area = (code: string, minimumMmPerHour: 30 | 50 | 80) => ({ code, minimumMmPerHour });\n+\n+  it(\"opens on Nagano when the frame has no rain areas\", () => {\n+    expect(initialGlowCenter([], {})).toEqual(GLOW_QUIET_CENTER);\n+  });\n+\n+  it(\"opens on Nagano when no area has a representative point\", () => {\n+    expect(initialGlowCenter([area(\"99999\", 80)], {})).toEqual(GLOW_QUIET_CENTER);\n+  });\n+\n+  it(\"centers on a single strongest-tier municipality\", () => {\n+    const center = initialGlowCenter(\n+      [area(\"04201\", 80), area(\"04101\", 30)],\n+      { \"04201\": [38.27, 140.87], \"04101\": [38.3, 140.9] },\n+    );\n+    expect(center).toEqual([38.27, 140.87]);\n+  });\n+\n+  it(\"prefers the strongest tier over a denser weaker cluster\", () => {\n+    const center = initialGlowCenter(\n+      [area(\"23101\", 50), area(\"23102\", 50), area(\"23103\", 50), area(\"04201\", 80)],\n+      {\n+        \"23101\": [35.18, 136.9], \"23102\": [35.0, 136.95], \"23103\": [35.3, 137.0],\n+        \"04201\": [38.27, 140.87],\n+      },\n+    );\n+    expect(center).toEqual([38.27, 140.87]);\n+  });\n+\n+  it(\"centers on the densest cluster of the strongest tier, not the midpoint of all clusters\", () => {\n+    const center = initialGlowCenter(\n+      [area(\"01101\", 80), area(\"01102\", 80), area(\"40101\", 80), area(\"40102\", 80), area(\"40103\", 80)],\n+      {\n+        \"01101\": [43.06, 141.35], \"01102\": [43.2, 141.6],\n+        \"40101\": [33.6, 130.4], \"40102\": [33.4, 130.3], \"40103\": [33.5, 130.7],\n+      },\n+    );\n+    expect(center[0]).toBeCloseTo((33.6 + 33.4 + 33.5) / 3, 6);\n+    expect(center[1]).toBeCloseTo((130.4 + 130.3 + 130.7) / 3, 6);\n+  });\n+\n+  it(\"uses the 30mm cluster when no stronger tier is present\", () => {\n+    const center = initialGlowCenter(\n+      [area(\"13101\", 30), area(\"13102\", 30)],\n+      { \"13101\": [35.68, 139.77], \"13102\": [35.65, 139.75] },\n+    );\n+    expect(center[0]).toBeCloseTo((35.68 + 35.65) / 2, 6);\n+    expect(center[1]).toBeCloseTo((139.77 + 139.75) / 2, 6);\n+  });\n+\n+  it(\"breaks ties between equal single-municipality clusters by municipality code\", () => {\n+    const center = initialGlowCenter(\n+      [area(\"46201\", 80), area(\"01101\", 80)],\n+      { \"46201\": [31.59, 130.55], \"01101\": [43.06, 141.35] },\n+    );\n+    expect(center).toEqual([43.06, 141.35]);\n+  });\n+});\n+\n describe(\"national forecast map layers\", () => {\n   it(\"aligns the ocean-transparent polygon hatch to the missing tile\", () => {\n     const overlay = missingLandOverlay(14, 6);\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts",
+      "source": {
+        "path": "lib/weather/rain/nationalForecastMap.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport { forecastMapSelection, GLOW_QUIET_CENTER, initialGlowCenter } from \"./nationalForecastMap\";\nimport { forecastMarkersOverlap, forecastMarkerZIndex, missingLandOverlay } from \"./nationalForecastMapOverlay\";\nimport { forecastTime, type NationalForecastFrame, type NationalForecastSnapshot } from \"./nationalForecastSnapshot\";\n\nconst base = \"20261125090000\";\nconst municipality = (code: string, minimumMmPerHour: 30 | 50 | 80) => ({\n  code, municipality: code, prefecture: \"石川県\", minimumMmPerHour, basetime: base,\n});\nfunction frame(minute: number, ...municipalities: NationalForecastFrame[\"municipalities\"]): NationalForecastFrame {\n  return { validTime: new Date(forecastTime(base) + minute * 60_000).toISOString(), municipalities };\n}\nfunction snapshot(frames: NationalForecastFrame[], extendedFrames?: NationalForecastFrame[]): NationalForecastSnapshot {\n  return { source: \"JMA\", n03Version: \"20260101\", basetime: base, tileVersions: true, frames, extendedFrames };\n}\n\ndescribe(\"national forecast map\", () => {\n  it(\"aggregates both bands, with the same coverage and maximum as the list heading\", () => {\n    const detail = Array.from({ length: 6 }, (_, i) => frame((i + 1) * 5, municipality(\"shared\", 30), municipality(\"detail\", 50)));\n    const extended = Array.from({ length: 11 }, (_, i) => frame(35 + i * 5, municipality(\"extended\", 50)));\n    extended[2].municipalities.push(municipality(\"shared\", 80));\n    const forecast = snapshot(detail, extended);\n    const allAreas = [...detail, ...extended].flatMap(item => item.municipalities);\n    const { frame: combined, peaks } = forecastMapSelection(forecast, \"all\", null);\n    expect(combined?.municipalities).toHaveLength(new Set(allAreas.map(area => area.code)).size);\n    expect(peaks.get(\"shared\")).toEqual({ area: municipality(\"shared\", 80), time: extended[2].validTime });\n    expect(Math.max(...combined!.municipalities.map(area => area.minimumMmPerHour)))\n      .toBe(Math.max(...allAreas.map(area => area.minimumMmPerHour)));\n    expect(forecastMapSelection(forecast, \"detail\", null).peaks.has(\"extended\")).toBe(false);\n    expect(forecastMapSelection(forecast, \"extended\", null).peaks.has(\"detail\")).toBe(false);\n    expect(forecastMapSelection(forecast, \"all\", forecastTime(detail[0].validTime)).peaks.has(\"extended\")).toBe(false);\n    expect(forecastMapSelection(forecast, \"all\", null).peaks.size).toBe(3);\n  });\n\n  it(\"marks only interior gaps and makes a missing time selectable\", () => {\n    const forecast = snapshot([frame(10), frame(20)], [frame(35), frame(40)]);\n    const detail = forecastMapSelection(forecast, \"detail\", null);\n    expect(detail.slots.map(slot => slot.missing)).toEqual([false, true, false]);\n    expect(forecastMapSelection(forecast, \"extended\", null).slots.map(slot => slot.missing)).toEqual([false, false]);\n    const selected = forecastMapSelection(forecast, \"detail\", detail.slots[1].time);\n    expect(selected).toMatchObject({ activeTime: detail.slots[1].time, hasCoverage: false });\n    expect(selected.frame).toBeUndefined();\n    expect(forecastMapSelection(forecast, \"detail\", detail.slots[2].time).frame?.incomplete).toBe(false);\n    expect(forecastMapSelection(snapshot([frame(10), frame(15)]), \"all\", null).frame?.incomplete).toBe(false);\n  });\n\n  it(\"hatches only tiles without a completed version in the selection\", () => {\n    const unavailable = { x: 14, y: 6 };\n    const other = { x: 13, y: 6 };\n    const forecast = snapshot([\n      { ...frame(5), tileCoverage: [unavailable, other], incomplete: true },\n      { ...frame(10), tileCoverage: [{ ...unavailable, basetime: base }, other], incomplete: true },\n    ]);\n    expect(forecastMapSelection(forecast, \"all\", null).frame?.tileCoverage?.filter(tile => !tile.basetime)).toEqual([other]);\n    const first = forecastMapSelection(forecast, \"all\", forecastTime(forecast.frames[0].validTime));\n    expect(first.frame?.tileCoverage).toEqual([unavailable, other]);\n    expect(first.hasCoverage).toBe(false);\n  });\n\n  it(\"shows a fallback with municipalities but without invented tile coverage or gaps\", () => {\n    const fallback = { ...snapshot([frame(5, municipality(\"fallback\", 30)), frame(15)]), tileVersions: undefined };\n    const result = forecastMapSelection(fallback, \"all\", null);\n    expect(result.hasCoverage).toBe(true);\n    expect(result.frame?.municipalities).toEqual([municipality(\"fallback\", 30)]);\n    expect(result.frame?.tileCoverage).toBeUndefined();\n    expect(result.slots.map(slot => slot.missing)).toEqual([false, false]);\n  });\n});\n\ndescribe(\"initialGlowCenter (case #361)\", () => {\n  const area = (code: string, minimumMmPerHour: 30 | 50 | 80) => ({ code, minimumMmPerHour });\n\n  it(\"opens on Nagano when the frame has no rain areas\", () => {\n    expect(initialGlowCenter([], {})).toEqual(GLOW_QUIET_CENTER);\n  });\n\n  it(\"opens on Nagano when no area has a representative point\", () => {\n    expect(initialGlowCenter([area(\"99999\", 80)], {})).toEqual(GLOW_QUIET_CENTER);\n  });\n\n  it(\"centers on a single strongest-tier municipality\", () => {\n    const center = initialGlowCenter(\n      [area(\"04201\", 80), area(\"04101\", 30)],\n      { \"04201\": [38.27, 140.87], \"04101\": [38.3, 140.9] },\n    );\n    expect(center).toEqual([38.27, 140.87]);\n  });\n\n  it(\"prefers the strongest tier over a denser weaker cluster\", () => {\n    const center = initialGlowCenter(\n      [area(\"23101\", 50), area(\"23102\", 50), area(\"23103\", 50), area(\"04201\", 80)],\n      {\n        \"23101\": [35.18, 136.9], \"23102\": [35.0, 136.95], \"23103\": [35.3, 137.0],\n        \"04201\": [38.27, 140.87],\n      },\n    );\n    expect(center).toEqual([38.27, 140.87]);\n  });\n\n  it(\"centers on the densest cluster of the strongest tier, not the midpoint of all clusters\", () => {\n    const center = initialGlowCenter(\n      [area(\"01101\", 80), area(\"01102\", 80), area(\"40101\", 80), area(\"40102\", 80), area(\"40103\", 80)],\n      {\n        \"01101\": [43.06, 141.35], \"01102\": [43.2, 141.6],\n        \"40101\": [33.6, 130.4], \"40102\": [33.4, 130.3], \"40103\": [33.5, 130.7],\n      },\n    );\n    expect(center[0]).toBeCloseTo((33.6 + 33.4 + 33.5) / 3, 6);\n    expect(center[1]).toBeCloseTo((130.4 + 130.3 + 130.7) / 3, 6);\n  });\n\n  it(\"uses the 30mm cluster when no stronger tier is present\", () => {\n    const center = initialGlowCenter(\n      [area(\"13101\", 30), area(\"13102\", 30)],\n      { \"13101\": [35.68, 139.77], \"13102\": [35.65, 139.75] },\n    );\n    expect(center[0]).toBeCloseTo((35.68 + 35.65) / 2, 6);\n    expect(center[1]).toBeCloseTo((139.77 + 139.75) / 2, 6);\n  });\n\n  it(\"breaks ties between equal single-municipality clusters by municipality code\", () => {\n    const center = initialGlowCenter(\n      [area(\"46201\", 80), area(\"01101\", 80)],\n      { \"46201\": [31.59, 130.55], \"01101\": [43.06, 141.35] },\n    );\n    expect(center).toEqual([43.06, 141.35]);\n  });\n});\n\ndescribe(\"national forecast map layers\", () => {\n  it(\"aligns the ocean-transparent polygon hatch to the missing tile\", () => {\n    const overlay = missingLandOverlay(14, 6);\n    expect(overlay.southwest).toEqual([3584, 1792]);\n    expect(overlay.northeast).toEqual([3840, 1536]);\n    const svg = decodeURIComponent(overlay.url.split(\",\")[1]);\n    expect(svg).toContain('viewBox=\"3584 1536 256 256\"');\n    expect(svg).toMatch(/<path d=\"M[\\d.]+ [\\d.]+L[^\"]+Z\" fill=\"url\\(#missing\\)\" fill-rule=\"evenodd\"/);\n    expect(svg).not.toContain(\"<rect\");\n  });\n\n  it(\"puts stronger markers in front and identifies nearby markers across tile groups\", () => {\n    expect(forecastMarkerZIndex(80)).toBeGreaterThan(forecastMarkerZIndex(50));\n    expect(forecastMarkerZIndex(50)).toBeGreaterThan(forecastMarkerZIndex(30));\n    const origin = { x: 100, y: 100 };\n    expect(forecastMarkersOverlap(origin, { x: 110, y: 125 })).toBe(true);\n    expect(forecastMarkersOverlap(origin, { x: 110, y: 132 })).toBe(false);\n  });\n});\n",
+        "sha256": "3e84506dadda0d2bfc0edb373265a1ef6fa79ba6e40a6c479c4d55f6a6b292d1"
+      }
+    },
+    {
+      "path": "lib/weather/rain/nationalForecastMap.ts",
+      "status": "modified",
+      "additions": 47,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/rain/nationalForecastMap.ts b/lib/weather/rain/nationalForecastMap.ts\nindex 7d6bfa86..289a78a1 100644\n--- a/lib/weather/rain/nationalForecastMap.ts\n+++ b/lib/weather/rain/nationalForecastMap.ts\n@@ -4,6 +4,53 @@ export type ForecastMapBand = \"all\" | \"detail\" | \"extended\";\n type Municipality = NationalForecastFrame[\"municipalities\"][number];\n const FIVE_MINUTES = 5 * 60_000;\n \n+// Case #361: the glow map's initial view. Quiet times open on Nagano at\n+// zoom 6.5; when rain is present the view opens on the densest cluster of\n+// the strongest tier in the initial frame, at the same zoom.\n+export const GLOW_INITIAL_ZOOM = 6.5;\n+export const GLOW_QUIET_CENTER: [number, number] = [36.65, 138.19];\n+const GLOW_CLUSTER_RADIUS_KM = 100;\n+\n+function distanceKm(a: [number, number], b: [number, number]) {\n+  const rad = Math.PI / 180;\n+  const dLat = (b[0] - a[0]) * rad;\n+  const dLon = (b[1] - a[1]) * rad;\n+  const lat1 = a[0] * rad;\n+  const lat2 = b[0] * rad;\n+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;\n+  return 2 * 6371 * Math.asin(Math.sqrt(h));\n+}\n+\n+export function initialGlowCenter(\n+  areas: readonly Pick<Municipality, \"code\" | \"minimumMmPerHour\">[],\n+  points: Record<string, number[] | undefined>,\n+): [number, number] {\n+  if (!areas.length) return [...GLOW_QUIET_CENTER];\n+  const topTier = Math.max(...areas.map(area => area.minimumMmPerHour));\n+  const candidates = areas\n+    .filter(area => area.minimumMmPerHour === topTier)\n+    .map(area => ({ code: area.code, point: points[area.code] }))\n+    .filter((candidate): candidate is { code: string; point: [number, number] } =>\n+      Array.isArray(candidate.point) && candidate.point.length >= 2)\n+    .map(candidate => ({ code: candidate.code, point: [candidate.point[0], candidate.point[1]] as [number, number] }))\n+    .sort((a, b) => a.code.localeCompare(b.code));\n+  if (!candidates.length) return [...GLOW_QUIET_CENTER];\n+  let winner: { neighbors: typeof candidates; total: number } | undefined;\n+  for (const candidate of candidates) {\n+    const neighbors = candidates.filter(other => distanceKm(candidate.point, other.point) <= GLOW_CLUSTER_RADIUS_KM);\n+    const total = neighbors.reduce((sum, other) => sum + distanceKm(candidate.point, other.point), 0);\n+    if (!winner || neighbors.length > winner.neighbors.length\n+      || (neighbors.length === winner.neighbors.length && total < winner.total)) {\n+      winner = { neighbors, total };\n+    }\n+  }\n+  const group = winner!.neighbors;\n+  return [\n+    group.reduce((sum, candidate) => sum + candidate.point[0], 0) / group.length,\n+    group.reduce((sum, candidate) => sum + candidate.point[1], 0) / group.length,\n+  ];\n+}\n+\n export function forecastMapSelection(\n   forecast: NationalForecastSnapshot | null | undefined,\n   band: ForecastMapBand,\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts",
+      "source": {
+        "path": "lib/weather/rain/nationalForecastMap.ts",
+        "coverage": "全文",
+        "text": "import { forecastTime, type NationalForecastFrame, type NationalForecastSnapshot } from \"./nationalForecastSnapshot\";\n\nexport type ForecastMapBand = \"all\" | \"detail\" | \"extended\";\ntype Municipality = NationalForecastFrame[\"municipalities\"][number];\nconst FIVE_MINUTES = 5 * 60_000;\n\n// Case #361: the glow map's initial view. Quiet times open on Nagano at\n// zoom 6.5; when rain is present the view opens on the densest cluster of\n// the strongest tier in the initial frame, at the same zoom.\nexport const GLOW_INITIAL_ZOOM = 6.5;\nexport const GLOW_QUIET_CENTER: [number, number] = [36.65, 138.19];\nconst GLOW_CLUSTER_RADIUS_KM = 100;\n\nfunction distanceKm(a: [number, number], b: [number, number]) {\n  const rad = Math.PI / 180;\n  const dLat = (b[0] - a[0]) * rad;\n  const dLon = (b[1] - a[1]) * rad;\n  const lat1 = a[0] * rad;\n  const lat2 = b[0] * rad;\n  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;\n  return 2 * 6371 * Math.asin(Math.sqrt(h));\n}\n\nexport function initialGlowCenter(\n  areas: readonly Pick<Municipality, \"code\" | \"minimumMmPerHour\">[],\n  points: Record<string, number[] | undefined>,\n): [number, number] {\n  if (!areas.length) return [...GLOW_QUIET_CENTER];\n  const topTier = Math.max(...areas.map(area => area.minimumMmPerHour));\n  const candidates = areas\n    .filter(area => area.minimumMmPerHour === topTier)\n    .map(area => ({ code: area.code, point: points[area.code] }))\n    .filter((candidate): candidate is { code: string; point: [number, number] } =>\n      Array.isArray(candidate.point) && candidate.point.length >= 2)\n    .map(candidate => ({ code: candidate.code, point: [candidate.point[0], candidate.point[1]] as [number, number] }))\n    .sort((a, b) => a.code.localeCompare(b.code));\n  if (!candidates.length) return [...GLOW_QUIET_CENTER];\n  let winner: { neighbors: typeof candidates; total: number } | undefined;\n  for (const candidate of candidates) {\n    const neighbors = candidates.filter(other => distanceKm(candidate.point, other.point) <= GLOW_CLUSTER_RADIUS_KM);\n    const total = neighbors.reduce((sum, other) => sum + distanceKm(candidate.point, other.point), 0);\n    if (!winner || neighbors.length > winner.neighbors.length\n      || (neighbors.length === winner.neighbors.length && total < winner.total)) {\n      winner = { neighbors, total };\n    }\n  }\n  const group = winner!.neighbors;\n  return [\n    group.reduce((sum, candidate) => sum + candidate.point[0], 0) / group.length,\n    group.reduce((sum, candidate) => sum + candidate.point[1], 0) / group.length,\n  ];\n}\n\nexport function forecastMapSelection(\n  forecast: NationalForecastSnapshot | null | undefined,\n  band: ForecastMapBand,\n  time: number | null,\n) {\n  const detail = forecast?.frames ?? [];\n  const extended = forecast?.extendedFrames ?? [];\n  const bandFrames = band === \"detail\" ? detail : band === \"extended\" ? extended : [...detail, ...extended];\n  const framesByTime = new Map<number, NationalForecastFrame[]>();\n  for (const frame of bandFrames) {\n    const timestamp = forecastTime(frame.validTime);\n    const simultaneous = framesByTime.get(timestamp) ?? [];\n    simultaneous.push(frame);\n    framesByTime.set(timestamp, simultaneous);\n  }\n\n  const times = [...framesByTime.keys()].sort((a, b) => a - b);\n  const slots: { time: number; missing: boolean }[] = [];\n  for (const [index, timestamp] of times.entries()) {\n    const previous = times[index - 1];\n    if (forecast?.tileVersions && previous !== undefined) {\n      for (let gap = previous + FIVE_MINUTES; gap < timestamp; gap += FIVE_MINUTES) {\n        slots.push({ time: gap, missing: true });\n      }\n    }\n    slots.push({ time: timestamp, missing: false });\n  }\n  const activeTime = slots.some(slot => slot.time === time) ? time : null;\n  const visible = activeTime === null ? bandFrames : framesByTime.get(activeTime) ?? [];\n  const peaks = new Map<string, { area: Municipality; time: string }>();\n  const tiles = new Map<string, NonNullable<NationalForecastFrame[\"tileCoverage\"]>[number]>();\n  for (const item of visible) {\n    for (const area of item.municipalities) {\n      const previous = peaks.get(area.code);\n      if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) {\n        peaks.set(area.code, { area, time: item.validTime });\n      }\n    }\n    if (!forecast?.tileVersions) continue;\n    for (const tile of item.tileCoverage ?? []) {\n      const key = `${tile.x}/${tile.y}`;\n      const previous = tiles.get(key);\n      if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) {\n        tiles.set(key, tile);\n      }\n    }\n  }\n\n  const frame = visible.length ? {\n    ...visible[0],\n    municipalities: [...peaks.values()].map(peak => peak.area),\n    incomplete: (activeTime === null && slots.some(slot => slot.missing)) || visible.some(item =>\n      item.incomplete || (forecast?.tileVersions && item.tileCoverage?.some(tile => !tile.basetime))),\n    tileCoverage: forecast?.tileVersions && tiles.size ? [...tiles.values()] : undefined,\n  } : undefined;\n  const hasCoverage = visible.some(item =>\n    !forecast?.tileVersions || !item.tileCoverage || item.tileCoverage.some(tile => tile.basetime));\n  return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };\n}\n",
+        "sha256": "1ae0f1d70b2836e8150bc39fd0f691fce67949c0b05d1f3a29ff8522b908f8f7"
+      }
+    }
+  ],
+  "file_count": 3,
+  "reported_file_count": 3,
+  "commits": [
+    {
+      "sha": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+      "message": "feat(map): initial glow view opens on Nagano or the densest strongest-rain cluster at zoom 6.5 (#361)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/79799e25e2fb6d44a50ce699b9e757acfef4abbf"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261880023",
+      "id": 46261880023,
+      "updated_at": "2026-11-29T12:22:15Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261880031",
+      "id": 46261880031,
+      "updated_at": "2026-11-29T12:22:06Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261708791",
+      "id": 46261708791,
+      "updated_at": "2026-11-29T12:20:20Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261431277",
+      "id": 46261431277,
+      "updated_at": "2026-11-29T12:17:41Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261431351",
+      "id": 46261431351,
+      "updated_at": "2026-11-29T12:17:14Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261431367",
+      "id": 46261431367,
+      "updated_at": "2026-11-29T12:17:04Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "79799e25e2fb6d44a50ce699b9e757acfef4abbf",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261406468",
+      "id": 46261406468,
+      "updated_at": "2026-11-29T12:18:34Z",
+      "event": "create"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336316055",
+      "id": 46336316055,
+      "updated_at": "2026-11-30T01:41:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46336316295",
+      "id": 46336316295,
+      "updated_at": "2026-11-30T01:41:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46335826949",
+      "id": 46335826949,
+      "updated_at": "2026-11-30T01:38:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46335827320",
+      "id": 46335827320,
+      "updated_at": "2026-11-30T01:36:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46335777188",
+      "id": 46335777188,
+      "updated_at": "2026-11-30T01:36:01Z",
+      "event": "issues"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46335588982",
+      "id": 46335588982,
+      "updated_at": "2026-11-30T01:33:59Z",
+      "event": "issues"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46335334207",
+      "id": 46335334207,
+      "updated_at": "2026-11-30T01:31:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46335334353",
+      "id": 46335334353,
+      "updated_at": "2026-11-30T01:33:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46334845569",
+      "id": 46334845569,
+      "updated_at": "2026-11-30T01:26:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46334845536",
+      "id": 46334845536,
+      "updated_at": "2026-11-30T01:28:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46334341965",
+      "id": 46334341965,
+      "updated_at": "2026-11-30T01:21:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46334342017",
+      "id": 46334342017,
+      "updated_at": "2026-11-30T01:23:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46333835349",
+      "id": 46333835349,
+      "updated_at": "2026-11-30T01:16:43Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46333835245",
+      "id": 46333835245,
+      "updated_at": "2026-11-30T01:16:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46333319019",
+      "id": 46333319019,
+      "updated_at": "2026-11-30T01:11:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46333319029",
+      "id": 46333319029,
+      "updated_at": "2026-11-30T01:13:57Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Bare thirty-minute cron diagnostic",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46333137558",
+      "id": 46333137558,
+      "updated_at": "2026-11-30T01:09:20Z",
+      "event": "schedule"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46332801584",
+      "id": 46332801584,
+      "updated_at": "2026-11-30T01:06:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46332801529",
+      "id": 46332801529,
+      "updated_at": "2026-11-30T01:08:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46332307640",
+      "id": 46332307640,
+      "updated_at": "2026-11-30T01:01:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46332307418",
+      "id": 46332307418,
+      "updated_at": "2026-11-30T01:03:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46331814446",
+      "id": 46331814446,
+      "updated_at": "2026-11-30T00:56:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46331814131",
+      "id": 46331814131,
+      "updated_at": "2026-11-30T00:58:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Bare five-minute cron diagnostic",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46331735542",
+      "id": 46331735542,
+      "updated_at": "2026-11-30T00:55:13Z",
+      "event": "schedule"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46331324552",
+      "id": 46331324552,
+      "updated_at": "2026-11-30T00:51:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46331324452",
+      "id": 46331324452,
+      "updated_at": "2026-11-30T00:51:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46330848788",
+      "id": 46330848788,
+      "updated_at": "2026-11-30T00:46:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46330849181",
+      "id": 46330849181,
+      "updated_at": "2026-11-30T00:49:07Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46330350896",
+      "id": 46330350896,
+      "updated_at": "2026-11-30T00:41:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46330351083",
+      "id": 46330351083,
+      "updated_at": "2026-11-30T00:44:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46329847752",
+      "id": 46329847752,
+      "updated_at": "2026-11-30T00:36:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46329847486",
+      "id": 46329847486,
+      "updated_at": "2026-11-30T00:38:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46329354599",
+      "id": 46329354599,
+      "updated_at": "2026-11-30T00:31:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46329354456",
+      "id": 46329354456,
+      "updated_at": "2026-11-30T00:33:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46328851750",
+      "id": 46328851750,
+      "updated_at": "2026-11-30T00:26:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46328851540",
+      "id": 46328851540,
+      "updated_at": "2026-11-30T00:28:59Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46328349703",
+      "id": 46328349703,
+      "updated_at": "2026-11-30T00:21:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46328349924",
+      "id": 46328349924,
+      "updated_at": "2026-11-30T00:23:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46327847655",
+      "id": 46327847655,
+      "updated_at": "2026-11-30T00:16:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46327847586",
+      "id": 46327847586,
+      "updated_at": "2026-11-30T00:18:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46327349292",
+      "id": 46327349292,
+      "updated_at": "2026-11-30T00:13:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46327349412",
+      "id": 46327349412,
+      "updated_at": "2026-11-30T00:11:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Schedule heartbeat diagnostic (no external calls)",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46326941094",
+      "id": 46326941094,
+      "updated_at": "2026-11-30T00:06:55Z",
+      "event": "schedule"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46326855182",
+      "id": 46326855182,
+      "updated_at": "2026-11-30T00:06:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46326855243",
+      "id": 46326855243,
+      "updated_at": "2026-11-30T00:08:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46326377078",
+      "id": 46326377078,
+      "updated_at": "2026-11-30T00:01:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46326377140",
+      "id": 46326377140,
+      "updated_at": "2026-11-30T00:03:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46325944451",
+      "id": 46325944451,
+      "updated_at": "2026-11-29T23:56:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46325944422",
+      "id": 46325944422,
+      "updated_at": "2026-11-29T23:58:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46325508038",
+      "id": 46325508038,
+      "updated_at": "2026-11-29T23:53:57Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46325508026",
+      "id": 46325508026,
+      "updated_at": "2026-11-29T23:51:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46325067164",
+      "id": 46325067164,
+      "updated_at": "2026-11-29T23:46:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46325067286",
+      "id": 46325067286,
+      "updated_at": "2026-11-29T23:48:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46324624901",
+      "id": 46324624901,
+      "updated_at": "2026-11-29T23:41:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46324624822",
+      "id": 46324624822,
+      "updated_at": "2026-11-29T23:43:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46324182424",
+      "id": 46324182424,
+      "updated_at": "2026-11-29T23:36:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46324182412",
+      "id": 46324182412,
+      "updated_at": "2026-11-29T23:36:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46323725954",
+      "id": 46323725954,
+      "updated_at": "2026-11-29T23:31:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46323725586",
+      "id": 46323725586,
+      "updated_at": "2026-11-29T23:33:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46323283679",
+      "id": 46323283679,
+      "updated_at": "2026-11-29T23:26:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46323283704",
+      "id": 46323283704,
+      "updated_at": "2026-11-29T23:28:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46322824322",
+      "id": 46322824322,
+      "updated_at": "2026-11-29T23:21:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46322823882",
+      "id": 46322823882,
+      "updated_at": "2026-11-29T23:21:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46322360895",
+      "id": 46322360895,
+      "updated_at": "2026-11-29T23:16:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46322361250",
+      "id": 46322361250,
+      "updated_at": "2026-11-29T23:18:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "skipped",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46322112836",
+      "id": 46322112836,
+      "updated_at": "2026-11-29T23:13:49Z",
+      "event": "schedule"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46321884550",
+      "id": 46321884550,
+      "updated_at": "2026-11-29T23:11:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46321884634",
+      "id": 46321884634,
+      "updated_at": "2026-11-29T23:13:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "skipped",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46321460116",
+      "id": 46321460116,
+      "updated_at": "2026-11-29T23:06:41Z",
+      "event": "schedule"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46321414912",
+      "id": 46321414912,
+      "updated_at": "2026-11-29T23:06:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46321414995",
+      "id": 46321414995,
+      "updated_at": "2026-11-29T23:08:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46320928220",
+      "id": 46320928220,
+      "updated_at": "2026-11-29T23:01:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46320928171",
+      "id": 46320928171,
+      "updated_at": "2026-11-29T23:03:56Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46320487446",
+      "id": 46320487446,
+      "updated_at": "2026-11-29T22:56:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46320487503",
+      "id": 46320487503,
+      "updated_at": "2026-11-29T22:58:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46320041512",
+      "id": 46320041512,
+      "updated_at": "2026-11-29T22:51:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46320041669",
+      "id": 46320041669,
+      "updated_at": "2026-11-29T22:53:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46319588357",
+      "id": 46319588357,
+      "updated_at": "2026-11-29T22:46:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46319588236",
+      "id": 46319588236,
+      "updated_at": "2026-11-29T22:48:14Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46319132069",
+      "id": 46319132069,
+      "updated_at": "2026-11-29T22:43:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46319132103",
+      "id": 46319132103,
+      "updated_at": "2026-11-29T22:42:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46318682488",
+      "id": 46318682488,
+      "updated_at": "2026-11-29T22:36:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46318682273",
+      "id": 46318682273,
+      "updated_at": "2026-11-29T22:37:18Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46318198394",
+      "id": 46318198394,
+      "updated_at": "2026-11-29T22:31:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46318198535",
+      "id": 46318198535,
+      "updated_at": "2026-11-29T22:33:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46317741152",
+      "id": 46317741152,
+      "updated_at": "2026-11-29T22:26:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46317741226",
+      "id": 46317741226,
+      "updated_at": "2026-11-29T22:28:17Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46317277750",
+      "id": 46317277750,
+      "updated_at": "2026-11-29T22:21:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46317278052",
+      "id": 46317278052,
+      "updated_at": "2026-11-29T22:21:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46316809263",
+      "id": 46316809263,
+      "updated_at": "2026-11-29T22:16:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46316809239",
+      "id": 46316809239,
+      "updated_at": "2026-11-29T22:17:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46316324502",
+      "id": 46316324502,
+      "updated_at": "2026-11-29T22:11:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46316324191",
+      "id": 46316324191,
+      "updated_at": "2026-11-29T22:11:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46315831077",
+      "id": 46315831077,
+      "updated_at": "2026-11-29T22:06:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46315831084",
+      "id": 46315831084,
+      "updated_at": "2026-11-29T22:08:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46315334986",
+      "id": 46315334986,
+      "updated_at": "2026-11-29T22:03:06Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46315334640",
+      "id": 46315334640,
+      "updated_at": "2026-11-29T22:01:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46314879172",
+      "id": 46314879172,
+      "updated_at": "2026-11-29T21:56:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46314879287",
+      "id": 46314879287,
+      "updated_at": "2026-11-29T21:57:51Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46314421614",
+      "id": 46314421614,
+      "updated_at": "2026-11-29T21:51:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46314421384",
+      "id": 46314421384,
+      "updated_at": "2026-11-29T21:51:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46313960034",
+      "id": 46313960034,
+      "updated_at": "2026-11-29T21:48:16Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46313959756",
+      "id": 46313959756,
+      "updated_at": "2026-11-29T21:46:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46313496473",
+      "id": 46313496473,
+      "updated_at": "2026-11-29T21:41:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46313496525",
+      "id": 46313496525,
+      "updated_at": "2026-11-29T21:43:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46313035142",
+      "id": 46313035142,
+      "updated_at": "2026-11-29T21:37:58Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46313035184",
+      "id": 46313035184,
+      "updated_at": "2026-11-29T21:36:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46312559313",
+      "id": 46312559313,
+      "updated_at": "2026-11-29T21:31:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46312558276",
+      "id": 46312558276,
+      "updated_at": "2026-11-29T21:31:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46312108202",
+      "id": 46312108202,
+      "updated_at": "2026-11-29T21:26:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46312108022",
+      "id": 46312108022,
+      "updated_at": "2026-11-29T21:28:02Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46311638712",
+      "id": 46311638712,
+      "updated_at": "2026-11-29T21:21:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46311638672",
+      "id": 46311638672,
+      "updated_at": "2026-11-29T21:22:57Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46311166892",
+      "id": 46311166892,
+      "updated_at": "2026-11-29T21:16:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46311166882",
+      "id": 46311166882,
+      "updated_at": "2026-11-29T21:18:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46310679016",
+      "id": 46310679016,
+      "updated_at": "2026-11-29T21:13:54Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46310679107",
+      "id": 46310679107,
+      "updated_at": "2026-11-29T21:11:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46310204328",
+      "id": 46310204328,
+      "updated_at": "2026-11-29T21:06:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46310204648",
+      "id": 46310204648,
+      "updated_at": "2026-11-29T21:07:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46309710605",
+      "id": 46309710605,
+      "updated_at": "2026-11-29T21:01:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46309710421",
+      "id": 46309710421,
+      "updated_at": "2026-11-29T21:02:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46309259901",
+      "id": 46309259901,
+      "updated_at": "2026-11-29T20:56:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46309259987",
+      "id": 46309259987,
+      "updated_at": "2026-11-29T20:58:12Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46308802316",
+      "id": 46308802316,
+      "updated_at": "2026-11-29T20:51:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46308802332",
+      "id": 46308802332,
+      "updated_at": "2026-11-29T20:53:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46308336700",
+      "id": 46308336700,
+      "updated_at": "2026-11-29T20:46:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46308336717",
+      "id": 46308336717,
+      "updated_at": "2026-11-29T20:48:03Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46307871561",
+      "id": 46307871561,
+      "updated_at": "2026-11-29T20:41:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46307871657",
+      "id": 46307871657,
+      "updated_at": "2026-11-29T20:41:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46307407549",
+      "id": 46307407549,
+      "updated_at": "2026-11-29T20:38:06Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46307407479",
+      "id": 46307407479,
+      "updated_at": "2026-11-29T20:36:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46306926504",
+      "id": 46306926504,
+      "updated_at": "2026-11-29T20:31:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46306926184",
+      "id": 46306926184,
+      "updated_at": "2026-11-29T20:33:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46306464446",
+      "id": 46306464446,
+      "updated_at": "2026-11-29T20:28:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46306464533",
+      "id": 46306464533,
+      "updated_at": "2026-11-29T20:26:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46305992507",
+      "id": 46305992507,
+      "updated_at": "2026-11-29T20:23:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46305992662",
+      "id": 46305992662,
+      "updated_at": "2026-11-29T20:21:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46305515475",
+      "id": 46305515475,
+      "updated_at": "2026-11-29T20:19:02Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46305515440",
+      "id": 46305515440,
+      "updated_at": "2026-11-29T20:16:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46305031335",
+      "id": 46305031335,
+      "updated_at": "2026-11-29T20:13:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46305031328",
+      "id": 46305031328,
+      "updated_at": "2026-11-29T20:11:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46304553521",
+      "id": 46304553521,
+      "updated_at": "2026-11-29T20:06:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46304553708",
+      "id": 46304553708,
+      "updated_at": "2026-11-29T20:07:59Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46304070343",
+      "id": 46304070343,
+      "updated_at": "2026-11-29T20:01:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46304070390",
+      "id": 46304070390,
+      "updated_at": "2026-11-29T20:01:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46303623261",
+      "id": 46303623261,
+      "updated_at": "2026-11-29T19:58:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46303623399",
+      "id": 46303623399,
+      "updated_at": "2026-11-29T19:56:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46303169116",
+      "id": 46303169116,
+      "updated_at": "2026-11-29T19:51:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46303169220",
+      "id": 46303169220,
+      "updated_at": "2026-11-29T19:53:21Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46302707509",
+      "id": 46302707509,
+      "updated_at": "2026-11-29T19:46:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46302707480",
+      "id": 46302707480,
+      "updated_at": "2026-11-29T19:48:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46302247916",
+      "id": 46302247916,
+      "updated_at": "2026-11-29T19:42:59Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46302248024",
+      "id": 46302248024,
+      "updated_at": "2026-11-29T19:41:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46301795268",
+      "id": 46301795268,
+      "updated_at": "2026-11-29T19:36:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46301795329",
+      "id": 46301795329,
+      "updated_at": "2026-11-29T19:38:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46301314546",
+      "id": 46301314546,
+      "updated_at": "2026-11-29T19:33:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46301313561",
+      "id": 46301313561,
+      "updated_at": "2026-11-29T19:31:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46300860289",
+      "id": 46300860289,
+      "updated_at": "2026-11-29T19:26:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46300860378",
+      "id": 46300860378,
+      "updated_at": "2026-11-29T19:26:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46300381330",
+      "id": 46300381330,
+      "updated_at": "2026-11-29T19:21:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46300381579",
+      "id": 46300381579,
+      "updated_at": "2026-11-29T19:23:21Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46299905516",
+      "id": 46299905516,
+      "updated_at": "2026-11-29T19:16:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46299905446",
+      "id": 46299905446,
+      "updated_at": "2026-11-29T19:18:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46299430955",
+      "id": 46299430955,
+      "updated_at": "2026-11-29T19:12:59Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46299430977",
+      "id": 46299430977,
+      "updated_at": "2026-11-29T19:11:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46298943261",
+      "id": 46298943261,
+      "updated_at": "2026-11-29T19:06:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46298943844",
+      "id": 46298943844,
+      "updated_at": "2026-11-29T19:08:43Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46298445378",
+      "id": 46298445378,
+      "updated_at": "2026-11-29T19:01:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46298445773",
+      "id": 46298445773,
+      "updated_at": "2026-11-29T19:03:14Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Bare thirty-minute cron diagnostic",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46298159642",
+      "id": 46298159642,
+      "updated_at": "2026-11-29T18:57:59Z",
+      "event": "schedule"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46297988178",
+      "id": 46297988178,
+      "updated_at": "2026-11-29T18:56:43Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46297988231",
+      "id": 46297988231,
+      "updated_at": "2026-11-29T18:56:57Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Bare five-minute cron diagnostic",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46297656409",
+      "id": 46297656409,
+      "updated_at": "2026-11-29T18:52:20Z",
+      "event": "schedule"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46297533395",
+      "id": 46297533395,
+      "updated_at": "2026-11-29T18:51:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46297533371",
+      "id": 46297533371,
+      "updated_at": "2026-11-29T18:53:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46297073095",
+      "id": 46297073095,
+      "updated_at": "2026-11-29T18:48:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46297072692",
+      "id": 46297072692,
+      "updated_at": "2026-11-29T18:46:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46296610777",
+      "id": 46296610777,
+      "updated_at": "2026-11-29T18:41:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46296610701",
+      "id": 46296610701,
+      "updated_at": "2026-11-29T18:44:09Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46296148566",
+      "id": 46296148566,
+      "updated_at": "2026-11-29T18:36:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46296148561",
+      "id": 46296148561,
+      "updated_at": "2026-11-29T18:38:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46295662318",
+      "id": 46295662318,
+      "updated_at": "2026-11-29T18:33:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46295662320",
+      "id": 46295662320,
+      "updated_at": "2026-11-29T18:31:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46295186618",
+      "id": 46295186618,
+      "updated_at": "2026-11-29T18:26:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46295186894",
+      "id": 46295186894,
+      "updated_at": "2026-11-29T18:28:17Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46294711860",
+      "id": 46294711860,
+      "updated_at": "2026-11-29T18:21:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46294711960",
+      "id": 46294711960,
+      "updated_at": "2026-11-29T18:23:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46294235928",
+      "id": 46294235928,
+      "updated_at": "2026-11-29T18:16:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46294236213",
+      "id": 46294236213,
+      "updated_at": "2026-11-29T18:18:13Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46293746855",
+      "id": 46293746855,
+      "updated_at": "2026-11-29T18:11:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46293746816",
+      "id": 46293746816,
+      "updated_at": "2026-11-29T18:13:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46293274379",
+      "id": 46293274379,
+      "updated_at": "2026-11-29T18:08:12Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46293274312",
+      "id": 46293274312,
+      "updated_at": "2026-11-29T18:06:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Schedule heartbeat diagnostic (no external calls)",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46293243799",
+      "id": 46293243799,
+      "updated_at": "2026-11-29T18:05:41Z",
+      "event": "schedule"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46292786698",
+      "id": 46292786698,
+      "updated_at": "2026-11-29T18:03:06Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46292786857",
+      "id": 46292786857,
+      "updated_at": "2026-11-29T18:01:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46292334975",
+      "id": 46292334975,
+      "updated_at": "2026-11-29T17:56:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46292335048",
+      "id": 46292335048,
+      "updated_at": "2026-11-29T17:56:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46291875547",
+      "id": 46291875547,
+      "updated_at": "2026-11-29T17:53:14Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46291875636",
+      "id": 46291875636,
+      "updated_at": "2026-11-29T17:51:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46291415739",
+      "id": 46291415739,
+      "updated_at": "2026-11-29T17:46:54Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46291415663",
+      "id": 46291415663,
+      "updated_at": "2026-11-29T17:48:14Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46290953505",
+      "id": 46290953505,
+      "updated_at": "2026-11-29T17:43:05Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46290952928",
+      "id": 46290952928,
+      "updated_at": "2026-11-29T17:41:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46290492753",
+      "id": 46290492753,
+      "updated_at": "2026-11-29T17:36:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46290492748",
+      "id": 46290492748,
+      "updated_at": "2026-11-29T17:38:06Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46290014704",
+      "id": 46290014704,
+      "updated_at": "2026-11-29T17:31:51Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46290014586",
+      "id": 46290014586,
+      "updated_at": "2026-11-29T17:32:53Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46289551252",
+      "id": 46289551252,
+      "updated_at": "2026-11-29T17:26:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46289551168",
+      "id": 46289551168,
+      "updated_at": "2026-11-29T17:28:08Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46289089621",
+      "id": 46289089621,
+      "updated_at": "2026-11-29T17:21:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46289089658",
+      "id": 46289089658,
+      "updated_at": "2026-11-29T17:22:18Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "skipped",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46288806921",
+      "id": 46288806921,
+      "updated_at": "2026-11-29T17:18:03Z",
+      "event": "schedule"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46288620283",
+      "id": 46288620283,
+      "updated_at": "2026-11-29T17:16:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46288620243",
+      "id": 46288620243,
+      "updated_at": "2026-11-29T17:18:03Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "skipped",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46288194837",
+      "id": 46288194837,
+      "updated_at": "2026-11-29T17:11:55Z",
+      "event": "schedule"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46288151222",
+      "id": 46288151222,
+      "updated_at": "2026-11-29T17:11:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46288151109",
+      "id": 46288151109,
+      "updated_at": "2026-11-29T17:12:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46287670582",
+      "id": 46287670582,
+      "updated_at": "2026-11-29T17:06:53Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46287670632",
+      "id": 46287670632,
+      "updated_at": "2026-11-29T17:07:59Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46287188528",
+      "id": 46287188528,
+      "updated_at": "2026-11-29T17:02:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46287188506",
+      "id": 46287188506,
+      "updated_at": "2026-11-29T17:01:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46286739585",
+      "id": 46286739585,
+      "updated_at": "2026-11-29T16:56:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46286739504",
+      "id": 46286739504,
+      "updated_at": "2026-11-29T16:58:07Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46286283119",
+      "id": 46286283119,
+      "updated_at": "2026-11-29T16:51:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46286283122",
+      "id": 46286283122,
+      "updated_at": "2026-11-29T16:53:04Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46285832512",
+      "id": 46285832512,
+      "updated_at": "2026-11-29T16:46:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46285832850",
+      "id": 46285832850,
+      "updated_at": "2026-11-29T16:48:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46285372796",
+      "id": 46285372796,
+      "updated_at": "2026-11-29T16:41:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46285372747",
+      "id": 46285372747,
+      "updated_at": "2026-11-29T16:43:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46284913926",
+      "id": 46284913926,
+      "updated_at": "2026-11-29T16:36:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46284913971",
+      "id": 46284913971,
+      "updated_at": "2026-11-29T16:36:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46284433999",
+      "id": 46284433999,
+      "updated_at": "2026-11-29T16:31:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46284433893",
+      "id": 46284433893,
+      "updated_at": "2026-11-29T16:33:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46283971978",
+      "id": 46283971978,
+      "updated_at": "2026-11-29T16:26:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46283972088",
+      "id": 46283972088,
+      "updated_at": "2026-11-29T16:27:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46283498220",
+      "id": 46283498220,
+      "updated_at": "2026-11-29T16:21:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46283498507",
+      "id": 46283498507,
+      "updated_at": "2026-11-29T16:22:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46283023613",
+      "id": 46283023613,
+      "updated_at": "2026-11-29T16:18:18Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46283023254",
+      "id": 46283023254,
+      "updated_at": "2026-11-29T16:16:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46282542015",
+      "id": 46282542015,
+      "updated_at": "2026-11-29T16:11:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46282542078",
+      "id": 46282542078,
+      "updated_at": "2026-11-29T16:13:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46282075651",
+      "id": 46282075651,
+      "updated_at": "2026-11-29T16:06:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46282075295",
+      "id": 46282075295,
+      "updated_at": "2026-11-29T16:08:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46281589764",
+      "id": 46281589764,
+      "updated_at": "2026-11-29T16:01:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46281589693",
+      "id": 46281589693,
+      "updated_at": "2026-11-29T16:03:16Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46281143959",
+      "id": 46281143959,
+      "updated_at": "2026-11-29T15:56:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46281144184",
+      "id": 46281144184,
+      "updated_at": "2026-11-29T15:57:51Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46280692470",
+      "id": 46280692470,
+      "updated_at": "2026-11-29T15:51:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46280692614",
+      "id": 46280692614,
+      "updated_at": "2026-11-29T15:52:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46280234206",
+      "id": 46280234206,
+      "updated_at": "2026-11-29T15:48:19Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46280233874",
+      "id": 46280233874,
+      "updated_at": "2026-11-29T15:46:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46279771897",
+      "id": 46279771897,
+      "updated_at": "2026-11-29T15:42:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46279771771",
+      "id": 46279771771,
+      "updated_at": "2026-11-29T15:41:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46279314586",
+      "id": 46279314586,
+      "updated_at": "2026-11-29T15:36:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46279314306",
+      "id": 46279314306,
+      "updated_at": "2026-11-29T15:38:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46278833055",
+      "id": 46278833055,
+      "updated_at": "2026-11-29T15:31:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46278833244",
+      "id": 46278833244,
+      "updated_at": "2026-11-29T15:33:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46278375198",
+      "id": 46278375198,
+      "updated_at": "2026-11-29T15:26:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46278375067",
+      "id": 46278375067,
+      "updated_at": "2026-11-29T15:26:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46277904017",
+      "id": 46277904017,
+      "updated_at": "2026-11-29T15:23:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46277904581",
+      "id": 46277904581,
+      "updated_at": "2026-11-29T15:21:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46277424621",
+      "id": 46277424621,
+      "updated_at": "2026-11-29T15:16:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46277424484",
+      "id": 46277424484,
+      "updated_at": "2026-11-29T15:17:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46276940911",
+      "id": 46276940911,
+      "updated_at": "2026-11-29T15:11:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46276940919",
+      "id": 46276940919,
+      "updated_at": "2026-11-29T15:13:06Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46276458689",
+      "id": 46276458689,
+      "updated_at": "2026-11-29T15:06:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46276458762",
+      "id": 46276458762,
+      "updated_at": "2026-11-29T15:08:19Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46275975506",
+      "id": 46275975506,
+      "updated_at": "2026-11-29T15:01:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46275975518",
+      "id": 46275975518,
+      "updated_at": "2026-11-29T15:03:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46275527509",
+      "id": 46275527509,
+      "updated_at": "2026-11-29T14:56:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46275527536",
+      "id": 46275527536,
+      "updated_at": "2026-11-29T14:58:11Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46275078887",
+      "id": 46275078887,
+      "updated_at": "2026-11-29T14:52:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46275078919",
+      "id": 46275078919,
+      "updated_at": "2026-11-29T14:51:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46274623415",
+      "id": 46274623415,
+      "updated_at": "2026-11-29T14:46:54Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46274623460",
+      "id": 46274623460,
+      "updated_at": "2026-11-29T14:48:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46274164790",
+      "id": 46274164790,
+      "updated_at": "2026-11-29T14:43:14Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46274165279",
+      "id": 46274165279,
+      "updated_at": "2026-11-29T14:41:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46273710794",
+      "id": 46273710794,
+      "updated_at": "2026-11-29T14:36:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46273710985",
+      "id": 46273710985,
+      "updated_at": "2026-11-29T14:38:05Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46273237803",
+      "id": 46273237803,
+      "updated_at": "2026-11-29T14:31:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46273237642",
+      "id": 46273237642,
+      "updated_at": "2026-11-29T14:31:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46272791447",
+      "id": 46272791447,
+      "updated_at": "2026-11-29T14:26:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46272791061",
+      "id": 46272791061,
+      "updated_at": "2026-11-29T14:28:18Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46272324611",
+      "id": 46272324611,
+      "updated_at": "2026-11-29T14:21:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46272324828",
+      "id": 46272324828,
+      "updated_at": "2026-11-29T14:23:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46271865819",
+      "id": 46271865819,
+      "updated_at": "2026-11-29T14:16:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46271865814",
+      "id": 46271865814,
+      "updated_at": "2026-11-29T14:18:17Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46271396534",
+      "id": 46271396534,
+      "updated_at": "2026-11-29T14:11:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46271396532",
+      "id": 46271396532,
+      "updated_at": "2026-11-29T14:12:59Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46270940369",
+      "id": 46270940369,
+      "updated_at": "2026-11-29T14:06:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46270940426",
+      "id": 46270940426,
+      "updated_at": "2026-11-29T14:08:15Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46270481890",
+      "id": 46270481890,
+      "updated_at": "2026-11-29T14:01:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46270482242",
+      "id": 46270482242,
+      "updated_at": "2026-11-29T14:02:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46270051442",
+      "id": 46270051442,
+      "updated_at": "2026-11-29T13:56:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46270051370",
+      "id": 46270051370,
+      "updated_at": "2026-11-29T13:58:10Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46269616083",
+      "id": 46269616083,
+      "updated_at": "2026-11-29T13:53:06Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46269616448",
+      "id": 46269616448,
+      "updated_at": "2026-11-29T13:51:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46269179784",
+      "id": 46269179784,
+      "updated_at": "2026-11-29T13:46:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46269179789",
+      "id": 46269179789,
+      "updated_at": "2026-11-29T13:46:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46268741171",
+      "id": 46268741171,
+      "updated_at": "2026-11-29T13:42:51Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46268741545",
+      "id": 46268741545,
+      "updated_at": "2026-11-29T13:41:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46268307372",
+      "id": 46268307372,
+      "updated_at": "2026-11-29T13:36:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46268307150",
+      "id": 46268307150,
+      "updated_at": "2026-11-29T13:36:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46267853651",
+      "id": 46267853651,
+      "updated_at": "2026-11-29T13:33:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46267853755",
+      "id": 46267853755,
+      "updated_at": "2026-11-29T13:31:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46267420518",
+      "id": 46267420518,
+      "updated_at": "2026-11-29T13:27:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46267420612",
+      "id": 46267420612,
+      "updated_at": "2026-11-29T13:26:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46266974807",
+      "id": 46266974807,
+      "updated_at": "2026-11-29T13:21:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46266974839",
+      "id": 46266974839,
+      "updated_at": "2026-11-29T13:23:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46266530506",
+      "id": 46266530506,
+      "updated_at": "2026-11-29T13:16:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46266530488",
+      "id": 46266530488,
+      "updated_at": "2026-11-29T13:18:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46266091382",
+      "id": 46266091382,
+      "updated_at": "2026-11-29T13:11:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46266091313",
+      "id": 46266091313,
+      "updated_at": "2026-11-29T13:13:02Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46265656063",
+      "id": 46265656063,
+      "updated_at": "2026-11-29T13:06:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46265655943",
+      "id": 46265655943,
+      "updated_at": "2026-11-29T13:08:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46265210764",
+      "id": 46265210764,
+      "updated_at": "2026-11-29T13:01:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46265210612",
+      "id": 46265210612,
+      "updated_at": "2026-11-29T13:03:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46264798107",
+      "id": 46264798107,
+      "updated_at": "2026-11-29T12:56:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46264798157",
+      "id": 46264798157,
+      "updated_at": "2026-11-29T12:58:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46264389946",
+      "id": 46264389946,
+      "updated_at": "2026-11-29T12:51:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46264389980",
+      "id": 46264389980,
+      "updated_at": "2026-11-29T12:53:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46263965481",
+      "id": 46263965481,
+      "updated_at": "2026-11-29T12:46:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46263964903",
+      "id": 46263964903,
+      "updated_at": "2026-11-29T12:48:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46263542751",
+      "id": 46263542751,
+      "updated_at": "2026-11-29T12:41:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46263542855",
+      "id": 46263542855,
+      "updated_at": "2026-11-29T12:43:11Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46263112733",
+      "id": 46263112733,
+      "updated_at": "2026-11-29T12:36:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46263112411",
+      "id": 46263112411,
+      "updated_at": "2026-11-29T12:38:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46262670314",
+      "id": 46262670314,
+      "updated_at": "2026-11-29T12:31:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46262670509",
+      "id": 46262670509,
+      "updated_at": "2026-11-29T12:31:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46262228341",
+      "id": 46262228341,
+      "updated_at": "2026-11-29T12:28:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46262228130",
+      "id": 46262228130,
+      "updated_at": "2026-11-29T12:26:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261885245",
+      "id": 46261885245,
+      "updated_at": "2026-11-29T12:25:32Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261885194",
+      "id": 46261885194,
+      "updated_at": "2026-11-29T12:22:18Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "944bfc544dc46646a942cecb9d3e042c7c3acef9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46261885249",
+      "id": 46261885249,
+      "updated_at": "2026-11-29T12:23:00Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "FIVE_MINUTES",
+    "GLOW_CLUSTER_RADIUS_KM",
+    "GLOW_INITIAL_ZOOM",
+    "GLOW_QUIET_CENTER",
+    "L",
+    "LiveJapanForecastMap",
+    "ViirsGridLayer",
+    "activeTime",
+    "allAreas",
+    "area",
+    "bandFrames",
+    "base",
+    "bounds",
+    "button",
+    "candidate",
+    "candidates",
+    "canvas",
+    "caseHref",
+    "center",
+    "cleanup",
+    "colors",
+    "content",
+    "controller",
+    "ctx",
+    "dLat",
+    "dLon",
+    "detail",
+    "disposed",
+    "distanceKm",
+    "element",
+    "extended",
+    "fallback",
+    "first",
+    "forecast",
+    "forecastMapSelection",
+    "frame",
+    "framesByTime",
+    "gap",
+    "group",
+    "groups",
+    "h",
+    "hasCoverage",
+    "hours",
+    "href",
+    "image",
+    "individual",
+    "initialGlowCenter",
+    "initialViewApplied",
+    "instance",
+    "item",
+    "japan",
+    "key",
+    "labelTime",
+    "lat",
+    "lat1",
+    "lat2",
+    "layer",
+    "link",
+    "location",
+    "lon"
+  ],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "b3ff31c0793f3383a419155ed2018ebda7af14101ae977f39f4768b106d79166",
+  "ci_digest": "3e175168363c64a2dcbf52596883c98d352d3337d365844ff71345a7092afc6d",
+  "collected_at": "2026-11-30T01:42:57.836640+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "aggregates both bands, with the same coverage and maximum as the list heading",
+      "condition": "aggregates both bands, with the same coverage and maximum as the list heading",
+      "behavior": "if (forecast?.tileVersions && previous !== undefined) { ／ if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) { ／ if (!forecast?.tileVersions) continue; ／ if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) { ／ return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };",
+      "verification": "テストの期待値: expect(combined?.municipalities).toHaveLength(new Set(allAreas.map(area => area.code)).size); ／ expect(peaks.get(\"shared\")).toEqual({ area: municipality(\"shared\", 80), time: extended[2].validTime }); ／ expect(Math.max(...combined!.municipalities.map(area => area.minimumMmPerHour))) .toBe(Math.max(...allAreas.map(area => area.minimumMmPerHour))); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L54",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L18"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "marks only interior gaps and makes a missing time selectable",
+      "condition": "marks only interior gaps and makes a missing time selectable",
+      "behavior": "if (forecast?.tileVersions && previous !== undefined) { ／ if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) { ／ if (!forecast?.tileVersions) continue; ／ if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) { ／ return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };",
+      "verification": "テストの期待値: expect(detail.slots.map(slot => slot.missing)).toEqual([false, true, false]); ／ expect(forecastMapSelection(forecast, \"extended\", null).slots.map(slot => slot.missing)).toEqual([false, false]); ／ expect(selected).toMatchObject({ activeTime: detail.slots[1].time, hasCoverage: false }); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L54",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L35"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "hatches only tiles without a completed version in the selection",
+      "condition": "hatches only tiles without a completed version in the selection",
+      "behavior": "if (forecast?.tileVersions && previous !== undefined) { ／ if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) { ／ if (!forecast?.tileVersions) continue; ／ if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) { ／ return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };",
+      "verification": "テストの期待値: expect(forecastMapSelection(forecast, \"all\", null).frame?.tileCoverage?.filter(tile => !tile.basetime)).toEqual([other]); ／ expect(first.frame?.tileCoverage).toEqual([unavailable, other]); ／ expect(first.hasCoverage).toBe(false); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L54",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L47"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "shows a fallback with municipalities but without invented tile coverage or gaps",
+      "condition": "shows a fallback with municipalities but without invented tile coverage or gaps",
+      "behavior": "if (forecast?.tileVersions && previous !== undefined) { ／ if (!previous || previous.area.minimumMmPerHour < area.minimumMmPerHour) { ／ if (!forecast?.tileVersions) continue; ／ if (!previous || (tile.basetime && (!previous.basetime || forecastTime(tile.basetime) > forecastTime(previous.basetime)))) { ／ return { bandFrames, slots, activeTime, peaks, frame, hasCoverage };",
+      "verification": "テストの期待値: expect(result.hasCoverage).toBe(true); ／ expect(result.frame?.municipalities).toEqual([municipality(\"fallback\", 30)]); ／ expect(result.frame?.tileCoverage).toBeUndefined(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L54",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L60"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "opens on Nagano when the frame has no rain areas",
+      "condition": "opens on Nagano when the frame has no rain areas",
+      "behavior": "if (!areas.length) return [...GLOW_QUIET_CENTER]; ／ if (!candidates.length) return [...GLOW_QUIET_CENTER]; ／ if (!winner || neighbors.length > winner.neighbors.length ／ return [",
+      "verification": "テストの期待値: expect(initialGlowCenter([], {})).toEqual(GLOW_QUIET_CENTER); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L24",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L73"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "opens on Nagano when no area has a representative point",
+      "condition": "opens on Nagano when no area has a representative point",
+      "behavior": "if (!areas.length) return [...GLOW_QUIET_CENTER]; ／ if (!candidates.length) return [...GLOW_QUIET_CENTER]; ／ if (!winner || neighbors.length > winner.neighbors.length ／ return [",
+      "verification": "テストの期待値: expect(initialGlowCenter([area(\"99999\", 80)], {})).toEqual(GLOW_QUIET_CENTER); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L24",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L77"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "centers on a single strongest-tier municipality",
+      "condition": "centers on a single strongest-tier municipality",
+      "behavior": "if (!areas.length) return [...GLOW_QUIET_CENTER]; ／ if (!candidates.length) return [...GLOW_QUIET_CENTER]; ／ if (!winner || neighbors.length > winner.neighbors.length ／ return [",
+      "verification": "テストの期待値: expect(center).toEqual([38.27, 140.87]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L24",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L81"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "prefers the strongest tier over a denser weaker cluster",
+      "condition": "prefers the strongest tier over a denser weaker cluster",
+      "behavior": "if (!areas.length) return [...GLOW_QUIET_CENTER]; ／ if (!candidates.length) return [...GLOW_QUIET_CENTER]; ／ if (!winner || neighbors.length > winner.neighbors.length ／ return [",
+      "verification": "テストの期待値: expect(center).toEqual([38.27, 140.87]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L24",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L89"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "centers on the densest cluster of the strongest tier, not the midpoint of all clusters",
+      "condition": "centers on the densest cluster of the strongest tier, not the midpoint of all clusters",
+      "behavior": "if (!areas.length) return [...GLOW_QUIET_CENTER]; ／ if (!candidates.length) return [...GLOW_QUIET_CENTER]; ／ if (!winner || neighbors.length > winner.neighbors.length ／ return [",
+      "verification": "テストの期待値: expect(center[0]).toBeCloseTo((33.6 + 33.4 + 33.5) / 3, 6); ／ expect(center[1]).toBeCloseTo((130.4 + 130.3 + 130.7) / 3, 6); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L24",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L100"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "uses the 30mm cluster when no stronger tier is present",
+      "condition": "uses the 30mm cluster when no stronger tier is present",
+      "behavior": "if (!areas.length) return [...GLOW_QUIET_CENTER]; ／ if (!candidates.length) return [...GLOW_QUIET_CENTER]; ／ if (!winner || neighbors.length > winner.neighbors.length ／ return [",
+      "verification": "テストの期待値: expect(center[0]).toBeCloseTo((35.68 + 35.65) / 2, 6); ／ expect(center[1]).toBeCloseTo((139.77 + 139.75) / 2, 6); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L24",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L112"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "breaks ties between equal single-municipality clusters by municipality code",
+      "condition": "breaks ties between equal single-municipality clusters by municipality code",
+      "behavior": "if (!areas.length) return [...GLOW_QUIET_CENTER]; ／ if (!candidates.length) return [...GLOW_QUIET_CENTER]; ／ if (!winner || neighbors.length > winner.neighbors.length ／ return [",
+      "verification": "テストの期待値: expect(center).toEqual([43.06, 141.35]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.ts#L24",
+        "https://github.com/miyazaki1016/emergencyalert/blob/79799e25e2fb6d44a50ce699b9e757acfef4abbf/lib/weather/rain/nationalForecastMap.test.ts#L121"
+      ]
+    }
+  ]
+}
