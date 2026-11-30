@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { firstPlayableRadarFrame, forecastRadarSources, type RadarPlaybackFrame } from "../../lib/weather/rain/nationalForecastRadar";
+import { firstPlayableRadarFrame, forecastRadarSources, RAIN_LAYER_OPACITY, type RadarPlaybackFrame } from "../../lib/weather/rain/nationalForecastRadar";
 import { forecastTime } from "../../lib/weather/rain/nationalForecastSnapshot";
 import styles from "./national-heavy-rain-forecast.module.css";
 
@@ -47,7 +47,7 @@ export default function RadarPlayer({ frames, blocky, autoPlay = false }: { fram
         {/* eslint-disable @next/next/no-img-element */}
         {urls && <img key={urls.background} src={urls.background} alt="" width={256} height={256} onError={() => setMapFailed(true)} />}
         {urls && !unavailable && <img key={urls.rain} src={urls.rain} alt="" width={256} height={256}
-          className={blocky ? styles.blocky : undefined} onLoad={() => setLoaded(urls.rain)}
+          className={blocky ? styles.blocky : undefined} style={{ opacity: RAIN_LAYER_OPACITY }} onLoad={() => setLoaded(urls.rain)}
           onError={() => setFailed(previous => new Set(previous).add(urls.rain))} />}
         {/* eslint-enable @next/next/no-img-element */}
         <time className={styles.mapTime}>{label} 予報（{!unavailable && frame.basetime ? `${timeLabel(frame.basetime)}基準` : "未取得"}）</time>
