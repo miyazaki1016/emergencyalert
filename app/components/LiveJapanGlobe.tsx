@@ -1279,9 +1279,7 @@ export default function LiveJapanGlobe({
     month: "2-digit",
     year: "2-digit",
     timeZone: "Asia/Tokyo",
-  })
-    .format(now)
-    .replace(/\//g, " / ");
+  }).format(now);
   const clockTime = (tz: string) =>
     new Intl.DateTimeFormat("en-GB", {
       hour: "2-digit",
@@ -1331,22 +1329,25 @@ export default function LiveJapanGlobe({
               onClick={() => toggleLayer(key)}
             >
               {LAYER_ICONS[key]}
-              <span>{LAYER_LABELS[key]}</span>
-              {layers[key] && <span className={styles.globeLayerDot} />}
+              <span className={styles.globeLayerLabel}>{LAYER_LABELS[key]}</span>
+              <span
+                className={styles.globeLayerDot}
+                data-on={layers[key] ? "true" : "false"}
+              />
             </button>
           ))}
         </div>
-        <button type="button" className={styles.globeSideBtn} onClick={resetInitial}>
+        <button type="button" className={styles.globeResetBtn} onClick={resetInitial}>
           初期に戻す
         </button>
         <div className={styles.globeSideDivider} />
-        <button type="button" className={styles.globeSideBtn} onClick={() => zoomBy(1.45)} aria-label="拡大">
+        <button type="button" className={styles.globeZoomBtn} onClick={() => zoomBy(1.45)} aria-label="拡大">
           ＋
         </button>
-        <button type="button" className={styles.globeSideBtn} onClick={() => zoomBy(1 / 1.45)} aria-label="縮小">
+        <button type="button" className={styles.globeZoomBtn} onClick={() => zoomBy(1 / 1.45)} aria-label="縮小">
           −
         </button>
-        <button type="button" className={styles.globeSideBtn} onClick={showAll}>
+        <button type="button" className={styles.globeFullBtn} onClick={showAll}>
           全体
         </button>
       </div>

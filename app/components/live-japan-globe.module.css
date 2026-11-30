@@ -31,7 +31,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 76px;
+  width: 52px;
 }
 
 .globeLayers {
@@ -45,14 +45,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 9px 0 7px;
-  border: 1px solid rgba(160, 200, 255, 0.25);
-  border-radius: 12px;
-  background: rgba(7, 20, 35, 0.82);
-  color: #eaf2ff;
-  font-size: 11px;
+  justify-content: center;
+  gap: 2px;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(20, 28, 44, 0.78);
+  color: #c7d2e2;
   cursor: pointer;
+}
+
+.globeLayerLabel {
+  color: #93a3b8;
+  font-size: 8.5px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+
+.globeLayerBtn[data-on="true"] {
+  color: #fff;
 }
 
 .globeLayerBtn svg {
@@ -61,33 +74,90 @@
 }
 
 .globeLayerBtn[data-selected="true"] {
-  border-color: rgba(124, 196, 255, 0.9);
+  background: rgba(38, 54, 84, 0.92);
+  border-color: rgba(125, 211, 252, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(125, 211, 252, 0.25),
+    0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 .globeLayerBtn[data-on="false"] {
-  opacity: 0.45;
+  opacity: 0.48;
 }
 
 .globeLayerDot {
   position: absolute;
   top: 6px;
   right: 6px;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #3ddc74;
-  box-shadow: 0 0 6px rgba(61, 220, 116, 0.9);
+  background: #334155;
 }
 
-.globeSideBtn {
-  min-height: 44px;
-  padding: 4px 6px;
-  border: 1px solid rgba(160, 200, 255, 0.25);
-  border-radius: 12px;
-  background: rgba(7, 20, 35, 0.82);
-  color: #eaf2ff;
-  font-size: 13px;
+.globeLayerDot[data-on="true"] {
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.globeResetBtn {
+  width: 52px;
+  height: 40px;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(20, 28, 44, 0.78);
+  color: #93a3b8;
+  font-size: 9px;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
   cursor: pointer;
+}
+
+.globeZoomBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: rgba(20, 28, 44, 0.85);
+  color: #e8eef7;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.globeFullBtn {
+  width: 52px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: rgba(20, 28, 44, 0.85);
+  color: #93a3b8;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .globeSide {
+    width: 48px;
+  }
+
+  .globeLayerBtn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .globeResetBtn,
+  .globeZoomBtn,
+  .globeFullBtn {
+    width: 48px;
+  }
 }
 
 .globeSideDivider {
@@ -214,35 +284,37 @@
 
 .globeClockDate {
   margin-bottom: 2px;
-  color: #cfe2f7;
+  color: #c7d2e2;
+  font-family: ui-monospace, Menlo, monospace;
   font-size: 13px;
-  letter-spacing: 0.42em;
-  text-indent: 0.42em;
+  letter-spacing: 0.28em;
 }
 
 .globeClockTimes {
   display: flex;
-  gap: 26px;
+  gap: 16px;
   align-items: baseline;
   justify-content: center;
+  font-family: ui-monospace, Menlo, monospace;
 }
 
 .globeClockTimes b {
-  font-size: 24px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  color: #e8eef7;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
 }
 
 .globeClockTimes small {
   display: block;
-  color: #a9c3e2;
-  font-size: 10px;
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
+  color: #5b6b82;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-align: center;
 }
 
 .globeClockUtc b {
-  color: #ff7a6b;
+  color: #f87171;
 }
 
 .globeSatNotice {
