@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildNationalTileForecast, type ForecastTileVersion, type TileMunicipality } from "./nationalForecastTiles";
+import { NATIONAL_FORECAST_RECORD_GRACE_MS } from "./nationalForecastSnapshot";
 
 const now = Date.UTC(2026, 10, 21, 5, 10);
 const oldBase = "20261121050000";
@@ -51,5 +52,16 @@ describe("national forecast tile versions", () => {
       incomplete: true, basetimes: [],
     });
     expect(buildNationalTileForecast(dry, Date.UTC(2026, 10, 21, 5, 20))).toBeUndefined();
+  });
+
+  it("keeps a just-elapsed frame only when the caller records within the grace cutoff", () => {
+    const dry = [{x:13,y:5},{x:14,y:5},{x:13,y:6},{x:14,y:6},{x:13,y:7},{x:14,y:7}]
+      .map(tile => row(newBase, { pending: [], tiles: {} }, tile));
+    const elapsed = Date.UTC(2026, 10, 21, 5, 24); // the 05:20 frame is 4 minutes old
+    expect(buildNationalTileForecast(dry, elapsed)).toBeUndefined();
+    const recorded = buildNationalTileForecast(dry, elapsed, elapsed - NATIONAL_FORECAST_RECORD_GRACE_MS);
+    expect(recorded?.frames[0]).toMatchObject({ validTime: valid, municipalities: [] });
+    const tooLate = Date.UTC(2026, 10, 21, 5, 31); // 11 minutes old: beyond the grace
+    expect(buildNationalTileForecast(dry, tooLate, tooLate - NATIONAL_FORECAST_RECORD_GRACE_MS)).toBeUndefined();
   });
 });

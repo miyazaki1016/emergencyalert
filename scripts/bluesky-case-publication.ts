@@ -100,7 +100,7 @@ async function live() {
       if (storageError || !saved) throw new Error("PUBLICATION_VIDEO_INPUT_UNAVAILABLE");
       const incident = { municipality_code: slug.slice(0, 5), prefecture: post.items[0].prefecture,
         municipality: post.items[0].municipality } as RainCase;
-      const frames = caseRadarFrames(incident, saved as RainCaseVersion, "detail", Date.now());
+      const frames = caseRadarFrames(incident, saved as RainCaseVersion, "detail");
       const result = await buildCasePostVideo(frames, async url => {
         const response = await fetch(url, { signal, redirect: "error", cache: "no-store" });
         if (!response.ok) throw new Error("PUBLICATION_VIDEO_TILE_FAILED");

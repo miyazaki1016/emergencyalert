@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { firstPlayableRadarFrame, forecastRadarSources, RAIN_LAYER_OPACITY, type RadarPlaybackFrame } from "../../lib/weather/rain/nationalForecastRadar";
+import { firstPlayableRadarFrame, forecastRadarBackground, forecastRadarSources, RAIN_LAYER_OPACITY, type RadarPlaybackFrame } from "../../lib/weather/rain/nationalForecastRadar";
 import { forecastTime } from "../../lib/weather/rain/nationalForecastSnapshot";
 import styles from "./national-heavy-rain-forecast.module.css";
 
@@ -20,6 +20,9 @@ export default function RadarPlayer({ frames, blocky, autoPlay = false }: { fram
   const last = frames.length - 1;
   const frame = frames[Math.min(index, last)];
   const urls = frame?.basetime ? forecastRadarSources(frame.basetime, frame.validTime, frame.tile) : undefined;
+  // Case #353: the base map does not depend on the rain image — show it even
+  // for frames whose forecast image was never recorded.
+  const background = frame ? forecastRadarBackground(frame.tile) : undefined;
   const rainUrl = urls?.rain;
   const unavailable = !rainUrl || failed.has(rainUrl);
   const first = firstPlayableRadarFrame(frames, failed);
@@ -45,7 +48,7 @@ export default function RadarPlayer({ frames, blocky, autoPlay = false }: { fram
       <div className={styles.map}>
         {/* Fixed matching z10 tiles. Ordinary images avoid browser-side CORS reads. */}
         {/* eslint-disable @next/next/no-img-element */}
-        {urls && <img key={urls.background} src={urls.background} alt="" width={256} height={256} onError={() => setMapFailed(true)} />}
+        {background && <img key={background} src={background} alt="" width={256} height={256} onError={() => setMapFailed(true)} />}
         {urls && !unavailable && <img key={urls.rain} src={urls.rain} alt="" width={256} height={256}
           className={blocky ? styles.blocky : undefined} style={{ opacity: RAIN_LAYER_OPACITY }} onLoad={() => setLoaded(urls.rain)}
           onError={() => setFailed(previous => new Set(previous).add(urls.rain))} />}

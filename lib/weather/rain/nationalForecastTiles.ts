@@ -26,10 +26,12 @@ function regionForecast(versions: ForecastTileVersion[]) {
   return { municipalities, basetime: newest.base_time };
 }
 
-export function buildNationalTileForecast(rows: ForecastTileVersion[], now = Date.now()): NationalForecastSnapshot | undefined {
+export function buildNationalTileForecast(
+  rows: ForecastTileVersion[], now = Date.now(), validCutoff = now,
+): NationalForecastSnapshot | undefined {
   const times = new Map<string, Map<string, ForecastTileVersion[]>>();
   for (const row of rows) {
-    if (forecastTime(row.valid_time) <= now || forecastTime(row.base_time) > now) continue;
+    if (forecastTime(row.valid_time) <= validCutoff || forecastTime(row.base_time) > now) continue;
     const timeKey = `${Number(row.extended)}/${row.valid_time}`;
     const regionKey = `${row.x}/${row.y}`;
     const regions = times.get(timeKey) ?? new Map<string, ForecastTileVersion[]>();
