@@ -1,14 +1,29 @@
 {
   "repository": "miyazaki1016/emergencyalert",
-  "generated_at": "2026-11-30T09:50:48.709498+00:00",
+  "generated_at": "2026-11-30T09:55:50.687036+00:00",
   "coverage": {
-    "prs": 281,
-    "pr_cases": 281,
-    "branches": 98,
+    "prs": 282,
+    "pr_cases": 282,
+    "branches": 99,
     "errors": [],
     "api_calls": 19
   },
   "cases": [
+    {
+      "id": "pr-378",
+      "title": "事案ページのレーダー再生でも雨雲レイヤーを半透過にする (#326 フロント側)",
+      "summary": "雨量判定・予測・全国候補抽出に関する変更",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "topics": [
+        "雨量・全国検知"
+      ],
+      "conclusion": "未確認",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "search_text": "事案ページのレーダー再生でも雨雲レイヤーを半透過にする (#326 フロント側) 雨量判定・予測・全国候補抽出に関する変更  {} 案件 #326 のフロント側実装。app/components/RadarPlayer.tsx の雨雲 img に、データ側 PR #377 で定義した共通定数 RAIN_LAYER_OPACITY = 0.7 を style の opacity として適用する。変更は import への定数追加と style 指定の2箇所のみ。未取得コマ・再生まわりの既存挙動（#322 本体・フォローアップの対象箇所）は変更しない。\n\nIssue 本文ではフロント側は #322 フォローアップのマージ後とされていたが、2026-11-30 にユーザーが順序より完了を優先し本 PR の作成とマージまでを指示したため、先行して実施する。フォローアップ側は本 PR のマージ後に追随する想定。\n\n受け入れ条件（Issue #326）との対応：\n- T1: 雨雲 img の opacity 0.7 適用が本 PR の変更そのもの（最終目視は本番反映後）\n- T2: データ側 PR #377 で対応済み・マージ済み\n- T3: 0.7 はデータ側サンプルで判読性を確認済みの初期値と同一\n- T4: CI 成功を確認する\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-323\", \"decision\": \"extend\", \"reason\": \"同じ RadarPlayer の再生可否修正の系譜で、本PRは同ファイルの雨雲img表示にのみ触れる継続作業\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-323.md\"}, {\"id\": \"pr-314\", \"decision\": \"extend\", \"reason\": \"事案ページと RadarPlayer の土台を作ったPRで、本PRはそのプレイヤーの表示調整にあたる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-314.md\"}, {\"id\": \"pr-318\", \"decision\": \"extend\", \"reason\": \"RadarPlayer に時刻スライダーを足した変更の系譜で、同じコンポーネントの継続作業\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-318.md\"}, {\"id\": \"pr-344\", \"decision\": \"extend\", \"reason\": \"詳細帯レーダーの配置と初回自動再生の変更で、同じコンポーネントの継続作業\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-344.md\"}, {\"id\": \"pr-349\", \"decision\": \"extend\", \"reason\": \"詳細帯レーダーの再生停止挙動の変更で、同じコンポーネントの継続作業（再生挙動自体は変更しない）\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-349.md\"}, {\"id\": \"pr-351\", \"decision\": \"extend\", \"reason\": \"詳細帯レーダーの完走後の巻き戻し変更で、同じコンポーネントの継続作業（再生挙動自体は変更しない）\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-351.md\"}, {\"id\": \"pr-377\", \"decision\": \"extend\", \"reason\": \"同じ案件 #326 のデータ側PRで、本PRが使う共通定数 RAIN_LAYER_OPACITY を定義した対の作業\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-377.md\"}]} -->\n RadarPlayer canPlay first formatTime frame isPlaying label last rainUrl timeLabel timer unavailable urls [] app/components/RadarPlayer.tsx       "
+    },
     {
       "id": "pr-377",
       "title": "雨雲レイヤーを不透明度0.7で合成する (#326 データ側)",
@@ -5150,6 +5165,21 @@
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
       "production": "未確認",
       "search_text": "feat/radar-opacity-326-data ブランチ差分を収録  {}   []  "
+    },
+    {
+      "id": "branch-a340274e14a71234",
+      "title": "feat/radar-opacity-326-front",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "その他の開発"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "feat/radar-opacity-326-front ブランチ差分を収録  {}   []  "
     },
     {
       "id": "branch-7977503da57ae121",
