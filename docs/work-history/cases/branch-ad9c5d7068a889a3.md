@@ -18,16 +18,13 @@
 
 関連PR：[#333](https://github.com/miyazaki1016/emergencyalert/pull/333)
 
-根拠取得日時 (UTC)：2026-11-30T19:18:14.203115+00:00
+根拠取得日時 (UTC)：2026-11-30T19:41:52.053141+00:00
 
 
 ## 実際の変更処理（コードから抽出）
 
 差分・ソースを参照
 
-- [lib/weather/rain/nationalForecastScanCycle.test.ts](https://github.com/miyazaki1016/emergencyalert/blob/ab1fe5e65f0f2a291f915431edf2db1890eb7081/lib/weather/rain/nationalForecastScanCycle.test.ts)：同一HEADのPR案件に原文収録
-- [lib/weather/rain/nationalForecastScanCycle.ts](https://github.com/miyazaki1016/emergencyalert/blob/ab1fe5e65f0f2a291f915431edf2db1890eb7081/lib/weather/rain/nationalForecastScanCycle.ts)：同一HEADのPR案件に原文収録
-- [scripts/national-heavy-rain-scan.ts](https://github.com/miyazaki1016/emergencyalert/blob/ab1fe5e65f0f2a291f915431edf2db1890eb7081/scripts/national-heavy-rain-scan.ts)：同一HEADのPR案件に原文収録
 
 ## 検証実行の事実
 

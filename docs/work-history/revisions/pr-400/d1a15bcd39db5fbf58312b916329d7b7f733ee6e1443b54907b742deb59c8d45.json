@@ -1,0 +1,953 @@
+{
+  "id": "pr-400",
+  "number": 400,
+  "title": "地球儀に月の軌跡と太陽（マーカー＋軌跡）を出す（#399）",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "案件 #399 の実装です（Muse 直接実装）。\n\n## 変更内容（LiveJapanGlobe.tsx のみ）\n\n- 月の軌跡（空レイヤー ON 時）：月の真上点を前後12時間・30分刻みで結んだ線（rgba(255,240,200,0.4)、1.1px）を描き、写真マーカーがその現在位置に乗る。裏側では線を引かない。\n- 太陽マーカー＋軌跡（昼夜レイヤー ON 時）：真上点の軌跡線（rgba(255,214,140,0.5)、1.1px）と、光る太陽マーカー（金色のハロー＋白い芯）を陰影の上に描く。タップで昼夜パネルが開く（月タップで空パネルが開く作法と統一）。\n- 位置はすべて既存の計算（lib/weather/moon.ts の月位置、lib/weather/solarAmbience の太陽位置）の時刻をずらして得ており、新規データ・外部取得はない。\n\n## 受け入れ条件との対応\n\n- T1: 空 ON で月の軌跡線、OFF で消える。\n- T2: 昼夜 ON で太陽マーカー＋軌跡、OFF で消える。太陽タップで昼夜パネル。\n- T3: CI の結果で確認する。\n\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-396\", \"decision\": \"extend\", \"reason\": \"直前の #395（空レイヤー・月の写真マーカー）そのものであり、本PRはその月に軌跡を加えて拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-396.md\"}, {\"id\": \"pr-392\", \"decision\": \"extend\", \"reason\": \"同じ LiveJapanGlobe の変更であり、本PRは同コンポーネントに月・太陽の軌跡を拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-392.md\"}, {\"id\": \"pr-380\", \"decision\": \"extend\", \"reason\": \"同じ LiveJapanGlobe の変更であり、本PRは同コンポーネントに月・太陽の軌跡を拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-380.md\"}, {\"id\": \"pr-398\", \"decision\": \"extend\", \"reason\": \"直前の #397（地球儀クロームの寸法一致）の変更であり、本PRは同じコンポーネントを拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-398.md\"}, {\"id\": \"pr-390\", \"decision\": \"extend\", \"reason\": \"同じ LiveJapanGlobe の変更であり、本PRは同コンポーネントに月・太陽の軌跡を拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-390.md\"}, {\"id\": \"pr-394\", \"decision\": \"extend\", \"reason\": \"同じ LiveJapanGlobe の変更であり、本PRは同コンポーネントに月・太陽の軌跡を拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-394.md\"}, {\"id\": \"pr-388\", \"decision\": \"extend\", \"reason\": \"同じ LiveJapanGlobe の変更であり、本PRは同コンポーネントに月・太陽の軌跡を拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-388.md\"}, {\"id\": \"pr-366\", \"decision\": \"extend\", \"reason\": \"同じ LiveJapanGlobe の変更であり、本PRは同コンポーネントに月・太陽の軌跡を拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-366.md\"}]} -->\n",
+  "snapshot_head": "71216473d3b446a8ba606813975366b8f9158bde",
+  "snapshot_consistent": true,
+  "head": "71216473d3b446a8ba606813975366b8f9158bde",
+  "base": "bd0a79f070bc4a0b5636baee245b27ae645ceaff",
+  "base_ref": "main",
+  "head_ref": "feat/globe-moon-sun-tracks-399",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-11-30T16:44:45Z",
+  "merge_commit_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+  "updated_at": "2026-11-30T16:44:45Z",
+  "code_facts": [
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "テストの期待値・条件",
+      "expression": "// satellites. Tapping it opens the day/night panel (see onUp).",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (layersRef.current.daynight) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!p.visible) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!started) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (ps.visible) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "テストの期待値・条件",
+      "expression": "// 30-minute steps, so the photo marker reads as moving along it.",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!p.visible) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!started) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (sunHit && Math.hypot(sunHit.x - tx, sunHit.y - ty) < 30) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/components/LiveJapanGlobe.tsx",
+      "status": "modified",
+      "additions": 93,
+      "deletions": 0,
+      "patch": "diff --git a/app/components/LiveJapanGlobe.tsx b/app/components/LiveJapanGlobe.tsx\nindex b5be0134..b51bd86e 100644\n--- a/app/components/LiveJapanGlobe.tsx\n+++ b/app/components/LiveJapanGlobe.tsx\n@@ -428,6 +428,7 @@ export default function LiveJapanGlobe({\n   const satRef = useRef<SatelliteData | null>(null);\n   const satHitsRef = useRef<{ x: number; y: number }[]>([]);\n   const skyHitsRef = useRef<{ x: number; y: number }[]>([]);\n+  const sunHitRef = useRef<{ x: number; y: number } | null>(null);\n   const moonImgRef = useRef<HTMLImageElement | null>(null);\n   const satNoticeRef = useRef(\"\");\n   const [satNotice, setSatNotice] = useState(\"\");\n@@ -648,6 +649,70 @@ export default function LiveJapanGlobe({\n     }\n     }\n \n+    // Sun marker and track (case #399): the sub-solar point as a\n+    // glowing disc on its ±12h path, in the same track grammar as the\n+    // satellites. Tapping it opens the day/night panel (see onUp).\n+    sunHitRef.current = null;\n+    if (layersRef.current.daynight) {\n+      const baseMs = now.getTime();\n+      ctx.save();\n+      ctx.globalCompositeOperation = \"lighter\";\n+      ctx.beginPath();\n+      let started = false;\n+      for (let k = -24; k <= 24; k++) {\n+        const st = sunPosition(new Date(baseMs + k * 1800000));\n+        const p = projectPoint(\n+          st.declination / RAD,\n+          st.longitude / RAD,\n+          view.lat,\n+          view.lon,\n+          R,\n+          cx,\n+          cy,\n+        );\n+        if (!p.visible) {\n+          started = false;\n+          continue;\n+        }\n+        if (!started) {\n+          ctx.moveTo(p.x, p.y);\n+          started = true;\n+        } else {\n+          ctx.lineTo(p.x, p.y);\n+        }\n+      }\n+      ctx.strokeStyle = \"rgba(255, 214, 140, 0.5)\";\n+      ctx.lineWidth = 1.1;\n+      ctx.stroke();\n+      const ps = projectPoint(\n+        sun.declination / RAD,\n+        sun.longitude / RAD,\n+        view.lat,\n+        view.lon,\n+        R,\n+        cx,\n+        cy,\n+      );\n+      if (ps.visible) {\n+        const core = 5;\n+        const haloR = core * 5;\n+        const halo = ctx.createRadialGradient(ps.x, ps.y, 0, ps.x, ps.y, haloR);\n+        halo.addColorStop(0, \"rgba(255, 226, 160, 0.75)\");\n+        halo.addColorStop(0.35, \"rgba(255, 205, 110, 0.32)\");\n+        halo.addColorStop(1, \"rgba(255, 205, 110, 0)\");\n+        ctx.fillStyle = halo;\n+        ctx.beginPath();\n+        ctx.arc(ps.x, ps.y, haloR, 0, Math.PI * 2);\n+        ctx.fill();\n+        ctx.fillStyle = \"rgba(255, 246, 216, 0.98)\";\n+        ctx.beginPath();\n+        ctx.arc(ps.x, ps.y, core, 0, Math.PI * 2);\n+        ctx.fill();\n+        sunHitRef.current = { x: ps.x, y: ps.y };\n+      }\n+      ctx.restore();\n+    }\n+\n     // Prefecture boundaries are drawn above the night veil (case #382):\n     // under it they vanished with the land at night.\n     const prefAlpha = Math.min(0.8, Math.max(0, (30 - span) / 22));\n@@ -811,6 +876,28 @@ export default function LiveJapanGlobe({\n     skyHitsRef.current = [];\n     if (layersRef.current.sky) {\n       const skyNow = new Date();\n+      // Moon track (case #399): the sub-lunar point's ±12h path at\n+      // 30-minute steps, so the photo marker reads as moving along it.\n+      const baseMs = skyNow.getTime();\n+      ctx.beginPath();\n+      let started = false;\n+      for (let k = -24; k <= 24; k++) {\n+        const tp = moonSubPoint(new Date(baseMs + k * 1800000));\n+        const p = projectPoint(tp.lat, tp.lon, view.lat, view.lon, R, cx, cy);\n+        if (!p.visible) {\n+          started = false;\n+          continue;\n+        }\n+        if (!started) {\n+          ctx.moveTo(p.x, p.y);\n+          started = true;\n+        } else {\n+          ctx.lineTo(p.x, p.y);\n+        }\n+      }\n+      ctx.strokeStyle = \"rgba(255, 240, 200, 0.4)\";\n+      ctx.lineWidth = 1.1;\n+      ctx.stroke();\n       const mp = moonSubPoint(skyNow);\n       const pm = projectPoint(mp.lat, mp.lon, view.lat, view.lon, R, cx, cy);\n       if (pm.visible) {\n@@ -1239,6 +1326,12 @@ export default function LiveJapanGlobe({\n           setPanelOpen(true);\n           return;\n         }\n+        const sunHit = sunHitRef.current;\n+        if (sunHit && Math.hypot(sunHit.x - tx, sunHit.y - ty) < 30) {\n+          setSelectedLayer(\"daynight\");\n+          setPanelOpen(true);\n+          return;\n+        }\n         if (\n           satHitsRef.current.some(\n             (hit) => Math.hypot(hit.x - tx, hit.y - ty) < 30,\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/app/components/LiveJapanGlobe.tsx",
+      "source": {
+        "path": "app/components/LiveJapanGlobe.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport {\n  useCallback,\n  useEffect,\n  useRef,\n  useState,\n  type ReactNode,\n} from \"react\";\nimport {\n  forecastMapSelection,\n  GLOW_QUIET_CENTER,\n  initialGlowBounds,\n  initialGlowCenter,\n} from \"../../lib/weather/rain/nationalForecastMap\";\nimport {\n  forecastTime,\n  type NationalForecastFrame,\n  type NationalForecastSnapshot,\n} from \"../../lib/weather/rain/nationalForecastSnapshot\";\nimport { solarAltitude, sunPosition } from \"../../lib/weather/solarAmbience\";\nimport {\n  GEMINIDS,\n  geminidsActive,\n  moonPhase,\n  moonSubPoint,\n  subPointOf,\n} from \"../../lib/weather/moon\";\nimport municipalityPoints from \"../../lib/weather/rain/nationalMapMunicipalityPoints.json\";\nimport globeGeo from \"../../lib/weather/globeGeo.json\";\nimport globeLights from \"../../lib/weather/globeLights.json\";\nimport {\n  angularDistanceDeg,\n  framingSpanDeg,\n  projectPoint,\n  scaleForSpan,\n  visibleSpanDeg,\n  GLOBE_QUIET_SPAN_DEG,\n} from \"../../lib/weather/globeProjection\";\nimport {\n  entryFromLines,\n  type TleEntry,\n} from \"../../lib/weather/satellites/tle\";\nimport {\n  DISPLAY_REGION,\n  groundTrack,\n  inRegion,\n  predictPasses,\n  satelliteGeoAt,\n  type GeoPoint,\n} from \"../../lib/weather/satellites/passes\";\nimport styles from \"./live-japan-globe.module.css\";\n\n// LIVE JAPAN globe face (case #365). The globe is the \"show\" side of the top\n// page: a dark realistic earth with prefecture boundaries, day/night shading\n// from the real sun position, VIIRS night lights, and the live rain forecast\n// as glowing dots. Tapping it hands over to the flat map (the \"use\" side).\n// Data comes from the same snapshot endpoint as the flat top; framing reuses\n// the #361/#363 initial-framing rules via initialGlowCenter/initialGlowBounds.\n\nconst RAD = Math.PI / 180;\n// Deepest-night veil strength (case #382). At 0.94 the land sank to\n// near-black and the map stopped being readable at night; the floor\n// keeps the land a deep indigo so the coastline and prefectures stay\n// legible while the night side still reads as night.\nconst NIGHT_VEIL_MAX_ALPHA = 0.62;\n// Night-light glow (case #384): points at or above this intensity get a\n// soft halo, and the whole lights pass is drawn additively so dense\n// urban clusters accumulate into a glowing area instead of pinpricks.\nconst NIGHT_LIGHT_HALO_MIN_INTENSITY = 0.3;\nconst NIGHT_LIGHT_HALO_RADIUS_FACTOR = 4;\n// Radius grows with the visible span so dense city clusters merge into a\n// glowing area on wide views; at the base span the look is unchanged.\nconst GLOBE_LIGHT_SCALE_BASE_SPAN_DEG = 7;\nconst GLOBE_LIGHT_SCALE_MAX = 2.6;\nconst TIER_COLORS: Record<number, string> = {\n  30: \"#FF9900\",\n  50: \"#FF2800\",\n  80: \"#B40068\",\n};\n\nconst pointsRecord = municipalityPoints as unknown as Record<\n  string,\n  number[] | undefined\n>;\n\ntype Ring = {\n  pts: [number, number][];\n  cLat: number;\n  cLon: number;\n  radiusDeg: number;\n};\n\nfunction prepRings(raw: number[][][]): Ring[] {\n  const rings: Ring[] = [];\n  for (const ring of raw) {\n    if (ring.length < 3) continue;\n    // GeoJSON order is [lon, lat]; the projection helpers take [lat, lon].\n    const pts = ring.map((coord) => [coord[1], coord[0]] as [number, number]);\n    let cLat = 0;\n    let cLon = 0;\n    for (const [lat, lon] of pts) {\n      cLat += lat;\n      cLon += lon;\n    }\n    cLat /= pts.length;\n    cLon /= pts.length;\n    let radiusDeg = 0;\n    for (const [lat, lon] of pts) {\n      radiusDeg = Math.max(radiusDeg, angularDistanceDeg(cLat, cLon, lat, lon));\n    }\n    rings.push({ pts, cLat, cLon, radiusDeg });\n  }\n  return rings;\n}\n\nconst geo = globeGeo as unknown as { world: number[][][]; japan: number[][][] };\nconst WORLD_RINGS = prepRings(geo.world);\nconst JAPAN_RINGS = prepRings(geo.japan);\nconst LIGHTS = globeLights as unknown as [number, number, number][];\n\n// --- WebGL base (case #389) -------------------------------------------\n// The base (ocean, land, day/night veil, VIIRS night lights) is rendered\n// in WebGL so the night lights can be the very same VIIRS image the flat\n// map shows, texture-mapped onto the sphere, instead of approximated\n// light points. Rain dots, satellites, prefecture boundaries and all\n// interaction stay on the 2D canvas above it. If WebGL is unavailable\n// the component falls back to the full 2D base (light points included).\nconst VIIRS_MOSAIC_URL = \"/viirs/viirs-mosaic-z7.webp\";\n// The mosaic stitches the production z7 tiles x107-119 / y45-55 into one\n// 3328x2816 image in Web Mercator; the shader maps lat/lon back into it\n// (tile origin and counts are literals there). The flat map alpha-blends\n// the same tiles over a bright basemap; the globe adds them over a dark\n// base with a modest gain (also a shader literal) so bright cores such\n// as Tokyo read as bright as on the flat view.\n\nconst GLOBE_VERTEX_SHADER = `\nattribute vec2 a_pos;\nvarying vec2 v_uv;\nvoid main() {\n  v_uv = vec2(a_pos.x * 0.5 + 0.5, a_pos.y * 0.5 + 0.5);\n  gl_Position = vec4(a_pos, 0.0, 1.0);\n}\n`;\n\nconst GLOBE_FRAGMENT_SHADER = `\nprecision highp float;\nuniform vec2 u_res;\nuniform vec2 u_center;\nuniform float u_scale;\nuniform vec2 u_view;\nuniform vec3 u_sun;\nuniform sampler2D u_mask;\nuniform sampler2D u_lights;\nuniform float u_lightsReady;\nuniform float u_lightsOn;\nuniform float u_veilOn;\nvarying vec2 v_uv;\n\nconst float PI = 3.14159265358979;\n\n// The 2D base's terminator gradient stops (solar altitude in degrees ->\n// veil colour), interpolated piecewise-linearly exactly like the canvas\n// gradient did. The deepest alpha mirrors NIGHT_VEIL_MAX_ALPHA (0.62).\nvec4 veilAt(float alt) {\n  if (alt >= 16.0) return vec4(0.016, 0.039, 0.094, 0.0);\n  if (alt >= 6.0)\n    return mix(vec4(0.016, 0.039, 0.094, 0.05),\n               vec4(0.016, 0.039, 0.094, 0.0), (alt - 6.0) / 10.0);\n  if (alt >= 0.0)\n    return mix(vec4(0.588, 0.259, 0.125, 0.20),\n               vec4(0.016, 0.039, 0.094, 0.05), alt / 6.0);\n  if (alt >= -6.0)\n    return mix(vec4(0.012, 0.031, 0.078, 0.55),\n               vec4(0.588, 0.259, 0.125, 0.20), (alt + 6.0) / 6.0);\n  if (alt >= -16.0)\n    return mix(vec4(0.008, 0.024, 0.071, 0.62),\n               vec4(0.012, 0.031, 0.078, 0.55), (alt + 16.0) / 10.0);\n  return vec4(0.008, 0.024, 0.071, 0.62);\n}\n\nvoid main() {\n  vec2 px = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);\n  // Ocean: the same radial gradient as the 2D base.\n  float gradR = max(u_scale, max(u_res.x, u_res.y));\n  float d = length(px - u_center);\n  float g = clamp((d - u_scale * 0.1) / max(1.0, gradR - u_scale * 0.1),\n                  0.0, 1.0);\n  vec3 col = g < 0.55\n    ? mix(vec3(0.078, 0.212, 0.373), vec3(0.051, 0.153, 0.282), g / 0.55)\n    : mix(vec3(0.051, 0.153, 0.282), vec3(0.027, 0.078, 0.137),\n          (g - 0.55) / 0.45);\n  float sx = (px.x - u_center.x) / u_scale;\n  float sy = (u_center.y - px.y) / u_scale;\n  float r2 = sx * sx + sy * sy;\n  if (r2 <= 1.0) {\n    float sz = sqrt(1.0 - r2);\n    float lat0 = u_view.x;\n    float lon0 = u_view.y;\n    vec3 east = vec3(-sin(lon0), cos(lon0), 0.0);\n    vec3 vdir = vec3(cos(lat0) * cos(lon0), cos(lat0) * sin(lon0),\n                     sin(lat0));\n    vec3 north = vec3(-sin(lat0) * cos(lon0), -sin(lat0) * sin(lon0),\n                      cos(lat0));\n    vec3 p = sx * east + sy * north + sz * vdir;\n    float lat = asin(clamp(p.z, -1.0, 1.0));\n    float lon = atan(p.y, p.x);\n    float altDeg =\n        asin(clamp(dot(p, u_sun), -1.0, 1.0)) * 180.0 / PI;\n    // Land: screen-space mask rendered from the same vector rings the\n    // 2D base fills, so the coastline stays exactly as crisp.\n    vec4 mask = texture2D(u_mask, v_uv);\n    vec3 surf = mix(col, mask.rgb, mask.a);\n    vec4 veil = veilAt(altDeg);\n    surf = mix(surf, veil.rgb, veil.a * u_veilOn);\n    // Night lights: the VIIRS mosaic itself, sampled in Web Mercator,\n    // faded in with the same (1.5 - alt) / 9 curve as the light points.\n    if (u_lightsReady > 0.5) {\n      float lf = clamp((1.5 - altDeg) / 9.0, 0.0, 1.0) * u_lightsOn;\n      if (lf > 0.001) {\n        float latC = clamp(lat, -1.45, 1.45);\n        float lonDeg = lon * 180.0 / PI;\n        float gu = (lonDeg + 180.0) / 360.0 * 128.0;\n        float merc = (1.0 - log(tan(latC) + 1.0 / cos(latC)) / PI) / 2.0\n            * 128.0;\n        vec2 luv = vec2((gu - 107.0) / 13.0, (merc - 45.0) / 11.0);\n        if (luv.x >= 0.0 && luv.x <= 1.0 && luv.y >= 0.0 &&\n            luv.y <= 1.0) {\n          vec4 tex = texture2D(u_lights, vec2(luv.x, 1.0 - luv.y));\n          surf += tex.rgb * tex.a * lf * 1.3;\n        }\n      }\n    }\n    col = surf;\n  }\n  gl_FragColor = vec4(col, 1.0);\n}\n`;\n\ntype GlobeGl = {\n  gl: WebGLRenderingContext;\n  maskTex: WebGLTexture;\n  lightsTex: WebGLTexture;\n  lightsReady: boolean;\n  maskKey: string;\n  uRes: WebGLUniformLocation | null;\n  uCenter: WebGLUniformLocation | null;\n  uScale: WebGLUniformLocation | null;\n  uView: WebGLUniformLocation | null;\n  uSun: WebGLUniformLocation | null;\n  uMask: WebGLUniformLocation | null;\n  uLights: WebGLUniformLocation | null;\n  uLightsReady: WebGLUniformLocation | null;\n  uLightsOn: WebGLUniformLocation | null;\n  uVeilOn: WebGLUniformLocation | null;\n};\n\nfunction initGlobeGl(\n  canvas: HTMLCanvasElement,\n  onLightsReady: () => void,\n): GlobeGl | null {\n  const gl = canvas.getContext(\"webgl\", { alpha: false, antialias: false });\n  if (!gl) return null;\n  const compile = (type: number, src: string): WebGLShader | null => {\n    const shader = gl.createShader(type);\n    if (!shader) return null;\n    gl.shaderSource(shader, src);\n    gl.compileShader(shader);\n    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return null;\n    return shader;\n  };\n  const vs = compile(gl.VERTEX_SHADER, GLOBE_VERTEX_SHADER);\n  const fs = compile(gl.FRAGMENT_SHADER, GLOBE_FRAGMENT_SHADER);\n  if (!vs || !fs) return null;\n  const program = gl.createProgram();\n  if (!program) return null;\n  gl.attachShader(program, vs);\n  gl.attachShader(program, fs);\n  gl.linkProgram(program);\n  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;\n  gl.useProgram(program);\n  const buffer = gl.createBuffer();\n  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);\n  gl.bufferData(\n    gl.ARRAY_BUFFER,\n    new Float32Array([-1, -1, 3, -1, -1, 3]),\n    gl.STATIC_DRAW,\n  );\n  const posLoc = gl.getAttribLocation(program, \"a_pos\");\n  gl.enableVertexAttribArray(posLoc);\n  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);\n  const makeTexture = (): WebGLTexture | null => {\n    const tex = gl.createTexture();\n    if (!tex) return null;\n    gl.bindTexture(gl.TEXTURE_2D, tex);\n    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);\n    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);\n    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);\n    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);\n    return tex;\n  };\n  const maskTex = makeTexture();\n  const lightsTex = makeTexture();\n  if (!maskTex || !lightsTex) return null;\n  // Placeholder so sampling before the mosaic arrives is defined.\n  gl.bindTexture(gl.TEXTURE_2D, lightsTex);\n  gl.texImage2D(\n    gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,\n    new Uint8Array([0, 0, 0, 0]),\n  );\n  const state: GlobeGl = {\n    gl,\n    maskTex,\n    lightsTex,\n    lightsReady: false,\n    maskKey: \"\",\n    uRes: gl.getUniformLocation(program, \"u_res\"),\n    uCenter: gl.getUniformLocation(program, \"u_center\"),\n    uScale: gl.getUniformLocation(program, \"u_scale\"),\n    uView: gl.getUniformLocation(program, \"u_view\"),\n    uSun: gl.getUniformLocation(program, \"u_sun\"),\n    uMask: gl.getUniformLocation(program, \"u_mask\"),\n    uLights: gl.getUniformLocation(program, \"u_lights\"),\n    uLightsReady: gl.getUniformLocation(program, \"u_lightsReady\"),\n    uLightsOn: gl.getUniformLocation(program, \"u_lightsOn\"),\n    uVeilOn: gl.getUniformLocation(program, \"u_veilOn\"),\n  };\n  const img = new Image();\n  img.onload = () => {\n    gl.bindTexture(gl.TEXTURE_2D, lightsTex);\n    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);\n    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);\n    state.lightsReady = true;\n    onLightsReady();\n  };\n  img.src = VIIRS_MOSAIC_URL;\n  return state;\n}\n\ntype View = { lat: number; lon: number; scale: number };\n\n// Layer toggles (case #391): the face's left bar switches each layer.\n// All on by default; the state is session-only and never persisted.\ntype LayerKey = \"rain\" | \"sat\" | \"lights\" | \"daynight\" | \"sky\";\ntype LayerState = Record<LayerKey, boolean>;\nconst ALL_LAYERS_ON: LayerState = {\n  rain: true,\n  sat: true,\n  lights: true,\n  daynight: true,\n  sky: true,\n};\n\n// Prototype chrome (case #393): the left menu's order and the right\n// panel's pages follow the layer order below.\nconst LAYER_ORDER: LayerKey[] = [\"rain\", \"sat\", \"lights\", \"daynight\", \"sky\"];\nconst LAYER_LABELS: Record<LayerKey, string> = {\n  rain: \"雨\",\n  sat: \"衛星\",\n  lights: \"夜の光\",\n  daynight: \"昼夜\",\n  sky: \"空\",\n};\nconst LAYER_ICONS: Record<LayerKey, ReactNode> = {\n  rain: (\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.7\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      <path d=\"M7 15h9.6a3.4 3.4 0 0 0 .5-6.75A5.2 5.2 0 0 0 7.1 9.6 3.4 3.4 0 0 0 7 15Z\" />\n      <path d=\"M8.5 18l-.8 2.4M12.5 18l-.8 2.4M16.5 18l-.8 2.4\" />\n    </svg>\n  ),\n  sat: (\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.7\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      <rect x=\"10\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 12.5 12.5)\" />\n      <path d=\"M10.7 10.7 6.2 6.2M14.3 14.3l4.5 4.5\" />\n      <rect x=\"3.4\" y=\"3.4\" width=\"5\" height=\"5\" rx=\"1\" transform=\"rotate(45 5.9 5.9)\" />\n      <path d=\"M16.8 4.2a5.4 5.4 0 0 1 3 3\" />\n    </svg>\n  ),\n  lights: (\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.7\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      <path d=\"M11 4l1.6 4.4L17 10l-4.4 1.6L11 16l-1.6-4.4L5 10l4.4-1.6L11 4Z\" />\n      <path d=\"M18.3 14.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z\" />\n    </svg>\n  ),\n  daynight: (\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.7\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      <circle cx=\"12\" cy=\"12\" r=\"7.5\" />\n      <path d=\"M12 4.5a7.5 7.5 0 0 1 0 15Z\" fill=\"currentColor\" stroke=\"none\" />\n    </svg>\n  ),\n  sky: (\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.7\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      <path d=\"M19.5 14.5A8.2 8.2 0 1 1 9.5 4.5a6.6 6.6 0 0 0 10 10Z\" />\n      <path d=\"M17.5 3.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4Z\" fill=\"currentColor\" stroke=\"none\" />\n    </svg>\n  ),\n};\nconst RAIN_TIERS = [\n  { tier: 30, color: \"#FF9900\", name: \"激しい雨\" },\n  { tier: 50, color: \"#FF2800\", name: \"非常に激しい雨\" },\n  { tier: 80, color: \"#B40068\", name: \"猛烈な雨\" },\n] as const;\n\ntype SatelliteData = {\n  iss: TleEntry | null;\n  trains: { id: string; members: TleEntry[] }[];\n};\n\nexport default function LiveJapanGlobe({\n  onEnterFlat,\n}: {\n  onEnterFlat: () => void;\n}) {\n  const wrapRef = useRef<HTMLDivElement | null>(null);\n  const canvasRef = useRef<HTMLCanvasElement | null>(null);\n  const viewRef = useRef<View>({\n    lat: GLOW_QUIET_CENTER[0],\n    lon: GLOW_QUIET_CENTER[1],\n    scale: 0,\n  });\n  const fitScaleRef = useRef(0);\n  const initialViewRef = useRef<View | null>(null);\n  const frameRef = useRef<NationalForecastFrame | null>(null);\n  const framedRef = useRef(false);\n  const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });\n  const onEnterFlatRef = useRef(onEnterFlat);\n  onEnterFlatRef.current = onEnterFlat;\n  const satRef = useRef<SatelliteData | null>(null);\n  const satHitsRef = useRef<{ x: number; y: number }[]>([]);\n  const skyHitsRef = useRef<{ x: number; y: number }[]>([]);\n  const sunHitRef = useRef<{ x: number; y: number } | null>(null);\n  const moonImgRef = useRef<HTMLImageElement | null>(null);\n  const satNoticeRef = useRef(\"\");\n  const [satNotice, setSatNotice] = useState(\"\");\n  const [layers, setLayers] = useState<LayerState>(ALL_LAYERS_ON);\n  const layersRef = useRef<LayerState>(ALL_LAYERS_ON);\n  const [selectedLayer, setSelectedLayer] = useState<LayerKey>(\"rain\");\n  const [panelOpen, setPanelOpen] = useState(false);\n  const [frameInfo, setFrameInfo] = useState<{\n    label: string;\n    counts: Record<number, number>;\n  } | null>(null);\n  const [nextPass, setNextPass] = useState<{\n    label: string;\n    start: Date;\n  } | null>(null);\n  const [now, setNow] = useState(() => new Date());\n  const glCanvasRef = useRef<HTMLCanvasElement | null>(null);\n  const glStateRef = useRef<GlobeGl | null | undefined>(undefined);\n  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);\n  const drawRef = useRef<() => void>(() => {});\n\n  const draw = useCallback(() => {\n    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const ctx = canvas.getContext(\"2d\");\n    if (!ctx) return;\n    const { w, h, dpr } = sizeRef.current;\n    const view = viewRef.current;\n    if (!w || !h || !view.scale) return;\n    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n    ctx.clearRect(0, 0, w, h);\n    const cx = w / 2;\n    const cy = h / 2;\n    const R = view.scale;\n    const span = visibleSpanDeg(R, Math.min(w, h));\n    const now = new Date();\n    const sun = sunPosition(now);\n\n    // Land. Rings fully on the far side are culled by their bounding circle.\n    const trace = (target: CanvasRenderingContext2D, rings: Ring[]) => {\n      target.beginPath();\n      for (const ring of rings) {\n        if (\n          angularDistanceDeg(view.lat, view.lon, ring.cLat, ring.cLon) >\n          92 + ring.radiusDeg\n        ) {\n          continue;\n        }\n        let started = false;\n        for (const [lat, lon] of ring.pts) {\n          const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);\n          if (!p.visible) {\n            started = false;\n            continue;\n          }\n          if (!started) {\n            target.moveTo(p.x, p.y);\n            started = true;\n          } else {\n            target.lineTo(p.x, p.y);\n          }\n        }\n      }\n    };\n\n    // WebGL base (case #389): ocean, land, day/night veil and the VIIRS\n    // lights image, all in one fragment-shader pass. The land is passed\n    // as a screen-space mask rendered from the same rings and is only\n    // regenerated when the view changes. Any failure leaves glActive\n    // false and the 2D base below draws instead.\n    let glActive = false;\n    const glCanvas = glCanvasRef.current;\n    if (glCanvas) {\n      if (glStateRef.current === undefined) {\n        glStateRef.current = initGlobeGl(glCanvas, () => drawRef.current());\n      }\n      const st = glStateRef.current;\n      if (st) {\n        const maskKey = `${view.lat.toFixed(4)}|${view.lon.toFixed(4)}|${R}|${w}|${h}|${dpr}`;\n        if (st.maskKey !== maskKey) {\n          let maskCanvas = maskCanvasRef.current;\n          if (!maskCanvas) {\n            maskCanvas = document.createElement(\"canvas\");\n            maskCanvasRef.current = maskCanvas;\n          }\n          maskCanvas.width = canvas.width;\n          maskCanvas.height = canvas.height;\n          const mctx = maskCanvas.getContext(\"2d\");\n          if (mctx) {\n            mctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n            mctx.clearRect(0, 0, w, h);\n            trace(mctx, WORLD_RINGS);\n            mctx.fillStyle = \"#2b4a73\";\n            mctx.fill();\n            trace(mctx, JAPAN_RINGS);\n            mctx.fillStyle = \"#33567f\";\n            mctx.fill();\n            const { gl } = st;\n            gl.bindTexture(gl.TEXTURE_2D, st.maskTex);\n            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);\n            gl.texImage2D(\n              gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE,\n              maskCanvas,\n            );\n            st.maskKey = maskKey;\n          }\n        }\n        const { gl } = st;\n        gl.viewport(0, 0, glCanvas.width, glCanvas.height);\n        gl.uniform2f(st.uRes, glCanvas.width, glCanvas.height);\n        gl.uniform2f(st.uCenter, cx * dpr, cy * dpr);\n        gl.uniform1f(st.uScale, R * dpr);\n        gl.uniform2f(st.uView, view.lat * RAD, view.lon * RAD);\n        gl.uniform3f(\n          st.uSun,\n          Math.cos(sun.declination) * Math.cos(sun.longitude),\n          Math.cos(sun.declination) * Math.sin(sun.longitude),\n          Math.sin(sun.declination),\n        );\n        gl.activeTexture(gl.TEXTURE0);\n        gl.bindTexture(gl.TEXTURE_2D, st.maskTex);\n        gl.uniform1i(st.uMask, 0);\n        gl.activeTexture(gl.TEXTURE1);\n        gl.bindTexture(gl.TEXTURE_2D, st.lightsTex);\n        gl.uniform1i(st.uLights, 1);\n        gl.uniform1f(st.uLightsReady, st.lightsReady ? 1 : 0);\n        gl.uniform1f(st.uLightsOn, layersRef.current.lights ? 1 : 0);\n        gl.uniform1f(st.uVeilOn, layersRef.current.daynight ? 1 : 0);\n        gl.drawArrays(gl.TRIANGLES, 0, 3);\n        glActive = true;\n      }\n    }\n\n    if (!glActive) {\n\n    // Ocean.\n    const ocean = ctx.createRadialGradient(\n      cx,\n      cy,\n      R * 0.1,\n      cx,\n      cy,\n      Math.max(R, Math.max(w, h)),\n    );\n    ocean.addColorStop(0, \"#14365f\");\n    ocean.addColorStop(0.55, \"#0d2748\");\n    ocean.addColorStop(1, \"#071423\");\n    ctx.fillStyle = ocean;\n    ctx.fillRect(0, 0, w, h);\n\n    trace(ctx, WORLD_RINGS);\n    ctx.fillStyle = \"#2b4a73\";\n    ctx.fill();\n    trace(ctx, JAPAN_RINGS);\n    ctx.fillStyle = \"#33567f\";\n    ctx.fill();\n\n    if (layersRef.current.daynight) {\n    // Day/night shading. Along the centre-to-antisolar axis a surface point\n    // at angular distance theta has solar altitude altC - theta, so gradient\n    // stops are placed at screen offsets sin(altC - alt): geographically\n    // anchored, with a warm band on the terminator itself.\n    const altC = solarAltitude(view.lat, view.lon, sun);\n    const sp = projectPoint(\n      sun.declination / RAD,\n      sun.longitude / RAD,\n      view.lat,\n      view.lon,\n      R,\n      cx,\n      cy,\n    );\n    let dx = sp.x - cx;\n    let dy = sp.y - cy;\n    const len = Math.hypot(dx, dy);\n    if (len < 0.5) {\n      dx = 0;\n      dy = -1;\n    } else {\n      dx /= len;\n      dy /= len;\n    }\n    const ax = -dx;\n    const ay = -dy;\n    const grad = ctx.createLinearGradient(\n      cx - ax * R,\n      cy - ay * R,\n      cx + ax * R,\n      cy + ay * R,\n    );\n    const stops: [number, string][] = [\n      [0, \"rgba(4,10,24,0)\"],\n      [1, `rgba(2,6,18,${NIGHT_VEIL_MAX_ALPHA})`],\n    ];\n    const addStop = (alt: number, color: string) => {\n      const t = Math.sin((altC - alt) * RAD);\n      stops.push([Math.min(1, Math.max(0, (t + 1) / 2)), color]);\n    };\n    addStop(16, \"rgba(4,10,24,0)\");\n    addStop(6, \"rgba(4,10,24,0.05)\");\n    addStop(0, \"rgba(150,66,32,0.20)\");\n    addStop(-6, \"rgba(3,8,20,0.55)\");\n    addStop(-16, `rgba(2,6,18,${NIGHT_VEIL_MAX_ALPHA})`);\n    stops.sort((a, b) => a[0] - b[0]);\n    let last = -1;\n    for (const [pos, color] of stops) {\n      const p = Math.min(1, Math.max(pos, last + 0.001));\n      grad.addColorStop(p, color);\n      last = p;\n    }\n    ctx.save();\n    ctx.beginPath();\n    ctx.arc(cx, cy, R, 0, Math.PI * 2);\n    ctx.clip();\n    ctx.fillStyle = grad;\n    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);\n    ctx.restore();\n    }\n    }\n\n    // Sun marker and track (case #399): the sub-solar point as a\n    // glowing disc on its ±12h path, in the same track grammar as the\n    // satellites. Tapping it opens the day/night panel (see onUp).\n    sunHitRef.current = null;\n    if (layersRef.current.daynight) {\n      const baseMs = now.getTime();\n      ctx.save();\n      ctx.globalCompositeOperation = \"lighter\";\n      ctx.beginPath();\n      let started = false;\n      for (let k = -24; k <= 24; k++) {\n        const st = sunPosition(new Date(baseMs + k * 1800000));\n        const p = projectPoint(\n          st.declination / RAD,\n          st.longitude / RAD,\n          view.lat,\n          view.lon,\n          R,\n          cx,\n          cy,\n        );\n        if (!p.visible) {\n          started = false;\n          continue;\n        }\n        if (!started) {\n          ctx.moveTo(p.x, p.y);\n          started = true;\n        } else {\n          ctx.lineTo(p.x, p.y);\n        }\n      }\n      ctx.strokeStyle = \"rgba(255, 214, 140, 0.5)\";\n      ctx.lineWidth = 1.1;\n      ctx.stroke();\n      const ps = projectPoint(\n        sun.declination / RAD,\n        sun.longitude / RAD,\n        view.lat,\n        view.lon,\n        R,\n        cx,\n        cy,\n      );\n      if (ps.visible) {\n        const core = 5;\n        const haloR = core * 5;\n        const halo = ctx.createRadialGradient(ps.x, ps.y, 0, ps.x, ps.y, haloR);\n        halo.addColorStop(0, \"rgba(255, 226, 160, 0.75)\");\n        halo.addColorStop(0.35, \"rgba(255, 205, 110, 0.32)\");\n        halo.addColorStop(1, \"rgba(255, 205, 110, 0)\");\n        ctx.fillStyle = halo;\n        ctx.beginPath();\n        ctx.arc(ps.x, ps.y, haloR, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.fillStyle = \"rgba(255, 246, 216, 0.98)\";\n        ctx.beginPath();\n        ctx.arc(ps.x, ps.y, core, 0, Math.PI * 2);\n        ctx.fill();\n        sunHitRef.current = { x: ps.x, y: ps.y };\n      }\n      ctx.restore();\n    }\n\n    // Prefecture boundaries are drawn above the night veil (case #382):\n    // under it they vanished with the land at night.\n    const prefAlpha = Math.min(0.8, Math.max(0, (30 - span) / 22));\n    if (prefAlpha > 0.02) {\n      trace(ctx, JAPAN_RINGS);\n      ctx.strokeStyle = `rgba(190, 220, 255, ${(prefAlpha * 0.5).toFixed(3)})`;\n      ctx.lineWidth = 0.7;\n      ctx.stroke();\n    }\n\n    // Night lights (VIIRS-derived points), lit only where the sun is\n    // down. Drawn additively with a halo on the brighter points (case\n    // #384), the same light grammar as the rain dots: overlapping\n    // points in cities accumulate into a glowing area, while a lone\n    // rural point stays a point. Fallback only: with the WebGL base\n    // active the lights come from the VIIRS mosaic texture instead.\n    if (!glActive && layersRef.current.lights) {\n    ctx.save();\n    ctx.globalCompositeOperation = \"lighter\";\n    const lightScale = Math.min(\n      GLOBE_LIGHT_SCALE_MAX,\n      Math.max(1, span / GLOBE_LIGHT_SCALE_BASE_SPAN_DEG),\n    );\n    for (const [lat, lon, intensity] of LIGHTS) {\n      const alt = solarAltitude(lat, lon, sun);\n      if (alt >= 1.5) continue;\n      const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);\n      if (!p.visible) continue;\n      const alpha = Math.min(1, (1.5 - alt) / 9) * (0.2 + 0.8 * intensity);\n      const core = (0.7 + intensity * 1.5) * lightScale;\n      if (intensity >= NIGHT_LIGHT_HALO_MIN_INTENSITY) {\n        const haloR = core * NIGHT_LIGHT_HALO_RADIUS_FACTOR;\n        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);\n        halo.addColorStop(0, `rgba(255, 196, 110, ${(alpha * 0.28).toFixed(3)})`);\n        halo.addColorStop(1, \"rgba(255, 196, 110, 0)\");\n        ctx.fillStyle = halo;\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);\n        ctx.fill();\n      }\n      ctx.beginPath();\n      ctx.arc(p.x, p.y, core, 0, Math.PI * 2);\n      ctx.fillStyle = `rgba(255, 214, 150, ${(alpha * 0.85).toFixed(3)})`;\n      ctx.fill();\n    }\n    ctx.restore();\n    }\n\n    // Rain dots from the live forecast frame. Drawn additively with a\n    // wide, dense halo (case #369) so they pop against the dark disc the\n    // way the flat map's box-shadow glow does. No blinking: rain stays a\n    // sustained glow in the face's light grammar.\n    const frame = frameRef.current;\n    if (frame && layersRef.current.rain) {\n      ctx.save();\n      ctx.globalCompositeOperation = \"lighter\";\n      for (const area of frame.municipalities) {\n        const pt = pointsRecord[area.code];\n        if (!pt) continue;\n        const color = TIER_COLORS[area.minimumMmPerHour];\n        if (!color) continue;\n        const p = projectPoint(pt[0], pt[1], view.lat, view.lon, R, cx, cy);\n        if (!p.visible) continue;\n        const core =\n          area.minimumMmPerHour === 80\n            ? 4.6\n            : area.minimumMmPerHour === 50\n              ? 3.8\n              : 3.0;\n        const haloR = core * 5;\n        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);\n        halo.addColorStop(0, `${color}B3`);\n        halo.addColorStop(0.35, `${color}59`);\n        halo.addColorStop(1, `${color}00`);\n        ctx.fillStyle = halo;\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.fillStyle = color;\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, core, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.fillStyle = \"rgba(255,255,255,0.95)\";\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, core * 0.45, 0, Math.PI * 2);\n        ctx.fill();\n      }\n      ctx.restore();\n    }\n\n    // Satellites (case #379): ground tracks and flowing light dots for\n    // the ISS and any qualifying Starlink train whose subpoint is inside\n    // the display window. Nothing is drawn when no pass is near Japan —\n    // the layer is event-shaped, not always-on. Positions are SGP4\n    // predictions from CelesTrak TLE, recomputed on every draw.\n    const sat = satRef.current;\n    satHitsRef.current = [];\n    if (sat && layersRef.current.sat) {\n      const drawTrack = (entry: TleEntry) => {\n        const track = groundTrack(entry, now, 45, 60);\n        ctx.beginPath();\n        let started = false;\n        for (const g of track) {\n          const p = projectPoint(g.lat, g.lon, view.lat, view.lon, R, cx, cy);\n          if (!p.visible) {\n            started = false;\n            continue;\n          }\n          if (!started) {\n            ctx.moveTo(p.x, p.y);\n            started = true;\n          } else {\n            ctx.lineTo(p.x, p.y);\n          }\n        }\n        ctx.strokeStyle = \"rgba(160, 220, 255, 0.45)\";\n        ctx.lineWidth = 1.1;\n        ctx.stroke();\n      };\n      const drawDot = (g: GeoPoint, core: number) => {\n        const p = projectPoint(g.lat, g.lon, view.lat, view.lon, R, cx, cy);\n        if (!p.visible) return;\n        const haloR = core * 5;\n        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);\n        halo.addColorStop(0, \"rgba(190,230,255,0.65)\");\n        halo.addColorStop(0.35, \"rgba(150,210,255,0.30)\");\n        halo.addColorStop(1, \"rgba(150,210,255,0)\");\n        ctx.fillStyle = halo;\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.fillStyle = \"rgba(235,248,255,0.98)\";\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, core, 0, Math.PI * 2);\n        ctx.fill();\n        satHitsRef.current.push({ x: p.x, y: p.y });\n      };\n      ctx.save();\n      ctx.globalCompositeOperation = \"lighter\";\n      if (sat.iss) {\n        const g = satelliteGeoAt(sat.iss, now);\n        if (g && inRegion(g, DISPLAY_REGION)) {\n          drawTrack(sat.iss);\n          drawDot(g, 3.0);\n        }\n      }\n      for (const train of sat.trains) {\n        const geos = train.members\n          .map((m) => satelliteGeoAt(m, now))\n          .filter((g): g is GeoPoint => g !== null);\n        if (!geos.some((g) => inRegion(g, DISPLAY_REGION))) continue;\n        drawTrack(train.members[0]);\n        for (const g of geos) drawDot(g, 1.9);\n      }\n      ctx.restore();\n    }\n\n    // Sky layer (case #395): the moon's phase photo at the sub-lunar\n    // point, and — inside the Geminids window — a star at the radiant's\n    // zenith point. Taps on either open the sky panel (see onUp).\n    skyHitsRef.current = [];\n    if (layersRef.current.sky) {\n      const skyNow = new Date();\n      // Moon track (case #399): the sub-lunar point's ±12h path at\n      // 30-minute steps, so the photo marker reads as moving along it.\n      const baseMs = skyNow.getTime();\n      ctx.beginPath();\n      let started = false;\n      for (let k = -24; k <= 24; k++) {\n        const tp = moonSubPoint(new Date(baseMs + k * 1800000));\n        const p = projectPoint(tp.lat, tp.lon, view.lat, view.lon, R, cx, cy);\n        if (!p.visible) {\n          started = false;\n          continue;\n        }\n        if (!started) {\n          ctx.moveTo(p.x, p.y);\n          started = true;\n        } else {\n          ctx.lineTo(p.x, p.y);\n        }\n      }\n      ctx.strokeStyle = \"rgba(255, 240, 200, 0.4)\";\n      ctx.lineWidth = 1.1;\n      ctx.stroke();\n      const mp = moonSubPoint(skyNow);\n      const pm = projectPoint(mp.lat, mp.lon, view.lat, view.lon, R, cx, cy);\n      if (pm.visible) {\n        const r = 13;\n        const glow = ctx.createRadialGradient(pm.x, pm.y, 0, pm.x, pm.y, r * 2.2);\n        glow.addColorStop(0, \"rgba(255,244,200,0.35)\");\n        glow.addColorStop(1, \"rgba(255,244,200,0)\");\n        ctx.fillStyle = glow;\n        ctx.beginPath();\n        ctx.arc(pm.x, pm.y, r * 2.2, 0, Math.PI * 2);\n        ctx.fill();\n        const img = moonImgRef.current;\n        if (img) {\n          ctx.save();\n          ctx.beginPath();\n          ctx.arc(pm.x, pm.y, r, 0, Math.PI * 2);\n          ctx.clip();\n          ctx.drawImage(img, pm.x - r, pm.y - r, r * 2, r * 2);\n          ctx.restore();\n        } else {\n          ctx.fillStyle = \"#f5eeda\";\n          ctx.beginPath();\n          ctx.arc(pm.x, pm.y, r * 0.8, 0, Math.PI * 2);\n          ctx.fill();\n        }\n        ctx.strokeStyle = \"rgba(255,240,200,0.55)\";\n        ctx.lineWidth = 1;\n        ctx.beginPath();\n        ctx.arc(pm.x, pm.y, r, 0, Math.PI * 2);\n        ctx.stroke();\n        skyHitsRef.current.push({ x: pm.x, y: pm.y });\n      }\n      if (geminidsActive(skyNow)) {\n        const rp = subPointOf(GEMINIDS.raDeg, GEMINIDS.decDeg, skyNow);\n        const pr = projectPoint(rp.lat, rp.lon, view.lat, view.lon, R, cx, cy);\n        if (pr.visible) {\n          const s = 15;\n          const glow = ctx.createRadialGradient(pr.x, pr.y, 0, pr.x, pr.y, s * 2);\n          glow.addColorStop(0, \"rgba(255,233,168,0.55)\");\n          glow.addColorStop(1, \"rgba(255,233,168,0)\");\n          ctx.fillStyle = glow;\n          ctx.beginPath();\n          ctx.arc(pr.x, pr.y, s * 2, 0, Math.PI * 2);\n          ctx.fill();\n          const t = s * 0.18;\n          ctx.fillStyle = \"#ffe9a8\";\n          ctx.beginPath();\n          ctx.moveTo(pr.x, pr.y - s);\n          ctx.quadraticCurveTo(pr.x, pr.y - t, pr.x + s, pr.y);\n          ctx.quadraticCurveTo(pr.x, pr.y - t, pr.x, pr.y + s);\n          ctx.quadraticCurveTo(pr.x, pr.y - t, pr.x - s, pr.y);\n          ctx.quadraticCurveTo(pr.x, pr.y - t, pr.x, pr.y - s);\n          ctx.fill();\n          skyHitsRef.current.push({ x: pr.x, y: pr.y });\n        }\n      }\n    }\n\n    // Atmosphere rim, only when the whole disc is on screen.\n    if (R <= Math.min(w, h) * 0.75) {\n      ctx.beginPath();\n      ctx.arc(cx, cy, R, 0, Math.PI * 2);\n      ctx.strokeStyle = \"rgba(140,190,255,0.35)\";\n      ctx.lineWidth = 1;\n      ctx.stroke();\n    }\n  }, []);\n\n  drawRef.current = draw;\n\n  const applyFraming = useCallback(() => {\n    if (framedRef.current) return;\n    const frame = frameRef.current;\n    const { w, h } = sizeRef.current;\n    if (!frame || !w || !h) return;\n    const center = initialGlowCenter(frame.municipalities, pointsRecord);\n    const bounds = initialGlowBounds(frame.municipalities, pointsRecord);\n    const span = framingSpanDeg(bounds, center);\n    const scale = scaleForSpan(span, Math.min(w, h));\n    viewRef.current = { lat: center[0], lon: center[1], scale };\n    initialViewRef.current = { ...viewRef.current };\n    framedRef.current = true;\n  }, []);\n\n  const clampScale = useCallback((scale: number) => {\n    const fit = fitScaleRef.current;\n    if (!fit) return scale;\n    const max = (initialViewRef.current?.scale ?? fit * 8) * 2.2;\n    return Math.min(max, Math.max(fit, scale));\n  }, []);\n\n  const cycleLayer = useCallback(\n    (dir: 1 | -1) => {\n      const idx = LAYER_ORDER.indexOf(selectedLayer);\n      setSelectedLayer(\n        LAYER_ORDER[(idx + dir + LAYER_ORDER.length) % LAYER_ORDER.length],\n      );\n    },\n    [selectedLayer],\n  );\n\n  const zoomBy = useCallback(\n    (factor: number) => {\n      viewRef.current = {\n        ...viewRef.current,\n        scale: clampScale(viewRef.current.scale * factor),\n      };\n      draw();\n    },\n    [clampScale, draw],\n  );\n\n  const showAll = useCallback(() => {\n    if (fitScaleRef.current) {\n      viewRef.current = { ...viewRef.current, scale: fitScaleRef.current };\n      draw();\n    }\n  }, [draw]);\n\n  const resetInitial = useCallback(() => {\n    if (initialViewRef.current) {\n      viewRef.current = { ...initialViewRef.current };\n      draw();\n    }\n  }, [draw]);\n\n  const toggleLayer = useCallback(\n    (key: LayerKey) => {\n      const next = { ...layersRef.current, [key]: !layersRef.current[key] };\n      layersRef.current = next;\n      setLayers(next);\n      if (key === \"sat\" && !next.sat) {\n        satNoticeRef.current = \"\";\n        setSatNotice(\"\");\n      }\n      setSelectedLayer(key);\n      draw();\n    },\n    [draw],\n  );\n\n  // Size tracking + placeholder framing before data arrives.\n  useEffect(() => {\n    const wrap = wrapRef.current;\n    const canvas = canvasRef.current;\n    if (!wrap || !canvas) return;\n    const observer = new ResizeObserver(() => {\n      const rect = wrap.getBoundingClientRect();\n      const dpr = Math.min(2, window.devicePixelRatio || 1);\n      sizeRef.current = { w: rect.width, h: rect.height, dpr };\n      canvas.width = Math.round(rect.width * dpr);\n      canvas.height = Math.round(rect.height * dpr);\n      const glCanvasEl = glCanvasRef.current;\n      if (glCanvasEl) {\n        glCanvasEl.width = Math.round(rect.width * dpr);\n        glCanvasEl.height = Math.round(rect.height * dpr);\n      }\n      fitScaleRef.current = (Math.min(rect.width, rect.height) / 2) * 0.98;\n      if (!viewRef.current.scale) {\n        viewRef.current = {\n          lat: GLOW_QUIET_CENTER[0],\n          lon: GLOW_QUIET_CENTER[1],\n          scale: scaleForSpan(\n            GLOBE_QUIET_SPAN_DEG,\n            Math.min(rect.width, rect.height),\n          ),\n        };\n      }\n      applyFraming();\n      draw();\n    });\n    observer.observe(wrap);\n    return () => observer.disconnect();\n  }, [applyFraming, draw]);\n\n  // Forecast data: same endpoint and initial selection as the flat top.\n  useEffect(() => {\n    let alive = true;\n    const load = async () => {\n      try {\n        const response = await fetch(\"/api/rain/national-forecast\", {\n          cache: \"no-store\",\n        });\n        if (!response.ok) return;\n        const raw: unknown = await response.json();\n        // The endpoint returns a tile-built snapshot whose frame counts\n        // vary by edition (future frames only; the extended band runs\n        // from +10 min). The strict canonical reader\n        // (readNationalForecastSnapshotForDisplay) rejects that shape\n        // outright and silently drops the extended band even when it\n        // passes, which left the globe blank on most editions (case\n        // #373). The flat top reads the same response as-is, so the\n        // globe does the same behind a minimal shape guard.\n        if (\n          !raw ||\n          typeof raw !== \"object\" ||\n          !Array.isArray((raw as NationalForecastSnapshot).frames)\n        ) {\n          return;\n        }\n        const snapshot = raw as NationalForecastSnapshot;\n        // Same initial selection as the flat glow view (case #367): the\n        // earliest future slot, not the all-times peak — with time = null\n        // forecastMapSelection merges every valid time, which made the\n        // globe's dots disagree with the flat map under the same label.\n        const initial = forecastMapSelection(snapshot, \"all\", null);\n        const next = initial.slots.find((slot) => slot.time > Date.now());\n        const selection = next\n          ? forecastMapSelection(snapshot, \"all\", next.time)\n          : initial;\n        if (!alive) return;\n        frameRef.current = selection.frame ?? null;\n        if (selection.frame) {\n          const time = new Date(forecastTime(selection.frame.validTime));\n          const counts: Record<number, number> = {};\n          for (const m of selection.frame.municipalities) {\n            counts[m.minimumMmPerHour] =\n              (counts[m.minimumMmPerHour] ?? 0) + 1;\n          }\n          setFrameInfo({\n            label: `${new Intl.DateTimeFormat(\"ja-JP\", {\n              hour: \"2-digit\",\n              minute: \"2-digit\",\n              timeZone: \"Asia/Tokyo\",\n            }).format(time)}の予報`,\n            counts,\n          });\n        }\n        applyFraming();\n        draw();\n      } catch {\n        // Keep the previous frame; the next refresh retries.\n      }\n    };\n    void load();\n    const id = setInterval(load, 60_000);\n    return () => {\n      alive = false;\n      clearInterval(id);\n    };\n  }, [applyFraming, draw]);\n\n  // The sun moves: refresh the shading once a minute.\n  useEffect(() => {\n    const id = setInterval(draw, 60_000);\n    return () => clearInterval(id);\n  }, [draw]);\n\n  // Prototype clock (case #393): one-second tick for the JST/UTC readout.\n  useEffect(() => {\n    const id = setInterval(() => setNow(new Date()), 1000);\n    return () => clearInterval(id);\n  }, []);\n\n  // Moon phase still (case #395): reload when the 1/32-cycle index rolls.\n  const moonIndex = moonPhase(now).imageIndex;\n  useEffect(() => {\n    const img = new Image();\n    img.src = `/moon/moon-${String(moonIndex).padStart(2, \"0\")}.jpg`;\n    img.onload = () => {\n      moonImgRef.current = img;\n      draw();\n    };\n  }, [moonIndex, draw]);\n\n  // Satellite data (case #379): our own API route selects the ISS and\n  // the qualifying trains from CelesTrak TLE (cached server-side for\n  // hours). Refetched every 30 minutes; failures simply leave the\n  // satellite layer off and never affect the rain globe.\n  useEffect(() => {\n    let alive = true;\n    const load = async () => {\n      try {\n        const response = await fetch(\"/api/satellites/tle\");\n        if (!response.ok) return;\n        const payload = (await response.json()) as {\n          iss: { name: string; line1: string; line2: string } | null;\n          trains: {\n            id: string;\n            members: { name: string; line1: string; line2: string }[];\n          }[];\n        };\n        if (!alive) return;\n        satRef.current = {\n          iss: payload.iss\n            ? entryFromLines(payload.iss.name, payload.iss.line1, payload.iss.line2)\n            : null,\n          trains: payload.trains\n            .map((t) => ({\n              id: t.id,\n              members: t.members\n                .map((m) => entryFromLines(m.name, m.line1, m.line2))\n                .filter((e): e is TleEntry => e !== null),\n            }))\n            .filter((t) => t.members.length > 0),\n        };\n        // Next Japan-region pass for the satellite panel page (case #393).\n        const nowD = new Date();\n        let best: { label: string; start: Date } | null = null;\n        const consider = (label: string, entry: TleEntry | null) => {\n          if (!entry) return;\n          const first = predictPasses(entry, nowD, 48)[0];\n          if (first && (!best || first.start < best.start)) {\n            best = { label, start: first.start };\n          }\n        };\n        consider(\"ISS\", satRef.current.iss);\n        for (const train of satRef.current.trains) {\n          consider(\"スターリンクトレイン\", train.members[0] ?? null);\n        }\n        setNextPass(best);\n        draw();\n      } catch {\n        // Keep the previous data; the next refresh retries.\n      }\n    };\n    void load();\n    const id = setInterval(load, 30 * 60_000);\n    return () => {\n      alive = false;\n      clearInterval(id);\n    };\n  }, [draw]);\n\n  // Satellites move fast: while one is in the display window, redraw\n  // every 5 seconds so the light actually flows, and keep the notice\n  // chip in sync.\n  useEffect(() => {\n    const id = setInterval(() => {\n      const sat = satRef.current;\n      if (!sat) return;\n      const now = new Date();\n      const near = (entry: TleEntry | null): boolean => {\n        if (!entry) return false;\n        const g = satelliteGeoAt(entry, now);\n        return !!g && inRegion(g, DISPLAY_REGION);\n      };\n      const issNear = near(sat.iss);\n      const trainNear = sat.trains.some((t) => t.members.some((m) => near(m)));\n      const notice =\n        issNear && trainNear\n          ? \"ISSとスターリンクトレインが日本付近を通過中\"\n          : issNear\n            ? \"ISSが日本付近を通過中\"\n            : trainNear\n              ? \"スターリンクトレインが日本付近を通過中\"\n              : \"\";\n      const shownNotice = layersRef.current.sat ? notice : \"\";\n      if (shownNotice !== satNoticeRef.current) {\n        satNoticeRef.current = shownNotice;\n        setSatNotice(shownNotice);\n      }\n      if (shownNotice) draw();\n    }, 5_000);\n    return () => clearInterval(id);\n  }, [draw]);\n\n  // Drag to rotate, pinch / wheel to zoom, tap to hand over to the flat map.\n  useEffect(() => {\n    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const pointers = new Map<number, { x: number; y: number }>();\n    let lastX = 0;\n    let lastY = 0;\n    let moved = 0;\n    let pinchDist = 0;\n\n    const onDown = (event: PointerEvent) => {\n      canvas.setPointerCapture(event.pointerId);\n      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });\n      lastX = event.clientX;\n      lastY = event.clientY;\n      moved = 0;\n      if (pointers.size === 2) {\n        const [a, b] = [...pointers.values()];\n        pinchDist = Math.hypot(a.x - b.x, a.y - b.y);\n      }\n    };\n    const onMove = (event: PointerEvent) => {\n      if (!pointers.has(event.pointerId)) return;\n      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });\n      const view = viewRef.current;\n      if (pointers.size === 2) {\n        const [a, b] = [...pointers.values()];\n        const dist = Math.hypot(a.x - b.x, a.y - b.y);\n        if (pinchDist > 0 && dist > 0) {\n          viewRef.current = {\n            ...view,\n            scale: clampScale(view.scale * (dist / pinchDist)),\n          };\n          draw();\n        }\n        pinchDist = dist;\n        moved += 10;\n        return;\n      }\n      const dx = event.clientX - lastX;\n      const dy = event.clientY - lastY;\n      lastX = event.clientX;\n      lastY = event.clientY;\n      moved += Math.abs(dx) + Math.abs(dy);\n      if (!view.scale) return;\n      const dLon = -(dx / view.scale) / RAD;\n      const dLat = (dy / view.scale) / RAD;\n      viewRef.current = {\n        lat: Math.min(62, Math.max(-62, view.lat + dLat)),\n        lon: view.lon + dLon,\n        scale: view.scale,\n      };\n      draw();\n    };\n    const onUp = (event: PointerEvent) => {\n      pointers.delete(event.pointerId);\n      if (pointers.size === 0 && moved < 7) {\n        // A tap on a satellite dot goes to the satellite layer top\n        // (case #379); any other tap hands over to the flat map.\n        const rect = canvas.getBoundingClientRect();\n        const tx = event.clientX - rect.left;\n        const ty = event.clientY - rect.top;\n        if (\n          skyHitsRef.current.some(\n            (hit) => Math.hypot(hit.x - tx, hit.y - ty) < 30,\n          )\n        ) {\n          setSelectedLayer(\"sky\");\n          setPanelOpen(true);\n          return;\n        }\n        const sunHit = sunHitRef.current;\n        if (sunHit && Math.hypot(sunHit.x - tx, sunHit.y - ty) < 30) {\n          setSelectedLayer(\"daynight\");\n          setPanelOpen(true);\n          return;\n        }\n        if (\n          satHitsRef.current.some(\n            (hit) => Math.hypot(hit.x - tx, hit.y - ty) < 30,\n          )\n        ) {\n          window.location.assign(\"/satellites\");\n          return;\n        }\n        onEnterFlatRef.current();\n      }\n    };\n    const onWheel = (event: WheelEvent) => {\n      event.preventDefault();\n      const view = viewRef.current;\n      if (!view.scale) return;\n      viewRef.current = {\n        ...view,\n        scale: clampScale(view.scale * Math.exp(-event.deltaY * 0.0012)),\n      };\n      draw();\n    };\n    canvas.addEventListener(\"pointerdown\", onDown);\n    canvas.addEventListener(\"pointermove\", onMove);\n    canvas.addEventListener(\"pointerup\", onUp);\n    canvas.addEventListener(\"pointercancel\", onUp);\n    canvas.addEventListener(\"wheel\", onWheel, { passive: false });\n    return () => {\n      canvas.removeEventListener(\"pointerdown\", onDown);\n      canvas.removeEventListener(\"pointermove\", onMove);\n      canvas.removeEventListener(\"pointerup\", onUp);\n      canvas.removeEventListener(\"pointercancel\", onUp);\n      canvas.removeEventListener(\"wheel\", onWheel);\n    };\n  }, [clampScale, draw]);\n\n  const clockDate = new Intl.DateTimeFormat(\"en-GB\", {\n    day: \"2-digit\",\n    month: \"2-digit\",\n    year: \"2-digit\",\n    timeZone: \"Asia/Tokyo\",\n  }).format(now);\n  const clockTime = (tz: string) =>\n    new Intl.DateTimeFormat(\"en-GB\", {\n      hour: \"2-digit\",\n      minute: \"2-digit\",\n      second: \"2-digit\",\n      hour12: false,\n      timeZone: tz,\n    }).format(now);\n  const sunNow = sunPosition(now);\n  const subLat = (sunNow.declination / RAD).toFixed(1);\n  const subLon = (((sunNow.longitude / RAD + 540) % 360) - 180).toFixed(1);\n  const phase = moonPhase(now);\n  const moonSrc = `/moon/moon-${String(phase.imageIndex).padStart(2, \"0\")}.jpg`;\n  const geminidsNow = geminidsActive(now);\n  const nextPassText = nextPass\n    ? `次の日本付近通過：${nextPass.label} ${new Intl.DateTimeFormat(\"ja-JP\", {\n        month: \"numeric\",\n        day: \"numeric\",\n        hour: \"2-digit\",\n        minute: \"2-digit\",\n        timeZone: \"Asia/Tokyo\",\n      }).format(nextPass.start)}ごろ`\n    : \"48時間以内に日本付近の通過はありません\";\n\n  return (\n    <div ref={wrapRef} className={styles.globeWrap}>\n      <canvas\n        ref={glCanvasRef}\n        className={styles.globeGlCanvas}\n        aria-hidden=\"true\"\n      />\n      <canvas\n        ref={canvasRef}\n        className={styles.globeCanvas}\n        aria-label=\"LIVE JAPAN 地球儀\"\n      />\n      <div className={styles.globeSide}>\n        <div className={styles.globeLayers} role=\"group\" aria-label=\"レイヤー表示切替\">\n          {LAYER_ORDER.map((key) => (\n            <button\n              key={key}\n              type=\"button\"\n              className={styles.globeLayerBtn}\n              aria-pressed={layers[key]}\n              data-on={layers[key] ? \"true\" : \"false\"}\n              data-selected={selectedLayer === key ? \"true\" : \"false\"}\n              onClick={() => toggleLayer(key)}\n            >\n              {LAYER_ICONS[key]}\n              <span className={styles.globeLayerLabel}>{LAYER_LABELS[key]}</span>\n              <span\n                className={styles.globeLayerDot}\n                data-on={layers[key] ? \"true\" : \"false\"}\n              />\n            </button>\n          ))}\n        </div>\n        <button type=\"button\" className={styles.globeResetBtn} onClick={resetInitial}>\n          初期に戻す\n        </button>\n        <div className={styles.globeSideDivider} />\n        <button type=\"button\" className={styles.globeZoomBtn} onClick={() => zoomBy(1.45)} aria-label=\"拡大\">\n          ＋\n        </button>\n        <button type=\"button\" className={styles.globeZoomBtn} onClick={() => zoomBy(1 / 1.45)} aria-label=\"縮小\">\n          −\n        </button>\n        <button type=\"button\" className={styles.globeFullBtn} onClick={showAll}>\n          全体\n        </button>\n      </div>\n      {satNotice && (\n        <a href=\"/satellites\" className={styles.globeSatNotice}>\n          {satNotice} — 通過リストへ\n        </a>\n      )}\n      {panelOpen ? (\n        <section className={styles.globePanel} aria-label=\"レイヤー情報\">\n          {selectedLayer === \"rain\" && (\n            <>\n              <h3>雨の強さ</h3>\n              <p className={styles.globePanelSub}>\n                大雨予報の階調 ・ 1時間雨量\n                <br />\n                {frameInfo\n                  ? `${frameInfo.label} 時点の予報中事案`\n                  : \"予報を取得中\"}\n              </p>\n              {RAIN_TIERS.map(({ tier, color, name }) => (\n                <div key={tier} className={styles.globePanelRow}>\n                  <span\n                    className={styles.globePanelDot}\n                    style={{ background: color }}\n                  />\n                  {tier} mm/h {name}（\n                  {frameInfo ? (frameInfo.counts[tier] ?? 0) : \"—\"}）\n                </div>\n              ))}\n              <p className={styles.globePanelNote}>\n                地球儀をタップすると平面マップ（雨のレイヤートップ）へ進みます。\n              </p>\n              <p className={styles.globePanelCredit}>\n                地形：Natural Earth・都道府県：dataofjapan／夜の光：VIIRS\n                (EOG)／雨：気象庁\n              </p>\n            </>\n          )}\n          {selectedLayer === \"sat\" && (\n            <>\n              <h3>衛星</h3>\n              <p className={styles.globePanelSub}>\n                日本上空を横切る軌道\n                <br />\n                軌道データ（TLE）による予測\n              </p>\n              <div className={styles.globePanelRow}>\n                <span\n                  className={styles.globePanelDot}\n                  style={{ background: \"#7ce7ff\", borderRadius: \"50%\" }}\n                />\n                ISS\n              </div>\n              <div className={styles.globePanelRow}>\n                <span\n                  className={styles.globePanelDot}\n                  style={{ background: \"#ffe9a8\", borderRadius: \"50%\" }}\n                />\n                スターリンクトレイン\n              </div>\n              <p className={styles.globePanelNote}>\n                {nextPassText}\n                <br />\n                軌道の線や光の点をタップすると、通過リストへ進みます。\n              </p>\n            </>\n          )}\n          {selectedLayer === \"lights\" && (\n            <>\n              <h3>夜の光</h3>\n              <p className={styles.globePanelSub}>\n                夜側で灯る都市の光\n                <br />\n                太陽の位置で明るさが変わる\n              </p>\n              <div className={styles.globePanelRow}>\n                <span\n                  className={styles.globePanelDot}\n                  style={{ background: \"#ffd9a0\", borderRadius: \"50%\" }}\n                />\n                都市の光\n              </div>\n              <p className={styles.globePanelNote}>\n                明暗の境界（夕焼けの帯）が列島を横切る時間帯がいちばん映えます。\n              </p>\n            </>\n          )}\n          {selectedLayer === \"daynight\" && (\n            <>\n              <h3>昼と夜</h3>\n              <p className={styles.globePanelSub}>\n                太陽の位置で地表の明るさが変わる\n                <br />\n                1分ごとに再計算\n              </p>\n              <div className={styles.globePanelRow}>\n                <span className={styles.globePanelHalf} />\n                昼側 / 夜側\n              </div>\n              <div className={styles.globePanelRow}>\n                <span\n                  className={styles.globePanelDot}\n                  style={{ background: \"#ffd9a0\", borderRadius: \"50%\" }}\n                />\n                夜の街の光\n              </div>\n              <p className={styles.globePanelNote}>\n                現在の太陽直下点\n                <br />\n                緯度 {subLat}° / 経度 {subLon}°\n              </p>\n            </>\n          )}\n          {selectedLayer === \"sky\" && (\n            <>\n              <h3>空</h3>\n              <p className={styles.globePanelSub}>\n                今日の月と、空の出来事\n              </p>\n              <img\n                className={styles.globeMoonImg}\n                src={moonSrc}\n                alt={`今日の月（${phase.nameJa}）`}\n              />\n              <div className={styles.globePanelRow}>\n                <span\n                  className={styles.globePanelDot}\n                  style={{ background: \"#f5eeda\", borderRadius: \"50%\" }}\n                />\n                {phase.nameJa}\n              </div>\n              <div className={styles.globePanelRow}>\n                <span\n                  className={styles.globePanelDot}\n                  style={{ background: \"#a9c3e2\", borderRadius: \"50%\" }}\n                />\n                月齢 {phase.ageDays.toFixed(1)}日 ・ 照らし具合{\" \"}\n                {Math.round(phase.illumination * 100)}%\n              </div>\n              <p className={styles.globePanelNote}>\n                次の空イベント\n                <br />\n                <a className={styles.globePanelLink} href=\"/sky/2026-12-14-geminids\">\n                  ふたご座流星群\n                </a>\n                ：12月14日 23時ごろ極大\n                {geminidsNow && (\n                  <>\n                    <br />\n                    いま、放射点の星が出ています。\n                  </>\n                )}\n              </p>\n              <p className={styles.globePanelCredit}>\n                月の画像：NASA SVS／放射点：国立天文台の公表値\n              </p>\n            </>\n          )}\n          <div className={styles.globePanelNav}>\n            <button type=\"button\" onClick={() => cycleLayer(-1)} aria-label=\"前のレイヤー\">\n              ‹\n            </button>\n            <button type=\"button\" onClick={() => setPanelOpen(false)} aria-label=\"パネルを閉じる\">\n              ≡\n            </button>\n            <button type=\"button\" onClick={() => cycleLayer(1)} aria-label=\"次のレイヤー\">\n              ›\n            </button>\n          </div>\n        </section>\n      ) : (\n        <button\n          type=\"button\"\n          className={styles.globePanelOpen}\n          onClick={() => setPanelOpen(true)}\n          aria-label=\"パネルを開く\"\n        >\n          ≡\n        </button>\n      )}\n      <div className={styles.globeClock} aria-hidden=\"true\">\n        <div className={styles.globeClockDate}>{clockDate}</div>\n        <div className={styles.globeClockTimes}>\n          <span>\n            <b>{clockTime(\"Asia/Tokyo\")}</b>\n            <small>JST</small>\n          </span>\n          <span className={styles.globeClockUtc}>\n            <b>{clockTime(\"UTC\")}</b>\n            <small>UTC</small>\n          </span>\n        </div>\n      </div>\n    </div>\n  );\n}\n",
+        "sha256": "f1176c445669bdb59b8c7b0c2df6f25dd73f04f6594cd789ee5b7c137bc9d4e5"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "71216473d3b446a8ba606813975366b8f9158bde",
+      "message": "Add moon track and sun marker with track to the globe (#399)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/71216473d3b446a8ba606813975366b8f9158bde"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "71216473d3b446a8ba606813975366b8f9158bde",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46465400655",
+      "id": 46465400655,
+      "updated_at": "2026-11-30T16:44:56Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "71216473d3b446a8ba606813975366b8f9158bde",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46465400864",
+      "id": 46465400864,
+      "updated_at": "2026-11-30T16:45:07Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "71216473d3b446a8ba606813975366b8f9158bde",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46465052138",
+      "id": 46465052138,
+      "updated_at": "2026-11-30T16:43:24Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "71216473d3b446a8ba606813975366b8f9158bde",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46464631651",
+      "id": 46464631651,
+      "updated_at": "2026-11-30T16:40:50Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "71216473d3b446a8ba606813975366b8f9158bde",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46464631455",
+      "id": 46464631455,
+      "updated_at": "2026-11-30T16:41:05Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "71216473d3b446a8ba606813975366b8f9158bde",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46464631646",
+      "id": 46464631646,
+      "updated_at": "2026-11-30T16:41:34Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "71216473d3b446a8ba606813975366b8f9158bde",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46464618635",
+      "id": 46464618635,
+      "updated_at": "2026-11-30T16:42:29Z",
+      "event": "create"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46493303292",
+      "id": 46493303292,
+      "updated_at": "2026-11-30T19:16:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46493303679",
+      "id": 46493303679,
+      "updated_at": "2026-11-30T19:19:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46492392948",
+      "id": 46492392948,
+      "updated_at": "2026-11-30T19:11:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46492392886",
+      "id": 46492392886,
+      "updated_at": "2026-11-30T19:11:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46491466885",
+      "id": 46491466885,
+      "updated_at": "2026-11-30T19:06:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46491466170",
+      "id": 46491466170,
+      "updated_at": "2026-11-30T19:09:08Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46490558530",
+      "id": 46490558530,
+      "updated_at": "2026-11-30T19:01:59Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46490558927",
+      "id": 46490558927,
+      "updated_at": "2026-11-30T19:04:11Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46489664630",
+      "id": 46489664630,
+      "updated_at": "2026-11-30T18:56:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46489664571",
+      "id": 46489664571,
+      "updated_at": "2026-11-30T18:58:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46488776401",
+      "id": 46488776401,
+      "updated_at": "2026-11-30T18:51:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46488776135",
+      "id": 46488776135,
+      "updated_at": "2026-11-30T18:52:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46487867286",
+      "id": 46487867286,
+      "updated_at": "2026-11-30T18:46:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46487867136",
+      "id": 46487867136,
+      "updated_at": "2026-11-30T18:49:09Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46486956721",
+      "id": 46486956721,
+      "updated_at": "2026-11-30T18:44:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46486957102",
+      "id": 46486957102,
+      "updated_at": "2026-11-30T18:41:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46486044366",
+      "id": 46486044366,
+      "updated_at": "2026-11-30T18:36:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46486044287",
+      "id": 46486044287,
+      "updated_at": "2026-11-30T18:36:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46485129091",
+      "id": 46485129091,
+      "updated_at": "2026-11-30T18:32:21Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46485128001",
+      "id": 46485128001,
+      "updated_at": "2026-11-30T18:34:59Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46484210978",
+      "id": 46484210978,
+      "updated_at": "2026-11-30T18:26:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46484211051",
+      "id": 46484211051,
+      "updated_at": "2026-11-30T18:29:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46483289846",
+      "id": 46483289846,
+      "updated_at": "2026-11-30T18:21:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46483289796",
+      "id": 46483289796,
+      "updated_at": "2026-11-30T18:22:03Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46482762807",
+      "id": 46482762807,
+      "updated_at": "2026-11-30T18:18:40Z",
+      "event": "issues"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46482372039",
+      "id": 46482372039,
+      "updated_at": "2026-11-30T18:17:07Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46482371856",
+      "id": 46482371856,
+      "updated_at": "2026-11-30T18:20:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46481457675",
+      "id": 46481457675,
+      "updated_at": "2026-11-30T18:17:21Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46481457346",
+      "id": 46481457346,
+      "updated_at": "2026-11-30T18:11:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46480544248",
+      "id": 46480544248,
+      "updated_at": "2026-11-30T18:06:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46480543845",
+      "id": 46480543845,
+      "updated_at": "2026-11-30T18:11:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46479628044",
+      "id": 46479628044,
+      "updated_at": "2026-11-30T18:05:03Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46479627773",
+      "id": 46479627773,
+      "updated_at": "2026-11-30T18:01:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46478732685",
+      "id": 46478732685,
+      "updated_at": "2026-11-30T17:59:17Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46478732436",
+      "id": 46478732436,
+      "updated_at": "2026-11-30T17:56:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46477834848",
+      "id": 46477834848,
+      "updated_at": "2026-11-30T17:51:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46477835625",
+      "id": 46477835625,
+      "updated_at": "2026-11-30T17:54:18Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46476928577",
+      "id": 46476928577,
+      "updated_at": "2026-11-30T17:49:18Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46476927945",
+      "id": 46476927945,
+      "updated_at": "2026-11-30T17:46:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46476009747",
+      "id": 46476009747,
+      "updated_at": "2026-11-30T17:43:58Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46476009644",
+      "id": 46476009644,
+      "updated_at": "2026-11-30T17:41:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46475087175",
+      "id": 46475087175,
+      "updated_at": "2026-11-30T17:36:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46475087268",
+      "id": 46475087268,
+      "updated_at": "2026-11-30T17:36:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46474176249",
+      "id": 46474176249,
+      "updated_at": "2026-11-30T17:32:05Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46474173243",
+      "id": 46474173243,
+      "updated_at": "2026-11-30T17:35:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46473243095",
+      "id": 46473243095,
+      "updated_at": "2026-11-30T17:26:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46473243476",
+      "id": 46473243476,
+      "updated_at": "2026-11-30T17:26:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46472292770",
+      "id": 46472292770,
+      "updated_at": "2026-11-30T17:21:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46472292892",
+      "id": 46472292892,
+      "updated_at": "2026-11-30T17:23:56Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46471349163",
+      "id": 46471349163,
+      "updated_at": "2026-11-30T17:16:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46471349543",
+      "id": 46471349543,
+      "updated_at": "2026-11-30T17:19:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46470383420",
+      "id": 46470383420,
+      "updated_at": "2026-11-30T17:11:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46470383656",
+      "id": 46470383656,
+      "updated_at": "2026-11-30T17:14:13Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46469421271",
+      "id": 46469421271,
+      "updated_at": "2026-11-30T17:06:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46469420745",
+      "id": 46469420745,
+      "updated_at": "2026-11-30T17:08:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46468462148",
+      "id": 46468462148,
+      "updated_at": "2026-11-30T17:01:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46468461782",
+      "id": 46468461782,
+      "updated_at": "2026-11-30T17:01:57Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46467519551",
+      "id": 46467519551,
+      "updated_at": "2026-11-30T16:56:56Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46467518712",
+      "id": 46467518712,
+      "updated_at": "2026-11-30T16:59:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46466579910",
+      "id": 46466579910,
+      "updated_at": "2026-11-30T16:51:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46466579840",
+      "id": 46466579840,
+      "updated_at": "2026-11-30T16:54:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46465629809",
+      "id": 46465629809,
+      "updated_at": "2026-11-30T16:49:56Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46465628861",
+      "id": 46465628861,
+      "updated_at": "2026-11-30T16:46:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46465409843",
+      "id": 46465409843,
+      "updated_at": "2026-11-30T16:49:04Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46465409766",
+      "id": 46465409766,
+      "updated_at": "2026-11-30T16:45:08Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "bc4fa7d2f2cb4dd29082545dcf1068b34cb1202a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46465409784",
+      "id": 46465409784,
+      "updated_at": "2026-11-30T16:45:58Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "ALL_LAYERS_ON",
+    "GLOBE_FRAGMENT_SHADER",
+    "GLOBE_LIGHT_SCALE_BASE_SPAN_DEG",
+    "GLOBE_LIGHT_SCALE_MAX",
+    "GLOBE_VERTEX_SHADER",
+    "JAPAN_RINGS",
+    "LAYER_ICONS",
+    "LAYER_LABELS",
+    "LAYER_ORDER",
+    "LIGHTS",
+    "LiveJapanGlobe",
+    "NIGHT_LIGHT_HALO_MIN_INTENSITY",
+    "NIGHT_LIGHT_HALO_RADIUS_FACTOR",
+    "NIGHT_VEIL_MAX_ALPHA",
+    "R",
+    "RAD",
+    "RAIN_TIERS",
+    "TIER_COLORS",
+    "VIIRS_MOSAIC_URL",
+    "WORLD_RINGS",
+    "addStop",
+    "alive",
+    "alpha",
+    "alt",
+    "altC",
+    "applyFraming",
+    "area",
+    "ax",
+    "ay",
+    "baseMs",
+    "best",
+    "bounds",
+    "buffer",
+    "cLat",
+    "cLon",
+    "canvas",
+    "canvasRef",
+    "center",
+    "clampScale",
+    "clockDate",
+    "clockTime",
+    "color",
+    "compile",
+    "consider",
+    "core",
+    "counts",
+    "ctx",
+    "cx",
+    "cy",
+    "cycleLayer",
+    "dLat",
+    "dLon",
+    "dist",
+    "dpr",
+    "draw",
+    "drawDot",
+    "drawRef",
+    "drawTrack",
+    "dx",
+    "dy"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-366.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/docs/work-history/cases/pr-366.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-380.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/docs/work-history/cases/pr-380.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-388.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/docs/work-history/cases/pr-388.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-390.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/docs/work-history/cases/pr-390.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-392.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/docs/work-history/cases/pr-392.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-394.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/docs/work-history/cases/pr-394.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-396.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/docs/work-history/cases/pr-396.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-398.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/71216473d3b446a8ba606813975366b8f9158bde/docs/work-history/cases/pr-398.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "071fa1c3037474bea9478d6a0b0777c01d5510675a3f5e735cc35af77d95fd05",
+  "ci_digest": "79711f2d830d41bec0ae06f1eaf5df1268e21ceb9da40860770fa9af9440501a",
+  "collected_at": "2026-11-30T19:41:52.053141+00:00",
+  "decisions": []
+}

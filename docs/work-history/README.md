@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-11-30T19:18:14.203115+00:00
+更新 (UTC): 2026-11-30T19:41:52.053141+00:00
 
 ## 全案件
 
@@ -215,7 +215,7 @@
 | [feat/jaspic-dispatch-dry-run-20261113](cases/branch-aa227dbec6e5a3d2.md) | 通知・配信：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/ledger-proposal-pr-automation-20261101](cases/branch-ac4d9f4766a37ec1.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/globe-sky-layer-395](cases/branch-ad3a93fd437c8506.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
-| [fix/national-scan-cycle-budget-332](cases/branch-ad9c5d7068a889a3.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [fix/national-scan-cycle-budget-332](cases/branch-ad9c5d7068a889a3.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/rain-lab-restore-times-20261109](cases/branch-adfd5936a62983f3.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [research/jaspic-gmail-send-consent-20261106](cases/branch-ae94438b6e247b91.md) | 通知・配信・認証・安全性・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/delete-watch-target](cases/branch-aeef70603b294028.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -519,7 +519,7 @@
 | [Fix transparent JMA pixels blocking dry/ending states](cases/pr-33.md) | 雨量・全国検知・画面・表示：JMAの透明画素で晴れ・雨終了判定が止まる問題を修正 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [構想研究：いいことのさきどり — 空・季節・暮らし](cases/pr-330.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [構想研究：いいことのさきどり — 空・季節・暮らしとLIVE JAPAN（Issue #329）](cases/pr-331.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
-| [全国大雨スキャンで予算切れのタイルを次回へ先送りする (#332)](cases/pr-333.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
+| [全国大雨スキャンで予算切れのタイルを次回へ先送りする (#332)](cases/pr-333.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [さきどりトップの「雨の街」背景を見やすくする](cases/pr-335.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [全国地図の時刻操作をスライダーに集約する](cases/pr-337.md) | 雨量・全国検知・画面・表示：雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [fix: JASPIC分割継続の認証を移設後本番へ揃える](cases/pr-339.md) | 通知・配信・開発管理・認証・安全性：JASPIC分割継続が移設前トークンを参照して21件目で止まる問題を修復 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -823,8 +823,6 @@
 - lib/weather/rain/nationalForecastMap.ts：[pr-303](cases/pr-303.md), [pr-362](cases/pr-362.md), [pr-364](cases/pr-364.md)
 - lib/weather/rain/nationalForecastRadar.test.ts：[branch-2f39ba052e67a212](cases/branch-2f39ba052e67a212.md), [pr-300](cases/pr-300.md), [pr-323](cases/pr-323.md)
 - lib/weather/rain/nationalForecastRadar.ts：[branch-2f39ba052e67a212](cases/branch-2f39ba052e67a212.md), [pr-252](cases/pr-252.md), [pr-300](cases/pr-300.md), [pr-323](cases/pr-323.md), [pr-377](cases/pr-377.md)
-- lib/weather/rain/nationalForecastScanCycle.test.ts：[branch-ad9c5d7068a889a3](cases/branch-ad9c5d7068a889a3.md), [pr-333](cases/pr-333.md)
-- lib/weather/rain/nationalForecastScanCycle.ts：[branch-ad9c5d7068a889a3](cases/branch-ad9c5d7068a889a3.md), [pr-333](cases/pr-333.md)
 - lib/weather/rain/nationalForecastSnapshot.test.ts：[branch-3cc3b2f103fcdb49](cases/branch-3cc3b2f103fcdb49.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [branch-d47e9b0dcd4ebc9b](cases/branch-d47e9b0dcd4ebc9b.md), [pr-210](cases/pr-210.md), [pr-211](cases/pr-211.md), [pr-252](cases/pr-252.md), [pr-284](cases/pr-284.md)
 - lib/weather/rain/nationalForecastSnapshot.ts：[branch-3cc3b2f103fcdb49](cases/branch-3cc3b2f103fcdb49.md), [branch-82eb6ae5e3cdd506](cases/branch-82eb6ae5e3cdd506.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [branch-d47e9b0dcd4ebc9b](cases/branch-d47e9b0dcd4ebc9b.md), [pr-210](cases/pr-210.md), [pr-211](cases/pr-211.md), [pr-252](cases/pr-252.md), [pr-284](cases/pr-284.md), [pr-286](cases/pr-286.md)
 - lib/weather/rain/nationalForecastTiles.test.ts：[branch-82eb6ae5e3cdd506](cases/branch-82eb6ae5e3cdd506.md), [pr-286](cases/pr-286.md)
@@ -948,7 +946,7 @@
 - scripts/national-forecast-lowzoom-validation.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/national-forecast-refinement-zoom-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/national-forecast-z4-screening-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
-- scripts/national-heavy-rain-scan.ts：[branch-76d856e87cd7222d](cases/branch-76d856e87cd7222d.md), [branch-82eb6ae5e3cdd506](cases/branch-82eb6ae5e3cdd506.md), [branch-ad9c5d7068a889a3](cases/branch-ad9c5d7068a889a3.md), [pr-251](cases/pr-251.md), [pr-252](cases/pr-252.md), [pr-278](cases/pr-278.md), [pr-280](cases/pr-280.md), [pr-286](cases/pr-286.md), [pr-333](cases/pr-333.md)
+- scripts/national-heavy-rain-scan.ts：[branch-76d856e87cd7222d](cases/branch-76d856e87cd7222d.md), [branch-82eb6ae5e3cdd506](cases/branch-82eb6ae5e3cdd506.md), [pr-251](cases/pr-251.md), [pr-252](cases/pr-252.md), [pr-278](cases/pr-278.md), [pr-280](cases/pr-280.md), [pr-286](cases/pr-286.md), [pr-333](cases/pr-333.md)
 - scripts/national-light-rain-jma-proof.ts：[branch-12242ada665792be](cases/branch-12242ada665792be.md), [branch-214503f4c56a6d5e](cases/branch-214503f4c56a6d5e.md), [branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [branch-349358bb4a595e5f](cases/branch-349358bb4a595e5f.md), [branch-451605c0e2751387](cases/branch-451605c0e2751387.md), [branch-7d28c1fe1dcbf427](cases/branch-7d28c1fe1dcbf427.md), [branch-b6e5605d0721ab6f](cases/branch-b6e5605d0721ab6f.md), [branch-f21e5c06f0afa189](cases/branch-f21e5c06f0afa189.md), [pr-217](cases/pr-217.md)
 - scripts/national-lowzoom-max-rank-proof.test.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/national-lowzoom-max-rank-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
