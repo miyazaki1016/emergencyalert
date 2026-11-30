@@ -16,7 +16,7 @@
 
 **次の作業：** 関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない
 
-根拠取得日時 (UTC)：2026-11-30T20:57:07.988893+00:00
+根拠取得日時 (UTC)：2026-11-30T22:53:31.529926+00:00
 
 
 ## 実際の変更処理（コードから抽出）
@@ -44,7 +44,7 @@
 ```text
 diff --git a/public/header-cityrain.webp b/public/header-cityrain.webp
 new file mode 100644
-index 00000000..f0560c85
+index 000000000..f0560c854
 Binary files /dev/null and b/public/header-cityrain.webp differ
 
 ```

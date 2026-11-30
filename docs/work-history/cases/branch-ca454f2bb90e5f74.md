@@ -16,7 +16,7 @@
 
 **次の作業：** 関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない
 
-根拠取得日時 (UTC)：2026-11-30T20:57:07.988893+00:00
+根拠取得日時 (UTC)：2026-11-30T22:53:31.529926+00:00
 
 
 ## 実際の変更処理（コードから抽出）
@@ -51,7 +51,7 @@
 ```text
 diff --git a/.github/workflows/lrpm-handover.yml b/.github/workflows/lrpm-handover.yml
 new file mode 100644
-index 00000000..f1d4e5ee
+index 000000000..f1d4e5eef
 --- /dev/null
 +++ b/.github/workflows/lrpm-handover.yml
 @@ -0,0 +1,18 @@
@@ -81,7 +81,7 @@ index 00000000..f1d4e5ee
 ```text
 diff --git a/design/live-japan-design-mock-spec.md b/design/live-japan-design-mock-spec.md
 new file mode 100644
-index 00000000..24190ae6
+index 000000000..24190ae67
 --- /dev/null
 +++ b/design/live-japan-design-mock-spec.md
 @@ -0,0 +1,56 @@
@@ -149,7 +149,7 @@ index 00000000..24190ae6
 ```text
 diff --git a/design/live-japan-design-mock.html b/design/live-japan-design-mock.html
 new file mode 100644
-index 00000000..39164e98
+index 000000000..39164e98e
 --- /dev/null
 +++ b/design/live-japan-design-mock.html
 @@ -0,0 +1,584 @@
@@ -402,7 +402,7 @@ index 00000000..39164e98
 +          <!-- Land silhouette: stylized simplified polygon -->
 +          <path d="M286 18 L330 10 L352 34 L344 68 L312 84 L282 62 L272 36 Z
 +                   M268 92 L292 104 L282 132 L258 150 L238 178 L228 208 L208 238 L186 262 L158 282 L128 302 L102 326 L84 350 L66 342 L78 316 L98 292 L122 268 L148 242 L168 214 L186 184 L204 152 L226 124 L248 100 Z
-+                   M96 306 L118 316 L112 340 L84 348 
++                   M96 306 L118 316 L112 340 L84 34
 ```
 
 ### design/nationwide-forecast-display-memo-2026-11-20.md
@@ -410,7 +410,7 @@ index 00000000..39164e98
 ```text
 diff --git a/design/nationwide-forecast-display-memo-2026-11-20.md b/design/nationwide-forecast-display-memo-2026-11-20.md
 new file mode 100644
-index 00000000..20f45667
+index 000000000..20f456674
 --- /dev/null
 +++ b/design/nationwide-forecast-display-memo-2026-11-20.md
 @@ -0,0 +1,72 @@
@@ -494,7 +494,7 @@ index 00000000..20f45667
 ```text
 diff --git a/design/sakidori-design-mock.html b/design/sakidori-design-mock.html
 new file mode 100644
-index 00000000..ca415538
+index 000000000..ca415538e
 --- /dev/null
 +++ b/design/sakidori-design-mock.html
 @@ -0,0 +1,1266 @@
@@ -752,7 +752,7 @@ index 00000000..ca415538
 +      /* iOS mock visuals */
 +      .ios-mock{ background:#101b30; border:1px solid var(--line-strong); border-radius:12px; padding:10px 12px; }
 +      .ios-bar{ display:flex; align-items:flex-end; justify-content:space-around; padding-top:2px; }
-+      .ios-bar .ib{ display:flex; flex-direction:column; align-items:center; gap:3px; font-si
++      .ios-bar .ib{ display:flex; flex-direction:column; align-items:center; gap:3px; font-
 ```
 
 ### lrpm/lrpm-japan-20260101-v1.tar.gz
@@ -760,7 +760,7 @@ index 00000000..ca415538
 ```text
 diff --git a/lrpm/lrpm-japan-20260101-v1.tar.gz b/lrpm/lrpm-japan-20260101-v1.tar.gz
 new file mode 100644
-index 00000000..e3d23a5d
+index 000000000..e3d23a5d1
 Binary files /dev/null and b/lrpm/lrpm-japan-20260101-v1.tar.gz differ
 
 ```
@@ -770,7 +770,7 @@ Binary files /dev/null and b/lrpm/lrpm-japan-20260101-v1.tar.gz differ
 ```text
 diff --git a/strategy/sakidori-sns-content-strategy-2026-11-15.md b/strategy/sakidori-sns-content-strategy-2026-11-15.md
 new file mode 100644
-index 00000000..f3a49a73
+index 000000000..f3a49a733
 --- /dev/null
 +++ b/strategy/sakidori-sns-content-strategy-2026-11-15.md
 @@ -0,0 +1,96 @@
@@ -878,7 +878,7 @@ index 00000000..f3a49a73
 ```text
 diff --git a/verification/nationwide-heavy-rain-verification-design-2026-11-16.md b/verification/nationwide-heavy-rain-verification-design-2026-11-16.md
 new file mode 100644
-index 00000000..2aae5957
+index 000000000..2aae59576
 --- /dev/null
 +++ b/verification/nationwide-heavy-rain-verification-design-2026-11-16.md
 @@ -0,0 +1,84 @@

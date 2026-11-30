@@ -16,7 +16,7 @@
 
 **次の作業：** 関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない
 
-根拠取得日時 (UTC)：2026-11-30T20:57:07.988893+00:00
+根拠取得日時 (UTC)：2026-11-30T22:53:31.529926+00:00
 
 
 ## 実際の変更処理（コードから抽出）
@@ -80,7 +80,7 @@
 ```text
 diff --git a/.github/workflows/jma-light-rain-proof.yml b/.github/workflows/jma-light-rain-proof.yml
 new file mode 100644
-index 00000000..a01cc80c
+index 000000000..a01cc80c0
 --- /dev/null
 +++ b/.github/workflows/jma-light-rain-proof.yml
 @@ -0,0 +1,22 @@
@@ -114,7 +114,7 @@ index 00000000..a01cc80c
 ```text
 diff --git a/.github/workflows/light-rain-bluesky-issue-219.yml b/.github/workflows/light-rain-bluesky-issue-219.yml
 new file mode 100644
-index 00000000..1d8b13bd
+index 000000000..1d8b13bd2
 --- /dev/null
 +++ b/.github/workflows/light-rain-bluesky-issue-219.yml
 @@ -0,0 +1,124 @@
@@ -250,7 +250,7 @@ index 00000000..1d8b13bd
 ```text
 diff --git a/.github/workflows/light-rain-nationwide-n03-acquisition.yml b/.github/workflows/light-rain-nationwide-n03-acquisition.yml
 new file mode 100644
-index 00000000..4040d87c
+index 000000000..4040d87c8
 --- /dev/null
 +++ b/.github/workflows/light-rain-nationwide-n03-acquisition.yml
 @@ -0,0 +1,145 @@
@@ -407,7 +407,7 @@ index 00000000..4040d87c
 ```text
 diff --git a/.github/workflows/light-rain-official-n03-proof.yml b/.github/workflows/light-rain-official-n03-proof.yml
 new file mode 100644
-index 00000000..db907d08
+index 000000000..db907d080
 --- /dev/null
 +++ b/.github/workflows/light-rain-official-n03-proof.yml
 @@ -0,0 +1,62 @@
@@ -481,7 +481,7 @@ index 00000000..db907d08
 ```text
 diff --git a/.github/workflows/lrpm-isolated-audit-220.yml b/.github/workflows/lrpm-isolated-audit-220.yml
 new file mode 100644
-index 00000000..8e2ccac5
+index 000000000..8e2ccac50
 --- /dev/null
 +++ b/.github/workflows/lrpm-isolated-audit-220.yml
 @@ -0,0 +1,144 @@
@@ -637,7 +637,7 @@ index 00000000..8e2ccac5
 ```text
 diff --git a/lib/weather/rain/lightRainAdministrativeAreas.ts b/lib/weather/rain/lightRainAdministrativeAreas.ts
 new file mode 100644
-index 00000000..c5492cec
+index 000000000..c5492cec1
 --- /dev/null
 +++ b/lib/weather/rain/lightRainAdministrativeAreas.ts
 @@ -0,0 +1,148 @@
@@ -797,7 +797,7 @@ index 00000000..c5492cec
 ```text
 diff --git a/lib/weather/rain/lightRainBlueskyDelivery.test.ts b/lib/weather/rain/lightRainBlueskyDelivery.test.ts
 new file mode 100644
-index 00000000..c7456853
+index 000000000..c74568537
 --- /dev/null
 +++ b/lib/weather/rain/lightRainBlueskyDelivery.test.ts
 @@ -0,0 +1,52 @@
@@ -861,7 +861,7 @@ index 00000000..c7456853
 ```text
 diff --git a/lib/weather/rain/lightRainBlueskyDelivery.ts b/lib/weather/rain/lightRainBlueskyDelivery.ts
 new file mode 100644
-index 00000000..6e1fb166
+index 000000000..6e1fb1665
 --- /dev/null
 +++ b/lib/weather/rain/lightRainBlueskyDelivery.ts
 @@ -0,0 +1,113 @@
@@ -986,7 +986,7 @@ index 00000000..6e1fb166
 ```text
 diff --git a/lib/weather/rain/lightRainMunicipalities.test.ts b/lib/weather/rain/lightRainMunicipalities.test.ts
 new file mode 100644
-index 00000000..1f5479b5
+index 000000000..1f5479b5a
 --- /dev/null
 +++ b/lib/weather/rain/lightRainMunicipalities.test.ts
 @@ -0,0 +1,98 @@
@@ -1096,7 +1096,7 @@ index 00000000..1f5479b5
 ```text
 diff --git a/lib/weather/rain/lightRainMunicipalities.ts b/lib/weather/rain/lightRainMunicipalities.ts
 new file mode 100644
-index 00000000..09d16180
+index 000000000..09d161800
 --- /dev/null
 +++ b/lib/weather/rain/lightRainMunicipalities.ts
 @@ -0,0 +1,77 @@
@@ -1185,7 +1185,7 @@ index 00000000..09d16180
 ```text
 diff --git a/lib/weather/rain/lightRainN03LocalProof.test.ts b/lib/weather/rain/lightRainN03LocalProof.test.ts
 new file mode 100644
-index 00000000..2910cb97
+index 000000000..2910cb97e
 --- /dev/null
 +++ b/lib/weather/rain/lightRainN03LocalProof.test.ts
 @@ -0,0 +1,20 @@
@@ -1217,7 +1217,7 @@ index 00000000..2910cb97
 ```text
 diff --git a/lib/weather/rain/lightRainN03LocalProof.ts b/lib/weather/rain/lightRainN03LocalProof.ts
 new file mode 100644
-index 00000000..ae7c4fb2
+index 000000000..ae7c4fb25
 --- /dev/null
 +++ b/lib/weather/rain/lightRainN03LocalProof.ts
 @@ -0,0 +1,32 @@
@@ -1261,7 +1261,7 @@ index 00000000..ae7c4fb2
 ```text
 diff --git a/lib/weather/rain/lightRainNationwideN03.test.ts b/lib/weather/rain/lightRainNationwideN03.test.ts
 new file mode 100644
-index 00000000..bf69b213
+index 000000000..bf69b213f
 --- /dev/null
 +++ b/lib/weather/rain/lightRainNationwideN03.test.ts
 @@ -0,0 +1,65 @@
@@ -1338,7 +1338,7 @@ index 00000000..bf69b213
 ```text
 diff --git a/lib/weather/rain/lightRainNationwideN03.ts b/lib/weather/rain/lightRainNationwideN03.ts
 new file mode 100644
-index 00000000..3ffa840b
+index 000000000..3ffa840be
 --- /dev/null
 +++ b/lib/weather/rain/lightRainNationwideN03.ts
 @@ -0,0 +1,50 @@
@@ -1400,7 +1400,7 @@ index 00000000..3ffa840b
 ```text
 diff --git a/lib/weather/rain/lightRainOfficialN03.test.ts b/lib/weather/rain/lightRainOfficialN03.test.ts
 new file mode 100644
-index 00000000..6fc50185
+index 000000000..6fc501855
 --- /dev/null
 +++ b/lib/weather/rain/lightRainOfficialN03.test.ts
 @@ -0,0 +1,25 @@
@@ -1437,7 +1437,7 @@ index 00000000..6fc50185
 ```text
 diff --git a/lib/weather/rain/lightRainOfficialN03.ts b/lib/weather/rain/lightRainOfficialN03.ts
 new file mode 100644
-index 00000000..772f2c35
+index 000000000..772f2c356
 --- /dev/null
 +++ b/lib/weather/rain/lightRainOfficialN03.ts
 @@ -0,0 +1,29 @@
@@ -1478,7 +1478,7 @@ index 00000000..772f2c35
 ```text
 diff --git a/lib/weather/rain/lightRainPixelMaskLoader.test.ts b/lib/weather/rain/lightRainPixelMaskLoader.test.ts
 new file mode 100644
-index 00000000..a16fd1fa
+index 000000000..a16fd1fa5
 --- /dev/null
 +++ b/lib/weather/rain/lightRainPixelMaskLoader.test.ts
 @@ -0,0 +1,38 @@
@@ -1528,7 +1528,7 @@ index 00000000..a16fd1fa
 ```text
 diff --git a/lib/weather/rain/lightRainPixelMaskLoader.ts b/lib/weather/rain/lightRainPixelMaskLoader.ts
 new file mode 100644
-index 00000000..43da322a
+index 000000000..43da322a2
 --- /dev/null
 +++ b/lib/weather/rain/lightRainPixelMaskLoader.ts
 @@ -0,0 +1,48 @@
@@ -1588,7 +1588,7 @@ index 00000000..43da322a
 ```text
 diff --git a/lib/weather/rain/lightRainPixelMasks.test.ts b/lib/weather/rain/lightRainPixelMasks.test.ts
 new file mode 100644
-index 00000000..b745a13f
+index 000000000..b745a13f2
 --- /dev/null
 +++ b/lib/weather/rain/lightRainPixelMasks.test.ts
 @@ -0,0 +1,219 @@
@@ -1819,7 +1819,7 @@ index 00000000..b745a13f
 ```text
 diff --git a/lib/weather/rain/lightRainPixelMasks.ts b/lib/weather/rain/lightRainPixelMasks.ts
 new file mode 100644
-index 00000000..3d4f5134
+index 000000000..3d4f51340
 --- /dev/null
 +++ b/lib/weather/rain/lightRainPixelMasks.ts
 @@ -0,0 +1,415 @@
@@ -2217,7 +2217,7 @@ index 00000000..3d4f5134
 + */
 +export function municipalitiesForLightRainTileWithMasks(
 +  tile: Buffer, zoom: number, tileX: number, tileY: number,
-+  tileMa
++  tile
 ```
 
 ### lib/weather/rain/lightRainProof.live.test.ts
@@ -2225,7 +2225,7 @@ index 00000000..3d4f5134
 ```text
 diff --git a/lib/weather/rain/lightRainProof.live.test.ts b/lib/weather/rain/lightRainProof.live.test.ts
 new file mode 100644
-index 00000000..7fde96f0
+index 000000000..7fde96f0d
 --- /dev/null
 +++ b/lib/weather/rain/lightRainProof.live.test.ts
 @@ -0,0 +1,35 @@
@@ -2272,7 +2272,7 @@ index 00000000..7fde96f0
 ```text
 diff --git a/lib/weather/rain/lightRainProof.test.ts b/lib/weather/rain/lightRainProof.test.ts
 new file mode 100644
-index 00000000..6a64dab8
+index 000000000..6a64dab8a
 --- /dev/null
 +++ b/lib/weather/rain/lightRainProof.test.ts
 @@ -0,0 +1,51 @@
@@ -2335,7 +2335,7 @@ index 00000000..6a64dab8
 ```text
 diff --git a/lib/weather/rain/lightRainProof.ts b/lib/weather/rain/lightRainProof.ts
 new file mode 100644
-index 00000000..db295f42
+index 000000000..db295f420
 --- /dev/null
 +++ b/lib/weather/rain/lightRainProof.ts
 @@ -0,0 +1,56 @@
@@ -2403,7 +2403,7 @@ index 00000000..db295f42
 ```text
 diff --git a/lib/weather/rain/nationalForecastBluesky.test.ts b/lib/weather/rain/nationalForecastBluesky.test.ts
 new file mode 100644
-index 00000000..48aef6ad
+index 000000000..48aef6ad5
 --- /dev/null
 +++ b/lib/weather/rain/nationalForecastBluesky.test.ts
 @@ -0,0 +1,98 @@
@@ -2513,7 +2513,7 @@ index 00000000..48aef6ad
 ```text
 diff --git a/lib/weather/rain/nationalForecastBluesky.ts b/lib/weather/rain/nationalForecastBluesky.ts
 new file mode 100644
-index 00000000..0be678b2
+index 000000000..0be678b2b
 --- /dev/null
 +++ b/lib/weather/rain/nationalForecastBluesky.ts
 @@ -0,0 +1,107 @@
@@ -2632,7 +2632,7 @@ index 00000000..0be678b2
 ```text
 diff --git a/scripts/light-rain-bluesky-dry-run.ts b/scripts/light-rain-bluesky-dry-run.ts
 new file mode 100644
-index 00000000..81d5d34e
+index 000000000..81d5d34e8
 --- /dev/null
 +++ b/scripts/light-rain-bluesky-dry-run.ts
 @@ -0,0 +1,66 @@
@@ -2710,7 +2710,7 @@ index 00000000..81d5d34e
 ```text
 diff --git a/scripts/light-rain-jma-n03-live-proof.ts b/scripts/light-rain-jma-n03-live-proof.ts
 new file mode 100644
-index 00000000..fdc79e14
+index 000000000..fdc79e14e
 --- /dev/null
 +++ b/scripts/light-rain-jma-n03-live-proof.ts
 @@ -0,0 +1,73 @@
@@ -2795,7 +2795,7 @@ index 00000000..fdc79e14
 ```text
 diff --git a/scripts/light-rain-mask-prepare.ts b/scripts/light-rain-mask-prepare.ts
 new file mode 100644
-index 00000000..773c1aca
+index 000000000..773c1acaf
 --- /dev/null
 +++ b/scripts/light-rain-mask-prepare.ts
 @@ -0,0 +1,78 @@
@@ -2885,7 +2885,7 @@ index 00000000..773c1aca
 ```text
 diff --git a/scripts/light-rain-nationwide-live.ts b/scripts/light-rain-nationwide-live.ts
 new file mode 100644
-index 00000000..a464c22e
+index 000000000..a464c22ee
 --- /dev/null
 +++ b/scripts/light-rain-nationwide-live.ts
 @@ -0,0 +1,82 @@
@@ -2979,7 +2979,7 @@ index 00000000..a464c22e
 ```text
 diff --git a/scripts/light-rain-nationwide-n03-audit.ts b/scripts/light-rain-nationwide-n03-audit.ts
 new file mode 100644
-index 00000000..e526e838
+index 000000000..e526e8383
 --- /dev/null
 +++ b/scripts/light-rain-nationwide-n03-audit.ts
 @@ -0,0 +1,26 @@
@@ -3017,7 +3017,7 @@ index 00000000..e526e838
 ```text
 diff --git a/scripts/light-rain-official-n03-proof.ts b/scripts/light-rain-official-n03-proof.ts
 new file mode 100644
-index 00000000..2de0b592
+index 000000000..2de0b5923
 --- /dev/null
 +++ b/scripts/light-rain-official-n03-proof.ts
 @@ -0,0 +1,31 @@
@@ -3060,7 +3060,7 @@ index 00000000..2de0b592
 ```text
 diff --git a/scripts/light-rain-pixel-mask-benchmark.ts b/scripts/light-rain-pixel-mask-benchmark.ts
 new file mode 100644
-index 00000000..9ed92106
+index 000000000..9ed921063
 --- /dev/null
 +++ b/scripts/light-rain-pixel-mask-benchmark.ts
 @@ -0,0 +1,94 @@
@@ -3166,7 +3166,7 @@ index 00000000..9ed92106
 ```text
 diff --git a/scripts/light-rain-pixel-mask-generate.ts b/scripts/light-rain-pixel-mask-generate.ts
 new file mode 100644
-index 00000000..817b3314
+index 000000000..817b33143
 --- /dev/null
 +++ b/scripts/light-rain-pixel-mask-generate.ts
 @@ -0,0 +1,218 @@
@@ -3396,7 +3396,7 @@ index 00000000..817b3314
 ```text
 diff --git a/scripts/light-rain-pixel-mask-parity.ts b/scripts/light-rain-pixel-mask-parity.ts
 new file mode 100644
-index 00000000..28700e30
+index 000000000..28700e301
 --- /dev/null
 +++ b/scripts/light-rain-pixel-mask-parity.ts
 @@ -0,0 +1,90 @@
@@ -3498,7 +3498,7 @@ index 00000000..28700e30
 ```text
 diff --git a/scripts/light-rain-prepare-official-n03.ts b/scripts/light-rain-prepare-official-n03.ts
 new file mode 100644
-index 00000000..553e08fd
+index 000000000..553e08fdb
 --- /dev/null
 +++ b/scripts/light-rain-prepare-official-n03.ts
 @@ -0,0 +1,22 @@
@@ -3532,7 +3532,7 @@ index 00000000..553e08fd
 ```text
 diff --git a/scripts/light-rain-z10-refine.ts b/scripts/light-rain-z10-refine.ts
 new file mode 100644
-index 00000000..5bafe9c6
+index 000000000..5bafe9c64
 --- /dev/null
 +++ b/scripts/light-rain-z10-refine.ts
 @@ -0,0 +1,296 @@
@@ -3840,7 +3840,7 @@ index 00000000..5bafe9c6
 ```text
 diff --git a/scripts/national-light-rain-jma-proof.ts b/scripts/national-light-rain-jma-proof.ts
 new file mode 100644
-index 00000000..1ba8888e
+index 000000000..1ba8888e1
 --- /dev/null
 +++ b/scripts/national-light-rain-jma-proof.ts
 @@ -0,0 +1,35 @@
