@@ -25,7 +25,7 @@ function overview(map: LeafletMap) {
   map.fitBounds(japan, { padding: [18, 18], maxZoom: 6, animate: true });
 }
 
-function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs) {
+function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs, casePreparing: boolean) {
   const content = document.createElement("div");
   content.className = styles.markerDetails;
   const showArea = (area: Area) => {
@@ -36,6 +36,12 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
     const hours = time ? `${labelTime.format(forecastTime(time))}の予報・` : "";
     detail.textContent = `${hours}${area.minimumMmPerHour} mm/h以上`;
     content.replaceChildren(name, detail);
+    if (casePreparing && !rainCaseHref(caseSlugs[area.code], area.code)) {
+      const preparing = document.createElement("span");
+      preparing.className = styles.casePreparing;
+      preparing.textContent = "事案ページは準備中です";
+      content.append(preparing);
+    }
   };
   if (areas.length === 1) {
     showArea(areas[0]);
@@ -63,11 +69,12 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
   return content;
 }
 
-export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = false }: {
+export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false }: {
   glow?: boolean;
   frame?: NationalForecastFrame;
   peaks: ReadonlyMap<string, { time: string }>;
   caseSlugs: ActiveRainCaseSlugs;
+  casePreparing?: boolean;
 }) {
   const element = useRef<HTMLDivElement>(null);
   const initialViewApplied = useRef(false);
@@ -270,7 +277,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
               return;
             }
             L.popup({ className: styles.markerPopup }).setLatLng(location)
-              .setContent(popupDetails(nearby, peaks, caseSlugs)).openOn(map);
+              .setContent(popupDetails(nearby, peaks, caseSlugs, casePreparing)).openOn(map);
           });
         }
       }
@@ -285,7 +292,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
       };
     });
     return () => { disposed = true; removeLayers?.(); };
-  }, [map, frame, peaks, caseSlugs, glow]);
+  }, [map, frame, peaks, caseSlugs, casePreparing, glow]);
 
   return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""}`}>
     <div ref={element} className={styles.map} role="region" aria-label="日本地図・全国の大雨予報" />

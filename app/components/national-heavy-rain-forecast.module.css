@@ -63,6 +63,7 @@
 .compactRow .intensity small { font-size: .7rem; }
 .compactRow a { display: inline-flex; align-items: center; text-decoration: none; min-height: 36px; border-radius: 7px; border: 1px solid #4b7290; background: #234b69; color: #e8f5ff; padding: 5px 8px; cursor: pointer; }
 .compactRow a:focus-visible { outline: 2px solid #8bdeff; outline-offset: 2px; }
+.compactRow .casePreparing { display: inline-flex; align-items: center; min-height: 36px; border-radius: 7px; border: 1px solid #33506b; background: #16283a; color: #8fa9bd; padding: 5px 8px; }
 .timeStrip { display: flex; gap: 3px; margin-top: 8px; }
 .timeStrip span { height: 5px; flex: 1; border-radius: 2px; }
 .timeStrip span { background: #33475a; }
