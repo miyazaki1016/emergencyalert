@@ -1,0 +1,393 @@
+{
+  "id": "pr-377",
+  "number": 377,
+  "title": "雨雲レイヤーを不透明度0.7で合成する (#326 データ側)",
+  "topics": [
+    "雨量・全国検知",
+    "ラウンジ・画面"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更／ラウンジ・映像・画面演出に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "案件 #326 のデータ側（SNS動画）実装。Bluesky 投稿 MP4（lib/weather/rain/nationalBlueskyCaseVideo.ts の composite）と手動レンダー（scripts/render-national-rain-mp4.ts）の両方で、雨雲レイヤーの実効アルファに共通定数 RAIN_LAYER_OPACITY = 0.7 を掛ける。定数は lib/weather/rain/nationalForecastRadar.ts に一箇所だけ定義し、サイト側 RadarPlayer も同じ値を参照する想定。\n\nフロント側（RadarPlayer の CSS 半透過）は Issue 本文の注意どおり #322 フォローアップのマージ後に別途行うため、この PR には含まない。\n\n受け入れ条件（Issue #326）との対応：\n- T2: 本 PR の合成方式で生成される MP4 が対象（サンプル確認は監査に記載）\n- T3: 係数 0.7 は雨色の判読性を保つ初期値（Issue 方針どおり）\n- T4: CI 成功を確認する\n- T1 はフロント側の条件のため本 PR の対象外\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-321\", \"decision\": \"extend\", \"reason\": \"Bluesky投稿MP4の合成処理そのものを作ったPRで、本PRはその合成のアルファ計算を直接変更する継続作業\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-321.md\"}, {\"id\": \"pr-252\", \"decision\": \"extend\", \"reason\": \"雨雲タイルの取得元モジュール nationalForecastRadar の出自であり、本PRはそのモジュールへ共通定数を置く\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-252.md\"}, {\"id\": \"pr-300\", \"decision\": \"distinct\", \"reason\": \"再生コマの時刻揃えが対象で、本PRはコマ選択に触れず合成アルファのみを変更するため関心が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-300.md\"}, {\"id\": \"pr-323\", \"decision\": \"distinct\", \"reason\": \"RadarPlayerの再生可否判定の修正であり、本PRはデータ側MP4合成のみで対象ファイルが重ならない\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-323.md\"}, {\"id\": \"pr-251\", \"decision\": \"distinct\", \"reason\": \"スキャンのActions移行が対象で、本PRの表示・合成変更とは対象もファイルも重ならない\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-251.md\"}, {\"id\": \"pr-181\", \"decision\": \"distinct\", \"reason\": \"z4スキャンの網羅性と未取得時の扱いが対象で、本PRの合成処理とは関心が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-181.md\"}, {\"id\": \"pr-59\", \"decision\": \"distinct\", \"reason\": \"本PRの変更ファイル・関心と重ならない既存作業のため独立した変更として扱う\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-59.md\"}]} -->\n",
+  "snapshot_head": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+  "snapshot_consistent": true,
+  "head": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+  "base": "a962a31d56d49656d516186838c7068e2f359bc8",
+  "base_ref": "main",
+  "head_ref": "feat/radar-opacity-326-data",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-11-30T09:48:04Z",
+  "merge_commit_sha": "08e0a0e1de5b1f51ae4fa72f865b4059f5d1733f",
+  "updated_at": "2026-11-30T09:48:05Z",
+  "code_facts": [
+    {
+      "file": "lib/weather/rain/nationalForecastRadar.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const RAIN_LAYER_OPACITY = 0.7;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "lib/weather/rain/nationalBlueskyCaseVideo.ts",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 2,
+      "patch": "diff --git a/lib/weather/rain/nationalBlueskyCaseVideo.ts b/lib/weather/rain/nationalBlueskyCaseVideo.ts\nindex f45f9116..efe08ffb 100644\n--- a/lib/weather/rain/nationalBlueskyCaseVideo.ts\n+++ b/lib/weather/rain/nationalBlueskyCaseVideo.ts\n@@ -1,6 +1,6 @@\n import { spawn } from \"node:child_process\";\n import { PNG } from \"pngjs\";\n-import { forecastRadarSources, type RadarPlaybackFrame } from \"./nationalForecastRadar\";\n+import { forecastRadarSources, RAIN_LAYER_OPACITY, type RadarPlaybackFrame } from \"./nationalForecastRadar\";\n import { forecastTime } from \"./nationalForecastSnapshot\";\n \n const SIDE = 256;\n@@ -13,7 +13,7 @@ function composite(base: Buffer, overlay: Buffer) {\n   if ([map.width, map.height, rain.width, rain.height].some(size => size !== SIDE)) throw new Error(\"VIDEO_TILE_SIZE\");\n   const output = Buffer.alloc(SIDE ** 2 * 3);\n   for (let pixel = 0; pixel < SIDE ** 2; pixel++) {\n-    const weight = rain.data[pixel * 4 + 3] / 255;\n+    const weight = (rain.data[pixel * 4 + 3] / 255) * RAIN_LAYER_OPACITY;\n     for (let channel = 0; channel < 3; channel++) {\n       output[pixel * 3 + channel] = Math.round(map.data[pixel * 4 + channel] * (1 - weight) + rain.data[pixel * 4 + channel] * weight);\n     }\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalBlueskyCaseVideo.ts",
+      "source": {
+        "path": "lib/weather/rain/nationalBlueskyCaseVideo.ts",
+        "coverage": "全文",
+        "text": "import { spawn } from \"node:child_process\";\nimport { PNG } from \"pngjs\";\nimport { forecastRadarSources, RAIN_LAYER_OPACITY, type RadarPlaybackFrame } from \"./nationalForecastRadar\";\nimport { forecastTime } from \"./nationalForecastSnapshot\";\n\nconst SIDE = 256;\nconst MAX_BYTES = 8 * 1024 * 1024;\nconst clock = new Intl.DateTimeFormat(\"ja-JP\", { timeZone: \"Asia/Tokyo\", hour: \"2-digit\", minute: \"2-digit\", hourCycle: \"h23\" });\n\nfunction composite(base: Buffer, overlay: Buffer) {\n  const map = PNG.sync.read(base);\n  const rain = PNG.sync.read(overlay);\n  if ([map.width, map.height, rain.width, rain.height].some(size => size !== SIDE)) throw new Error(\"VIDEO_TILE_SIZE\");\n  const output = Buffer.alloc(SIDE ** 2 * 3);\n  for (let pixel = 0; pixel < SIDE ** 2; pixel++) {\n    const weight = (rain.data[pixel * 4 + 3] / 255) * RAIN_LAYER_OPACITY;\n    for (let channel = 0; channel < 3; channel++) {\n      output[pixel * 3 + channel] = Math.round(map.data[pixel * 4 + channel] * (1 - weight) + rain.data[pixel * 4 + channel] * weight);\n    }\n  }\n  return output;\n}\n\nasync function encode(frames: Buffer[], labels: string[], signal: AbortSignal) {\n  const filters = [\"scale=512:512:flags=neighbor\", ...labels.map((label, index) =>\n    `drawtext=text='${label}':enable='eq(n,${index})':fontcolor=white:fontsize=24:box=1:boxcolor=black@0.8:boxborderw=10:x=16:y=16`),\n  \"drawtext=text='JMA / GSI':fontcolor=white:fontsize=17:box=1:boxcolor=black@0.7:boxborderw=7:x=16:y=h-th-16\"];\n  return new Promise<Buffer>((resolve, reject) => {\n    const child = spawn(\"ffmpeg\", [\"-hide_banner\", \"-loglevel\", \"error\", \"-f\", \"rawvideo\", \"-pixel_format\", \"rgb24\",\n      \"-video_size\", \"256x256\", \"-framerate\", \"1\", \"-i\", \"pipe:0\", \"-vf\", filters.join(\",\"),\n      \"-c:v\", \"libx264\", \"-preset\", \"fast\", \"-pix_fmt\", \"yuv420p\", \"-an\", \"-movflags\", \"frag_keyframe+empty_moov\", \"-f\", \"mp4\", \"pipe:1\"],\n    { stdio: [\"pipe\", \"pipe\", \"ignore\"], signal });\n    const chunks: Buffer[] = [];\n    let bytes = 0;\n    child.stdout.on(\"data\", (chunk: Buffer) => {\n      bytes += chunk.length;\n      if (bytes > MAX_BYTES) child.kill();\n      else chunks.push(chunk);\n    });\n    child.stdin.on(\"error\", reject);\n    child.on(\"error\", reject);\n    child.on(\"close\", status => {\n      if (status === 0 && bytes > 0 && bytes <= MAX_BYTES) resolve(Buffer.concat(chunks));\n      else reject(new Error(\"VIDEO_ENCODER_FAILED\"));\n    });\n    child.stdin.end(Buffer.concat(frames));\n  });\n}\n\nexport async function buildCasePostVideo(frames: RadarPlaybackFrame[], read: (url: string) => Promise<Buffer>, signal: AbortSignal) {\n  if (frames.length < 2 || frames.length > 5) throw new Error(\"VIDEO_FRAME_UNAVAILABLE\");\n  const images = new Map<string, Promise<Buffer>>();\n  const readOnce = (url: string) => {\n    const existing = images.get(url);\n    if (existing) return existing;\n    const pending = read(url);\n    images.set(url, pending);\n    return pending;\n  };\n  const resolved = await Promise.all(frames.map(async frame => {\n    if (!frame.basetime) return null;\n    const sources = forecastRadarSources(frame.basetime, frame.validTime, frame.tile);\n    try {\n      const [base, rain] = await Promise.all([readOnce(sources.background), readOnce(sources.rain)]);\n      return composite(base, rain);\n    } catch {\n      return null;\n    }\n  }));\n  const available = resolved.filter(Boolean).length;\n  if (available < 2) throw new Error(\"VIDEO_FRAME_UNAVAILABLE\");\n  const labels = frames.map((frame, i) =>\n    clock.format(forecastTime(frame.validTime)).replace(\":\", \"\\\\:\") + \" JST\" + (resolved[i] ? \"\" : \" / NO DATA\"));\n  const rgb = resolved.map(frame => frame ?? Buffer.alloc(SIDE ** 2 * 3, 19));\n  return { bytes: await encode(rgb, labels, signal), times: frames.map(frame => frame.validTime), available, target: frames[0].tile };\n}\n",
+        "sha256": "4ca4a15c9afef8b60e9a1c7f04578b5a9ea006f2df09b0d0d25a92dee1db1119"
+      }
+    },
+    {
+      "path": "lib/weather/rain/nationalForecastRadar.ts",
+      "status": "modified",
+      "additions": 7,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/rain/nationalForecastRadar.ts b/lib/weather/rain/nationalForecastRadar.ts\nindex 79948b0a..e62272ef 100644\n--- a/lib/weather/rain/nationalForecastRadar.ts\n+++ b/lib/weather/rain/nationalForecastRadar.ts\n@@ -1,6 +1,13 @@\n import { buildJmaRainTileUrl } from \"../providers/jma/tileUrl\";\n import { forecastTime, type NationalForecastFrame, type RadarTile } from \"./nationalForecastSnapshot\";\n \n+/**\n+ * Case #326: opacity of the rain layer when composited over the base map\n+ * in generated videos, so place names stay readable through heavy rain.\n+ * The site player (RadarPlayer) uses the same value for its rain layer.\n+ */\n+export const RAIN_LAYER_OPACITY = 0.7;\n+\n export function forecastRadarSources(basetime: string, validTime: string, tile: RadarTile) {\n   return {\n     background: `https://cyberjapandata.gsi.go.jp/xyz/pale/10/${tile.x}/${tile.y}.png`,\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.ts",
+      "source": {
+        "path": "lib/weather/rain/nationalForecastRadar.ts",
+        "coverage": "全文",
+        "text": "import { buildJmaRainTileUrl } from \"../providers/jma/tileUrl\";\nimport { forecastTime, type NationalForecastFrame, type RadarTile } from \"./nationalForecastSnapshot\";\n\n/**\n * Case #326: opacity of the rain layer when composited over the base map\n * in generated videos, so place names stay readable through heavy rain.\n * The site player (RadarPlayer) uses the same value for its rain layer.\n */\nexport const RAIN_LAYER_OPACITY = 0.7;\n\nexport function forecastRadarSources(basetime: string, validTime: string, tile: RadarTile) {\n  return {\n    background: `https://cyberjapandata.gsi.go.jp/xyz/pale/10/${tile.x}/${tile.y}.png`,\n    rain: buildJmaRainTileUrl({ basetime, validtime: validTime }, 10, tile.x, tile.y),\n  };\n}\n\nexport type RadarPlaybackFrame = { validTime: string; basetime?: string; tile: RadarTile };\n\nexport function firstPlayableRadarFrame(\n  frames: RadarPlaybackFrame[], failedUrls?: ReadonlySet<string>,\n) {\n  return frames.findIndex(frame => frame.basetime && !failedUrls?.has(\n    forecastRadarSources(frame.basetime, frame.validTime, frame.tile).rain,\n  ));\n}\n\nexport function forecastRadarPlayback(\n  frames: NationalForecastFrame[], code: string, snapshotBase: string, tileVersions?: true,\n): RadarPlaybackFrame[] {\n  const ordered = [...frames].sort((a, b) => forecastTime(a.validTime) - forecastTime(b.validTime));\n  const first = ordered.find(frame => frame.municipalities.some(area => area.code === code));\n  const anchor = first?.municipalities.find(area => area.code === code && area.radarTile)\n    ?? ordered.flatMap(frame => frame.municipalities).find(area => area.code === code && area.radarTile);\n  if (!first || !anchor?.radarTile) return [];\n  const tile = anchor.radarTile;\n  const step = 5 * 60_000;\n  const end = forecastTime(ordered[ordered.length - 1].validTime);\n  const start = Math.min(forecastTime(first.validTime), end - 4 * step);\n  const byTime = new Map(ordered.map(frame => [forecastTime(frame.validTime), frame]));\n  return Array.from({ length: 5 }, (_, index) => {\n    const time = start + index * step;\n    const frame = byTime.get(time);\n    const validTime = frame?.validTime ?? new Date(time).toISOString().slice(0, 19).replace(/[-:T]/g, \"\");\n    const coverage = frame?.tileCoverage?.find(entry =>\n      entry.x === Math.floor(tile.x / 64) && entry.y === Math.floor(tile.y / 64));\n    const basetime = frame && (tileVersions ? coverage?.basetime : snapshotBase);\n    return { validTime, basetime, tile };\n  });\n}\n",
+        "sha256": "0f3814fba529725a8bef2df3327e52736546dcaabbc458ecc2877242472c4583"
+      }
+    },
+    {
+      "path": "scripts/render-national-rain-mp4.ts",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 2,
+      "patch": "diff --git a/scripts/render-national-rain-mp4.ts b/scripts/render-national-rain-mp4.ts\nindex 5a1acd7f..45c92f7a 100644\n--- a/scripts/render-national-rain-mp4.ts\n+++ b/scripts/render-national-rain-mp4.ts\n@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from \"node:fs/promises\";\n import { tmpdir } from \"node:os\";\n import { basename, join, resolve } from \"node:path\";\n import { PNG } from \"pngjs\";\n-import { forecastRadarSources } from \"../lib/weather/rain/nationalForecastRadar\";\n+import { forecastRadarSources, RAIN_LAYER_OPACITY } from \"../lib/weather/rain/nationalForecastRadar\";\n import { forecastTime, readNationalForecastSnapshot } from \"../lib/weather/rain/nationalForecastSnapshot\";\n \n const jst = new Intl.DateTimeFormat(\"en-GB\", {\n@@ -39,7 +39,7 @@ async function main() {\n       const rain = await loadTile(source.rain);\n       const composite = new PNG({ width: 256, height: 256 });\n       for (let i = 0; i < composite.data.length; i += 4) {\n-        const alpha = rain.data[i + 3] / 255;\n+        const alpha = (rain.data[i + 3] / 255) * RAIN_LAYER_OPACITY;\n         for (let channel = 0; channel < 3; channel++) {\n           composite.data[i + channel] = Math.round(rain.data[i + channel] * alpha + map.data[i + channel] * (1 - alpha));\n         }\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/scripts/render-national-rain-mp4.ts",
+      "source": {
+        "path": "scripts/render-national-rain-mp4.ts",
+        "coverage": "全文",
+        "text": "import { execFileSync } from \"node:child_process\";\nimport { mkdtemp, readFile, rm, writeFile } from \"node:fs/promises\";\nimport { tmpdir } from \"node:os\";\nimport { basename, join, resolve } from \"node:path\";\nimport { PNG } from \"pngjs\";\nimport { forecastRadarSources, RAIN_LAYER_OPACITY } from \"../lib/weather/rain/nationalForecastRadar\";\nimport { forecastTime, readNationalForecastSnapshot } from \"../lib/weather/rain/nationalForecastSnapshot\";\n\nconst jst = new Intl.DateTimeFormat(\"en-GB\", {\n  timeZone: \"Asia/Tokyo\", hour: \"2-digit\", minute: \"2-digit\", hourCycle: \"h23\",\n});\nconst secondsPerFrame = 1.1;\n\nasync function loadTile(url: string) {\n  const response = await fetch(url, { redirect: \"error\", signal: AbortSignal.timeout(10_000) });\n  if (!response.ok) throw new Error(\"Forecast video image unavailable: \" + response.status);\n  const tile = PNG.sync.read(Buffer.from(await response.arrayBuffer()));\n  if (tile.width !== 256 || tile.height !== 256) throw new Error(\"Unexpected forecast video image size\");\n  return tile;\n}\n\nasync function main() {\n  const [input, municipality, band, output] = process.argv.slice(2);\n  if (!input || !/^\\d{5}$/.test(municipality ?? \"\") || (band !== \"250m\" && band !== \"1km\") || !output?.endsWith(\".mp4\")) {\n    throw new Error(\"Usage: render-national-rain-mp4 <snapshot.json> <municipality-code> <250m|1km> <output.mp4>\");\n  }\n  const snapshot = readNationalForecastSnapshot(JSON.parse(await readFile(input, \"utf8\")));\n  const frames = band === \"1km\" ? snapshot.extendedFrames : snapshot.frames;\n  if (!frames || frames.length < 2) throw new Error(\"Forecast band is unavailable\");\n  const peak = frames.flatMap(frame => frame.municipalities.filter(area => area.code === municipality))\n    .sort((a, b) => b.minimumMmPerHour - a.minimumMmPerHour)[0];\n  if (!peak?.radarTile) throw new Error(\"Municipality has no radar viewport in this band\");\n\n  const sources = frames.map(frame => forecastRadarSources(snapshot.basetime, frame.validTime, peak.radarTile!));\n  const map = await loadTile(sources[0].background);\n  const scratch = await mkdtemp(join(tmpdir(), \"national-rain-video-\"));\n  try {\n    for (const [index, source] of sources.entries()) {\n      const rain = await loadTile(source.rain);\n      const composite = new PNG({ width: 256, height: 256 });\n      for (let i = 0; i < composite.data.length; i += 4) {\n        const alpha = (rain.data[i + 3] / 255) * RAIN_LAYER_OPACITY;\n        for (let channel = 0; channel < 3; channel++) {\n          composite.data[i + channel] = Math.round(rain.data[i + channel] * alpha + map.data[i + channel] * (1 - alpha));\n        }\n        composite.data[i + 3] = 255;\n      }\n      await writeFile(join(scratch, `frame-${index}.png`), PNG.sync.write(composite));\n      await writeFile(join(scratch, `time-${index}.txt`),\n        jst.format(forecastTime(frames[index].validTime)) + \" JST\");\n    }\n    const labels = sources.map((_, index) => \"drawtext=textfile=time-\" + index\n      + \".txt:fontcolor=white:fontsize=24:box=1:boxcolor=black@0.75:boxborderw=6:x=w-tw-16:y=16\"\n      + `:enable='gte(t,${index * secondsPerFrame})*lt(t,${(index + 1) * secondsPerFrame})'`);\n    const credit = \"drawtext=text='Rain forecast / JMA   Map / GSI Japan':fontcolor=white:fontsize=16\"\n      + \":box=1:boxcolor=black@0.75:boxborderw=5:x=w-tw-12:y=h-th-12\";\n    execFileSync(\"ffmpeg\", [\n      \"-nostdin\", \"-hide_banner\", \"-loglevel\", \"error\", \"-n\",\n      \"-framerate\", String(1 / secondsPerFrame), \"-i\", \"frame-%d.png\",\n      \"-vf\", [`scale=512:512:flags=${band === \"1km\" ? \"neighbor\" : \"bilinear\"}`, \"fps=20\", ...labels, credit].join(\",\"),\n      \"-c:v\", \"libx264\", \"-pix_fmt\", \"yuv420p\", \"-movflags\", \"+faststart\", \"-an\", resolve(output),\n    ], { cwd: scratch, timeout: 60_000, stdio: [\"ignore\", \"ignore\", \"pipe\"] });\n    console.log(\"Wrote \" + basename(output));\n  } finally {\n    await rm(scratch, { recursive: true, force: true });\n  }\n}\n\nmain().catch(error => {\n  console.error(error instanceof Error ? error.message : \"Forecast video failed\");\n  process.exitCode = 1;\n});\n",
+        "sha256": "c4ed46346f7e6c945ab97c0845b86c9e277fab34b703611425ec82c299b7ba3e"
+      }
+    }
+  ],
+  "file_count": 3,
+  "reported_file_count": 3,
+  "commits": [
+    {
+      "sha": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+      "message": "feat: 雨雲レイヤーを不透明度0.7で合成する (#326 データ側)\n\nBluesky投稿MP4と手動レンダーで、雨雲レイヤーの実効アルファに共通定数 RAIN_LAYER_OPACITY (0.7) を掛け、強い雨の下でも地図の地名が透けて読めるようにする。定数は nationalForecastRadar.ts に一箇所定義し、サイト側 RadarPlayer も同じ値を参照する想定。フロント側は #322 フォローアップのマージ後に別途行う。\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/d1cd6c23dc86c3d14667e265a46d5a8574b03378"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393959939",
+      "id": 46393959939,
+      "updated_at": "2026-11-30T09:48:15Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393959841",
+      "id": 46393959841,
+      "updated_at": "2026-11-30T09:48:24Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393499274",
+      "id": 46393499274,
+      "updated_at": "2026-11-30T09:45:33Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393333199",
+      "id": 46393333199,
+      "updated_at": "2026-11-30T09:44:19Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393332718",
+      "id": 46393332718,
+      "updated_at": "2026-11-30T09:44:22Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393332711",
+      "id": 46393332711,
+      "updated_at": "2026-11-30T09:45:19Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "d1cd6c23dc86c3d14667e265a46d5a8574b03378",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393324359",
+      "id": 46393324359,
+      "updated_at": "2026-11-30T09:46:23Z",
+      "event": "create"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "08e0a0e1de5b1f51ae4fa72f865b4059f5d1733f",
+      "conclusion": null,
+      "status": "queued",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46394404512",
+      "id": 46394404512,
+      "updated_at": "2026-11-30T09:50:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "08e0a0e1de5b1f51ae4fa72f865b4059f5d1733f",
+      "conclusion": null,
+      "status": "queued",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46394404150",
+      "id": 46394404150,
+      "updated_at": "2026-11-30T09:50:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "08e0a0e1de5b1f51ae4fa72f865b4059f5d1733f",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46394349939",
+      "id": 46394349939,
+      "updated_at": "2026-11-30T09:50:38Z",
+      "event": "schedule"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "08e0a0e1de5b1f51ae4fa72f865b4059f5d1733f",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393965969",
+      "id": 46393965969,
+      "updated_at": "2026-11-30T09:48:11Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "08e0a0e1de5b1f51ae4fa72f865b4059f5d1733f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393966028",
+      "id": 46393966028,
+      "updated_at": "2026-11-30T09:48:26Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "08e0a0e1de5b1f51ae4fa72f865b4059f5d1733f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46393965970",
+      "id": 46393965970,
+      "updated_at": "2026-11-30T09:49:03Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "MAX_BYTES",
+    "RAIN_LAYER_OPACITY",
+    "SIDE",
+    "alpha",
+    "anchor",
+    "available",
+    "basetime",
+    "buildCasePostVideo",
+    "byTime",
+    "bytes",
+    "channel",
+    "child",
+    "chunks",
+    "clock",
+    "composite",
+    "coverage",
+    "credit",
+    "encode",
+    "end",
+    "existing",
+    "filters",
+    "first",
+    "firstPlayableRadarFrame",
+    "forecastRadarPlayback",
+    "forecastRadarSources",
+    "frame",
+    "frames",
+    "i",
+    "images",
+    "jst",
+    "labels",
+    "loadTile",
+    "main",
+    "map",
+    "ordered",
+    "output",
+    "peak",
+    "pending",
+    "pixel",
+    "rain",
+    "readOnce",
+    "resolved",
+    "response",
+    "rgb",
+    "scratch",
+    "secondsPerFrame",
+    "snapshot",
+    "sources",
+    "start",
+    "step",
+    "tile",
+    "time",
+    "validTime",
+    "weight"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-181.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/docs/work-history/cases/pr-181.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-251.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/docs/work-history/cases/pr-251.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-252.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/docs/work-history/cases/pr-252.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-300.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/docs/work-history/cases/pr-300.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-321.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/docs/work-history/cases/pr-321.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-323.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/docs/work-history/cases/pr-323.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-59.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/docs/work-history/cases/pr-59.md"
+    },
+    {
+      "path": "lib/weather/rain/nationalForecastRadar.test.ts",
+      "coverage": "全文",
+      "text": "import { describe, expect, it } from \"vitest\";\nimport { firstPlayableRadarFrame, forecastRadarPlayback, forecastRadarSources } from \"./nationalForecastRadar\";\nimport type { NationalForecastFrame } from \"./nationalForecastSnapshot\";\n\nconst tile = { x: 860, y: 416 };\nconst base = \"20261124090000\";\nconst older = \"20261124085500\";\n\ndescribe(\"firstPlayableRadarFrame\", () => {\n  const slots = [5, 10, 15, 20, 25, 30].map(minutes => ({\n    validTime: `2026112409${String(minutes).padStart(2, \"0\")}00`,\n    basetime: minutes === 5 ? undefined : base,\n    tile,\n  }));\n\n  it(\"starts at the first available image when a detailed forecast has no +5 slot\", () => {\n    expect(firstPlayableRadarFrame(slots)).toBe(1);\n  });\n\n  it(\"keeps playback available if only a later image can be played\", () => {\n    const failed = new Set(slots.slice(1, -1).map(frame =>\n      forecastRadarSources(base, frame.validTime, tile).rain));\n    expect(firstPlayableRadarFrame(slots, failed)).toBe(5);\n    failed.add(forecastRadarSources(base, slots[5].validTime, tile).rain);\n    expect(firstPlayableRadarFrame(slots, failed)).toBe(-1);\n  });\n\n  it(\"disallows playback with no available images\", () => {\n    expect(firstPlayableRadarFrame(slots.slice(0, 1))).toBe(-1);\n    expect(firstPlayableRadarFrame([])).toBe(-1);\n  });\n});\n\nfunction fixtures(offset: number, hits: number[]): NationalForecastFrame[] {\n  return Array.from({ length: 6 }, (_, i) => ({\n    validTime: new Date(Date.UTC(2026, 10, 24, 9, offset + 5 * i)).toISOString(),\n    municipalities: hits.includes(i) ? [{\n      code: \"13101\", prefecture: \"東京都\", municipality: \"千代田区\",\n      minimumMmPerHour: 30, radarTile: i === hits[0] ? tile : { ...tile, x: tile.x + 1 },\n    }] : [],\n    tileCoverage: [{ x: 13, y: 6, basetime: i === 0 ? older : base }],\n  }));\n}\n\ndescribe(\"forecastRadarPlayback\", () => {\n  it.each([[5, [0, 1]], [5, [0, 1, 3]], [35, [1, 2, 3, 5]], [35, [4, 5]]] as const)(\n    \"uses five consecutive slots in the band starting at +%s\",\n    (offset, hits) => {\n      const frames = fixtures(offset, [...hits]);\n      const result = forecastRadarPlayback(frames, \"13101\", base, true);\n      expect(result.map(frame => frame.validTime)).toEqual(frames.slice(Math.min(hits[0], 1), Math.min(hits[0], 1) + 5).map(frame => frame.validTime));\n      expect(result.every(frame => frame.tile === tile && frame.basetime)).toBe(true);\n      if (hits[0] === 0) expect(result[0].basetime).toBe(older);\n    },\n  );\n\n  it(\"keeps an absent timestamp and an uncovered tile as unavailable slots\", () => {\n    const frames = fixtures(5, [0, 4]);\n    frames[2].tileCoverage = [{ x: 13, y: 6 }];\n    frames.splice(1, 1);\n    const result = forecastRadarPlayback(frames, \"13101\", base, true);\n    expect(result).toHaveLength(5);\n    expect(result[1].validTime).toBe(\"20261124091000\");\n    expect(result.slice(1, 3).map(frame => frame.basetime)).toEqual([undefined, undefined]);\n  });\n\n  it(\"uses the snapshot base for available legacy frames\", () => {\n    const frames = fixtures(5, [0, 2]);\n    expect(forecastRadarPlayback(frames, \"13101\", base).map(frame => frame.basetime)).toEqual(Array(5).fill(base));\n  });\n});\n",
+      "sha256": "b3583f9a6b57a0172571d8b28a10b8158be0f6532547f98c5791d6edf28fa930",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.test.ts"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "934862bb2ed3d54d92671b5908d66e41a0f359081be0d2d0afff54cc0264b996",
+  "ci_digest": "a727df7cefc3850852ab31502450fd60106b675ff0630f4b3ec387186eb37776",
+  "collected_at": "2026-11-30T09:50:48.709498+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "starts at the first available image when a detailed forecast has no +5 slot",
+      "condition": "starts at the first available image when a detailed forecast has no +5 slot",
+      "behavior": "return frames.findIndex(frame => frame.basetime && !failedUrls?.has(",
+      "verification": "テストの期待値: expect(firstPlayableRadarFrame(slots)).toBe(1); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.ts#L20",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.test.ts#L16"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "keeps playback available if only a later image can be played",
+      "condition": "keeps playback available if only a later image can be played",
+      "behavior": "return frames.findIndex(frame => frame.basetime && !failedUrls?.has(",
+      "verification": "テストの期待値: expect(firstPlayableRadarFrame(slots, failed)).toBe(5); ／ expect(firstPlayableRadarFrame(slots, failed)).toBe(-1); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.ts#L20",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.test.ts#L20"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "disallows playback with no available images",
+      "condition": "disallows playback with no available images",
+      "behavior": "return frames.findIndex(frame => frame.basetime && !failedUrls?.has(",
+      "verification": "テストの期待値: expect(firstPlayableRadarFrame(slots.slice(0, 1))).toBe(-1); ／ expect(firstPlayableRadarFrame([])).toBe(-1); ／ expect(result.map(frame => frame.validTime)).toEqual(frames.slice(Math.min(hits[0], 1), Math.min(hits[0], 1) + 5).map(frame => frame.validTime)); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.ts#L20",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.test.ts#L28"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "keeps an absent timestamp and an uncovered tile as unavailable slots",
+      "condition": "keeps an absent timestamp and an uncovered tile as unavailable slots",
+      "behavior": "if (!first || !anchor?.radarTile) return []; ／ return Array.from({ length: 5 }, (_, index) => { ／ return { validTime, basetime, tile };",
+      "verification": "テストの期待値: expect(result).toHaveLength(5); ／ expect(result[1].validTime).toBe(\"20261124091000\"); ／ expect(result.slice(1, 3).map(frame => frame.basetime)).toEqual([undefined, undefined]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.ts#L28",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.test.ts#L57"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "uses the snapshot base for available legacy frames",
+      "condition": "uses the snapshot base for available legacy frames",
+      "behavior": "if (!first || !anchor?.radarTile) return []; ／ return Array.from({ length: 5 }, (_, index) => { ／ return { validTime, basetime, tile };",
+      "verification": "テストの期待値: expect(forecastRadarPlayback(frames, \"13101\", base).map(frame => frame.basetime)).toEqual(Array(5).fill(base)); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.ts#L28",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d1cd6c23dc86c3d14667e265a46d5a8574b03378/lib/weather/rain/nationalForecastRadar.test.ts#L67"
+      ]
+    }
+  ]
+}
