@@ -379,7 +379,15 @@ export default function LiveJapanGlobe({
         const snapshot = readNationalForecastSnapshotForDisplay(
           await response.json(),
         );
-        const selection = forecastMapSelection(snapshot, "all", null);
+        // Same initial selection as the flat glow view (case #367): the
+        // earliest future slot, not the all-times peak — with time = null
+        // forecastMapSelection merges every valid time, which made the
+        // globe's dots disagree with the flat map under the same label.
+        const initial = forecastMapSelection(snapshot, "all", null);
+        const next = initial.slots.find((slot) => slot.time > Date.now());
+        const selection = next
+          ? forecastMapSelection(snapshot, "all", next.time)
+          : initial;
         if (!alive) return;
         frameRef.current = selection.frame ?? null;
         if (selection.frame) {
@@ -399,7 +407,7 @@ export default function LiveJapanGlobe({
       }
     };
     void load();
-    const id = setInterval(load, 5 * 60_000);
+    const id = setInterval(load, 60_000);
     return () => {
       alive = false;
       clearInterval(id);

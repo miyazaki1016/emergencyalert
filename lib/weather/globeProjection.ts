@@ -4,6 +4,8 @@
 export const GLOBE_QUIET_SPAN_DEG = 6.2;
 export const GLOBE_MIN_SPAN_DEG = 3;
 export const GLOBE_MAX_SPAN_DEG = 175;
+/** Case #367: cluster framing opens one step tighter than the raw bounds. */
+export const GLOBE_CLUSTER_SPAN_FACTOR = 0.75;
 
 const RAD = Math.PI / 180;
 
@@ -59,7 +61,8 @@ export function projectPoint(
 /**
  * The initial span (degrees across the short screen side) for a cluster
  * bounds as produced by initialGlowBounds: twice the largest angular
- * distance from the centre to a bounds corner, clamped so a single point
+ * distance from the centre to a bounds corner, tightened by
+ * GLOBE_CLUSTER_SPAN_FACTOR (case #367) and clamped so a single point
  * still opens close and a nationwide spread never exceeds the disc.
  * Quiet weather (null bounds) uses the fixed quiet span.
  */
@@ -75,7 +78,11 @@ export function framingSpanDeg(
     angularDistanceDeg(center[0], center[1], maxLat, minLon),
     angularDistanceDeg(center[0], center[1], maxLat, maxLon),
   );
-  return clamp(2 * radius, GLOBE_MIN_SPAN_DEG, GLOBE_MAX_SPAN_DEG);
+  return clamp(
+    2 * radius * GLOBE_CLUSTER_SPAN_FACTOR,
+    GLOBE_MIN_SPAN_DEG,
+    GLOBE_MAX_SPAN_DEG,
+  );
 }
 
 /** Scale (disc radius in px) that makes `spanDeg` span exactly `sizePx`. */
