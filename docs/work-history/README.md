@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-11-30T05:17:22.291067+00:00
+更新 (UTC): 2026-11-30T09:48:24.370290+00:00
 
 ## 全案件
 
@@ -151,6 +151,7 @@
 | [docs/feature-reconciliation-20261101](cases/branch-77303b743008b53e.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [test/jaspic-238-isolated-bulk](cases/branch-7886dfcc563cb30d.md) | 通知・配信・認証・安全性：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [docs/operational-inventory-index-20261101](cases/branch-7942aa21d9a9b1bd.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/radar-opacity-326-data](cases/branch-794671d20c64118c.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/rain-case-navigation-311](cases/branch-7977503da57ae121.md) | 雨量・全国検知・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/pr-handoff-risk-routing-20261102](cases/branch-7ae456f5639d43f4.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [test/ledger-automation-safety-gates-20261102](cases/branch-7b4c2cf2503a3179.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -529,6 +530,7 @@
 | [事案ページの「答え合わせ」を「リプレイ」に置き換える (#371)](cases/pr-372.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [地球儀が雨を描けない版があるのを修正 (#373)](cases/pr-374.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [地球儀の初期フレーミングの最小スパンを2度へ (#375)](cases/pr-376.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [雨雲レイヤーを不透明度0.7で合成する (#326 データ側)](cases/pr-377.md) | 雨量・全国検知・ラウンジ・画面：雨量判定・予測・全国候補抽出に関する変更／ラウンジ・映像・画面演出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Add severe rain forecast alert layer](cases/pr-38.md) | 雨量・全国検知：強い雨の予測通知層を追加 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Make rain notifications context-aware](cases/pr-39.md) | 雨量・全国検知・通知・配信：雨通知を前後の状況に合わせる | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [fix: improve Japanese address search normalization](cases/pr-4.md) | その他の開発：日本語住所検索の正規化を改善 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -783,7 +785,7 @@
 - lib/weather/rain/n03PreparedStorageLoader.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - lib/weather/rain/nationalBlueskyCasePosts.test.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md)
 - lib/weather/rain/nationalBlueskyCasePosts.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md)
-- lib/weather/rain/nationalBlueskyCaseVideo.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md)
+- lib/weather/rain/nationalBlueskyCaseVideo.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md), [pr-377](cases/pr-377.md)
 - lib/weather/rain/nationalBlueskySender.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md)
 - lib/weather/rain/nationalForecastBluesky.test.ts：[branch-12242ada665792be](cases/branch-12242ada665792be.md), [branch-214503f4c56a6d5e](cases/branch-214503f4c56a6d5e.md), [branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [branch-349358bb4a595e5f](cases/branch-349358bb4a595e5f.md), [branch-451605c0e2751387](cases/branch-451605c0e2751387.md), [branch-7d28c1fe1dcbf427](cases/branch-7d28c1fe1dcbf427.md), [branch-b6e5605d0721ab6f](cases/branch-b6e5605d0721ab6f.md), [branch-d7e01c30db10e1cb](cases/branch-d7e01c30db10e1cb.md), [branch-ec7f6a5ca74ddaea](cases/branch-ec7f6a5ca74ddaea.md), [branch-f21e5c06f0afa189](cases/branch-f21e5c06f0afa189.md), [pr-215](cases/pr-215.md), [pr-217](cases/pr-217.md), [pr-306](cases/pr-306.md)
 - lib/weather/rain/nationalForecastBluesky.ts：[branch-12242ada665792be](cases/branch-12242ada665792be.md), [branch-214503f4c56a6d5e](cases/branch-214503f4c56a6d5e.md), [branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [branch-349358bb4a595e5f](cases/branch-349358bb4a595e5f.md), [branch-451605c0e2751387](cases/branch-451605c0e2751387.md), [branch-7d28c1fe1dcbf427](cases/branch-7d28c1fe1dcbf427.md), [branch-b6e5605d0721ab6f](cases/branch-b6e5605d0721ab6f.md), [branch-d7e01c30db10e1cb](cases/branch-d7e01c30db10e1cb.md), [branch-ec7f6a5ca74ddaea](cases/branch-ec7f6a5ca74ddaea.md), [branch-f21e5c06f0afa189](cases/branch-f21e5c06f0afa189.md), [pr-215](cases/pr-215.md), [pr-217](cases/pr-217.md), [pr-306](cases/pr-306.md)
@@ -792,7 +794,7 @@
 - lib/weather/rain/nationalForecastMap.test.ts：[pr-303](cases/pr-303.md), [pr-362](cases/pr-362.md), [pr-364](cases/pr-364.md)
 - lib/weather/rain/nationalForecastMap.ts：[pr-303](cases/pr-303.md), [pr-362](cases/pr-362.md), [pr-364](cases/pr-364.md)
 - lib/weather/rain/nationalForecastRadar.test.ts：[branch-2f39ba052e67a212](cases/branch-2f39ba052e67a212.md), [pr-300](cases/pr-300.md), [pr-323](cases/pr-323.md)
-- lib/weather/rain/nationalForecastRadar.ts：[branch-2f39ba052e67a212](cases/branch-2f39ba052e67a212.md), [pr-252](cases/pr-252.md), [pr-300](cases/pr-300.md), [pr-323](cases/pr-323.md)
+- lib/weather/rain/nationalForecastRadar.ts：[branch-2f39ba052e67a212](cases/branch-2f39ba052e67a212.md), [pr-252](cases/pr-252.md), [pr-300](cases/pr-300.md), [pr-323](cases/pr-323.md), [pr-377](cases/pr-377.md)
 - lib/weather/rain/nationalForecastScanCycle.test.ts：[branch-ad9c5d7068a889a3](cases/branch-ad9c5d7068a889a3.md), [pr-333](cases/pr-333.md)
 - lib/weather/rain/nationalForecastScanCycle.ts：[branch-ad9c5d7068a889a3](cases/branch-ad9c5d7068a889a3.md), [pr-333](cases/pr-333.md)
 - lib/weather/rain/nationalForecastSnapshot.test.ts：[branch-3cc3b2f103fcdb49](cases/branch-3cc3b2f103fcdb49.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [branch-d47e9b0dcd4ebc9b](cases/branch-d47e9b0dcd4ebc9b.md), [pr-210](cases/pr-210.md), [pr-211](cases/pr-211.md), [pr-252](cases/pr-252.md), [pr-284](cases/pr-284.md)
@@ -943,6 +945,7 @@
 - scripts/pr_promotion_review.py：[branch-a448d35df12eb780](cases/branch-a448d35df12eb780.md), [pr-138](cases/pr-138.md)
 - scripts/pr_review_handoff.py：[branch-136d018fe1cd5ebc](cases/branch-136d018fe1cd5ebc.md), [pr-139](cases/pr-139.md)
 - scripts/prepare-n03-storage-data.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
+- scripts/render-national-rain-mp4.ts：[pr-252](cases/pr-252.md), [pr-377](cases/pr-377.md)
 - scripts/upload-n03-storage-data.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/upload-national-lrpm.ts：[branch-6e419b491831d753](cases/branch-6e419b491831d753.md), [pr-254](cases/pr-254.md)
 - scripts/vercel-build-guard.mjs：[branch-01116240ec96678b](cases/branch-01116240ec96678b.md), [branch-5d674c9a5e5cf44c](cases/branch-5d674c9a5e5cf44c.md), [branch-da4ff3297fb6648a](cases/branch-da4ff3297fb6648a.md), [branch-eecb7d45ce962418](cases/branch-eecb7d45ce962418.md), [pr-161](cases/pr-161.md), [pr-188](cases/pr-188.md), [pr-194](cases/pr-194.md), [pr-208](cases/pr-208.md)

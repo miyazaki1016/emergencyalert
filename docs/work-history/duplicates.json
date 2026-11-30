@@ -1324,7 +1324,8 @@
   ],
   "lib/weather/rain/nationalBlueskyCaseVideo.ts": [
     "branch-9b08db6b1cc6f009",
-    "pr-321"
+    "pr-321",
+    "pr-377"
   ],
   "lib/weather/rain/nationalBlueskySender.ts": [
     "branch-9b08db6b1cc6f009",
@@ -1387,7 +1388,8 @@
     "branch-2f39ba052e67a212",
     "pr-252",
     "pr-300",
-    "pr-323"
+    "pr-323",
+    "pr-377"
   ],
   "lib/weather/rain/nationalForecastScanCycle.test.ts": [
     "branch-ad9c5d7068a889a3",
@@ -2370,6 +2372,10 @@
     "branch-64503a3847e876c9",
     "branch-8ac7382a5a280d93",
     "pr-59"
+  ],
+  "scripts/render-national-rain-mp4.ts": [
+    "pr-252",
+    "pr-377"
   ],
   "scripts/upload-n03-storage-data.ts": [
     "branch-2d0caa2b5330cf58",
