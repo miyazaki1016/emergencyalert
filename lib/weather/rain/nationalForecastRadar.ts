@@ -1,6 +1,13 @@
 import { buildJmaRainTileUrl } from "../providers/jma/tileUrl";
 import { forecastTime, type NationalForecastFrame, type RadarTile } from "./nationalForecastSnapshot";
 
+/**
+ * Case #326: opacity of the rain layer when composited over the base map
+ * in generated videos, so place names stay readable through heavy rain.
+ * The site player (RadarPlayer) uses the same value for its rain layer.
+ */
+export const RAIN_LAYER_OPACITY = 0.7;
+
 export function forecastRadarSources(basetime: string, validTime: string, tile: RadarTile) {
   return {
     background: `https://cyberjapandata.gsi.go.jp/xyz/pale/10/${tile.x}/${tile.y}.png`,
