@@ -1,0 +1,1246 @@
+{
+  "id": "pr-380",
+  "number": 380,
+  "title": "衛星の軌道レイヤー（ISS／スターリンクトレイン）を光の地図に載せる（#379）",
+  "topics": [
+    "雨量・全国検知",
+    "画面・表示"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "案件 #379「衛星の軌道レイヤー（ISS／スターリンクトレイン）を光の地図に載せる」の実装（Muse 直接実装、D3＝A）。\n\n## 内容\n\n- `app/api/satellites/tle/route.ts`（新規）：CelesTrak の TLE をサーバー側で取得し3時間キャッシュ。ISS と、トレイン判定を通ったスターリンク打ち上げグループだけを返す。ブラウザは CelesTrak に直接触れない。\n- `lib/weather/satellites/tle.ts`（新規）：TLE のパース、国際識別符号の打ち上げ部分でのグループ化、近地点高度の算出（純関数）。\n- `lib/weather/satellites/trains.ts`（新規）：トレイン判定（D1＝A）— ①メンバー8基以上 ②近地点中央値 480km 未満 ③伝播した単位位置ベクトルの平均合成長 0.9 以上。\n- `lib/weather/satellites/passes.ts`（新規）：ブラウザ側 SGP4（satellite.js）で現在位置・軌跡・日照判定・日本上空の通過予測を計算。\n- `app/components/LiveJapanGlobe.tsx`：表示窓（緯度5–65・経度100–170）に衛星が入っているときだけ、軌跡の線と流れる光の点を描く。通過が無いときは何も出ない。衛星の点のタップはレイヤートップ `/satellites` へ、それ以外のタップは従来どおり平面へ。接近中は通知ピルも出す。\n- `app/satellites/`（新規）：レイヤートップ「衛星の通過」。今後48時間の通過リスト（D2＝A：全部載せ、最接近時の日照を目印として表示）。TLE 取得時刻と「予測」である旨を明記。\n- `package.json`：`satellite.js` ^4.1.3 を追加（依存ゼロの単一ライブラリ）。\n- 単体テスト15件（パース／グループ化／近地点／トレイン判定の正負／軌道計算の健全性／通過予測）。\n\n## 実データでの確認（2026-11-30、実装時）\n\n- ISS：位置・高度（約416km）・48時間で日本上空11回の通過予測まで実データで確認済み。\n- トレイン判定：現在の CelesTrak GP データ（スターリンク10,576基）では、判定を通るグループは **0件** が正しい実測。最新の打ち上げグループ（26159）でも衛星は軌道上に等間隔（約15°間隔）へ配置済みで、密集した列は存在しない。運用シェル（近地点 ~360km／~470km）の低軌道グループ 271 件は密集度（最大でも 0.557）が 0.9 の閾値を大きく下回り、誤検出しないことを確認した。打ち上げ直後の密集した列がカタログに現れれば、その期間だけ自動で表示される。\n- ローカルの単体テスト 15/15 通過、lib の型チェック通過。\n\n## 受け入れ条件（Issue #379）との対応\n\n- V1：ISS は通過時に軌跡＋光の点を表示（実データ確認済み）。トレインは該当グループが現れたときに同じ形で表示される。\n- V2：通過が無いときは何も出ない。点のタップ／通知ピルからレイヤートップへ遷移できる。\n- V3：`/satellites` に TLE 取得時刻と予測である旨を表示。\n- V4：トレイン判定は D1 の決定どおり。実データで誤検出ゼロを確認。\n\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-366\", \"decision\": \"extend\", \"reason\": \"地球儀の顔（#365）そのものへの追加であり、本PRはその LiveJapanGlobe に衛星レイヤーを拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-366.md\"}, {\"id\": \"pr-368\", \"decision\": \"extend\", \"reason\": \"同じ LiveJapanGlobe のフレーム選択修正であり、本PRは同コンポーネントを拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-368.md\"}, {\"id\": \"pr-370\", \"decision\": \"extend\", \"reason\": \"同じ LiveJapanGlobe のドット発光の変更であり、本PRは同コンポーネントを拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-370.md\"}, {\"id\": \"pr-374\", \"decision\": \"extend\", \"reason\": \"同じ LiveJapanGlobe の読み取り修正であり、本PRは同コンポーネントを拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-374.md\"}, {\"id\": \"pr-55\", \"decision\": \"distinct\", \"reason\": \"座標選択時の地図プレビュー（住所登録フロー）の話で、衛星レイヤーとは対象もファイルも別\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-55.md\"}, {\"id\": \"pr-171\", \"decision\": \"distinct\", \"reason\": \"Gmail OAuth 資格情報の保管庫保存の話で、衛星レイヤーとは無関係\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-171.md\"}, {\"id\": \"pr-5\", \"decision\": \"distinct\", \"reason\": \"日本の番地住所の検索対応の話で、衛星レイヤーとは無関係\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-5.md\"}, {\"id\": \"pr-239\", \"decision\": \"distinct\", \"reason\": \"通知・メール配信と認証の話で、衛星レイヤーとは無関係\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-239.md\"}]} -->\n",
+  "snapshot_head": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+  "snapshot_consistent": true,
+  "head": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+  "base": "b0d777b3ba84091a2e08754ced9a5a820083521f",
+  "base_ref": "main",
+  "head_ref": "feat/satellite-layer-379",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-11-30T12:03:05Z",
+  "merge_commit_sha": "e8c20d2c63e10a1ef0047e1a01d700653093d1c2",
+  "updated_at": "2026-11-30T12:03:05Z",
+  "code_facts": [
+    {
+      "file": "app/api/satellites/tle/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const ISS_TLE_URL =",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/api/satellites/tle/route.ts"
+    },
+    {
+      "file": "app/api/satellites/tle/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const STARLINK_TLE_URL =",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/api/satellites/tle/route.ts"
+    },
+    {
+      "file": "app/api/satellites/tle/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const REVALIDATE_SECONDS = 10800; // 3 hours",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/api/satellites/tle/route.ts"
+    },
+    {
+      "file": "app/api/satellites/tle/route.ts",
+      "kind": "関数・クラス定義",
+      "expression": "async function fetchTleText(url: string): Promise<string> {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/api/satellites/tle/route.ts"
+    },
+    {
+      "file": "app/api/satellites/tle/route.ts",
+      "kind": "HTTP要求",
+      "expression": "const response = await fetch(url, {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/api/satellites/tle/route.ts"
+    },
+    {
+      "file": "app/api/satellites/tle/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!response.ok) throw new Error(`TLE fetch failed: ${response.status}`);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/api/satellites/tle/route.ts"
+    },
+    {
+      "file": "app/api/satellites/tle/route.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function pick(entry: TleEntry) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/api/satellites/tle/route.ts"
+    },
+    {
+      "file": "app/api/satellites/tle/route.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export async function GET() {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/api/satellites/tle/route.ts"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (sat) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!p.visible) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!started) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!p.visible) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (sat.iss) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (g && inRegion(g, DISPLAY_REGION)) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!geos.some((g) => inRegion(g, DISPLAY_REGION))) continue;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "HTTP要求",
+      "expression": "const response = await fetch(\"/api/satellites/tle\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!response.ok) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!alive) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!sat) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/components/LiveJapanGlobe.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!entry) return false;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "テストの期待値・条件",
+      "expression": "// as a mark, never as a promise that it will be visible.",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "関数・クラス定義",
+      "expression": "export default function SatellitePassList() {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "HTTP要求",
+      "expression": "const response = await fetch(\"/api/satellites/tle\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!response.ok) throw new Error(\"tle unavailable\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (payload.iss) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (entry) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!members.length) continue;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!alive) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (alive) setState({ kind: \"error\" });",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (state.kind === \"loading\") {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (state.kind === \"error\") {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/SatellitePassList.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (group) group.passes.push(pass);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx"
+    },
+    {
+      "file": "app/satellites/page.tsx",
+      "kind": "関数・クラス定義",
+      "expression": "export default function SatellitesPage() {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/page.tsx"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import { describe, expect, it } from \"vitest\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const ISS = parseTleSet(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"satelliteGeoAt\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"places the ISS in a sane orbit\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(geo).not.toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(geo!.heightKm).toBeGreaterThan(380);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(geo!.heightKm).toBeLessThan(460);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(Math.abs(geo!.lat)).toBeLessThanOrEqual(51.9);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"satelliteSunlitAt\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"returns a boolean either way\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function satrecFor(entry: TleEntry): SatRec {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (cached) return cached;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function eciAt(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!pos || typeof pos !== \"object\") return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function satelliteGeoAt(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!pos || typeof pos !== \"object\") return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const EARTH_RADIUS_KM = 6371;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function satelliteSunlitAt(entry: TleEntry, when: Date): boolean {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!eci) return false;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (dot >= 0) return true;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const JAPAN_REGION = {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/passes.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const DISPLAY_REGION = {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import { describe, expect, it } from \"vitest\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const ISS_TEXT = `ISS (ZARYA)",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"parseTleSet\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"parses the ISS fixture with the fields the layer relies on\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(entries).toHaveLength(1);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(iss.name).toBe(\"ISS (ZARYA)\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(iss.noradId).toBe(25544);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(iss.intlDesignator).toBe(\"98067A\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(iss.eccentricity).toBeCloseTo(0.0007435, 7);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(iss.meanMotionRevPerDay).toBeCloseTo(15.49657432, 6);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"rejects malformed lines\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(entryFromLines(\"X\", \"not a tle\", \"2 also not\")).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function entryFromLines(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!line1.startsWith(\"1 \") || !line2.startsWith(\"2 \")) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function parseTleSet(text: string): TleEntry[] {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (entry) entries.push(entry);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "} else if (line.trim() && !line.startsWith(\"2 \")) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function launchKeyOf(intlDesignator: string): string {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const EARTH_RADIUS_KM = 6371;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function perigeeAltitudeKm(entry: TleEntry): number {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function groupByLaunch(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/tle.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (key.length < 5) continue;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import { describe, expect, it } from \"vitest\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function makeEntry(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!entry) throw new Error(\"bad synthetic TLE\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function makeGroup(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "return Array.from({ length: count }, (_, i) =>",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const NOW = new Date(\"2026-11-30T12:00:00Z\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"median / meanResultantLength\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"computes medians\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(median([3, 1, 2])).toBe(2);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(median([4, 1, 3, 2])).toBe(2.5);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"measures clustering\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "// group counts as a \"train\" while it is still a tight, low string that",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const TRAIN_MIN_MEMBERS = 8;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const TRAIN_MAX_MEDIAN_PERIGEE_KM = 480;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const TRAIN_MIN_CLUSTERING = 0.9;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function median(values: number[]): number {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!values.length) return Number.NaN;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function meanResultantLength(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!vectors.length) return 0;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function unitPositionAt(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!pos || typeof pos !== \"object\") return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!len) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    },
+    {
+      "file": "lib/weather/satellites/trains.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function qualifyTrainGroups(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/satellites/tle/route.ts",
+      "status": "modified",
+      "additions": 64,
+      "deletions": 0,
+      "patch": "diff --git a/app/api/satellites/tle/route.ts b/app/api/satellites/tle/route.ts\nnew file mode 100644\nindex 00000000..d26e0b17\n--- /dev/null\n+++ b/app/api/satellites/tle/route.ts\n@@ -0,0 +1,64 @@\n+import { NextResponse } from \"next/server\";\n+import { parseTleSet, type TleEntry } from \"@/lib/weather/satellites/tle\";\n+import { qualifyTrainGroups } from \"@/lib/weather/satellites/trains\";\n+\n+// Satellite layer data (case #379). TLE comes from CelesTrak (US Space\n+// Force tracking data, published as TLE) and is passed through unaltered;\n+// this route only selects what the face needs: the ISS, and the Starlink\n+// launch groups that still qualify as trains (decision D1 = A). Fetches\n+// are cached for hours — CelesTrak asks clients to download each file\n+// once per update, and the browser never talks to CelesTrak directly.\n+export const dynamic = \"force-dynamic\";\n+\n+const ISS_TLE_URL =\n+  \"https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE\";\n+const STARLINK_TLE_URL =\n+  \"https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=TLE\";\n+const REVALIDATE_SECONDS = 10800; // 3 hours\n+\n+async function fetchTleText(url: string): Promise<string> {\n+  const response = await fetch(url, {\n+    next: { revalidate: REVALIDATE_SECONDS },\n+    headers: {\n+      \"User-Agent\": \"emergencyalert.news satellite layer (case 379)\",\n+    },\n+  });\n+  if (!response.ok) throw new Error(`TLE fetch failed: ${response.status}`);\n+  return response.text();\n+}\n+\n+function pick(entry: TleEntry) {\n+  return { name: entry.name, line1: entry.line1, line2: entry.line2 };\n+}\n+\n+export async function GET() {\n+  try {\n+    const [issText, starlinkText] = await Promise.all([\n+      fetchTleText(ISS_TLE_URL),\n+      fetchTleText(STARLINK_TLE_URL),\n+    ]);\n+    const iss = parseTleSet(issText)[0] ?? null;\n+    const trains = qualifyTrainGroups(parseTleSet(starlinkText), new Date());\n+    return NextResponse.json(\n+      {\n+        fetchedAt: new Date().toISOString(),\n+        iss: iss ? pick(iss) : null,\n+        trains: trains.map((train) => ({\n+          id: train.launchKey,\n+          members: train.members.map(pick),\n+        })),\n+      },\n+      {\n+        headers: {\n+          \"Cache-Control\":\n+            \"public, max-age=3600, s-maxage=10800, stale-while-revalidate=3600\",\n+        },\n+      },\n+    );\n+  } catch {\n+    return NextResponse.json(\n+      { error: \"SATELLITE_TLE_UNAVAILABLE\" },\n+      { status: 503, headers: { \"Cache-Control\": \"no-store\" } },\n+    );\n+  }\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/api/satellites/tle/route.ts",
+      "source": {
+        "path": "app/api/satellites/tle/route.ts",
+        "coverage": "全文",
+        "text": "import { NextResponse } from \"next/server\";\nimport { parseTleSet, type TleEntry } from \"@/lib/weather/satellites/tle\";\nimport { qualifyTrainGroups } from \"@/lib/weather/satellites/trains\";\n\n// Satellite layer data (case #379). TLE comes from CelesTrak (US Space\n// Force tracking data, published as TLE) and is passed through unaltered;\n// this route only selects what the face needs: the ISS, and the Starlink\n// launch groups that still qualify as trains (decision D1 = A). Fetches\n// are cached for hours — CelesTrak asks clients to download each file\n// once per update, and the browser never talks to CelesTrak directly.\nexport const dynamic = \"force-dynamic\";\n\nconst ISS_TLE_URL =\n  \"https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE\";\nconst STARLINK_TLE_URL =\n  \"https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=TLE\";\nconst REVALIDATE_SECONDS = 10800; // 3 hours\n\nasync function fetchTleText(url: string): Promise<string> {\n  const response = await fetch(url, {\n    next: { revalidate: REVALIDATE_SECONDS },\n    headers: {\n      \"User-Agent\": \"emergencyalert.news satellite layer (case 379)\",\n    },\n  });\n  if (!response.ok) throw new Error(`TLE fetch failed: ${response.status}`);\n  return response.text();\n}\n\nfunction pick(entry: TleEntry) {\n  return { name: entry.name, line1: entry.line1, line2: entry.line2 };\n}\n\nexport async function GET() {\n  try {\n    const [issText, starlinkText] = await Promise.all([\n      fetchTleText(ISS_TLE_URL),\n      fetchTleText(STARLINK_TLE_URL),\n    ]);\n    const iss = parseTleSet(issText)[0] ?? null;\n    const trains = qualifyTrainGroups(parseTleSet(starlinkText), new Date());\n    return NextResponse.json(\n      {\n        fetchedAt: new Date().toISOString(),\n        iss: iss ? pick(iss) : null,\n        trains: trains.map((train) => ({\n          id: train.launchKey,\n          members: train.members.map(pick),\n        })),\n      },\n      {\n        headers: {\n          \"Cache-Control\":\n            \"public, max-age=3600, s-maxage=10800, stale-while-revalidate=3600\",\n        },\n      },\n    );\n  } catch {\n    return NextResponse.json(\n      { error: \"SATELLITE_TLE_UNAVAILABLE\" },\n      { status: 503, headers: { \"Cache-Control\": \"no-store\" } },\n    );\n  }\n}\n",
+        "sha256": "406d7a3fcf37597e572cdd5361a3492d912b04a11ddb151aa12c62ddc42a7a5d"
+      }
+    },
+    {
+      "path": "app/components/LiveJapanGlobe.tsx",
+      "status": "modified",
+      "additions": 181,
+      "deletions": 0,
+      "patch": "diff --git a/app/components/LiveJapanGlobe.tsx b/app/components/LiveJapanGlobe.tsx\nindex c6c964ae..de9cf544 100644\n--- a/app/components/LiveJapanGlobe.tsx\n+++ b/app/components/LiveJapanGlobe.tsx\n@@ -24,6 +24,17 @@ import {\n   visibleSpanDeg,\n   GLOBE_QUIET_SPAN_DEG,\n } from \"../../lib/weather/globeProjection\";\n+import {\n+  entryFromLines,\n+  type TleEntry,\n+} from \"../../lib/weather/satellites/tle\";\n+import {\n+  DISPLAY_REGION,\n+  groundTrack,\n+  inRegion,\n+  satelliteGeoAt,\n+  type GeoPoint,\n+} from \"../../lib/weather/satellites/passes\";\n import styles from \"./live-japan-globe.module.css\";\n \n // LIVE JAPAN globe face (case #365). The globe is the \"show\" side of the top\n@@ -82,6 +93,11 @@ const LIGHTS = globeLights as unknown as [number, number, number][];\n \n type View = { lat: number; lon: number; scale: number };\n \n+type SatelliteData = {\n+  iss: TleEntry | null;\n+  trains: { id: string; members: TleEntry[] }[];\n+};\n+\n export default function LiveJapanGlobe({\n   onEnterFlat,\n }: {\n@@ -102,6 +118,10 @@ export default function LiveJapanGlobe({\n   const onEnterFlatRef = useRef(onEnterFlat);\n   onEnterFlatRef.current = onEnterFlat;\n   const [label, setLabel] = useState(\"\");\n+  const satRef = useRef<SatelliteData | null>(null);\n+  const satHitsRef = useRef<{ x: number; y: number }[]>([]);\n+  const satNoticeRef = useRef(\"\");\n+  const [satNotice, setSatNotice] = useState(\"\");\n \n   const draw = useCallback(() => {\n     const canvas = canvasRef.current;\n@@ -290,6 +310,73 @@ export default function LiveJapanGlobe({\n       ctx.restore();\n     }\n \n+    // Satellites (case #379): ground tracks and flowing light dots for\n+    // the ISS and any qualifying Starlink train whose subpoint is inside\n+    // the display window. Nothing is drawn when no pass is near Japan —\n+    // the layer is event-shaped, not always-on. Positions are SGP4\n+    // predictions from CelesTrak TLE, recomputed on every draw.\n+    const sat = satRef.current;\n+    satHitsRef.current = [];\n+    if (sat) {\n+      const drawTrack = (entry: TleEntry) => {\n+        const track = groundTrack(entry, now, 45, 60);\n+        ctx.beginPath();\n+        let started = false;\n+        for (const g of track) {\n+          const p = projectPoint(g.lat, g.lon, view.lat, view.lon, R, cx, cy);\n+          if (!p.visible) {\n+            started = false;\n+            continue;\n+          }\n+          if (!started) {\n+            ctx.moveTo(p.x, p.y);\n+            started = true;\n+          } else {\n+            ctx.lineTo(p.x, p.y);\n+          }\n+        }\n+        ctx.strokeStyle = \"rgba(160, 220, 255, 0.45)\";\n+        ctx.lineWidth = 1.1;\n+        ctx.stroke();\n+      };\n+      const drawDot = (g: GeoPoint, core: number) => {\n+        const p = projectPoint(g.lat, g.lon, view.lat, view.lon, R, cx, cy);\n+        if (!p.visible) return;\n+        const haloR = core * 5;\n+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);\n+        halo.addColorStop(0, \"rgba(190,230,255,0.65)\");\n+        halo.addColorStop(0.35, \"rgba(150,210,255,0.30)\");\n+        halo.addColorStop(1, \"rgba(150,210,255,0)\");\n+        ctx.fillStyle = halo;\n+        ctx.beginPath();\n+        ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);\n+        ctx.fill();\n+        ctx.fillStyle = \"rgba(235,248,255,0.98)\";\n+        ctx.beginPath();\n+        ctx.arc(p.x, p.y, core, 0, Math.PI * 2);\n+        ctx.fill();\n+        satHitsRef.current.push({ x: p.x, y: p.y });\n+      };\n+      ctx.save();\n+      ctx.globalCompositeOperation = \"lighter\";\n+      if (sat.iss) {\n+        const g = satelliteGeoAt(sat.iss, now);\n+        if (g && inRegion(g, DISPLAY_REGION)) {\n+          drawTrack(sat.iss);\n+          drawDot(g, 3.0);\n+        }\n+      }\n+      for (const train of sat.trains) {\n+        const geos = train.members\n+          .map((m) => satelliteGeoAt(m, now))\n+          .filter((g): g is GeoPoint => g !== null);\n+        if (!geos.some((g) => inRegion(g, DISPLAY_REGION))) continue;\n+        drawTrack(train.members[0]);\n+        for (const g of geos) drawDot(g, 1.9);\n+      }\n+      ctx.restore();\n+    }\n+\n     // Atmosphere rim, only when the whole disc is on screen.\n     if (R <= Math.min(w, h) * 0.75) {\n       ctx.beginPath();\n@@ -442,6 +529,82 @@ export default function LiveJapanGlobe({\n     return () => clearInterval(id);\n   }, [draw]);\n \n+  // Satellite data (case #379): our own API route selects the ISS and\n+  // the qualifying trains from CelesTrak TLE (cached server-side for\n+  // hours). Refetched every 30 minutes; failures simply leave the\n+  // satellite layer off and never affect the rain globe.\n+  useEffect(() => {\n+    let alive = true;\n+    const load = async () => {\n+      try {\n+        const response = await fetch(\"/api/satellites/tle\");\n+        if (!response.ok) return;\n+        const payload = (await response.json()) as {\n+          iss: { name: string; line1: string; line2: string } | null;\n+          trains: {\n+            id: string;\n+            members: { name: string; line1: string; line2: string }[];\n+          }[];\n+        };\n+        if (!alive) return;\n+        satRef.current = {\n+          iss: payload.iss\n+            ? entryFromLines(payload.iss.name, payload.iss.line1, payload.iss.line2)\n+            : null,\n+          trains: payload.trains\n+            .map((t) => ({\n+              id: t.id,\n+              members: t.members\n+                .map((m) => entryFromLines(m.name, m.line1, m.line2))\n+                .filter((e): e is TleEntry => e !== null),\n+            }))\n+            .filter((t) => t.members.length > 0),\n+        };\n+        draw();\n+      } catch {\n+        // Keep the previous data; the next refresh retries.\n+      }\n+    };\n+    void load();\n+    const id = setInterval(load, 30 * 60_000);\n+    return () => {\n+      alive = false;\n+      clearInterval(id);\n+    };\n+  }, [draw]);\n+\n+  // Satellites move fast: while one is in the display window, redraw\n+  // every 5 seconds so the light actually flows, and keep the notice\n+  // chip in sync.\n+  useEffect(() => {\n+    const id = setInterval(() => {\n+      const sat = satRef.current;\n+      if (!sat) return;\n+      const now = new Date();\n+      const near = (entry: TleEntry | null): boolean => {\n+        if (!entry) return false;\n+        const g = satelliteGeoAt(entry, now);\n+        return !!g && inRegion(g, DISPLAY_REGION);\n+      };\n+      const issNear = near(sat.iss);\n+      const trainNear = sat.trains.some((t) => t.members.some((m) => near(m)));\n+      const notice =\n+        issNear && trainNear\n+          ? \"ISSとスターリンクトレインが日本付近を通過中\"\n+          : issNear\n+            ? \"ISSが日本付近を通過中\"\n+            : trainNear\n+              ? \"スターリンクトレインが日本付近を通過中\"\n+              : \"\";\n+      if (notice !== satNoticeRef.current) {\n+        satNoticeRef.current = notice;\n+        setSatNotice(notice);\n+      }\n+      if (notice) draw();\n+    }, 5_000);\n+    return () => clearInterval(id);\n+  }, [draw]);\n+\n   // Drag to rotate, pinch / wheel to zoom, tap to hand over to the flat map.\n   useEffect(() => {\n     const canvas = canvasRef.current;\n@@ -499,6 +662,19 @@ export default function LiveJapanGlobe({\n     const onUp = (event: PointerEvent) => {\n       pointers.delete(event.pointerId);\n       if (pointers.size === 0 && moved < 7) {\n+        // A tap on a satellite dot goes to the satellite layer top\n+        // (case #379); any other tap hands over to the flat map.\n+        const rect = canvas.getBoundingClientRect();\n+        const tx = event.clientX - rect.left;\n+        const ty = event.clientY - rect.top;\n+        if (\n+          satHitsRef.current.some(\n+            (hit) => Math.hypot(hit.x - tx, hit.y - ty) < 30,\n+          )\n+        ) {\n+          window.location.assign(\"/satellites\");\n+          return;\n+        }\n         onEnterFlatRef.current();\n       }\n     };\n@@ -547,6 +723,11 @@ export default function LiveJapanGlobe({\n           初期に戻す\n         </button>\n       </div>\n+      {satNotice && (\n+        <a href=\"/satellites\" className={styles.globeSatNotice}>\n+          {satNotice} — 通過リストへ\n+        </a>\n+      )}\n       <div className={styles.globeLegend}>\n         {label && <div className={styles.globeTime}>{label}</div>}\n         <div className={styles.globeTiers}>\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/LiveJapanGlobe.tsx",
+      "source": {
+        "path": "app/components/LiveJapanGlobe.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport { useCallback, useEffect, useRef, useState } from \"react\";\nimport {\n  forecastMapSelection,\n  GLOW_QUIET_CENTER,\n  initialGlowBounds,\n  initialGlowCenter,\n} from \"../../lib/weather/rain/nationalForecastMap\";\nimport {\n  forecastTime,\n  type NationalForecastFrame,\n  type NationalForecastSnapshot,\n} from \"../../lib/weather/rain/nationalForecastSnapshot\";\nimport { solarAltitude, sunPosition } from \"../../lib/weather/solarAmbience\";\nimport municipalityPoints from \"../../lib/weather/rain/nationalMapMunicipalityPoints.json\";\nimport globeGeo from \"../../lib/weather/globeGeo.json\";\nimport globeLights from \"../../lib/weather/globeLights.json\";\nimport {\n  angularDistanceDeg,\n  framingSpanDeg,\n  projectPoint,\n  scaleForSpan,\n  visibleSpanDeg,\n  GLOBE_QUIET_SPAN_DEG,\n} from \"../../lib/weather/globeProjection\";\nimport {\n  entryFromLines,\n  type TleEntry,\n} from \"../../lib/weather/satellites/tle\";\nimport {\n  DISPLAY_REGION,\n  groundTrack,\n  inRegion,\n  satelliteGeoAt,\n  type GeoPoint,\n} from \"../../lib/weather/satellites/passes\";\nimport styles from \"./live-japan-globe.module.css\";\n\n// LIVE JAPAN globe face (case #365). The globe is the \"show\" side of the top\n// page: a dark realistic earth with prefecture boundaries, day/night shading\n// from the real sun position, VIIRS night lights, and the live rain forecast\n// as glowing dots. Tapping it hands over to the flat map (the \"use\" side).\n// Data comes from the same snapshot endpoint as the flat top; framing reuses\n// the #361/#363 initial-framing rules via initialGlowCenter/initialGlowBounds.\n\nconst RAD = Math.PI / 180;\nconst TIER_COLORS: Record<number, string> = {\n  30: \"#FF9900\",\n  50: \"#FF2800\",\n  80: \"#B40068\",\n};\n\nconst pointsRecord = municipalityPoints as unknown as Record<\n  string,\n  number[] | undefined\n>;\n\ntype Ring = {\n  pts: [number, number][];\n  cLat: number;\n  cLon: number;\n  radiusDeg: number;\n};\n\nfunction prepRings(raw: number[][][]): Ring[] {\n  const rings: Ring[] = [];\n  for (const ring of raw) {\n    if (ring.length < 3) continue;\n    // GeoJSON order is [lon, lat]; the projection helpers take [lat, lon].\n    const pts = ring.map((coord) => [coord[1], coord[0]] as [number, number]);\n    let cLat = 0;\n    let cLon = 0;\n    for (const [lat, lon] of pts) {\n      cLat += lat;\n      cLon += lon;\n    }\n    cLat /= pts.length;\n    cLon /= pts.length;\n    let radiusDeg = 0;\n    for (const [lat, lon] of pts) {\n      radiusDeg = Math.max(radiusDeg, angularDistanceDeg(cLat, cLon, lat, lon));\n    }\n    rings.push({ pts, cLat, cLon, radiusDeg });\n  }\n  return rings;\n}\n\nconst geo = globeGeo as unknown as { world: number[][][]; japan: number[][][] };\nconst WORLD_RINGS = prepRings(geo.world);\nconst JAPAN_RINGS = prepRings(geo.japan);\nconst LIGHTS = globeLights as unknown as [number, number, number][];\n\ntype View = { lat: number; lon: number; scale: number };\n\ntype SatelliteData = {\n  iss: TleEntry | null;\n  trains: { id: string; members: TleEntry[] }[];\n};\n\nexport default function LiveJapanGlobe({\n  onEnterFlat,\n}: {\n  onEnterFlat: () => void;\n}) {\n  const wrapRef = useRef<HTMLDivElement | null>(null);\n  const canvasRef = useRef<HTMLCanvasElement | null>(null);\n  const viewRef = useRef<View>({\n    lat: GLOW_QUIET_CENTER[0],\n    lon: GLOW_QUIET_CENTER[1],\n    scale: 0,\n  });\n  const fitScaleRef = useRef(0);\n  const initialViewRef = useRef<View | null>(null);\n  const frameRef = useRef<NationalForecastFrame | null>(null);\n  const framedRef = useRef(false);\n  const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });\n  const onEnterFlatRef = useRef(onEnterFlat);\n  onEnterFlatRef.current = onEnterFlat;\n  const [label, setLabel] = useState(\"\");\n  const satRef = useRef<SatelliteData | null>(null);\n  const satHitsRef = useRef<{ x: number; y: number }[]>([]);\n  const satNoticeRef = useRef(\"\");\n  const [satNotice, setSatNotice] = useState(\"\");\n\n  const draw = useCallback(() => {\n    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const ctx = canvas.getContext(\"2d\");\n    if (!ctx) return;\n    const { w, h, dpr } = sizeRef.current;\n    const view = viewRef.current;\n    if (!w || !h || !view.scale) return;\n    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n    ctx.clearRect(0, 0, w, h);\n    const cx = w / 2;\n    const cy = h / 2;\n    const R = view.scale;\n    const span = visibleSpanDeg(R, Math.min(w, h));\n\n    // Ocean.\n    const ocean = ctx.createRadialGradient(\n      cx,\n      cy,\n      R * 0.1,\n      cx,\n      cy,\n      Math.max(R, Math.max(w, h)),\n    );\n    ocean.addColorStop(0, \"#14365f\");\n    ocean.addColorStop(0.55, \"#0d2748\");\n    ocean.addColorStop(1, \"#071423\");\n    ctx.fillStyle = ocean;\n    ctx.fillRect(0, 0, w, h);\n\n    // Land. Rings fully on the far side are culled by their bounding circle.\n    const trace = (rings: Ring[]) => {\n      ctx.beginPath();\n      for (const ring of rings) {\n        if (\n          angularDistanceDeg(view.lat, view.lon, ring.cLat, ring.cLon) >\n          92 + ring.radiusDeg\n        ) {\n          continue;\n        }\n        let started = false;\n        for (const [lat, lon] of ring.pts) {\n          const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);\n          if (!p.visible) {\n            started = false;\n            continue;\n          }\n          if (!started) {\n            ctx.moveTo(p.x, p.y);\n            started = true;\n          } else {\n            ctx.lineTo(p.x, p.y);\n          }\n        }\n      }\n    };\n    trace(WORLD_RINGS);\n    ctx.fillStyle = \"#2b4a73\";\n    ctx.fill();\n    trace(JAPAN_RINGS);\n    ctx.fillStyle = \"#33567f\";\n    ctx.fill();\n    const prefAlpha = Math.min(0.8, Math.max(0, (30 - span) / 22));\n    if (prefAlpha > 0.02) {\n      trace(JAPAN_RINGS);\n      ctx.strokeStyle = `rgba(190, 220, 255, ${(prefAlpha * 0.5).toFixed(3)})`;\n      ctx.lineWidth = 0.7;\n      ctx.stroke();\n    }\n\n    // Day/night shading. Along the centre-to-antisolar axis a surface point\n    // at angular distance theta has solar altitude altC - theta, so gradient\n    // stops are placed at screen offsets sin(altC - alt): geographically\n    // anchored, with a warm band on the terminator itself.\n    const now = new Date();\n    const sun = sunPosition(now);\n    const altC = solarAltitude(view.lat, view.lon, sun);\n    const sp = projectPoint(\n      sun.declination / RAD,\n      sun.longitude / RAD,\n      view.lat,\n      view.lon,\n      R,\n      cx,\n      cy,\n    );\n    let dx = sp.x - cx;\n    let dy = sp.y - cy;\n    const len = Math.hypot(dx, dy);\n    if (len < 0.5) {\n      dx = 0;\n      dy = -1;\n    } else {\n      dx /= len;\n      dy /= len;\n    }\n    const ax = -dx;\n    const ay = -dy;\n    const grad = ctx.createLinearGradient(\n      cx - ax * R,\n      cy - ay * R,\n      cx + ax * R,\n      cy + ay * R,\n    );\n    const stops: [number, string][] = [\n      [0, \"rgba(4,10,24,0)\"],\n      [1, \"rgba(2,6,18,0.94)\"],\n    ];\n    const addStop = (alt: number, color: string) => {\n      const t = Math.sin((altC - alt) * RAD);\n      stops.push([Math.min(1, Math.max(0, (t + 1) / 2)), color]);\n    };\n    addStop(16, \"rgba(4,10,24,0)\");\n    addStop(6, \"rgba(4,10,24,0.05)\");\n    addStop(0, \"rgba(150,66,32,0.20)\");\n    addStop(-6, \"rgba(3,8,20,0.55)\");\n    addStop(-16, \"rgba(2,6,18,0.94)\");\n    stops.sort((a, b) => a[0] - b[0]);\n    let last = -1;\n    for (const [pos, color] of stops) {\n      const p = Math.min(1, Math.max(pos, last + 0.001));\n      grad.addColorStop(p, color);\n      last = p;\n    }\n    ctx.save();\n    ctx.beginPath();\n    ctx.arc(cx, cy, R, 0, Math.PI * 2);\n    ctx.clip();\n    ctx.fillStyle = grad;\n    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);\n    ctx.restore();\n\n    // Night lights (VIIRS-derived points), lit only where the sun is down.\n    for (const [lat, lon, intensity] of LIGHTS) {\n      const alt = solarAltitude(lat, lon, sun);\n      if (alt >= 1.5) continue;\n      const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);\n      if (!p.visible) continue;\n      const alpha = Math.min(1, (1.5 - alt) / 9) * (0.2 + 0.8 * intensity);\n      ctx.beginPath();\n      ctx.arc(p.x, p.y, 0.7 + intensity * 1.5, 0, Math.PI * 2);\n      ctx.fillStyle = `rgba(255, 214, 150, ${(alpha * 0.85).toFixed(3)})`;\n      ctx.fill();\n    }\n\n    // Rain dots from the live forecast frame. Drawn additively with a\n    // wide, dense halo (case #369) so they pop against the dark disc the\n    // way the flat map's box-shadow glow does. No blinking: rain stays a\n    // sustained glow in the face's light grammar.\n    const frame = frameRef.current;\n    if (frame) {\n      ctx.save();\n      ctx.globalCompositeOperation = \"lighter\";\n      for (const area of frame.municipalities) {\n        const pt = pointsRecord[area.code];\n        if (!pt) continue;\n        const color = TIER_COLORS[area.minimumMmPerHour];\n        if (!color) continue;\n        const p = projectPoint(pt[0], pt[1], view.lat, view.lon, R, cx, cy);\n        if (!p.visible) continue;\n        const core =\n          area.minimumMmPerHour === 80\n            ? 4.6\n            : area.minimumMmPerHour === 50\n              ? 3.8\n              : 3.0;\n        const haloR = core * 5;\n        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);\n        halo.addColorStop(0, `${color}B3`);\n        halo.addColorStop(0.35, `${color}59`);\n        halo.addColorStop(1, `${color}00`);\n        ctx.fillStyle = halo;\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.fillStyle = color;\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, core, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.fillStyle = \"rgba(255,255,255,0.95)\";\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, core * 0.45, 0, Math.PI * 2);\n        ctx.fill();\n      }\n      ctx.restore();\n    }\n\n    // Satellites (case #379): ground tracks and flowing light dots for\n    // the ISS and any qualifying Starlink train whose subpoint is inside\n    // the display window. Nothing is drawn when no pass is near Japan —\n    // the layer is event-shaped, not always-on. Positions are SGP4\n    // predictions from CelesTrak TLE, recomputed on every draw.\n    const sat = satRef.current;\n    satHitsRef.current = [];\n    if (sat) {\n      const drawTrack = (entry: TleEntry) => {\n        const track = groundTrack(entry, now, 45, 60);\n        ctx.beginPath();\n        let started = false;\n        for (const g of track) {\n          const p = projectPoint(g.lat, g.lon, view.lat, view.lon, R, cx, cy);\n          if (!p.visible) {\n            started = false;\n            continue;\n          }\n          if (!started) {\n            ctx.moveTo(p.x, p.y);\n            started = true;\n          } else {\n            ctx.lineTo(p.x, p.y);\n          }\n        }\n        ctx.strokeStyle = \"rgba(160, 220, 255, 0.45)\";\n        ctx.lineWidth = 1.1;\n        ctx.stroke();\n      };\n      const drawDot = (g: GeoPoint, core: number) => {\n        const p = projectPoint(g.lat, g.lon, view.lat, view.lon, R, cx, cy);\n        if (!p.visible) return;\n        const haloR = core * 5;\n        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);\n        halo.addColorStop(0, \"rgba(190,230,255,0.65)\");\n        halo.addColorStop(0.35, \"rgba(150,210,255,0.30)\");\n        halo.addColorStop(1, \"rgba(150,210,255,0)\");\n        ctx.fillStyle = halo;\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.fillStyle = \"rgba(235,248,255,0.98)\";\n        ctx.beginPath();\n        ctx.arc(p.x, p.y, core, 0, Math.PI * 2);\n        ctx.fill();\n        satHitsRef.current.push({ x: p.x, y: p.y });\n      };\n      ctx.save();\n      ctx.globalCompositeOperation = \"lighter\";\n      if (sat.iss) {\n        const g = satelliteGeoAt(sat.iss, now);\n        if (g && inRegion(g, DISPLAY_REGION)) {\n          drawTrack(sat.iss);\n          drawDot(g, 3.0);\n        }\n      }\n      for (const train of sat.trains) {\n        const geos = train.members\n          .map((m) => satelliteGeoAt(m, now))\n          .filter((g): g is GeoPoint => g !== null);\n        if (!geos.some((g) => inRegion(g, DISPLAY_REGION))) continue;\n        drawTrack(train.members[0]);\n        for (const g of geos) drawDot(g, 1.9);\n      }\n      ctx.restore();\n    }\n\n    // Atmosphere rim, only when the whole disc is on screen.\n    if (R <= Math.min(w, h) * 0.75) {\n      ctx.beginPath();\n      ctx.arc(cx, cy, R, 0, Math.PI * 2);\n      ctx.strokeStyle = \"rgba(140,190,255,0.35)\";\n      ctx.lineWidth = 1;\n      ctx.stroke();\n    }\n  }, []);\n\n  const applyFraming = useCallback(() => {\n    if (framedRef.current) return;\n    const frame = frameRef.current;\n    const { w, h } = sizeRef.current;\n    if (!frame || !w || !h) return;\n    const center = initialGlowCenter(frame.municipalities, pointsRecord);\n    const bounds = initialGlowBounds(frame.municipalities, pointsRecord);\n    const span = framingSpanDeg(bounds, center);\n    const scale = scaleForSpan(span, Math.min(w, h));\n    viewRef.current = { lat: center[0], lon: center[1], scale };\n    initialViewRef.current = { ...viewRef.current };\n    framedRef.current = true;\n  }, []);\n\n  const clampScale = useCallback((scale: number) => {\n    const fit = fitScaleRef.current;\n    if (!fit) return scale;\n    const max = (initialViewRef.current?.scale ?? fit * 8) * 2.2;\n    return Math.min(max, Math.max(fit, scale));\n  }, []);\n\n  const zoomBy = useCallback(\n    (factor: number) => {\n      viewRef.current = {\n        ...viewRef.current,\n        scale: clampScale(viewRef.current.scale * factor),\n      };\n      draw();\n    },\n    [clampScale, draw],\n  );\n\n  const showAll = useCallback(() => {\n    if (fitScaleRef.current) {\n      viewRef.current = { ...viewRef.current, scale: fitScaleRef.current };\n      draw();\n    }\n  }, [draw]);\n\n  const resetInitial = useCallback(() => {\n    if (initialViewRef.current) {\n      viewRef.current = { ...initialViewRef.current };\n      draw();\n    }\n  }, [draw]);\n\n  // Size tracking + placeholder framing before data arrives.\n  useEffect(() => {\n    const wrap = wrapRef.current;\n    const canvas = canvasRef.current;\n    if (!wrap || !canvas) return;\n    const observer = new ResizeObserver(() => {\n      const rect = wrap.getBoundingClientRect();\n      const dpr = Math.min(2, window.devicePixelRatio || 1);\n      sizeRef.current = { w: rect.width, h: rect.height, dpr };\n      canvas.width = Math.round(rect.width * dpr);\n      canvas.height = Math.round(rect.height * dpr);\n      fitScaleRef.current = (Math.min(rect.width, rect.height) / 2) * 0.98;\n      if (!viewRef.current.scale) {\n        viewRef.current = {\n          lat: GLOW_QUIET_CENTER[0],\n          lon: GLOW_QUIET_CENTER[1],\n          scale: scaleForSpan(\n            GLOBE_QUIET_SPAN_DEG,\n            Math.min(rect.width, rect.height),\n          ),\n        };\n      }\n      applyFraming();\n      draw();\n    });\n    observer.observe(wrap);\n    return () => observer.disconnect();\n  }, [applyFraming, draw]);\n\n  // Forecast data: same endpoint and initial selection as the flat top.\n  useEffect(() => {\n    let alive = true;\n    const load = async () => {\n      try {\n        const response = await fetch(\"/api/rain/national-forecast\", {\n          cache: \"no-store\",\n        });\n        if (!response.ok) return;\n        const raw: unknown = await response.json();\n        // The endpoint returns a tile-built snapshot whose frame counts\n        // vary by edition (future frames only; the extended band runs\n        // from +10 min). The strict canonical reader\n        // (readNationalForecastSnapshotForDisplay) rejects that shape\n        // outright and silently drops the extended band even when it\n        // passes, which left the globe blank on most editions (case\n        // #373). The flat top reads the same response as-is, so the\n        // globe does the same behind a minimal shape guard.\n        if (\n          !raw ||\n          typeof raw !== \"object\" ||\n          !Array.isArray((raw as NationalForecastSnapshot).frames)\n        ) {\n          return;\n        }\n        const snapshot = raw as NationalForecastSnapshot;\n        // Same initial selection as the flat glow view (case #367): the\n        // earliest future slot, not the all-times peak — with time = null\n        // forecastMapSelection merges every valid time, which made the\n        // globe's dots disagree with the flat map under the same label.\n        const initial = forecastMapSelection(snapshot, \"all\", null);\n        const next = initial.slots.find((slot) => slot.time > Date.now());\n        const selection = next\n          ? forecastMapSelection(snapshot, \"all\", next.time)\n          : initial;\n        if (!alive) return;\n        frameRef.current = selection.frame ?? null;\n        if (selection.frame) {\n          const time = new Date(forecastTime(selection.frame.validTime));\n          setLabel(\n            `${new Intl.DateTimeFormat(\"ja-JP\", {\n              hour: \"2-digit\",\n              minute: \"2-digit\",\n              timeZone: \"Asia/Tokyo\",\n            }).format(time)}の予報`,\n          );\n        }\n        applyFraming();\n        draw();\n      } catch {\n        // Keep the previous frame; the next refresh retries.\n      }\n    };\n    void load();\n    const id = setInterval(load, 60_000);\n    return () => {\n      alive = false;\n      clearInterval(id);\n    };\n  }, [applyFraming, draw]);\n\n  // The sun moves: refresh the shading once a minute.\n  useEffect(() => {\n    const id = setInterval(draw, 60_000);\n    return () => clearInterval(id);\n  }, [draw]);\n\n  // Satellite data (case #379): our own API route selects the ISS and\n  // the qualifying trains from CelesTrak TLE (cached server-side for\n  // hours). Refetched every 30 minutes; failures simply leave the\n  // satellite layer off and never affect the rain globe.\n  useEffect(() => {\n    let alive = true;\n    const load = async () => {\n      try {\n        const response = await fetch(\"/api/satellites/tle\");\n        if (!response.ok) return;\n        const payload = (await response.json()) as {\n          iss: { name: string; line1: string; line2: string } | null;\n          trains: {\n            id: string;\n            members: { name: string; line1: string; line2: string }[];\n          }[];\n        };\n        if (!alive) return;\n        satRef.current = {\n          iss: payload.iss\n            ? entryFromLines(payload.iss.name, payload.iss.line1, payload.iss.line2)\n            : null,\n          trains: payload.trains\n            .map((t) => ({\n              id: t.id,\n              members: t.members\n                .map((m) => entryFromLines(m.name, m.line1, m.line2))\n                .filter((e): e is TleEntry => e !== null),\n            }))\n            .filter((t) => t.members.length > 0),\n        };\n        draw();\n      } catch {\n        // Keep the previous data; the next refresh retries.\n      }\n    };\n    void load();\n    const id = setInterval(load, 30 * 60_000);\n    return () => {\n      alive = false;\n      clearInterval(id);\n    };\n  }, [draw]);\n\n  // Satellites move fast: while one is in the display window, redraw\n  // every 5 seconds so the light actually flows, and keep the notice\n  // chip in sync.\n  useEffect(() => {\n    const id = setInterval(() => {\n      const sat = satRef.current;\n      if (!sat) return;\n      const now = new Date();\n      const near = (entry: TleEntry | null): boolean => {\n        if (!entry) return false;\n        const g = satelliteGeoAt(entry, now);\n        return !!g && inRegion(g, DISPLAY_REGION);\n      };\n      const issNear = near(sat.iss);\n      const trainNear = sat.trains.some((t) => t.members.some((m) => near(m)));\n      const notice =\n        issNear && trainNear\n          ? \"ISSとスターリンクトレインが日本付近を通過中\"\n          : issNear\n            ? \"ISSが日本付近を通過中\"\n            : trainNear\n              ? \"スターリンクトレインが日本付近を通過中\"\n              : \"\";\n      if (notice !== satNoticeRef.current) {\n        satNoticeRef.current = notice;\n        setSatNotice(notice);\n      }\n      if (notice) draw();\n    }, 5_000);\n    return () => clearInterval(id);\n  }, [draw]);\n\n  // Drag to rotate, pinch / wheel to zoom, tap to hand over to the flat map.\n  useEffect(() => {\n    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const pointers = new Map<number, { x: number; y: number }>();\n    let lastX = 0;\n    let lastY = 0;\n    let moved = 0;\n    let pinchDist = 0;\n\n    const onDown = (event: PointerEvent) => {\n      canvas.setPointerCapture(event.pointerId);\n      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });\n      lastX = event.clientX;\n      lastY = event.clientY;\n      moved = 0;\n      if (pointers.size === 2) {\n        const [a, b] = [...pointers.values()];\n        pinchDist = Math.hypot(a.x - b.x, a.y - b.y);\n      }\n    };\n    const onMove = (event: PointerEvent) => {\n      if (!pointers.has(event.pointerId)) return;\n      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });\n      const view = viewRef.current;\n      if (pointers.size === 2) {\n        const [a, b] = [...pointers.values()];\n        const dist = Math.hypot(a.x - b.x, a.y - b.y);\n        if (pinchDist > 0 && dist > 0) {\n          viewRef.current = {\n            ...view,\n            scale: clampScale(view.scale * (dist / pinchDist)),\n          };\n          draw();\n        }\n        pinchDist = dist;\n        moved += 10;\n        return;\n      }\n      const dx = event.clientX - lastX;\n      const dy = event.clientY - lastY;\n      lastX = event.clientX;\n      lastY = event.clientY;\n      moved += Math.abs(dx) + Math.abs(dy);\n      if (!view.scale) return;\n      const dLon = -(dx / view.scale) / RAD;\n      const dLat = (dy / view.scale) / RAD;\n      viewRef.current = {\n        lat: Math.min(62, Math.max(-62, view.lat + dLat)),\n        lon: view.lon + dLon,\n        scale: view.scale,\n      };\n      draw();\n    };\n    const onUp = (event: PointerEvent) => {\n      pointers.delete(event.pointerId);\n      if (pointers.size === 0 && moved < 7) {\n        // A tap on a satellite dot goes to the satellite layer top\n        // (case #379); any other tap hands over to the flat map.\n        const rect = canvas.getBoundingClientRect();\n        const tx = event.clientX - rect.left;\n        const ty = event.clientY - rect.top;\n        if (\n          satHitsRef.current.some(\n            (hit) => Math.hypot(hit.x - tx, hit.y - ty) < 30,\n          )\n        ) {\n          window.location.assign(\"/satellites\");\n          return;\n        }\n        onEnterFlatRef.current();\n      }\n    };\n    const onWheel = (event: WheelEvent) => {\n      event.preventDefault();\n      const view = viewRef.current;\n      if (!view.scale) return;\n      viewRef.current = {\n        ...view,\n        scale: clampScale(view.scale * Math.exp(-event.deltaY * 0.0012)),\n      };\n      draw();\n    };\n    canvas.addEventListener(\"pointerdown\", onDown);\n    canvas.addEventListener(\"pointermove\", onMove);\n    canvas.addEventListener(\"pointerup\", onUp);\n    canvas.addEventListener(\"pointercancel\", onUp);\n    canvas.addEventListener(\"wheel\", onWheel, { passive: false });\n    return () => {\n      canvas.removeEventListener(\"pointerdown\", onDown);\n      canvas.removeEventListener(\"pointermove\", onMove);\n      canvas.removeEventListener(\"pointerup\", onUp);\n      canvas.removeEventListener(\"pointercancel\", onUp);\n      canvas.removeEventListener(\"wheel\", onWheel);\n    };\n  }, [clampScale, draw]);\n\n  return (\n    <div ref={wrapRef} className={styles.globeWrap}>\n      <canvas\n        ref={canvasRef}\n        className={styles.globeCanvas}\n        aria-label=\"LIVE JAPAN 地球儀\"\n      />\n      <div className={styles.globeControls}>\n        <button type=\"button\" onClick={() => zoomBy(1.45)} aria-label=\"拡大\">\n          ＋\n        </button>\n        <button type=\"button\" onClick={() => zoomBy(1 / 1.45)} aria-label=\"縮小\">\n          −\n        </button>\n        <button type=\"button\" onClick={showAll}>\n          全体\n        </button>\n        <button type=\"button\" onClick={resetInitial}>\n          初期に戻す\n        </button>\n      </div>\n      {satNotice && (\n        <a href=\"/satellites\" className={styles.globeSatNotice}>\n          {satNotice} — 通過リストへ\n        </a>\n      )}\n      <div className={styles.globeLegend}>\n        {label && <div className={styles.globeTime}>{label}</div>}\n        <div className={styles.globeTiers}>\n          <span>\n            <i style={{ background: \"#B40068\" }} />\n            80\n          </span>\n          <span>\n            <i style={{ background: \"#FF2800\" }} />\n            50\n          </span>\n          <span>\n            <i style={{ background: \"#FF9900\" }} />\n            30\n          </span>\n          <span className={styles.globeUnit}>mm/h</span>\n        </div>\n        <div className={styles.globeHint}>地球儀をタップすると平面マップへ</div>\n        <div className={styles.globeCredit}>\n          地形：Natural Earth・都道府県：dataofjapan／夜の光：VIIRS\n          (EOG)／雨：気象庁\n        </div>\n      </div>\n    </div>\n  );\n}\n",
+        "sha256": "3ae4fe6f996d5ddef197d0cb97220d6c0f37adad2328b0a36ed336285732b47a"
+      }
+    },
+    {
+      "path": "app/components/live-japan-globe.module.css",
+      "status": "modified",
+      "additions": 14,
+      "deletions": 0,
+      "patch": "diff --git a/app/components/live-japan-globe.module.css b/app/components/live-japan-globe.module.css\nindex 11bd2e1e..98557ecc 100644\n--- a/app/components/live-japan-globe.module.css\n+++ b/app/components/live-japan-globe.module.css\n@@ -81,6 +81,20 @@\n   font-size: 10px;\n }\n \n+.globeSatNotice {\n+  position: absolute;\n+  z-index: 1001;\n+  top: 60px;\n+  right: 12px;\n+  padding: 8px 14px;\n+  border: 1px solid rgba(160, 220, 255, 0.45);\n+  border-radius: 999px;\n+  background: rgba(7, 30, 50, 0.88);\n+  color: #dff2ff;\n+  font-size: 12.5px;\n+  text-decoration: none;\n+}\n+\n .viewSwitch {\n   position: absolute;\n   z-index: 1001;\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/components/live-japan-globe.module.css",
+      "source": {
+        "path": "app/components/live-japan-globe.module.css",
+        "coverage": "全文",
+        "text": ".globeWrap {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n}\n\n.globeCanvas {\n  display: block;\n  width: 100%;\n  height: 100%;\n  touch-action: none;\n  cursor: grab;\n}\n\n.globeControls {\n  position: absolute;\n  z-index: 1000;\n  top: 84px;\n  left: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.globeControls button {\n  min-width: 44px;\n  height: 44px;\n  padding: 0 10px;\n  border: 1px solid rgba(160, 200, 255, 0.25);\n  border-radius: 12px;\n  background: rgba(7, 20, 35, 0.82);\n  color: #eaf2ff;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.globeLegend {\n  position: absolute;\n  z-index: 1000;\n  left: 12px;\n  bottom: 12px;\n  padding: 8px 12px;\n  border-radius: 12px;\n  background: rgba(7, 20, 35, 0.82);\n  color: #eaf2ff;\n  font-size: 11px;\n  line-height: 1.7;\n  pointer-events: none;\n}\n\n.globeTime {\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.globeTiers {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n.globeTiers i {\n  display: inline-block;\n  width: 9px;\n  height: 9px;\n  margin-right: 4px;\n  border-radius: 50%;\n  box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.15);\n}\n\n.globeUnit {\n  opacity: 0.75;\n}\n\n.globeHint {\n  opacity: 0.85;\n}\n\n.globeCredit {\n  opacity: 0.55;\n  font-size: 10px;\n}\n\n.globeSatNotice {\n  position: absolute;\n  z-index: 1001;\n  top: 60px;\n  right: 12px;\n  padding: 8px 14px;\n  border: 1px solid rgba(160, 220, 255, 0.45);\n  border-radius: 999px;\n  background: rgba(7, 30, 50, 0.88);\n  color: #dff2ff;\n  font-size: 12.5px;\n  text-decoration: none;\n}\n\n.viewSwitch {\n  position: absolute;\n  z-index: 1001;\n  top: 12px;\n  right: 12px;\n  display: flex;\n  gap: 6px;\n}\n\n.viewSwitch button {\n  padding: 8px 14px;\n  border: 1px solid rgba(160, 200, 255, 0.25);\n  border-radius: 999px;\n  background: rgba(7, 20, 35, 0.82);\n  color: #eaf2ff;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.viewSwitch button.viewSwitchActive {\n  background: rgba(43, 108, 176, 0.85);\n  border-color: rgba(160, 200, 255, 0.6);\n}\n",
+        "sha256": "caa5d66c192d22bc03d8713311e3aacf754d67564b437df740634176df0ef220"
+      }
+    },
+    {
+      "path": "app/satellites/SatellitePassList.tsx",
+      "status": "modified",
+      "additions": 182,
+      "deletions": 0,
+      "patch": "diff --git a/app/satellites/SatellitePassList.tsx b/app/satellites/SatellitePassList.tsx\nnew file mode 100644\nindex 00000000..f5975324\n--- /dev/null\n+++ b/app/satellites/SatellitePassList.tsx\n@@ -0,0 +1,182 @@\n+\"use client\";\n+\n+import { useEffect, useState } from \"react\";\n+import {\n+  entryFromLines,\n+  type TleEntry,\n+} from \"@/lib/weather/satellites/tle\";\n+import { predictPasses, type PassWindow } from \"@/lib/weather/satellites/passes\";\n+\n+// Satellite layer top (case #379): the upcoming passes of the ISS and of\n+// qualifying Starlink trains over Japan, computed in the browser from\n+// the same TLE the globe face uses. Per decision D2 = A every pass over\n+// Japan is listed; whether the satellite is sunlit at its peak is shown\n+// as a mark, never as a promise that it will be visible.\n+interface TlePayload {\n+  name: string;\n+  line1: string;\n+  line2: string;\n+}\n+\n+interface SatellitePayload {\n+  fetchedAt: string;\n+  iss: TlePayload | null;\n+  trains: { id: string; members: TlePayload[] }[];\n+}\n+\n+interface ListedPass extends PassWindow {\n+  key: string;\n+  label: string;\n+  memberCount: number;\n+}\n+\n+const timeFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n+  hour: \"2-digit\",\n+  minute: \"2-digit\",\n+  timeZone: \"Asia/Tokyo\",\n+});\n+const dayFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n+  month: \"numeric\",\n+  day: \"numeric\",\n+  weekday: \"short\",\n+  timeZone: \"Asia/Tokyo\",\n+});\n+const fetchedFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n+  month: \"numeric\",\n+  day: \"numeric\",\n+  hour: \"2-digit\",\n+  minute: \"2-digit\",\n+  timeZone: \"Asia/Tokyo\",\n+});\n+\n+export default function SatellitePassList() {\n+  const [state, setState] = useState<\n+    | { kind: \"loading\" }\n+    | { kind: \"error\" }\n+    | { kind: \"ready\"; fetchedAt: string; passes: ListedPass[] }\n+  >({ kind: \"loading\" });\n+\n+  useEffect(() => {\n+    let alive = true;\n+    const load = async () => {\n+      try {\n+        const response = await fetch(\"/api/satellites/tle\");\n+        if (!response.ok) throw new Error(\"tle unavailable\");\n+        const payload = (await response.json()) as SatellitePayload;\n+        const objects: { key: string; label: string; entry: TleEntry; memberCount: number }[] = [];\n+        if (payload.iss) {\n+          const entry = entryFromLines(\n+            payload.iss.name,\n+            payload.iss.line1,\n+            payload.iss.line2,\n+          );\n+          if (entry) {\n+            objects.push({\n+              key: \"iss\",\n+              label: \"ISS（国際宇宙ステーション）\",\n+              entry,\n+              memberCount: 1,\n+            });\n+          }\n+        }\n+        for (const train of payload.trains) {\n+          const members = train.members\n+            .map((m) => entryFromLines(m.name, m.line1, m.line2))\n+            .filter((e): e is TleEntry => e !== null);\n+          if (!members.length) continue;\n+          objects.push({\n+            key: `train-${train.id}`,\n+            label: `スターリンクトレイン（${members.length}基の列）`,\n+            entry: members[0],\n+            memberCount: members.length,\n+          });\n+        }\n+        const now = new Date();\n+        const passes: ListedPass[] = [];\n+        for (const object of objects) {\n+          for (const pass of predictPasses(object.entry, now, 48)) {\n+            passes.push({\n+              ...pass,\n+              key: `${object.key}-${pass.start.getTime()}`,\n+              label: object.label,\n+              memberCount: object.memberCount,\n+            });\n+          }\n+        }\n+        passes.sort((a, b) => a.start.getTime() - b.start.getTime());\n+        if (!alive) return;\n+        setState({ kind: \"ready\", fetchedAt: payload.fetchedAt, passes });\n+      } catch {\n+        if (alive) setState({ kind: \"error\" });\n+      }\n+    };\n+    void load();\n+    return () => {\n+      alive = false;\n+    };\n+  }, []);\n+\n+  if (state.kind === \"loading\") {\n+    return <p style={{ opacity: 0.8 }}>通過を計算しています…</p>;\n+  }\n+  if (state.kind === \"error\") {\n+    return (\n+      <p style={{ opacity: 0.8 }}>\n+        衛星データを取得できませんでした。時間をおいて開き直してください。\n+      </p>\n+    );\n+  }\n+\n+  const days: { day: string; passes: ListedPass[] }[] = [];\n+  for (const pass of state.passes) {\n+    const day = dayFormat.format(pass.start);\n+    const group = days.find((d) => d.day === day);\n+    if (group) group.passes.push(pass);\n+    else days.push({ day, passes: [pass] });\n+  }\n+\n+  return (\n+    <div>\n+      <p style={{ fontSize: 13, opacity: 0.75, lineHeight: 1.8 }}>\n+        軌道データ（TLE）取得：{fetchedFormat.format(new Date(state.fetchedAt))}\n+        。通過はそのデータからの計算による予測で、実際の見え方は天気や空の明るさによって変わります。\n+      </p>\n+      {days.length === 0 && (\n+        <p style={{ opacity: 0.8 }}>\n+          今後48時間に、日本上空にかかる通過はありません。\n+        </p>\n+      )}\n+      {days.map((group) => (\n+        <section key={group.day} style={{ marginTop: 24 }}>\n+          <h2 style={{ fontSize: 16, margin: \"0 0 8px\" }}>{group.day}</h2>\n+          <ul style={{ listStyle: \"none\", margin: 0, padding: 0 }}>\n+            {group.passes.map((pass) => (\n+              <li\n+                key={pass.key}\n+                style={{\n+                  padding: \"10px 12px\",\n+                  marginBottom: 8,\n+                  border: \"1px solid rgba(160, 200, 255, 0.25)\",\n+                  borderRadius: 12,\n+                  background: \"rgba(7, 20, 35, 0.82)\",\n+                }}\n+              >\n+                <div style={{ fontSize: 15, fontWeight: 600 }}>\n+                  {timeFormat.format(pass.start)}〜{timeFormat.format(pass.end)}\n+                  <span style={{ marginLeft: 10, fontWeight: 400 }}>\n+                    {pass.label}\n+                  </span>\n+                </div>\n+                <div style={{ fontSize: 12, opacity: 0.8, marginTop: 4 }}>\n+                  {pass.sunlitAtPeak\n+                    ? \"最接近のころ、太陽に照らされています\"\n+                    : \"最接近のころ、地球の影の中です\"}\n+                </div>\n+              </li>\n+            ))}\n+          </ul>\n+        </section>\n+      ))}\n+    </div>\n+  );\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/SatellitePassList.tsx",
+      "source": {
+        "path": "app/satellites/SatellitePassList.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport {\n  entryFromLines,\n  type TleEntry,\n} from \"@/lib/weather/satellites/tle\";\nimport { predictPasses, type PassWindow } from \"@/lib/weather/satellites/passes\";\n\n// Satellite layer top (case #379): the upcoming passes of the ISS and of\n// qualifying Starlink trains over Japan, computed in the browser from\n// the same TLE the globe face uses. Per decision D2 = A every pass over\n// Japan is listed; whether the satellite is sunlit at its peak is shown\n// as a mark, never as a promise that it will be visible.\ninterface TlePayload {\n  name: string;\n  line1: string;\n  line2: string;\n}\n\ninterface SatellitePayload {\n  fetchedAt: string;\n  iss: TlePayload | null;\n  trains: { id: string; members: TlePayload[] }[];\n}\n\ninterface ListedPass extends PassWindow {\n  key: string;\n  label: string;\n  memberCount: number;\n}\n\nconst timeFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n  hour: \"2-digit\",\n  minute: \"2-digit\",\n  timeZone: \"Asia/Tokyo\",\n});\nconst dayFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n  month: \"numeric\",\n  day: \"numeric\",\n  weekday: \"short\",\n  timeZone: \"Asia/Tokyo\",\n});\nconst fetchedFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n  month: \"numeric\",\n  day: \"numeric\",\n  hour: \"2-digit\",\n  minute: \"2-digit\",\n  timeZone: \"Asia/Tokyo\",\n});\n\nexport default function SatellitePassList() {\n  const [state, setState] = useState<\n    | { kind: \"loading\" }\n    | { kind: \"error\" }\n    | { kind: \"ready\"; fetchedAt: string; passes: ListedPass[] }\n  >({ kind: \"loading\" });\n\n  useEffect(() => {\n    let alive = true;\n    const load = async () => {\n      try {\n        const response = await fetch(\"/api/satellites/tle\");\n        if (!response.ok) throw new Error(\"tle unavailable\");\n        const payload = (await response.json()) as SatellitePayload;\n        const objects: { key: string; label: string; entry: TleEntry; memberCount: number }[] = [];\n        if (payload.iss) {\n          const entry = entryFromLines(\n            payload.iss.name,\n            payload.iss.line1,\n            payload.iss.line2,\n          );\n          if (entry) {\n            objects.push({\n              key: \"iss\",\n              label: \"ISS（国際宇宙ステーション）\",\n              entry,\n              memberCount: 1,\n            });\n          }\n        }\n        for (const train of payload.trains) {\n          const members = train.members\n            .map((m) => entryFromLines(m.name, m.line1, m.line2))\n            .filter((e): e is TleEntry => e !== null);\n          if (!members.length) continue;\n          objects.push({\n            key: `train-${train.id}`,\n            label: `スターリンクトレイン（${members.length}基の列）`,\n            entry: members[0],\n            memberCount: members.length,\n          });\n        }\n        const now = new Date();\n        const passes: ListedPass[] = [];\n        for (const object of objects) {\n          for (const pass of predictPasses(object.entry, now, 48)) {\n            passes.push({\n              ...pass,\n              key: `${object.key}-${pass.start.getTime()}`,\n              label: object.label,\n              memberCount: object.memberCount,\n            });\n          }\n        }\n        passes.sort((a, b) => a.start.getTime() - b.start.getTime());\n        if (!alive) return;\n        setState({ kind: \"ready\", fetchedAt: payload.fetchedAt, passes });\n      } catch {\n        if (alive) setState({ kind: \"error\" });\n      }\n    };\n    void load();\n    return () => {\n      alive = false;\n    };\n  }, []);\n\n  if (state.kind === \"loading\") {\n    return <p style={{ opacity: 0.8 }}>通過を計算しています…</p>;\n  }\n  if (state.kind === \"error\") {\n    return (\n      <p style={{ opacity: 0.8 }}>\n        衛星データを取得できませんでした。時間をおいて開き直してください。\n      </p>\n    );\n  }\n\n  const days: { day: string; passes: ListedPass[] }[] = [];\n  for (const pass of state.passes) {\n    const day = dayFormat.format(pass.start);\n    const group = days.find((d) => d.day === day);\n    if (group) group.passes.push(pass);\n    else days.push({ day, passes: [pass] });\n  }\n\n  return (\n    <div>\n      <p style={{ fontSize: 13, opacity: 0.75, lineHeight: 1.8 }}>\n        軌道データ（TLE）取得：{fetchedFormat.format(new Date(state.fetchedAt))}\n        。通過はそのデータからの計算による予測で、実際の見え方は天気や空の明るさによって変わります。\n      </p>\n      {days.length === 0 && (\n        <p style={{ opacity: 0.8 }}>\n          今後48時間に、日本上空にかかる通過はありません。\n        </p>\n      )}\n      {days.map((group) => (\n        <section key={group.day} style={{ marginTop: 24 }}>\n          <h2 style={{ fontSize: 16, margin: \"0 0 8px\" }}>{group.day}</h2>\n          <ul style={{ listStyle: \"none\", margin: 0, padding: 0 }}>\n            {group.passes.map((pass) => (\n              <li\n                key={pass.key}\n                style={{\n                  padding: \"10px 12px\",\n                  marginBottom: 8,\n                  border: \"1px solid rgba(160, 200, 255, 0.25)\",\n                  borderRadius: 12,\n                  background: \"rgba(7, 20, 35, 0.82)\",\n                }}\n              >\n                <div style={{ fontSize: 15, fontWeight: 600 }}>\n                  {timeFormat.format(pass.start)}〜{timeFormat.format(pass.end)}\n                  <span style={{ marginLeft: 10, fontWeight: 400 }}>\n                    {pass.label}\n                  </span>\n                </div>\n                <div style={{ fontSize: 12, opacity: 0.8, marginTop: 4 }}>\n                  {pass.sunlitAtPeak\n                    ? \"最接近のころ、太陽に照らされています\"\n                    : \"最接近のころ、地球の影の中です\"}\n                </div>\n              </li>\n            ))}\n          </ul>\n        </section>\n      ))}\n    </div>\n  );\n}\n",
+        "sha256": "7385b4713a308cc28f8be5512edf496a952ec73e12b816850ece92a7ce449018"
+      }
+    },
+    {
+      "path": "app/satellites/page.tsx",
+      "status": "modified",
+      "additions": 41,
+      "deletions": 0,
+      "patch": "diff --git a/app/satellites/page.tsx b/app/satellites/page.tsx\nnew file mode 100644\nindex 00000000..e15a1eb6\n--- /dev/null\n+++ b/app/satellites/page.tsx\n@@ -0,0 +1,41 @@\n+import type { Metadata } from \"next\";\n+import SatellitePassList from \"./SatellitePassList\";\n+\n+// Satellite layer top (case #379): a list-shaped layer top, because for\n+// satellites the events themselves are the star (navigation grammar\n+// decided 2026-11-30). Entries from SNS posts land on this list too\n+// until per-pass pages exist.\n+export const metadata: Metadata = {\n+  title: \"衛星の通過 | さきどり\",\n+  description:\n+    \"ISSとスターリンクトレインが日本上空にかかる通過の予測。軌道データ（TLE）からの計算による予報です。\",\n+};\n+\n+export default function SatellitesPage() {\n+  return (\n+    <main\n+      style={{\n+        maxWidth: 720,\n+        margin: \"0 auto\",\n+        padding: \"24px 16px 48px\",\n+        color: \"#eaf2ff\",\n+        lineHeight: 1.7,\n+      }}\n+    >\n+      <h1 style={{ fontSize: 22, margin: \"0 0 8px\" }}>衛星の通過</h1>\n+      <p style={{ fontSize: 14, opacity: 0.85, margin: \"0 0 16px\" }}>\n+        ISS（国際宇宙ステーション）とスターリンクトレインが、日本上空にかかる今後の通過です。\n+        地球儀の顔で軌道が光っているときにタップすると、この一覧に来ます。\n+      </p>\n+      <SatellitePassList />\n+      <p style={{ marginTop: 32, fontSize: 13 }}>\n+        <a href=\"/\" style={{ color: \"#9fd0ff\" }}>\n+          トップへ戻る\n+        </a>\n+      </p>\n+      <p style={{ fontSize: 11, opacity: 0.55 }}>\n+        軌道データ：CelesTrak（TLE）。計算：SGP4。さきどりはデータを作らず、届ける形だけを作ります。\n+      </p>\n+    </main>\n+  );\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/app/satellites/page.tsx",
+      "source": {
+        "path": "app/satellites/page.tsx",
+        "coverage": "全文",
+        "text": "import type { Metadata } from \"next\";\nimport SatellitePassList from \"./SatellitePassList\";\n\n// Satellite layer top (case #379): a list-shaped layer top, because for\n// satellites the events themselves are the star (navigation grammar\n// decided 2026-11-30). Entries from SNS posts land on this list too\n// until per-pass pages exist.\nexport const metadata: Metadata = {\n  title: \"衛星の通過 | さきどり\",\n  description:\n    \"ISSとスターリンクトレインが日本上空にかかる通過の予測。軌道データ（TLE）からの計算による予報です。\",\n};\n\nexport default function SatellitesPage() {\n  return (\n    <main\n      style={{\n        maxWidth: 720,\n        margin: \"0 auto\",\n        padding: \"24px 16px 48px\",\n        color: \"#eaf2ff\",\n        lineHeight: 1.7,\n      }}\n    >\n      <h1 style={{ fontSize: 22, margin: \"0 0 8px\" }}>衛星の通過</h1>\n      <p style={{ fontSize: 14, opacity: 0.85, margin: \"0 0 16px\" }}>\n        ISS（国際宇宙ステーション）とスターリンクトレインが、日本上空にかかる今後の通過です。\n        地球儀の顔で軌道が光っているときにタップすると、この一覧に来ます。\n      </p>\n      <SatellitePassList />\n      <p style={{ marginTop: 32, fontSize: 13 }}>\n        <a href=\"/\" style={{ color: \"#9fd0ff\" }}>\n          トップへ戻る\n        </a>\n      </p>\n      <p style={{ fontSize: 11, opacity: 0.55 }}>\n        軌道データ：CelesTrak（TLE）。計算：SGP4。さきどりはデータを作らず、届ける形だけを作ります。\n      </p>\n    </main>\n  );\n}\n",
+        "sha256": "0a553cbd4ba82a723897fae351930bb7791fd785a2fad75b5ce56750c0b286b8"
+      }
+    },
+    {
+      "path": "lib/weather/satellites/passes.test.ts",
+      "status": "modified",
+      "additions": 59,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/satellites/passes.test.ts b/lib/weather/satellites/passes.test.ts\nnew file mode 100644\nindex 00000000..ccc835bf\n--- /dev/null\n+++ b/lib/weather/satellites/passes.test.ts\n@@ -0,0 +1,59 @@\n+import { describe, expect, it } from \"vitest\";\n+import { parseTleSet } from \"./tle\";\n+import {\n+  groundTrack,\n+  predictPasses,\n+  satelliteGeoAt,\n+  satelliteSunlitAt,\n+} from \"./passes\";\n+\n+const ISS = parseTleSet(\n+  `ISS (ZARYA)\n+1 25544U 98067A   26334.10394021  .00004567  00000+0  88986-4 0  9992\n+2 25544  51.6306 198.9932 0007435  79.6878 280.4949 15.49657432597472\n+`,\n+)[0];\n+\n+describe(\"satelliteGeoAt\", () => {\n+  it(\"places the ISS in a sane orbit\", () => {\n+    const geo = satelliteGeoAt(ISS, new Date(\"2026-11-30T12:00:00Z\"));\n+    expect(geo).not.toBeNull();\n+    expect(geo!.heightKm).toBeGreaterThan(380);\n+    expect(geo!.heightKm).toBeLessThan(460);\n+    // Geodetic latitude runs ~0.1 deg past the 51.63 deg inclination.\n+    expect(Math.abs(geo!.lat)).toBeLessThanOrEqual(51.9);\n+  });\n+});\n+\n+describe(\"satelliteSunlitAt\", () => {\n+  it(\"returns a boolean either way\", () => {\n+    expect(\n+      typeof satelliteSunlitAt(ISS, new Date(\"2026-11-30T12:00:00Z\")),\n+    ).toBe(\"boolean\");\n+    expect(\n+      typeof satelliteSunlitAt(ISS, new Date(\"2026-11-30T00:00:00Z\")),\n+    ).toBe(\"boolean\");\n+  });\n+});\n+\n+describe(\"groundTrack\", () => {\n+  it(\"returns points inside the ISS inclination band\", () => {\n+    const track = groundTrack(ISS, new Date(\"2026-11-30T12:00:00Z\"), 45, 60);\n+    expect(track.length).toBeGreaterThan(80);\n+    for (const point of track) {\n+      expect(Math.abs(point.lat)).toBeLessThanOrEqual(51.9);\n+    }\n+  });\n+});\n+\n+describe(\"predictPasses\", () => {\n+  it(\"finds several Japan windows in 48 hours\", () => {\n+    const passes = predictPasses(ISS, new Date(\"2026-11-30T00:00:00Z\"), 48);\n+    expect(passes.length).toBeGreaterThanOrEqual(3);\n+    for (const pass of passes) {\n+      expect(pass.start.getTime()).toBeLessThanOrEqual(pass.peak.getTime());\n+      expect(pass.peak.getTime()).toBeLessThanOrEqual(pass.end.getTime());\n+      expect(pass.minDistanceDeg).toBeLessThan(25);\n+    }\n+  });\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts",
+      "source": {
+        "path": "lib/weather/satellites/passes.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport { parseTleSet } from \"./tle\";\nimport {\n  groundTrack,\n  predictPasses,\n  satelliteGeoAt,\n  satelliteSunlitAt,\n} from \"./passes\";\n\nconst ISS = parseTleSet(\n  `ISS (ZARYA)\n1 25544U 98067A   26334.10394021  .00004567  00000+0  88986-4 0  9992\n2 25544  51.6306 198.9932 0007435  79.6878 280.4949 15.49657432597472\n`,\n)[0];\n\ndescribe(\"satelliteGeoAt\", () => {\n  it(\"places the ISS in a sane orbit\", () => {\n    const geo = satelliteGeoAt(ISS, new Date(\"2026-11-30T12:00:00Z\"));\n    expect(geo).not.toBeNull();\n    expect(geo!.heightKm).toBeGreaterThan(380);\n    expect(geo!.heightKm).toBeLessThan(460);\n    // Geodetic latitude runs ~0.1 deg past the 51.63 deg inclination.\n    expect(Math.abs(geo!.lat)).toBeLessThanOrEqual(51.9);\n  });\n});\n\ndescribe(\"satelliteSunlitAt\", () => {\n  it(\"returns a boolean either way\", () => {\n    expect(\n      typeof satelliteSunlitAt(ISS, new Date(\"2026-11-30T12:00:00Z\")),\n    ).toBe(\"boolean\");\n    expect(\n      typeof satelliteSunlitAt(ISS, new Date(\"2026-11-30T00:00:00Z\")),\n    ).toBe(\"boolean\");\n  });\n});\n\ndescribe(\"groundTrack\", () => {\n  it(\"returns points inside the ISS inclination band\", () => {\n    const track = groundTrack(ISS, new Date(\"2026-11-30T12:00:00Z\"), 45, 60);\n    expect(track.length).toBeGreaterThan(80);\n    for (const point of track) {\n      expect(Math.abs(point.lat)).toBeLessThanOrEqual(51.9);\n    }\n  });\n});\n\ndescribe(\"predictPasses\", () => {\n  it(\"finds several Japan windows in 48 hours\", () => {\n    const passes = predictPasses(ISS, new Date(\"2026-11-30T00:00:00Z\"), 48);\n    expect(passes.length).toBeGreaterThanOrEqual(3);\n    for (const pass of passes) {\n      expect(pass.start.getTime()).toBeLessThanOrEqual(pass.peak.getTime());\n      expect(pass.peak.getTime()).toBeLessThanOrEqual(pass.end.getTime());\n      expect(pass.minDistanceDeg).toBeLessThan(25);\n    }\n  });\n});\n",
+        "sha256": "8c3e6e9c9c9907b45a6fe54e79b37292eae8ad898d86e34b7f6d71ea796bffe6"
+      }
+    },
+    {
+      "path": "lib/weather/satellites/passes.ts",
+      "status": "modified",
+      "additions": 198,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/satellites/passes.ts b/lib/weather/satellites/passes.ts\nnew file mode 100644\nindex 00000000..5425f35c\n--- /dev/null\n+++ b/lib/weather/satellites/passes.ts\n@@ -0,0 +1,198 @@\n+// Satellite geometry for the satellite layer (case #379): current\n+// positions, ground tracks, sunlight, and pass prediction over Japan.\n+// Everything is computed from TLE with SGP4 (satellite.js), so every\n+// value is a prediction — the UI says so and shows the TLE fetch time.\n+import {\n+  degreesLat,\n+  degreesLong,\n+  eciToGeodetic,\n+  gstime,\n+  propagate,\n+  twoline2satrec,\n+  type SatRec,\n+} from \"satellite.js\";\n+import { angularDistanceDeg } from \"../globeProjection\";\n+import { sunPosition } from \"../solarAmbience\";\n+import type { TleEntry } from \"./tle\";\n+\n+export interface GeoPoint {\n+  lat: number;\n+  lon: number;\n+  heightKm: number;\n+}\n+\n+const satrecCache = new Map<number, SatRec>();\n+\n+function satrecFor(entry: TleEntry): SatRec {\n+  const cached = satrecCache.get(entry.noradId);\n+  if (cached) return cached;\n+  const satrec = twoline2satrec(entry.line1, entry.line2);\n+  satrecCache.set(entry.noradId, satrec);\n+  return satrec;\n+}\n+\n+function eciAt(\n+  entry: TleEntry,\n+  when: Date,\n+): [number, number, number] | null {\n+  try {\n+    const pv = propagate(satrecFor(entry), when);\n+    const pos: unknown = pv?.position;\n+    if (!pos || typeof pos !== \"object\") return null;\n+    const p = pos as { x: number; y: number; z: number };\n+    return [p.x, p.y, p.z];\n+  } catch {\n+    return null;\n+  }\n+}\n+\n+export function satelliteGeoAt(\n+  entry: TleEntry,\n+  when: Date,\n+): GeoPoint | null {\n+  try {\n+    const pv = propagate(satrecFor(entry), when);\n+    const pos: unknown = pv?.position;\n+    if (!pos || typeof pos !== \"object\") return null;\n+    const geo = eciToGeodetic(\n+      pos as { x: number; y: number; z: number },\n+      gstime(when),\n+    );\n+    return {\n+      lat: degreesLat(geo.latitude),\n+      lon: degreesLong(geo.longitude),\n+      heightKm: geo.height,\n+    };\n+  } catch {\n+    return null;\n+  }\n+}\n+\n+const EARTH_RADIUS_KM = 6371;\n+\n+/**\n+ * Whether the satellite is in sunlight at `when`. Uses the subsolar\n+ * point from the site's own solar math and a cylindrical Earth shadow:\n+ * lit when on the sun side, or far enough off the sun line that the\n+ * Earth does not block the sun.\n+ */\n+export function satelliteSunlitAt(entry: TleEntry, when: Date): boolean {\n+  const eci = eciAt(entry, when);\n+  if (!eci) return false;\n+  const sun = sunPosition(when);\n+  const ra = sun.longitude + gstime(when);\n+  const dec = sun.declination;\n+  const s: [number, number, number] = [\n+    Math.cos(dec) * Math.cos(ra),\n+    Math.cos(dec) * Math.sin(ra),\n+    Math.sin(dec),\n+  ];\n+  const dot = eci[0] * s[0] + eci[1] * s[1] + eci[2] * s[2];\n+  if (dot >= 0) return true;\n+  const px = eci[0] - dot * s[0];\n+  const py = eci[1] - dot * s[1];\n+  const pz = eci[2] - dot * s[2];\n+  return Math.hypot(px, py, pz) > EARTH_RADIUS_KM;\n+}\n+\n+/** The archipelago window a pass must cross to count as \"over Japan\". */\n+export const JAPAN_REGION = {\n+  minLat: 23,\n+  maxLat: 47,\n+  minLon: 122,\n+  maxLon: 151,\n+} as const;\n+\n+/** Wider window for showing an approaching object on the globe face. */\n+export const DISPLAY_REGION = {\n+  minLat: 5,\n+  maxLat: 65,\n+  minLon: 100,\n+  maxLon: 170,\n+} as const;\n+\n+export function inRegion(\n+  point: GeoPoint,\n+  region: { minLat: number; maxLat: number; minLon: number; maxLon: number },\n+): boolean {\n+  return (\n+    point.lat >= region.minLat &&\n+    point.lat <= region.maxLat &&\n+    point.lon >= region.minLon &&\n+    point.lon <= region.maxLon\n+  );\n+}\n+\n+const TOKYO = { lat: 35.68, lon: 139.69 };\n+\n+export interface PassWindow {\n+  start: Date;\n+  end: Date;\n+  /** Closest approach to Tokyo inside the window. */\n+  peak: Date;\n+  minDistanceDeg: number;\n+  sunlitAtPeak: boolean;\n+}\n+\n+/**\n+ * Contiguous windows in which the satellite's subpoint crosses\n+ * JAPAN_REGION, scanning forward from `from` for `hours` hours.\n+ */\n+export function predictPasses(\n+  entry: TleEntry,\n+  from: Date,\n+  hours: number,\n+  stepSec = 60,\n+): PassWindow[] {\n+  const steps = Math.floor((hours * 3600) / stepSec);\n+  const windows: PassWindow[] = [];\n+  let current: { startIdx: number; peakIdx: number; minDist: number } | null =\n+    null;\n+  const finish = (endIdx: number) => {\n+    if (!current) return;\n+    const at = (idx: number) =>\n+      new Date(from.getTime() + idx * stepSec * 1000);\n+    const peak = at(current.peakIdx);\n+    windows.push({\n+      start: at(current.startIdx),\n+      end: at(endIdx),\n+      peak,\n+      minDistanceDeg: current.minDist,\n+      sunlitAtPeak: satelliteSunlitAt(entry, peak),\n+    });\n+    current = null;\n+  };\n+  for (let i = 0; i <= steps; i++) {\n+    const when = new Date(from.getTime() + i * stepSec * 1000);\n+    const geo = satelliteGeoAt(entry, when);\n+    if (geo && inRegion(geo, JAPAN_REGION)) {\n+      const dist = angularDistanceDeg(geo.lat, geo.lon, TOKYO.lat, TOKYO.lon);\n+      if (!current) {\n+        current = { startIdx: i, peakIdx: i, minDist: dist };\n+      } else if (dist < current.minDist) {\n+        current.minDist = dist;\n+        current.peakIdx = i;\n+      }\n+    } else if (current) {\n+      finish(i - 1);\n+    }\n+  }\n+  if (current) finish(steps);\n+  return windows;\n+}\n+\n+/** Subpoints around `center`, for drawing the ground track. */\n+export function groundTrack(\n+  entry: TleEntry,\n+  center: Date,\n+  spanMinutes: number,\n+  stepSec = 30,\n+): GeoPoint[] {\n+  const points: GeoPoint[] = [];\n+  const halfSec = spanMinutes * 60;\n+  for (let s = -halfSec; s <= halfSec; s += stepSec) {\n+    const geo = satelliteGeoAt(entry, new Date(center.getTime() + s * 1000));\n+    if (geo) points.push(geo);\n+  }\n+  return points;\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts",
+      "source": {
+        "path": "lib/weather/satellites/passes.ts",
+        "coverage": "全文",
+        "text": "// Satellite geometry for the satellite layer (case #379): current\n// positions, ground tracks, sunlight, and pass prediction over Japan.\n// Everything is computed from TLE with SGP4 (satellite.js), so every\n// value is a prediction — the UI says so and shows the TLE fetch time.\nimport {\n  degreesLat,\n  degreesLong,\n  eciToGeodetic,\n  gstime,\n  propagate,\n  twoline2satrec,\n  type SatRec,\n} from \"satellite.js\";\nimport { angularDistanceDeg } from \"../globeProjection\";\nimport { sunPosition } from \"../solarAmbience\";\nimport type { TleEntry } from \"./tle\";\n\nexport interface GeoPoint {\n  lat: number;\n  lon: number;\n  heightKm: number;\n}\n\nconst satrecCache = new Map<number, SatRec>();\n\nfunction satrecFor(entry: TleEntry): SatRec {\n  const cached = satrecCache.get(entry.noradId);\n  if (cached) return cached;\n  const satrec = twoline2satrec(entry.line1, entry.line2);\n  satrecCache.set(entry.noradId, satrec);\n  return satrec;\n}\n\nfunction eciAt(\n  entry: TleEntry,\n  when: Date,\n): [number, number, number] | null {\n  try {\n    const pv = propagate(satrecFor(entry), when);\n    const pos: unknown = pv?.position;\n    if (!pos || typeof pos !== \"object\") return null;\n    const p = pos as { x: number; y: number; z: number };\n    return [p.x, p.y, p.z];\n  } catch {\n    return null;\n  }\n}\n\nexport function satelliteGeoAt(\n  entry: TleEntry,\n  when: Date,\n): GeoPoint | null {\n  try {\n    const pv = propagate(satrecFor(entry), when);\n    const pos: unknown = pv?.position;\n    if (!pos || typeof pos !== \"object\") return null;\n    const geo = eciToGeodetic(\n      pos as { x: number; y: number; z: number },\n      gstime(when),\n    );\n    return {\n      lat: degreesLat(geo.latitude),\n      lon: degreesLong(geo.longitude),\n      heightKm: geo.height,\n    };\n  } catch {\n    return null;\n  }\n}\n\nconst EARTH_RADIUS_KM = 6371;\n\n/**\n * Whether the satellite is in sunlight at `when`. Uses the subsolar\n * point from the site's own solar math and a cylindrical Earth shadow:\n * lit when on the sun side, or far enough off the sun line that the\n * Earth does not block the sun.\n */\nexport function satelliteSunlitAt(entry: TleEntry, when: Date): boolean {\n  const eci = eciAt(entry, when);\n  if (!eci) return false;\n  const sun = sunPosition(when);\n  const ra = sun.longitude + gstime(when);\n  const dec = sun.declination;\n  const s: [number, number, number] = [\n    Math.cos(dec) * Math.cos(ra),\n    Math.cos(dec) * Math.sin(ra),\n    Math.sin(dec),\n  ];\n  const dot = eci[0] * s[0] + eci[1] * s[1] + eci[2] * s[2];\n  if (dot >= 0) return true;\n  const px = eci[0] - dot * s[0];\n  const py = eci[1] - dot * s[1];\n  const pz = eci[2] - dot * s[2];\n  return Math.hypot(px, py, pz) > EARTH_RADIUS_KM;\n}\n\n/** The archipelago window a pass must cross to count as \"over Japan\". */\nexport const JAPAN_REGION = {\n  minLat: 23,\n  maxLat: 47,\n  minLon: 122,\n  maxLon: 151,\n} as const;\n\n/** Wider window for showing an approaching object on the globe face. */\nexport const DISPLAY_REGION = {\n  minLat: 5,\n  maxLat: 65,\n  minLon: 100,\n  maxLon: 170,\n} as const;\n\nexport function inRegion(\n  point: GeoPoint,\n  region: { minLat: number; maxLat: number; minLon: number; maxLon: number },\n): boolean {\n  return (\n    point.lat >= region.minLat &&\n    point.lat <= region.maxLat &&\n    point.lon >= region.minLon &&\n    point.lon <= region.maxLon\n  );\n}\n\nconst TOKYO = { lat: 35.68, lon: 139.69 };\n\nexport interface PassWindow {\n  start: Date;\n  end: Date;\n  /** Closest approach to Tokyo inside the window. */\n  peak: Date;\n  minDistanceDeg: number;\n  sunlitAtPeak: boolean;\n}\n\n/**\n * Contiguous windows in which the satellite's subpoint crosses\n * JAPAN_REGION, scanning forward from `from` for `hours` hours.\n */\nexport function predictPasses(\n  entry: TleEntry,\n  from: Date,\n  hours: number,\n  stepSec = 60,\n): PassWindow[] {\n  const steps = Math.floor((hours * 3600) / stepSec);\n  const windows: PassWindow[] = [];\n  let current: { startIdx: number; peakIdx: number; minDist: number } | null =\n    null;\n  const finish = (endIdx: number) => {\n    if (!current) return;\n    const at = (idx: number) =>\n      new Date(from.getTime() + idx * stepSec * 1000);\n    const peak = at(current.peakIdx);\n    windows.push({\n      start: at(current.startIdx),\n      end: at(endIdx),\n      peak,\n      minDistanceDeg: current.minDist,\n      sunlitAtPeak: satelliteSunlitAt(entry, peak),\n    });\n    current = null;\n  };\n  for (let i = 0; i <= steps; i++) {\n    const when = new Date(from.getTime() + i * stepSec * 1000);\n    const geo = satelliteGeoAt(entry, when);\n    if (geo && inRegion(geo, JAPAN_REGION)) {\n      const dist = angularDistanceDeg(geo.lat, geo.lon, TOKYO.lat, TOKYO.lon);\n      if (!current) {\n        current = { startIdx: i, peakIdx: i, minDist: dist };\n      } else if (dist < current.minDist) {\n        current.minDist = dist;\n        current.peakIdx = i;\n      }\n    } else if (current) {\n      finish(i - 1);\n    }\n  }\n  if (current) finish(steps);\n  return windows;\n}\n\n/** Subpoints around `center`, for drawing the ground track. */\nexport function groundTrack(\n  entry: TleEntry,\n  center: Date,\n  spanMinutes: number,\n  stepSec = 30,\n): GeoPoint[] {\n  const points: GeoPoint[] = [];\n  const halfSec = spanMinutes * 60;\n  for (let s = -halfSec; s <= halfSec; s += stepSec) {\n    const geo = satelliteGeoAt(entry, new Date(center.getTime() + s * 1000));\n    if (geo) points.push(geo);\n  }\n  return points;\n}\n",
+        "sha256": "dfcf6bd9e91820d06c483caa7e5c2142bfd281a5314b0952c50e0a32d81330a9"
+      }
+    },
+    {
+      "path": "lib/weather/satellites/tle.test.ts",
+      "status": "modified",
+      "additions": 64,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/satellites/tle.test.ts b/lib/weather/satellites/tle.test.ts\nnew file mode 100644\nindex 00000000..f77dfd88\n--- /dev/null\n+++ b/lib/weather/satellites/tle.test.ts\n@@ -0,0 +1,64 @@\n+import { describe, expect, it } from \"vitest\";\n+import {\n+  entryFromLines,\n+  groupByLaunch,\n+  launchKeyOf,\n+  parseTleSet,\n+  perigeeAltitudeKm,\n+} from \"./tle\";\n+\n+const ISS_TEXT = `ISS (ZARYA)\n+1 25544U 98067A   26334.10394021  .00004567  00000+0  88986-4 0  9992\n+2 25544  51.6306 198.9932 0007435  79.6878 280.4949 15.49657432597472\n+`;\n+\n+describe(\"parseTleSet\", () => {\n+  it(\"parses the ISS fixture with the fields the layer relies on\", () => {\n+    const entries = parseTleSet(ISS_TEXT);\n+    expect(entries).toHaveLength(1);\n+    const iss = entries[0];\n+    expect(iss.name).toBe(\"ISS (ZARYA)\");\n+    expect(iss.noradId).toBe(25544);\n+    expect(iss.intlDesignator).toBe(\"98067A\");\n+    expect(iss.eccentricity).toBeCloseTo(0.0007435, 7);\n+    expect(iss.meanMotionRevPerDay).toBeCloseTo(15.49657432, 6);\n+  });\n+\n+  it(\"rejects malformed lines\", () => {\n+    expect(entryFromLines(\"X\", \"not a tle\", \"2 also not\")).toBeNull();\n+    expect(parseTleSet(\"\")).toEqual([]);\n+  });\n+});\n+\n+describe(\"launch grouping\", () => {\n+  it(\"takes the year + launch number as the key\", () => {\n+    expect(launchKeyOf(\"24001A\")).toBe(\"24001\");\n+    expect(launchKeyOf(\"98067A\")).toBe(\"98067\");\n+  });\n+\n+  it(\"groups entries by launch\", () => {\n+    const a = entryFromLines(\n+      \"A\",\n+      \"1 60001U 26999A   26334.50000000  .00000000  00000+0  00000+0 0  9990\",\n+      \"2 60001  53.0000 100.0000 0007435  90.0000   0.0000 15.49657432000000\",\n+    );\n+    const b = entryFromLines(\n+      \"B\",\n+      \"1 60002U 26999B   26334.50000000  .00000000  00000+0  00000+0 0  9990\",\n+      \"2 60002  53.0000 100.0000 0007435  90.0000   1.0000 15.49657432000000\",\n+    );\n+    const iss = parseTleSet(ISS_TEXT)[0];\n+    const groups = groupByLaunch([a!, b!, iss]);\n+    expect(groups.get(\"26999\")).toHaveLength(2);\n+    expect(groups.get(\"98067\")).toHaveLength(1);\n+  });\n+});\n+\n+describe(\"perigeeAltitudeKm\", () => {\n+  it(\"puts the ISS near 420 km\", () => {\n+    const iss = parseTleSet(ISS_TEXT)[0];\n+    const perigee = perigeeAltitudeKm(iss);\n+    expect(perigee).toBeGreaterThan(400);\n+    expect(perigee).toBeLessThan(440);\n+  });\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts",
+      "source": {
+        "path": "lib/weather/satellites/tle.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport {\n  entryFromLines,\n  groupByLaunch,\n  launchKeyOf,\n  parseTleSet,\n  perigeeAltitudeKm,\n} from \"./tle\";\n\nconst ISS_TEXT = `ISS (ZARYA)\n1 25544U 98067A   26334.10394021  .00004567  00000+0  88986-4 0  9992\n2 25544  51.6306 198.9932 0007435  79.6878 280.4949 15.49657432597472\n`;\n\ndescribe(\"parseTleSet\", () => {\n  it(\"parses the ISS fixture with the fields the layer relies on\", () => {\n    const entries = parseTleSet(ISS_TEXT);\n    expect(entries).toHaveLength(1);\n    const iss = entries[0];\n    expect(iss.name).toBe(\"ISS (ZARYA)\");\n    expect(iss.noradId).toBe(25544);\n    expect(iss.intlDesignator).toBe(\"98067A\");\n    expect(iss.eccentricity).toBeCloseTo(0.0007435, 7);\n    expect(iss.meanMotionRevPerDay).toBeCloseTo(15.49657432, 6);\n  });\n\n  it(\"rejects malformed lines\", () => {\n    expect(entryFromLines(\"X\", \"not a tle\", \"2 also not\")).toBeNull();\n    expect(parseTleSet(\"\")).toEqual([]);\n  });\n});\n\ndescribe(\"launch grouping\", () => {\n  it(\"takes the year + launch number as the key\", () => {\n    expect(launchKeyOf(\"24001A\")).toBe(\"24001\");\n    expect(launchKeyOf(\"98067A\")).toBe(\"98067\");\n  });\n\n  it(\"groups entries by launch\", () => {\n    const a = entryFromLines(\n      \"A\",\n      \"1 60001U 26999A   26334.50000000  .00000000  00000+0  00000+0 0  9990\",\n      \"2 60001  53.0000 100.0000 0007435  90.0000   0.0000 15.49657432000000\",\n    );\n    const b = entryFromLines(\n      \"B\",\n      \"1 60002U 26999B   26334.50000000  .00000000  00000+0  00000+0 0  9990\",\n      \"2 60002  53.0000 100.0000 0007435  90.0000   1.0000 15.49657432000000\",\n    );\n    const iss = parseTleSet(ISS_TEXT)[0];\n    const groups = groupByLaunch([a!, b!, iss]);\n    expect(groups.get(\"26999\")).toHaveLength(2);\n    expect(groups.get(\"98067\")).toHaveLength(1);\n  });\n});\n\ndescribe(\"perigeeAltitudeKm\", () => {\n  it(\"puts the ISS near 420 km\", () => {\n    const iss = parseTleSet(ISS_TEXT)[0];\n    const perigee = perigeeAltitudeKm(iss);\n    expect(perigee).toBeGreaterThan(400);\n    expect(perigee).toBeLessThan(440);\n  });\n});\n",
+        "sha256": "dc3fcaf764a66c0f698d2ec5abe1f3413ee080700c92a1fb258fdf3f356ef011"
+      }
+    },
+    {
+      "path": "lib/weather/satellites/tle.ts",
+      "status": "modified",
+      "additions": 102,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/satellites/tle.ts b/lib/weather/satellites/tle.ts\nnew file mode 100644\nindex 00000000..f2a02cd9\n--- /dev/null\n+++ b/lib/weather/satellites/tle.ts\n@@ -0,0 +1,102 @@\n+// TLE (two-line element) parsing and launch grouping for the satellite\n+// layer (case #379). Pure functions: no I/O, no propagation. The data\n+// itself comes from CelesTrak (US Space Force tracking, published as TLE)\n+// and is never altered — this module only reads its fields.\n+\n+export interface TleEntry {\n+  name: string;\n+  noradId: number;\n+  /** International designator as printed in line 1, e.g. \"24001A\". */\n+  intlDesignator: string;\n+  line1: string;\n+  line2: string;\n+  /** Revolutions per day, from line 2. */\n+  meanMotionRevPerDay: number;\n+  /** Decimal fraction, from line 2 (implied leading \"0.\"). */\n+  eccentricity: number;\n+}\n+\n+export function entryFromLines(\n+  name: string,\n+  line1: string,\n+  line2: string,\n+): TleEntry | null {\n+  if (!line1.startsWith(\"1 \") || !line2.startsWith(\"2 \")) return null;\n+  const noradId = Number.parseInt(line1.slice(2, 7), 10);\n+  const intlDesignator = line1.slice(9, 17).trim();\n+  const eccentricity = Number.parseFloat(`0.${line2.slice(26, 33).trim()}`);\n+  const meanMotionRevPerDay = Number.parseFloat(line2.slice(52, 63).trim());\n+  if (\n+    !Number.isFinite(noradId) ||\n+    !intlDesignator ||\n+    !Number.isFinite(eccentricity) ||\n+    !Number.isFinite(meanMotionRevPerDay)\n+  ) {\n+    return null;\n+  }\n+  return {\n+    name: name.trim(),\n+    noradId,\n+    intlDesignator,\n+    line1,\n+    line2,\n+    meanMotionRevPerDay,\n+    eccentricity,\n+  };\n+}\n+\n+/** Parse a whole TLE file (name line + line 1 + line 2 per object). */\n+export function parseTleSet(text: string): TleEntry[] {\n+  const lines = text.split(/\\r?\\n/);\n+  const entries: TleEntry[] = [];\n+  let name = \"\";\n+  for (let i = 0; i < lines.length; i++) {\n+    const line = lines[i];\n+    if (\n+      line.startsWith(\"1 \") &&\n+      i + 1 < lines.length &&\n+      lines[i + 1].startsWith(\"2 \")\n+    ) {\n+      const entry = entryFromLines(name, line, lines[i + 1]);\n+      if (entry) entries.push(entry);\n+      name = \"\";\n+      i++;\n+    } else if (line.trim() && !line.startsWith(\"2 \")) {\n+      name = line.replace(/^0 /, \"\").trim();\n+    }\n+  }\n+  return entries;\n+}\n+\n+/**\n+ * Launch part of the international designator: two-digit year plus the\n+ * three-digit launch number of that year (e.g. \"24001A\" -> \"24001\").\n+ * Objects launched together share this key.\n+ */\n+export function launchKeyOf(intlDesignator: string): string {\n+  return intlDesignator.slice(0, 5);\n+}\n+\n+const MU_KM3_S2 = 398600.4418;\n+const EARTH_RADIUS_KM = 6371;\n+\n+/** Perigee altitude in km, derived from mean motion and eccentricity. */\n+export function perigeeAltitudeKm(entry: TleEntry): number {\n+  const nRadPerSec = (entry.meanMotionRevPerDay * 2 * Math.PI) / 86400;\n+  const semiMajorKm = Math.cbrt(MU_KM3_S2 / (nRadPerSec * nRadPerSec));\n+  return semiMajorKm * (1 - entry.eccentricity) - EARTH_RADIUS_KM;\n+}\n+\n+export function groupByLaunch(\n+  entries: TleEntry[],\n+): Map<string, TleEntry[]> {\n+  const groups = new Map<string, TleEntry[]>();\n+  for (const entry of entries) {\n+    const key = launchKeyOf(entry.intlDesignator);\n+    if (key.length < 5) continue;\n+    const list = groups.get(key);\n+    if (list) list.push(entry);\n+    else groups.set(key, [entry]);\n+  }\n+  return groups;\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts",
+      "source": {
+        "path": "lib/weather/satellites/tle.ts",
+        "coverage": "全文",
+        "text": "// TLE (two-line element) parsing and launch grouping for the satellite\n// layer (case #379). Pure functions: no I/O, no propagation. The data\n// itself comes from CelesTrak (US Space Force tracking, published as TLE)\n// and is never altered — this module only reads its fields.\n\nexport interface TleEntry {\n  name: string;\n  noradId: number;\n  /** International designator as printed in line 1, e.g. \"24001A\". */\n  intlDesignator: string;\n  line1: string;\n  line2: string;\n  /** Revolutions per day, from line 2. */\n  meanMotionRevPerDay: number;\n  /** Decimal fraction, from line 2 (implied leading \"0.\"). */\n  eccentricity: number;\n}\n\nexport function entryFromLines(\n  name: string,\n  line1: string,\n  line2: string,\n): TleEntry | null {\n  if (!line1.startsWith(\"1 \") || !line2.startsWith(\"2 \")) return null;\n  const noradId = Number.parseInt(line1.slice(2, 7), 10);\n  const intlDesignator = line1.slice(9, 17).trim();\n  const eccentricity = Number.parseFloat(`0.${line2.slice(26, 33).trim()}`);\n  const meanMotionRevPerDay = Number.parseFloat(line2.slice(52, 63).trim());\n  if (\n    !Number.isFinite(noradId) ||\n    !intlDesignator ||\n    !Number.isFinite(eccentricity) ||\n    !Number.isFinite(meanMotionRevPerDay)\n  ) {\n    return null;\n  }\n  return {\n    name: name.trim(),\n    noradId,\n    intlDesignator,\n    line1,\n    line2,\n    meanMotionRevPerDay,\n    eccentricity,\n  };\n}\n\n/** Parse a whole TLE file (name line + line 1 + line 2 per object). */\nexport function parseTleSet(text: string): TleEntry[] {\n  const lines = text.split(/\\r?\\n/);\n  const entries: TleEntry[] = [];\n  let name = \"\";\n  for (let i = 0; i < lines.length; i++) {\n    const line = lines[i];\n    if (\n      line.startsWith(\"1 \") &&\n      i + 1 < lines.length &&\n      lines[i + 1].startsWith(\"2 \")\n    ) {\n      const entry = entryFromLines(name, line, lines[i + 1]);\n      if (entry) entries.push(entry);\n      name = \"\";\n      i++;\n    } else if (line.trim() && !line.startsWith(\"2 \")) {\n      name = line.replace(/^0 /, \"\").trim();\n    }\n  }\n  return entries;\n}\n\n/**\n * Launch part of the international designator: two-digit year plus the\n * three-digit launch number of that year (e.g. \"24001A\" -> \"24001\").\n * Objects launched together share this key.\n */\nexport function launchKeyOf(intlDesignator: string): string {\n  return intlDesignator.slice(0, 5);\n}\n\nconst MU_KM3_S2 = 398600.4418;\nconst EARTH_RADIUS_KM = 6371;\n\n/** Perigee altitude in km, derived from mean motion and eccentricity. */\nexport function perigeeAltitudeKm(entry: TleEntry): number {\n  const nRadPerSec = (entry.meanMotionRevPerDay * 2 * Math.PI) / 86400;\n  const semiMajorKm = Math.cbrt(MU_KM3_S2 / (nRadPerSec * nRadPerSec));\n  return semiMajorKm * (1 - entry.eccentricity) - EARTH_RADIUS_KM;\n}\n\nexport function groupByLaunch(\n  entries: TleEntry[],\n): Map<string, TleEntry[]> {\n  const groups = new Map<string, TleEntry[]>();\n  for (const entry of entries) {\n    const key = launchKeyOf(entry.intlDesignator);\n    if (key.length < 5) continue;\n    const list = groups.get(key);\n    if (list) list.push(entry);\n    else groups.set(key, [entry]);\n  }\n  return groups;\n}\n",
+        "sha256": "c1dbc9ffeb68de521a7ba2a1af9cc506b4dafcd09a51da4fe1d4b040e229317e"
+      }
+    },
+    {
+      "path": "lib/weather/satellites/trains.test.ts",
+      "status": "modified",
+      "additions": 94,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/satellites/trains.test.ts b/lib/weather/satellites/trains.test.ts\nnew file mode 100644\nindex 00000000..7cbade01\n--- /dev/null\n+++ b/lib/weather/satellites/trains.test.ts\n@@ -0,0 +1,94 @@\n+import { describe, expect, it } from \"vitest\";\n+import { entryFromLines, type TleEntry } from \"./tle\";\n+import {\n+  meanResultantLength,\n+  median,\n+  qualifyTrainGroups,\n+} from \"./trains\";\n+\n+// Build a synthetic TLE entry on a shared orbit. Only the fields the\n+// parser and satellite.js read are carefully placed; satellite.js does\n+// not verify checksums.\n+function makeEntry(\n+  norad: number,\n+  designator: string,\n+  opts: { meanMotion?: number; meanAnomaly?: number } = {},\n+): TleEntry {\n+  const mm = (opts.meanMotion ?? 15.49657432).toFixed(8);\n+  const ma = (opts.meanAnomaly ?? 0).toFixed(4).padStart(8, \" \");\n+  const replace = (s: string, from: number, to: number, v: string) =>\n+    s.slice(0, from) + v + s.slice(to);\n+  const line1 = `1 ${String(norad).padStart(5, \"0\")}U ${designator.padEnd(8, \" \")}  26334.50000000  .00000000  00000+0  00000+0 0  9990`;\n+  let line2 =\n+    \"2 25544  51.6306 198.9932 0007435  79.6878 280.4949 15.49657432597472\";\n+  line2 = replace(line2, 2, 7, String(norad).padStart(5, \"0\"));\n+  line2 = replace(line2, 43, 51, ma);\n+  line2 = replace(line2, 52, 63, mm);\n+  const entry = entryFromLines(\"TEST\", line1, line2);\n+  if (!entry) throw new Error(\"bad synthetic TLE\");\n+  return entry;\n+}\n+\n+function makeGroup(\n+  count: number,\n+  opts: { meanMotion?: number; spreadDeg?: number } = {},\n+): TleEntry[] {\n+  const spread = opts.spreadDeg ?? 8;\n+  return Array.from({ length: count }, (_, i) =>\n+    makeEntry(60000 + i, `26999${String.fromCharCode(65 + i)}`, {\n+      meanMotion: opts.meanMotion,\n+      meanAnomaly: count > 1 ? (i * spread) / (count - 1) : 0,\n+    }),\n+  );\n+}\n+\n+const NOW = new Date(\"2026-11-30T12:00:00Z\");\n+\n+describe(\"median / meanResultantLength\", () => {\n+  it(\"computes medians\", () => {\n+    expect(median([3, 1, 2])).toBe(2);\n+    expect(median([4, 1, 3, 2])).toBe(2.5);\n+  });\n+  it(\"measures clustering\", () => {\n+    expect(\n+      meanResultantLength([\n+        [1, 0, 0],\n+        [1, 0, 0],\n+      ]),\n+    ).toBeCloseTo(1, 6);\n+    expect(\n+      meanResultantLength([\n+        [1, 0, 0],\n+        [-1, 0, 0],\n+      ]),\n+    ).toBeCloseTo(0, 6);\n+  });\n+});\n+\n+describe(\"qualifyTrainGroups (decision D1 = A)\", () => {\n+  it(\"accepts a tight, low group of 8+\", () => {\n+    const trains = qualifyTrainGroups(makeGroup(10), NOW);\n+    expect(trains).toHaveLength(1);\n+    expect(trains[0].launchKey).toBe(\"26999\");\n+    expect(trains[0].members).toHaveLength(10);\n+  });\n+\n+  it(\"rejects a group spread around the whole orbit\", () => {\n+    const trains = qualifyTrainGroups(makeGroup(10, { spreadDeg: 360 }), NOW);\n+    expect(trains).toHaveLength(0);\n+  });\n+\n+  it(\"rejects a tight group already at operational altitude\", () => {\n+    // Mean motion 15.06 rev/day puts perigee near 550 km.\n+    const trains = qualifyTrainGroups(\n+      makeGroup(10, { meanMotion: 15.06 }),\n+      NOW,\n+    );\n+    expect(trains).toHaveLength(0);\n+  });\n+\n+  it(\"rejects a group smaller than 8\", () => {\n+    const trains = qualifyTrainGroups(makeGroup(7), NOW);\n+    expect(trains).toHaveLength(0);\n+  });\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts",
+      "source": {
+        "path": "lib/weather/satellites/trains.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport { entryFromLines, type TleEntry } from \"./tle\";\nimport {\n  meanResultantLength,\n  median,\n  qualifyTrainGroups,\n} from \"./trains\";\n\n// Build a synthetic TLE entry on a shared orbit. Only the fields the\n// parser and satellite.js read are carefully placed; satellite.js does\n// not verify checksums.\nfunction makeEntry(\n  norad: number,\n  designator: string,\n  opts: { meanMotion?: number; meanAnomaly?: number } = {},\n): TleEntry {\n  const mm = (opts.meanMotion ?? 15.49657432).toFixed(8);\n  const ma = (opts.meanAnomaly ?? 0).toFixed(4).padStart(8, \" \");\n  const replace = (s: string, from: number, to: number, v: string) =>\n    s.slice(0, from) + v + s.slice(to);\n  const line1 = `1 ${String(norad).padStart(5, \"0\")}U ${designator.padEnd(8, \" \")}  26334.50000000  .00000000  00000+0  00000+0 0  9990`;\n  let line2 =\n    \"2 25544  51.6306 198.9932 0007435  79.6878 280.4949 15.49657432597472\";\n  line2 = replace(line2, 2, 7, String(norad).padStart(5, \"0\"));\n  line2 = replace(line2, 43, 51, ma);\n  line2 = replace(line2, 52, 63, mm);\n  const entry = entryFromLines(\"TEST\", line1, line2);\n  if (!entry) throw new Error(\"bad synthetic TLE\");\n  return entry;\n}\n\nfunction makeGroup(\n  count: number,\n  opts: { meanMotion?: number; spreadDeg?: number } = {},\n): TleEntry[] {\n  const spread = opts.spreadDeg ?? 8;\n  return Array.from({ length: count }, (_, i) =>\n    makeEntry(60000 + i, `26999${String.fromCharCode(65 + i)}`, {\n      meanMotion: opts.meanMotion,\n      meanAnomaly: count > 1 ? (i * spread) / (count - 1) : 0,\n    }),\n  );\n}\n\nconst NOW = new Date(\"2026-11-30T12:00:00Z\");\n\ndescribe(\"median / meanResultantLength\", () => {\n  it(\"computes medians\", () => {\n    expect(median([3, 1, 2])).toBe(2);\n    expect(median([4, 1, 3, 2])).toBe(2.5);\n  });\n  it(\"measures clustering\", () => {\n    expect(\n      meanResultantLength([\n        [1, 0, 0],\n        [1, 0, 0],\n      ]),\n    ).toBeCloseTo(1, 6);\n    expect(\n      meanResultantLength([\n        [1, 0, 0],\n        [-1, 0, 0],\n      ]),\n    ).toBeCloseTo(0, 6);\n  });\n});\n\ndescribe(\"qualifyTrainGroups (decision D1 = A)\", () => {\n  it(\"accepts a tight, low group of 8+\", () => {\n    const trains = qualifyTrainGroups(makeGroup(10), NOW);\n    expect(trains).toHaveLength(1);\n    expect(trains[0].launchKey).toBe(\"26999\");\n    expect(trains[0].members).toHaveLength(10);\n  });\n\n  it(\"rejects a group spread around the whole orbit\", () => {\n    const trains = qualifyTrainGroups(makeGroup(10, { spreadDeg: 360 }), NOW);\n    expect(trains).toHaveLength(0);\n  });\n\n  it(\"rejects a tight group already at operational altitude\", () => {\n    // Mean motion 15.06 rev/day puts perigee near 550 km.\n    const trains = qualifyTrainGroups(\n      makeGroup(10, { meanMotion: 15.06 }),\n      NOW,\n    );\n    expect(trains).toHaveLength(0);\n  });\n\n  it(\"rejects a group smaller than 8\", () => {\n    const trains = qualifyTrainGroups(makeGroup(7), NOW);\n    expect(trains).toHaveLength(0);\n  });\n});\n",
+        "sha256": "c7c53f824a0e860c28da962aef75c233fcfb3b8dc517ff3ff5f84f7cc74e412b"
+      }
+    },
+    {
+      "path": "lib/weather/satellites/trains.ts",
+      "status": "modified",
+      "additions": 90,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/satellites/trains.ts b/lib/weather/satellites/trains.ts\nnew file mode 100644\nindex 00000000..4878bf8f\n--- /dev/null\n+++ b/lib/weather/satellites/trains.ts\n@@ -0,0 +1,90 @@\n+// Starlink train qualification (case #379, decision D1 = A). A launch\n+// group counts as a \"train\" while it is still a tight, low string that\n+// has not yet raised to its operational shell:\n+//   1. at least 8 members in the launch group,\n+//   2. median perigee below 480 km (orbit raising still in progress),\n+//   3. members clustered along the orbit — the mean resultant length of\n+//      the propagated unit position vectors is at least 0.9, so the\n+//      group spans only a small arc instead of the whole orbit ring.\n+// The grouping follows the launch part of the international designator,\n+// the same approach as WatchSat / EarthBrowser / CelesTrak's by-launch\n+// listings.\n+import { propagate, twoline2satrec } from \"satellite.js\";\n+import {\n+  groupByLaunch,\n+  perigeeAltitudeKm,\n+  type TleEntry,\n+} from \"./tle\";\n+\n+export const TRAIN_MIN_MEMBERS = 8;\n+export const TRAIN_MAX_MEDIAN_PERIGEE_KM = 480;\n+export const TRAIN_MIN_CLUSTERING = 0.9;\n+\n+export interface TrainGroup {\n+  launchKey: string;\n+  members: TleEntry[];\n+}\n+\n+export function median(values: number[]): number {\n+  if (!values.length) return Number.NaN;\n+  const sorted = [...values].sort((a, b) => a - b);\n+  const mid = Math.floor(sorted.length / 2);\n+  return sorted.length % 2\n+    ? sorted[mid]\n+    : (sorted[mid - 1] + sorted[mid]) / 2;\n+}\n+\n+/** Length of the mean of unit vectors: 1 = same point, 0 = spread out. */\n+export function meanResultantLength(\n+  vectors: [number, number, number][],\n+): number {\n+  if (!vectors.length) return 0;\n+  let x = 0;\n+  let y = 0;\n+  let z = 0;\n+  for (const v of vectors) {\n+    x += v[0];\n+    y += v[1];\n+    z += v[2];\n+  }\n+  return Math.hypot(x, y, z) / vectors.length;\n+}\n+\n+function unitPositionAt(\n+  entry: TleEntry,\n+  when: Date,\n+): [number, number, number] | null {\n+  try {\n+    const satrec = twoline2satrec(entry.line1, entry.line2);\n+    const pv = propagate(satrec, when);\n+    const pos: unknown = pv?.position;\n+    if (!pos || typeof pos !== \"object\") return null;\n+    const p = pos as { x: number; y: number; z: number };\n+    const len = Math.hypot(p.x, p.y, p.z);\n+    if (!len) return null;\n+    return [p.x / len, p.y / len, p.z / len];\n+  } catch {\n+    return null;\n+  }\n+}\n+\n+export function qualifyTrainGroups(\n+  entries: TleEntry[],\n+  now: Date,\n+): TrainGroup[] {\n+  const trains: TrainGroup[] = [];\n+  for (const [launchKey, members] of groupByLaunch(entries)) {\n+    if (members.length < TRAIN_MIN_MEMBERS) continue;\n+    const perigees = members.map(perigeeAltitudeKm);\n+    if (median(perigees) >= TRAIN_MAX_MEDIAN_PERIGEE_KM) continue;\n+    const vectors: [number, number, number][] = [];\n+    for (const member of members) {\n+      const v = unitPositionAt(member, now);\n+      if (v) vectors.push(v);\n+    }\n+    if (vectors.length < TRAIN_MIN_MEMBERS) continue;\n+    if (meanResultantLength(vectors) < TRAIN_MIN_CLUSTERING) continue;\n+    trains.push({ launchKey, members });\n+  }\n+  return trains.sort((a, b) => a.launchKey.localeCompare(b.launchKey));\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts",
+      "source": {
+        "path": "lib/weather/satellites/trains.ts",
+        "coverage": "全文",
+        "text": "// Starlink train qualification (case #379, decision D1 = A). A launch\n// group counts as a \"train\" while it is still a tight, low string that\n// has not yet raised to its operational shell:\n//   1. at least 8 members in the launch group,\n//   2. median perigee below 480 km (orbit raising still in progress),\n//   3. members clustered along the orbit — the mean resultant length of\n//      the propagated unit position vectors is at least 0.9, so the\n//      group spans only a small arc instead of the whole orbit ring.\n// The grouping follows the launch part of the international designator,\n// the same approach as WatchSat / EarthBrowser / CelesTrak's by-launch\n// listings.\nimport { propagate, twoline2satrec } from \"satellite.js\";\nimport {\n  groupByLaunch,\n  perigeeAltitudeKm,\n  type TleEntry,\n} from \"./tle\";\n\nexport const TRAIN_MIN_MEMBERS = 8;\nexport const TRAIN_MAX_MEDIAN_PERIGEE_KM = 480;\nexport const TRAIN_MIN_CLUSTERING = 0.9;\n\nexport interface TrainGroup {\n  launchKey: string;\n  members: TleEntry[];\n}\n\nexport function median(values: number[]): number {\n  if (!values.length) return Number.NaN;\n  const sorted = [...values].sort((a, b) => a - b);\n  const mid = Math.floor(sorted.length / 2);\n  return sorted.length % 2\n    ? sorted[mid]\n    : (sorted[mid - 1] + sorted[mid]) / 2;\n}\n\n/** Length of the mean of unit vectors: 1 = same point, 0 = spread out. */\nexport function meanResultantLength(\n  vectors: [number, number, number][],\n): number {\n  if (!vectors.length) return 0;\n  let x = 0;\n  let y = 0;\n  let z = 0;\n  for (const v of vectors) {\n    x += v[0];\n    y += v[1];\n    z += v[2];\n  }\n  return Math.hypot(x, y, z) / vectors.length;\n}\n\nfunction unitPositionAt(\n  entry: TleEntry,\n  when: Date,\n): [number, number, number] | null {\n  try {\n    const satrec = twoline2satrec(entry.line1, entry.line2);\n    const pv = propagate(satrec, when);\n    const pos: unknown = pv?.position;\n    if (!pos || typeof pos !== \"object\") return null;\n    const p = pos as { x: number; y: number; z: number };\n    const len = Math.hypot(p.x, p.y, p.z);\n    if (!len) return null;\n    return [p.x / len, p.y / len, p.z / len];\n  } catch {\n    return null;\n  }\n}\n\nexport function qualifyTrainGroups(\n  entries: TleEntry[],\n  now: Date,\n): TrainGroup[] {\n  const trains: TrainGroup[] = [];\n  for (const [launchKey, members] of groupByLaunch(entries)) {\n    if (members.length < TRAIN_MIN_MEMBERS) continue;\n    const perigees = members.map(perigeeAltitudeKm);\n    if (median(perigees) >= TRAIN_MAX_MEDIAN_PERIGEE_KM) continue;\n    const vectors: [number, number, number][] = [];\n    for (const member of members) {\n      const v = unitPositionAt(member, now);\n      if (v) vectors.push(v);\n    }\n    if (vectors.length < TRAIN_MIN_MEMBERS) continue;\n    if (meanResultantLength(vectors) < TRAIN_MIN_CLUSTERING) continue;\n    trains.push({ launchKey, members });\n  }\n  return trains.sort((a, b) => a.launchKey.localeCompare(b.launchKey));\n}\n",
+        "sha256": "fb78198c27c0f32ede56d8a23b0952b83a3cc107f66fa12d871dc62e8b075149"
+      }
+    },
+    {
+      "path": "package.json",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 0,
+      "patch": "diff --git a/package.json b/package.json\nindex ee877bb8..124693ac 100644\n--- a/package.json\n+++ b/package.json\n@@ -18,6 +18,7 @@\n     \"@supabase/supabase-js\": \"^2.57.4\",\n     \"@geolonia/normalize-japanese-addresses\": \"^3.1.0\",\n     \"leaflet\": \"^1.9.4\",\n+    \"satellite.js\": \"^4.1.3\",\n     \"server-only\": \"0.0.1\"\n   },\n   \"devDependencies\": {\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/package.json",
+      "source": {
+        "path": "package.json",
+        "coverage": "全文",
+        "text": "{\n  \"name\": \"emergencyalert\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"next dev\",\n    \"build\": \"next build\",\n    \"start\": \"next start\",\n    \"test\": \"vitest run\",\n    \"test:watch\": \"vitest\",\n    \"palette:watch\": \"node scripts/watch-jma-palette.mjs\"\n  },\n  \"dependencies\": {\n    \"next\": \"^15.5.0\",\n    \"react\": \"^19.1.0\",\n    \"react-dom\": \"^19.1.0\",\n    \"pngjs\": \"^7.0.0\",\n    \"@supabase/supabase-js\": \"^2.57.4\",\n    \"@geolonia/normalize-japanese-addresses\": \"^3.1.0\",\n    \"leaflet\": \"^1.9.4\",\n    \"satellite.js\": \"^4.1.3\",\n    \"server-only\": \"0.0.1\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"^22.0.0\",\n    \"@types/pngjs\": \"^6.0.5\",\n    \"@types/react\": \"^19.0.0\",\n    \"@types/react-dom\": \"^19.0.0\",\n    \"typescript\": \"^5.8.0\",\n    \"vitest\": \"^3.2.0\",\n    \"@types/leaflet\": \"^1.9.20\"\n  }\n}\n",
+        "sha256": "98b939c7d9900516b8fd99830fbd2c24b46fa9bb8f76f4041cfac669af73eaaa"
+      }
+    }
+  ],
+  "file_count": 12,
+  "reported_file_count": 12,
+  "commits": [
+    {
+      "sha": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+      "message": "Add the satellite layer (ISS + Starlink trains) to the LIVE JAPAN globe (case #379)\n\nServer route caches CelesTrak TLE for hours and selects the ISS plus launch groups that still qualify as trains (D1=A: designator grouping, >=8 members, median perigee <480 km, clustering >=0.9). The globe draws ground tracks and flowing light dots only while a pass is near Japan, with tap-to-layer-top on the dots; /satellites is the list-shaped layer top with 48h of predicted passes and sunlit marks (D2=A). Positions are browser-side SGP4 predictions and are labelled as such.\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46414873647",
+      "id": 46414873647,
+      "updated_at": "2026-11-30T12:03:15Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46414873848",
+      "id": 46414873848,
+      "updated_at": "2026-11-30T12:03:27Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46414108857",
+      "id": 46414108857,
+      "updated_at": "2026-11-30T11:58:33Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46413779064",
+      "id": 46413779064,
+      "updated_at": "2026-11-30T11:56:03Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46413779128",
+      "id": 46413779128,
+      "updated_at": "2026-11-30T11:58:08Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46413778974",
+      "id": 46413778974,
+      "updated_at": "2026-11-30T12:01:53Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46413732743",
+      "id": 46413732743,
+      "updated_at": "2026-11-30T11:57:18Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "e8c20d2c63e10a1ef0047e1a01d700653093d1c2",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46414880024",
+      "id": 46414880024,
+      "updated_at": "2026-11-30T12:03:11Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "e8c20d2c63e10a1ef0047e1a01d700653093d1c2",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46414880063",
+      "id": 46414880063,
+      "updated_at": "2026-11-30T12:03:11Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "e8c20d2c63e10a1ef0047e1a01d700653093d1c2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46414880078",
+      "id": 46414880078,
+      "updated_at": "2026-11-30T12:03:26Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "DISPLAY_REGION",
+    "EARTH_RADIUS_KM",
+    "GET",
+    "ISS",
+    "ISS_TEXT",
+    "ISS_TLE_URL",
+    "JAPAN_REGION",
+    "JAPAN_RINGS",
+    "LIGHTS",
+    "LiveJapanGlobe",
+    "MU_KM3_S2",
+    "NOW",
+    "R",
+    "RAD",
+    "REVALIDATE_SECONDS",
+    "STARLINK_TLE_URL",
+    "SatellitePassList",
+    "SatellitesPage",
+    "TIER_COLORS",
+    "TOKYO",
+    "TRAIN_MAX_MEDIAN_PERIGEE_KM",
+    "TRAIN_MIN_CLUSTERING",
+    "TRAIN_MIN_MEMBERS",
+    "WORLD_RINGS",
+    "a",
+    "addStop",
+    "alive",
+    "alpha",
+    "alt",
+    "altC",
+    "applyFraming",
+    "area",
+    "at",
+    "ax",
+    "ay",
+    "b",
+    "bounds",
+    "cLat",
+    "cLon",
+    "cached",
+    "canvas",
+    "canvasRef",
+    "center",
+    "clampScale",
+    "color",
+    "core",
+    "ctx",
+    "current",
+    "cx",
+    "cy",
+    "dLat",
+    "dLon",
+    "day",
+    "dayFormat",
+    "days",
+    "dec",
+    "dist",
+    "dot",
+    "dpr",
+    "draw"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-171.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/docs/work-history/cases/pr-171.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-239.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/docs/work-history/cases/pr-239.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-366.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/docs/work-history/cases/pr-366.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-368.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/docs/work-history/cases/pr-368.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-370.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/docs/work-history/cases/pr-370.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-374.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/docs/work-history/cases/pr-374.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-5.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/docs/work-history/cases/pr-5.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-55.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/docs/work-history/cases/pr-55.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "7cc508afd516dbe0058a06a24ccfb6d452577cead1d452f4bcc28f63fdd2df0d",
+  "ci_digest": "24c8182a7acb9bdd0b57b6e05a7ada27031d279f143a43e15ce8e81e011a1674",
+  "collected_at": "2026-11-30T12:03:25.970861+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "places the ISS in a sane orbit",
+      "condition": "places the ISS in a sane orbit",
+      "behavior": "if (!pos || typeof pos !== \"object\") return null; ／ return { ／ return null;",
+      "verification": "テストの期待値: expect(geo).not.toBeNull(); expect(geo!.heightKm).toBeGreaterThan(380); ／ expect(geo!.heightKm).toBeLessThan(460); ／ expect(Math.abs(geo!.lat)).toBeLessThanOrEqual(51.9); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts#L49",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts#L18"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "returns a boolean either way",
+      "condition": "returns a boolean either way",
+      "behavior": "if (!eci) return false; ／ if (dot >= 0) return true; ／ return Math.hypot(px, py, pz) > EARTH_RADIUS_KM;",
+      "verification": "テストの期待値: expect( typeof satelliteSunlitAt(ISS, new Date(\"2026-11-30T12:00:00Z\")), ).toBe(\"boolean\"); ／ expect( typeof satelliteSunlitAt(ISS, new Date(\"2026-11-30T00:00:00Z\")), ).toBe(\"boolean\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts#L79",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts#L29"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "returns points inside the ISS inclination band",
+      "condition": "returns points inside the ISS inclination band",
+      "behavior": "if (geo) points.push(geo); ／ return points;",
+      "verification": "テストの期待値: expect(track.length).toBeGreaterThan(80); ／ expect(Math.abs(point.lat)).toBeLessThanOrEqual(51.9); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts#L185",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts#L40"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "finds several Japan windows in 48 hours",
+      "condition": "finds several Japan windows in 48 hours",
+      "behavior": "function predictPasses( entry: TleEntry, from: Date, hours: number, stepSec = 60, ): PassWindow[] { const steps = Math.floor((hours * 3600) / stepSec); const windows: PassWindow[] = []; let current: { startIdx: number; peakIdx: number; minDist: number } | null = null;",
+      "verification": "テストの期待値: expect(passes.length).toBeGreaterThanOrEqual(3); ／ expect(pass.start.getTime()).toBeLessThanOrEqual(pass.peak.getTime()); ／ expect(pass.peak.getTime()).toBeLessThanOrEqual(pass.end.getTime()); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.ts#L141",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/passes.test.ts#L50"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "parses the ISS fixture with the fields the layer relies on",
+      "condition": "parses the ISS fixture with the fields the layer relies on",
+      "behavior": "if ( ／ if (entry) entries.push(entry); ／ return entries;",
+      "verification": "テストの期待値: expect(entries).toHaveLength(1); ／ expect(iss.name).toBe(\"ISS (ZARYA)\"); ／ expect(iss.noradId).toBe(25544); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts#L49",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts#L16"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "rejects malformed lines",
+      "condition": "rejects malformed lines",
+      "behavior": "if (!line1.startsWith(\"1 \") || !line2.startsWith(\"2 \")) return null; ／ if ( ／ return null; ／ return {",
+      "verification": "テストの期待値: expect(entryFromLines(\"X\", \"not a tle\", \"2 also not\")).toBeNull(); ／ expect(parseTleSet(\"\")).toEqual([]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts#L19",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts#L27"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "takes the year + launch number as the key",
+      "condition": "takes the year + launch number as the key",
+      "behavior": "return intlDesignator.slice(0, 5);",
+      "verification": "テストの期待値: expect(launchKeyOf(\"24001A\")).toBe(\"24001\"); ／ expect(launchKeyOf(\"98067A\")).toBe(\"98067\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts#L76",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts#L34"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "groups entries by launch",
+      "condition": "groups entries by launch",
+      "behavior": "if (!line1.startsWith(\"1 \") || !line2.startsWith(\"2 \")) return null; ／ if ( ／ return null; ／ return {",
+      "verification": "テストの期待値: expect(groups.get(\"26999\")).toHaveLength(2); ／ expect(groups.get(\"98067\")).toHaveLength(1); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts#L19",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts#L39"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "puts the ISS near 420 km",
+      "condition": "puts the ISS near 420 km",
+      "behavior": "if ( ／ if (entry) entries.push(entry); ／ return entries;",
+      "verification": "テストの期待値: expect(perigee).toBeGreaterThan(400); ／ expect(perigee).toBeLessThan(440); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.ts#L49",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/tle.test.ts#L58"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "computes medians",
+      "condition": "computes medians",
+      "behavior": "if (!values.length) return Number.NaN; ／ return sorted.length % 2",
+      "verification": "テストの期待値: expect(median([3, 1, 2])).toBe(2); ／ expect(median([4, 1, 3, 2])).toBe(2.5); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts#L28",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts#L48"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "measures clustering",
+      "condition": "measures clustering",
+      "behavior": "if (!vectors.length) return 0; ／ return Math.hypot(x, y, z) / vectors.length;",
+      "verification": "テストの期待値: expect( meanResultantLength([ [1, 0, 0], [1, 0, 0], ]), ).toBeCloseTo(1, 6); ／ expect( meanResultantLength([ [1, 0, 0], [-1, 0, 0], ]), ).toBeCloseTo(0, 6); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts#L38",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts#L52"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "accepts a tight, low group of 8+",
+      "condition": "accepts a tight, low group of 8+",
+      "behavior": "if (members.length < TRAIN_MIN_MEMBERS) continue; ／ if (median(perigees) >= TRAIN_MAX_MEDIAN_PERIGEE_KM) continue; ／ if (v) vectors.push(v); ／ if (vectors.length < TRAIN_MIN_MEMBERS) continue; ／ if (meanResultantLength(vectors) < TRAIN_MIN_CLUSTERING) continue; ／ return trains.sort((a, b) => a.launchKey.localeCompare(b.launchKey));",
+      "verification": "テストの期待値: expect(trains).toHaveLength(1); ／ expect(trains[0].launchKey).toBe(\"26999\"); ／ expect(trains[0].members).toHaveLength(10); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts#L71",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts#L69"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "rejects a group spread around the whole orbit",
+      "condition": "rejects a group spread around the whole orbit",
+      "behavior": "if (members.length < TRAIN_MIN_MEMBERS) continue; ／ if (median(perigees) >= TRAIN_MAX_MEDIAN_PERIGEE_KM) continue; ／ if (v) vectors.push(v); ／ if (vectors.length < TRAIN_MIN_MEMBERS) continue; ／ if (meanResultantLength(vectors) < TRAIN_MIN_CLUSTERING) continue; ／ return trains.sort((a, b) => a.launchKey.localeCompare(b.launchKey));",
+      "verification": "テストの期待値: expect(trains).toHaveLength(0); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts#L71",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts#L76"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "rejects a tight group already at operational altitude",
+      "condition": "rejects a tight group already at operational altitude",
+      "behavior": "if (members.length < TRAIN_MIN_MEMBERS) continue; ／ if (median(perigees) >= TRAIN_MAX_MEDIAN_PERIGEE_KM) continue; ／ if (v) vectors.push(v); ／ if (vectors.length < TRAIN_MIN_MEMBERS) continue; ／ if (meanResultantLength(vectors) < TRAIN_MIN_CLUSTERING) continue; ／ return trains.sort((a, b) => a.launchKey.localeCompare(b.launchKey));",
+      "verification": "テストの期待値: expect(trains).toHaveLength(0); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts#L71",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts#L81"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "rejects a group smaller than 8",
+      "condition": "rejects a group smaller than 8",
+      "behavior": "if (members.length < TRAIN_MIN_MEMBERS) continue; ／ if (median(perigees) >= TRAIN_MAX_MEDIAN_PERIGEE_KM) continue; ／ if (v) vectors.push(v); ／ if (vectors.length < TRAIN_MIN_MEMBERS) continue; ／ if (meanResultantLength(vectors) < TRAIN_MIN_CLUSTERING) continue; ／ return trains.sort((a, b) => a.launchKey.localeCompare(b.launchKey));",
+      "verification": "テストの期待値: expect(trains).toHaveLength(0); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.ts#L71",
+        "https://github.com/miyazaki1016/emergencyalert/blob/1bf9b81fe3f67e1e1f3ce5082e8eefa8d1323c60/lib/weather/satellites/trains.test.ts#L90"
+      ]
+    }
+  ]
+}
