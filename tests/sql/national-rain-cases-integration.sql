@@ -1,6 +1,7 @@
 begin;
 \ir ../../supabase/migrations/20261127070000_national_rain_cases.sql
 \ir ../../supabase/migrations/20261128040000_national_rain_case_local_coverage.sql
+\ir ../../supabase/migrations/20261201090000_national_rain_case_extended_band.sql
 do $$
 declare
   base timestamptz := '2026-11-25 12:05Z';
@@ -8,17 +9,8 @@ declare
   i integer;
   p jsonb;
   s text := '17384-20261125-2105';
-  extended_only jsonb;
   first_target text := '2026-11-25T12:10:00.000Z';
 begin
-  extended_only := jsonb_build_array(
-    jsonb_build_object('band','detail','validTime',first_target,'complete',true,'municipalities','[]'::jsonb),
-    jsonb_build_object('band','extended','validTime','2026-11-25T12:35:00.000Z','complete',true,
-      'municipalities',jsonb_build_array(jsonb_build_object('code','17384','basetime','20261125120000','minimumMmPerHour',50)))
-  );
-  perform public.ingest_national_rain_case_version(base - interval '5 minutes', extended_only);
-  if exists (select 1 from public.national_rain_cases) then raise exception 'extended only opened a case'; end if;
-
   for i in 0..11 loop
     p := jsonb_build_array(jsonb_build_object(
       'band','detail','validTime',to_char((base + (i+1)*interval '5 minutes') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS".000Z"'),
@@ -119,6 +111,132 @@ begin
   if not exists (select 1 from public.national_rain_cases where slug=covered_case and status='ended')
     or not exists (select 1 from public.national_rain_cases where slug=uncovered_case and status='forecast') then
     raise exception 'ending was not limited to the municipality with two covered dry versions';
+  end if;
+end $$;
+
+-- Case #386: an episode that exists only in the extended band still
+-- opens a case, keeps its slug when its valid times reach the detailed
+-- band, and does not end while the extended band still forecasts rain.
+do $$
+declare
+  e timestamptz := '2026-11-29 03:00Z';
+  s text := '47201-20261129-1200';
+  batch jsonb;
+begin
+  -- Extended-only rain at 30/50/80 opens one case per municipality.
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-29T03:05:00.000Z','complete',true,'municipalities','[]'::jsonb),
+    jsonb_build_object('band','extended','validTime','2026-11-29T03:35:00.000Z','complete',true,
+      'municipalities',jsonb_build_array(
+        jsonb_build_object('code','47201','prefecture','沖縄県','municipality','那覇市','minimumMmPerHour',30,'basetime','20261129030000'),
+        jsonb_build_object('code','46201','prefecture','鹿児島県','municipality','鹿児島市','minimumMmPerHour',50,'basetime','20261129030000'),
+        jsonb_build_object('code','45201','prefecture','宮崎県','municipality','宮崎市','minimumMmPerHour',80,'basetime','20261129030000'))));
+  if not public.ingest_national_rain_case_version(e, batch) then raise exception 'extended batch rejected'; end if;
+  if not exists (select 1 from public.national_rain_cases where slug=s and peak_tier=30 and not permanent
+      and status='forecast' and first_valid_time='2026-11-29 03:35Z')
+    or not exists (select 1 from public.national_rain_cases where municipality_code='46201' and peak_tier=50 and permanent)
+    or not exists (select 1 from public.national_rain_cases where municipality_code='45201' and peak_tier=80 and permanent)
+    or not exists (select 1 from public.national_rain_case_versions where slug=s and base_time=e and episode_state='rain') then
+    raise exception 'extended only did not open cases at every tier';
+  end if;
+
+  -- Still extended-only at the next base: same single case, same slug.
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-29T03:10:00.000Z','complete',true,'municipalities','[]'::jsonb),
+    jsonb_build_object('band','extended','validTime','2026-11-29T03:40:00.000Z','complete',true,
+      'municipalities',jsonb_build_array(jsonb_build_object('code','47201','prefecture','沖縄県','municipality','那覇市','minimumMmPerHour',30,'basetime','20261129030500'))));
+  perform public.ingest_national_rain_case_version(e + interval '5 minutes', batch);
+  if (select count(*) from public.national_rain_cases where municipality_code='47201') <> 1 then
+    raise exception 'extended continuation duplicated the case';
+  end if;
+
+  -- The same valid time reaches the detailed band: slug does not change.
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-29T03:35:00.000Z','complete',true,
+      'municipalities',jsonb_build_array(jsonb_build_object('code','47201','prefecture','沖縄県','municipality','那覇市','minimumMmPerHour',30,'basetime','20261129031000'))),
+    jsonb_build_object('band','extended','validTime','2026-11-29T03:45:00.000Z','complete',true,'municipalities','[]'::jsonb));
+  perform public.ingest_national_rain_case_version(e + interval '10 minutes', batch);
+  if (select count(*) from public.national_rain_cases where municipality_code='47201') <> 1
+    or not exists (select 1 from public.national_rain_case_versions where slug=s
+      and base_time=e + interval '10 minutes' and detail_state='rain' and episode_state='rain') then
+    raise exception 'band transition changed the episode';
+  end if;
+
+  -- Detailed band dry but extended band still raining: no closure, and
+  -- detail_state keeps its detailed-band-only meaning while
+  -- episode_state carries the all-band state that drives closure.
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-29T03:20:00.000Z','complete',true,'municipalities','[]'::jsonb),
+    jsonb_build_object('band','extended','validTime','2026-11-29T03:50:00.000Z','complete',true,
+      'municipalities',jsonb_build_array(jsonb_build_object('code','47201','prefecture','沖縄県','municipality','那覇市','minimumMmPerHour',50,'basetime','20261129031500'))));
+  perform public.ingest_national_rain_case_version(e + interval '15 minutes', batch);
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-29T03:25:00.000Z','complete',true,'municipalities','[]'::jsonb),
+    jsonb_build_object('band','extended','validTime','2026-11-29T03:55:00.000Z','complete',true,
+      'municipalities',jsonb_build_array(jsonb_build_object('code','47201','prefecture','沖縄県','municipality','那覇市','minimumMmPerHour',50,'basetime','20261129032000'))));
+  perform public.ingest_national_rain_case_version(e + interval '20 minutes', batch);
+  if not exists (select 1 from public.national_rain_cases where slug=s and status='forecast' and peak_tier=50)
+    or not exists (select 1 from public.national_rain_case_versions where slug=s
+      and base_time=e + interval '20 minutes' and detail_state='below' and episode_state='rain') then
+    raise exception 'extended rain did not keep the case open';
+  end if;
+
+  -- Extended coverage unknown: the version must not count toward ending.
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-29T03:30:00.000Z','complete',true,'municipalities','[]'::jsonb),
+    jsonb_build_object('band','extended','validTime','2026-11-29T04:00:00.000Z','complete',false,'completeMunicipalities','[]'::jsonb,'municipalities','[]'::jsonb));
+  perform public.ingest_national_rain_case_version(e + interval '25 minutes', batch);
+  if not exists (select 1 from public.national_rain_case_versions where slug=s
+      and base_time=e + interval '25 minutes' and episode_state='unknown')
+    or not exists (select 1 from public.national_rain_cases where slug=s and status='forecast') then
+    raise exception 'unknown extended coverage counted as dry';
+  end if;
+
+  -- Two consecutive all-band below versions end the case.
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-29T03:35:00.000Z','complete',true,'municipalities','[]'::jsonb),
+    jsonb_build_object('band','extended','validTime','2026-11-29T04:05:00.000Z','complete',true,'municipalities','[]'::jsonb));
+  perform public.ingest_national_rain_case_version(e + interval '30 minutes', batch);
+  if not exists (select 1 from public.national_rain_cases where slug=s and status='forecast') then
+    raise exception 'a single all-band dry version ended the case';
+  end if;
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-29T03:40:00.000Z','complete',true,'municipalities','[]'::jsonb),
+    jsonb_build_object('band','extended','validTime','2026-11-29T04:10:00.000Z','complete',true,'municipalities','[]'::jsonb));
+  perform public.ingest_national_rain_case_version(e + interval '35 minutes', batch);
+  if not exists (select 1 from public.national_rain_cases where slug=s and status='ended' and permanent and details_expire_at is null) then
+    raise exception 'two all-band dry versions did not end the case';
+  end if;
+end $$;
+
+-- Case #386: an extended frame that arrives after its base was already
+-- ingested is re-covered under the next base (the valid time is still
+-- inside the extended window), and re-ingesting a base stays a no-op.
+do $$
+declare
+  c timestamptz := '2026-11-30 00:00Z';
+  batch jsonb;
+begin
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-30T00:05:00.000Z','complete',true,'municipalities','[]'::jsonb),
+    jsonb_build_object('band','extended','validTime','2026-11-30T00:35:00.000Z','complete',false,'completeMunicipalities','[]'::jsonb,'municipalities','[]'::jsonb));
+  perform public.ingest_national_rain_case_version(c, batch);
+  if exists (select 1 from public.national_rain_cases where municipality_code='13101') then
+    raise exception 'an unavailable extended frame opened a case';
+  end if;
+  batch := jsonb_build_array(
+    jsonb_build_object('band','detail','validTime','2026-11-30T00:10:00.000Z','complete',true,'municipalities','[]'::jsonb),
+    jsonb_build_object('band','extended','validTime','2026-11-30T00:35:00.000Z','complete',true,
+      'municipalities',jsonb_build_array(jsonb_build_object('code','13101','prefecture','東京都','municipality','千代田区','minimumMmPerHour',80,'basetime','20261130000500'))));
+  if not public.ingest_national_rain_case_version(c + interval '5 minutes', batch) then
+    raise exception 'late extended batch rejected';
+  end if;
+  if public.ingest_national_rain_case_version(c + interval '5 minutes', batch) then
+    raise exception 'duplicate late batch accepted';
+  end if;
+  if (select count(*) from public.national_rain_cases where municipality_code='13101') <> 1
+    or not exists (select 1 from public.national_rain_cases where slug='13101-20261130-0905' and peak_tier=80 and permanent and status='forecast') then
+    raise exception 'late extended arrival did not open exactly one case';
   end if;
 end $$;
 rollback;
