@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-11-30T12:03:25.970861+00:00
+更新 (UTC): 2026-11-30T12:08:18.710135+00:00
 
 ## 全案件
 
@@ -273,6 +273,7 @@
 | [fix/header-photo-334](cases/branch-daba2bc8fa5abd9b.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feature/push-registration-status-20261024](cases/branch-db53b568abce0bbd.md) | 通知・配信・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/rain-comparison-dashboard-20261029](cases/branch-dbcfae267568d52d.md) | 雨量・全国検知・開発管理・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [fix/satellite-tle-degrade-379](cases/branch-dc464d940f60021e.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/rain-case-observations-307](cases/branch-dd33132f5c223464.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [plan/legacy-notification-history-migration-20261024](cases/branch-ddd6296c87b48297.md) | 通知・配信・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [research/jaspic-token-vault-offline-20261106](cases/branch-dddc96894dde5a85.md) | 通知・配信・認証・安全性・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -536,6 +537,7 @@
 | [事案ページのレーダー再生でも雨雲レイヤーを半透過にする (#326 フロント側)](cases/pr-378.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Add severe rain forecast alert layer](cases/pr-38.md) | 雨量・全国検知：強い雨の予測通知層を追加 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [衛星の軌道レイヤー（ISS／スターリンクトレイン）を光の地図に載せる（#379）](cases/pr-380.md) | 雨量・全国検知・画面・表示：雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [衛星TLEルートを片系劣化に直す（#379 フォローアップ）](cases/pr-381.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Make rain notifications context-aware](cases/pr-39.md) | 雨量・全国検知・通知・配信：雨通知を前後の状況に合わせる | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [fix: improve Japanese address search normalization](cases/pr-4.md) | その他の開発：日本語住所検索の正規化を改善 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Keep short rain gaps in the same episode](cases/pr-40.md) | 雨量・全国検知：短い雨の途切れを同一エピソードとして扱う | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -620,6 +622,7 @@
 - app/api/rain/national-worker/route.test.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-210](cases/pr-210.md), [pr-59](cases/pr-59.md)
 - app/api/rain/national-worker/route.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - app/api/rain/route.ts：[branch-628f136aaac0ca36](cases/branch-628f136aaac0ca36.md), [branch-7243c32c4aada456](cases/branch-7243c32c4aada456.md), [branch-9ee36a6124cd667e](cases/branch-9ee36a6124cd667e.md), [branch-e887abe92356f2f8](cases/branch-e887abe92356f2f8.md), [pr-109](cases/pr-109.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md), [pr-34](cases/pr-34.md)
+- app/api/satellites/tle/route.ts：[pr-380](cases/pr-380.md), [pr-381](cases/pr-381.md)
 - app/cases/[slug]/loadRainCase.ts：[branch-100952441fa6a692](cases/branch-100952441fa6a692.md), [branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [pr-314](cases/pr-314.md), [pr-318](cases/pr-318.md)
 - app/cases/[slug]/page.tsx：[branch-100952441fa6a692](cases/branch-100952441fa6a692.md), [branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [pr-314](cases/pr-314.md), [pr-318](cases/pr-318.md), [pr-344](cases/pr-344.md), [pr-372](cases/pr-372.md)
 - app/cases/[slug]/rain-case.module.css：[branch-100952441fa6a692](cases/branch-100952441fa6a692.md), [pr-314](cases/pr-314.md)
