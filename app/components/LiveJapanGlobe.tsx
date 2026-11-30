@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   forecastMapSelection,
   GLOW_QUIET_CENTER,
@@ -32,6 +38,7 @@ import {
   DISPLAY_REGION,
   groundTrack,
   inRegion,
+  predictPasses,
   satelliteGeoAt,
   type GeoPoint,
 } from "../../lib/weather/satellites/passes";
@@ -336,6 +343,49 @@ const ALL_LAYERS_ON: LayerState = {
   daynight: true,
 };
 
+// Prototype chrome (case #393): the left menu's order and the right
+// panel's pages follow the layer order below.
+const LAYER_ORDER: LayerKey[] = ["rain", "sat", "lights", "daynight"];
+const LAYER_LABELS: Record<LayerKey, string> = {
+  rain: "雨",
+  sat: "衛星",
+  lights: "夜の光",
+  daynight: "昼夜",
+};
+const LAYER_ICONS: Record<LayerKey, ReactNode> = {
+  rain: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 15h9.6a3.4 3.4 0 0 0 .5-6.75A5.2 5.2 0 0 0 7.1 9.6 3.4 3.4 0 0 0 7 15Z" />
+      <path d="M8.5 18l-.8 2.4M12.5 18l-.8 2.4M16.5 18l-.8 2.4" />
+    </svg>
+  ),
+  sat: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="10" y="10" width="5" height="5" rx="1" transform="rotate(45 12.5 12.5)" />
+      <path d="M10.7 10.7 6.2 6.2M14.3 14.3l4.5 4.5" />
+      <rect x="3.4" y="3.4" width="5" height="5" rx="1" transform="rotate(45 5.9 5.9)" />
+      <path d="M16.8 4.2a5.4 5.4 0 0 1 3 3" />
+    </svg>
+  ),
+  lights: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 4l1.6 4.4L17 10l-4.4 1.6L11 16l-1.6-4.4L5 10l4.4-1.6L11 4Z" />
+      <path d="M18.3 14.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z" />
+    </svg>
+  ),
+  daynight: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="7.5" />
+      <path d="M12 4.5a7.5 7.5 0 0 1 0 15Z" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+};
+const RAIN_TIERS = [
+  { tier: 30, color: "#FF9900", name: "激しい雨" },
+  { tier: 50, color: "#FF2800", name: "非常に激しい雨" },
+  { tier: 80, color: "#B40068", name: "猛烈な雨" },
+] as const;
+
 type SatelliteData = {
   iss: TleEntry | null;
   trains: { id: string; members: TleEntry[] }[];
@@ -360,13 +410,23 @@ export default function LiveJapanGlobe({
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
   const onEnterFlatRef = useRef(onEnterFlat);
   onEnterFlatRef.current = onEnterFlat;
-  const [label, setLabel] = useState("");
   const satRef = useRef<SatelliteData | null>(null);
   const satHitsRef = useRef<{ x: number; y: number }[]>([]);
   const satNoticeRef = useRef("");
   const [satNotice, setSatNotice] = useState("");
   const [layers, setLayers] = useState<LayerState>(ALL_LAYERS_ON);
   const layersRef = useRef<LayerState>(ALL_LAYERS_ON);
+  const [selectedLayer, setSelectedLayer] = useState<LayerKey>("rain");
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [frameInfo, setFrameInfo] = useState<{
+    label: string;
+    counts: Record<number, number>;
+  } | null>(null);
+  const [nextPass, setNextPass] = useState<{
+    label: string;
+    start: Date;
+  } | null>(null);
+  const [now, setNow] = useState(() => new Date());
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const glStateRef = useRef<GlobeGl | null | undefined>(undefined);
   const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -761,6 +821,16 @@ export default function LiveJapanGlobe({
     return Math.min(max, Math.max(fit, scale));
   }, []);
 
+  const cycleLayer = useCallback(
+    (dir: 1 | -1) => {
+      const idx = LAYER_ORDER.indexOf(selectedLayer);
+      setSelectedLayer(
+        LAYER_ORDER[(idx + dir + LAYER_ORDER.length) % LAYER_ORDER.length],
+      );
+    },
+    [selectedLayer],
+  );
+
   const zoomBy = useCallback(
     (factor: number) => {
       viewRef.current = {
@@ -795,6 +865,8 @@ export default function LiveJapanGlobe({
         satNoticeRef.current = "";
         setSatNotice("");
       }
+      setSelectedLayer(key);
+      setPanelOpen(true);
       draw();
     },
     [draw],
@@ -873,13 +945,19 @@ export default function LiveJapanGlobe({
         frameRef.current = selection.frame ?? null;
         if (selection.frame) {
           const time = new Date(forecastTime(selection.frame.validTime));
-          setLabel(
-            `${new Intl.DateTimeFormat("ja-JP", {
+          const counts: Record<number, number> = {};
+          for (const m of selection.frame.municipalities) {
+            counts[m.minimumMmPerHour] =
+              (counts[m.minimumMmPerHour] ?? 0) + 1;
+          }
+          setFrameInfo({
+            label: `${new Intl.DateTimeFormat("ja-JP", {
               hour: "2-digit",
               minute: "2-digit",
               timeZone: "Asia/Tokyo",
             }).format(time)}の予報`,
-          );
+            counts,
+          });
         }
         applyFraming();
         draw();
@@ -900,6 +978,12 @@ export default function LiveJapanGlobe({
     const id = setInterval(draw, 60_000);
     return () => clearInterval(id);
   }, [draw]);
+
+  // Prototype clock (case #393): one-second tick for the JST/UTC readout.
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   // Satellite data (case #379): our own API route selects the ISS and
   // the qualifying trains from CelesTrak TLE (cached server-side for
@@ -932,6 +1016,21 @@ export default function LiveJapanGlobe({
             }))
             .filter((t) => t.members.length > 0),
         };
+        // Next Japan-region pass for the satellite panel page (case #393).
+        const nowD = new Date();
+        let best: { label: string; start: Date } | null = null;
+        const consider = (label: string, entry: TleEntry | null) => {
+          if (!entry) return;
+          const first = predictPasses(entry, nowD, 48)[0];
+          if (first && (!best || first.start < best.start)) {
+            best = { label, start: first.start };
+          }
+        };
+        consider("ISS", satRef.current.iss);
+        for (const train of satRef.current.trains) {
+          consider("スターリンクトレイン", train.members[0] ?? null);
+        }
+        setNextPass(best);
         draw();
       } catch {
         // Keep the previous data; the next refresh retries.
@@ -1075,6 +1174,35 @@ export default function LiveJapanGlobe({
     };
   }, [clampScale, draw]);
 
+  const clockDate = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    timeZone: "Asia/Tokyo",
+  })
+    .format(now)
+    .replace(/\//g, " / ");
+  const clockTime = (tz: string) =>
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+      timeZone: tz,
+    }).format(now);
+  const sunNow = sunPosition(now);
+  const subLat = (sunNow.declination / RAD).toFixed(1);
+  const subLon = (((sunNow.longitude / RAD + 540) % 360) - 180).toFixed(1);
+  const nextPassText = nextPass
+    ? `次の日本付近通過：${nextPass.label} ${new Intl.DateTimeFormat("ja-JP", {
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Tokyo",
+      }).format(nextPass.start)}ごろ`
+    : "48時間以内に日本付近の通過はありません";
+
   return (
     <div ref={wrapRef} className={styles.globeWrap}>
       <canvas
@@ -1087,42 +1215,36 @@ export default function LiveJapanGlobe({
         className={styles.globeCanvas}
         aria-label="LIVE JAPAN 地球儀"
       />
-      <div
-        className={styles.globeLayerBar}
-        role="group"
-        aria-label="レイヤー表示切替"
-      >
-        {(
-          [
-            ["rain", "雨"],
-            ["sat", "衛星"],
-            ["lights", "光"],
-            ["daynight", "昼夜"],
-          ] as [LayerKey, string][]
-        ).map(([key, text]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={layers[key]}
-            data-on={layers[key] ? "true" : "false"}
-            onClick={() => toggleLayer(key)}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
-      <div className={styles.globeControls}>
-        <button type="button" onClick={() => zoomBy(1.45)} aria-label="拡大">
+      <div className={styles.globeSide}>
+        <div className={styles.globeLayers} role="group" aria-label="レイヤー表示切替">
+          {LAYER_ORDER.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={styles.globeLayerBtn}
+              aria-pressed={layers[key]}
+              data-on={layers[key] ? "true" : "false"}
+              data-selected={selectedLayer === key ? "true" : "false"}
+              onClick={() => toggleLayer(key)}
+            >
+              {LAYER_ICONS[key]}
+              <span>{LAYER_LABELS[key]}</span>
+              {layers[key] && <span className={styles.globeLayerDot} />}
+            </button>
+          ))}
+        </div>
+        <button type="button" className={styles.globeSideBtn} onClick={resetInitial}>
+          初期に戻す
+        </button>
+        <div className={styles.globeSideDivider} />
+        <button type="button" className={styles.globeSideBtn} onClick={() => zoomBy(1.45)} aria-label="拡大">
           ＋
         </button>
-        <button type="button" onClick={() => zoomBy(1 / 1.45)} aria-label="縮小">
+        <button type="button" className={styles.globeSideBtn} onClick={() => zoomBy(1 / 1.45)} aria-label="縮小">
           −
         </button>
-        <button type="button" onClick={showAll}>
+        <button type="button" className={styles.globeSideBtn} onClick={showAll}>
           全体
-        </button>
-        <button type="button" onClick={resetInitial}>
-          初期に戻す
         </button>
       </div>
       {satNotice && (
@@ -1130,27 +1252,145 @@ export default function LiveJapanGlobe({
           {satNotice} — 通過リストへ
         </a>
       )}
-      <div className={styles.globeLegend}>
-        {label && <div className={styles.globeTime}>{label}</div>}
-        <div className={styles.globeTiers}>
+      {panelOpen ? (
+        <section className={styles.globePanel} aria-label="レイヤー情報">
+          {selectedLayer === "rain" && (
+            <>
+              <h3>雨の強さ</h3>
+              <p className={styles.globePanelSub}>
+                大雨予報の階調 ・ 1時間雨量
+                <br />
+                {frameInfo
+                  ? `${frameInfo.label} 時点の予報中事案`
+                  : "予報を取得中"}
+              </p>
+              {RAIN_TIERS.map(({ tier, color, name }) => (
+                <div key={tier} className={styles.globePanelRow}>
+                  <span
+                    className={styles.globePanelDot}
+                    style={{ background: color }}
+                  />
+                  {tier} mm/h {name}（
+                  {frameInfo ? (frameInfo.counts[tier] ?? 0) : "—"}）
+                </div>
+              ))}
+              <p className={styles.globePanelNote}>
+                地球儀をタップすると平面マップ（雨のレイヤートップ）へ進みます。
+              </p>
+              <p className={styles.globePanelCredit}>
+                地形：Natural Earth・都道府県：dataofjapan／夜の光：VIIRS
+                (EOG)／雨：気象庁
+              </p>
+            </>
+          )}
+          {selectedLayer === "sat" && (
+            <>
+              <h3>衛星</h3>
+              <p className={styles.globePanelSub}>
+                日本上空を横切る軌道
+                <br />
+                軌道データ（TLE）による予測
+              </p>
+              <div className={styles.globePanelRow}>
+                <span
+                  className={styles.globePanelDot}
+                  style={{ background: "#7ce7ff", borderRadius: "50%" }}
+                />
+                ISS
+              </div>
+              <div className={styles.globePanelRow}>
+                <span
+                  className={styles.globePanelDot}
+                  style={{ background: "#ffe9a8", borderRadius: "50%" }}
+                />
+                スターリンクトレイン
+              </div>
+              <p className={styles.globePanelNote}>
+                {nextPassText}
+                <br />
+                軌道の線や光の点をタップすると、通過リストへ進みます。
+              </p>
+            </>
+          )}
+          {selectedLayer === "lights" && (
+            <>
+              <h3>夜の光</h3>
+              <p className={styles.globePanelSub}>
+                夜側で灯る都市の光
+                <br />
+                太陽の位置で明るさが変わる
+              </p>
+              <div className={styles.globePanelRow}>
+                <span
+                  className={styles.globePanelDot}
+                  style={{ background: "#ffd9a0", borderRadius: "50%" }}
+                />
+                都市の光
+              </div>
+              <p className={styles.globePanelNote}>
+                明暗の境界（夕焼けの帯）が列島を横切る時間帯がいちばん映えます。
+              </p>
+            </>
+          )}
+          {selectedLayer === "daynight" && (
+            <>
+              <h3>昼と夜</h3>
+              <p className={styles.globePanelSub}>
+                太陽の位置で地表の明るさが変わる
+                <br />
+                1分ごとに再計算
+              </p>
+              <div className={styles.globePanelRow}>
+                <span className={styles.globePanelHalf} />
+                昼側 / 夜側
+              </div>
+              <div className={styles.globePanelRow}>
+                <span
+                  className={styles.globePanelDot}
+                  style={{ background: "#ffd9a0", borderRadius: "50%" }}
+                />
+                夜の街の光
+              </div>
+              <p className={styles.globePanelNote}>
+                現在の太陽直下点
+                <br />
+                緯度 {subLat}° / 経度 {subLon}°
+              </p>
+            </>
+          )}
+          <div className={styles.globePanelNav}>
+            <button type="button" onClick={() => cycleLayer(-1)} aria-label="前のレイヤー">
+              ‹
+            </button>
+            <button type="button" onClick={() => setPanelOpen(false)} aria-label="パネルを閉じる">
+              ≡
+            </button>
+            <button type="button" onClick={() => cycleLayer(1)} aria-label="次のレイヤー">
+              ›
+            </button>
+          </div>
+        </section>
+      ) : (
+        <button
+          type="button"
+          className={styles.globePanelOpen}
+          onClick={() => setPanelOpen(true)}
+          aria-label="パネルを開く"
+        >
+          ≡
+        </button>
+      )}
+      <div className={styles.globeClock} aria-hidden="true">
+        <div className={styles.globeClockDate}>{clockDate}</div>
+        <div className={styles.globeClockTimes}>
           <span>
-            <i style={{ background: "#B40068" }} />
-            80
+            <b>{clockTime("Asia/Tokyo")}</b>
+            <small>JST</small>
           </span>
-          <span>
-            <i style={{ background: "#FF2800" }} />
-            50
+          <span className={styles.globeClockUtc}>
+            <b>{clockTime("UTC")}</b>
+            <small>UTC</small>
           </span>
-          <span>
-            <i style={{ background: "#FF9900" }} />
-            30
-          </span>
-          <span className={styles.globeUnit}>mm/h</span>
-        </div>
-        <div className={styles.globeHint}>地球儀をタップすると平面マップへ</div>
-        <div className={styles.globeCredit}>
-          地形：Natural Earth・都道府県：dataofjapan／夜の光：VIIRS
-          (EOG)／雨：気象庁
         </div>
       </div>
     </div>

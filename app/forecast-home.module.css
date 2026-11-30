@@ -42,3 +42,6 @@
 .theaterMenu summary { cursor: pointer; }
 .theaterMenu nav { display: grid; gap: 8px; padding-top: 12px; }
 .theaterMenu a { color: #eaf2ff; }
+
+.brand span.liveJapan { color: #6fc3ff; font-size: .92rem; font-weight: 700; letter-spacing: .3em; margin-left: 14px; }
+@media (max-width: 480px) { .brand span.liveJapan { font-size: .78rem; letter-spacing: .16em; margin-left: 8px; } .theaterMenu .brand { font-size: 1.22rem; } }
