@@ -105,7 +105,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, glow = f
     let zoom = GLOW_INITIAL_ZOOM;
     const bounds = initialGlowBounds(frame.municipalities, representatives);
     if (bounds) {
-      const fitted = map.getBoundsZoom(bounds, false, [24, 24]);
+      const fitted = map.getBoundsZoom(bounds, false);
       zoom = Math.min(GLOW_CLUSTER_MAX_ZOOM, Math.max(GLOW_INITIAL_ZOOM, fitted));
     }
     map.setView(center, zoom, { animate: false });
