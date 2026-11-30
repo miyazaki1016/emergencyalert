@@ -428,6 +428,7 @@ export default function LiveJapanGlobe({
   const satRef = useRef<SatelliteData | null>(null);
   const satHitsRef = useRef<{ x: number; y: number }[]>([]);
   const skyHitsRef = useRef<{ x: number; y: number }[]>([]);
+  const sunHitRef = useRef<{ x: number; y: number } | null>(null);
   const moonImgRef = useRef<HTMLImageElement | null>(null);
   const satNoticeRef = useRef("");
   const [satNotice, setSatNotice] = useState("");
@@ -648,6 +649,70 @@ export default function LiveJapanGlobe({
     }
     }
 
+    // Sun marker and track (case #399): the sub-solar point as a
+    // glowing disc on its ±12h path, in the same track grammar as the
+    // satellites. Tapping it opens the day/night panel (see onUp).
+    sunHitRef.current = null;
+    if (layersRef.current.daynight) {
+      const baseMs = now.getTime();
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.beginPath();
+      let started = false;
+      for (let k = -24; k <= 24; k++) {
+        const st = sunPosition(new Date(baseMs + k * 1800000));
+        const p = projectPoint(
+          st.declination / RAD,
+          st.longitude / RAD,
+          view.lat,
+          view.lon,
+          R,
+          cx,
+          cy,
+        );
+        if (!p.visible) {
+          started = false;
+          continue;
+        }
+        if (!started) {
+          ctx.moveTo(p.x, p.y);
+          started = true;
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+      }
+      ctx.strokeStyle = "rgba(255, 214, 140, 0.5)";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      const ps = projectPoint(
+        sun.declination / RAD,
+        sun.longitude / RAD,
+        view.lat,
+        view.lon,
+        R,
+        cx,
+        cy,
+      );
+      if (ps.visible) {
+        const core = 5;
+        const haloR = core * 5;
+        const halo = ctx.createRadialGradient(ps.x, ps.y, 0, ps.x, ps.y, haloR);
+        halo.addColorStop(0, "rgba(255, 226, 160, 0.75)");
+        halo.addColorStop(0.35, "rgba(255, 205, 110, 0.32)");
+        halo.addColorStop(1, "rgba(255, 205, 110, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(ps.x, ps.y, haloR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 246, 216, 0.98)";
+        ctx.beginPath();
+        ctx.arc(ps.x, ps.y, core, 0, Math.PI * 2);
+        ctx.fill();
+        sunHitRef.current = { x: ps.x, y: ps.y };
+      }
+      ctx.restore();
+    }
+
     // Prefecture boundaries are drawn above the night veil (case #382):
     // under it they vanished with the land at night.
     const prefAlpha = Math.min(0.8, Math.max(0, (30 - span) / 22));
@@ -811,6 +876,28 @@ export default function LiveJapanGlobe({
     skyHitsRef.current = [];
     if (layersRef.current.sky) {
       const skyNow = new Date();
+      // Moon track (case #399): the sub-lunar point's ±12h path at
+      // 30-minute steps, so the photo marker reads as moving along it.
+      const baseMs = skyNow.getTime();
+      ctx.beginPath();
+      let started = false;
+      for (let k = -24; k <= 24; k++) {
+        const tp = moonSubPoint(new Date(baseMs + k * 1800000));
+        const p = projectPoint(tp.lat, tp.lon, view.lat, view.lon, R, cx, cy);
+        if (!p.visible) {
+          started = false;
+          continue;
+        }
+        if (!started) {
+          ctx.moveTo(p.x, p.y);
+          started = true;
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+      }
+      ctx.strokeStyle = "rgba(255, 240, 200, 0.4)";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
       const mp = moonSubPoint(skyNow);
       const pm = projectPoint(mp.lat, mp.lon, view.lat, view.lon, R, cx, cy);
       if (pm.visible) {
@@ -1236,6 +1323,12 @@ export default function LiveJapanGlobe({
           )
         ) {
           setSelectedLayer("sky");
+          setPanelOpen(true);
+          return;
+        }
+        const sunHit = sunHitRef.current;
+        if (sunHit && Math.hypot(sunHit.x - tx, sunHit.y - ty) < 30) {
+          setSelectedLayer("daynight");
           setPanelOpen(true);
           return;
         }
