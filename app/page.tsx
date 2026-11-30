@@ -11,7 +11,7 @@ export default async function ForecastHome({ searchParams }: { searchParams: Pro
     <main className={styles.theater}>
       <MyForecastLegacyLink />
       <details className={styles.theaterMenu}>
-        <summary className={styles.brand}>さき<span>どり</span></summary>
+        <summary className={styles.brand}>さき<span>どり</span><span className={styles.liveJapan}>LIVE JAPAN</span></summary>
         <nav aria-label="ページ切替"><Link href="/?view=rain">全国地図</Link><Link href="/?view=forecast">全国の大雨</Link><Link href="/my-amefuru">MYアメふる</Link></nav>
       </details>
       <TheaterHome />
