@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  caseDetailsExpired, caseLeadMinutes, caseRadarFrames, presentCaseVersions, rainCaseHref, rainCaseSlug,
+  caseDetailsExpired, caseLeadMinutes, caseRadarFrames, presentCaseVersions, rainCaseHref, rainCasePreparing, rainCaseSlug,
+  RAIN_CASE_PREPARATION_WINDOW_MS,
   type CaseSlot, type RainCase, type RainCaseVersion,
 } from "./nationalRainCaseDisplay";
 
@@ -23,6 +24,16 @@ describe("rain case display", () => {
     expect(rainCaseHref(undefined, "17385")).toBeUndefined();
     expect(rainCaseHref(incident.slug, "17385")).toBeUndefined();
     expect(rainCaseHref("//example.com", "17384")).toBeUndefined();
+  });
+
+  it("shows the preparation state only while case registration can still be in flight", () => {
+    const base = Date.parse("2026-11-25T21:05:00Z");
+    expect(rainCasePreparing("20261125210500", base)).toBe(true);
+    expect(rainCasePreparing("20261125210500", base + 9 * 60_000)).toBe(true);
+    expect(rainCasePreparing("20261125210500", base + RAIN_CASE_PREPARATION_WINDOW_MS)).toBe(false);
+    expect(rainCasePreparing("20261125210500", base - 1)).toBe(false);
+    expect(rainCasePreparing(undefined, base)).toBe(false);
+    expect(rainCasePreparing("not-a-time", base)).toBe(false);
   });
 
   it("keeps the public summary URL, hides short-lived detail at expiry, and calculates lead to the peak valid time", () => {

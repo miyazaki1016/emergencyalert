@@ -8,6 +8,14 @@ export function rainCaseHref(slug: string | undefined, code: string) {
   return typeof slug === "string" && rainCaseSlug.test(slug) && slug.startsWith(`${code}-`) ? `/cases/${slug}` : undefined;
 }
 
+export const RAIN_CASE_PREPARATION_WINDOW_MS = 10 * 60_000;
+
+export function rainCasePreparing(basetime: string | undefined, now: number) {
+  if (!basetime) return false;
+  const base = forecastTime(basetime);
+  return Number.isFinite(base) && now >= base && now - base < RAIN_CASE_PREPARATION_WINDOW_MS;
+}
+
 export type RainTier = 30 | 50 | 80;
 export type CaseBand = "detail" | "extended";
 type CaseState = "rain" | "below" | "unknown";

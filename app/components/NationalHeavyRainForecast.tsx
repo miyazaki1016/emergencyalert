@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { forecastTime, NATIONAL_FORECAST_FRESHNESS_MS, type NationalForecastSnapshot, type NationalForecastFrame } from "../../lib/weather/rain/nationalForecastSnapshot";
 import { forecastMapSelection, type ForecastMapBand } from "../../lib/weather/rain/nationalForecastMap";
-import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
+import { rainCaseHref, rainCasePreparing, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import ForecastMapTimeline from "./ForecastMapTimeline";
 import LiveJapanForecastMap from "./LiveJapanForecastMap";
 import styles from "./national-heavy-rain-forecast.module.css";
@@ -50,6 +50,7 @@ function ForecastBand({ frames, basetime, extended, tileVersions, caseSlugs }: {
     prefectures.get(area.prefecture)!.push(area);
   }
   const incomplete = frames?.some(frame => frame.incomplete);
+  const preparing = rainCasePreparing(basetime, Date.now());
   const title = extended ? "35〜60分先の予報" : "30分先までの詳細予報";
   return (
     <section className={styles.band} aria-label={title}>
@@ -84,8 +85,10 @@ function ForecastBand({ frames, basetime, extended, tileVersions, caseSlugs }: {
                         <strong>{area.municipality}</strong>
                         <span className={styles.compactTime}>{timeLabel(times[0])}ごろから</span>
                         <span className={styles.intensity} data-tier={area.minimumMmPerHour}>{area.minimumMmPerHour}<small> mm/h以上</small></span>
-                        {caseHref && <Link href={caseHref} prefetch={false}
-                          aria-label={`${area.prefecture}${area.municipality}の事案を見る`}>事案を見る</Link>}
+                        {caseHref ? <Link href={caseHref} prefetch={false}
+                          aria-label={`${area.prefecture}${area.municipality}の事案を見る`}>事案を見る</Link>
+                          : preparing && <span className={styles.casePreparing} role="status"
+                            aria-label={`${area.prefecture}${area.municipality}の事案ページは準備中`}>事案ページ準備中</span>}
                       </div>
                       <div className={styles.timeStrip} role="img" aria-label={times.map(time =>
                         `${timeLabel(time)} ${area.intensityByTime.get(time)}mm/h以上`).join("、")}>
@@ -199,9 +202,10 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
     .sort((a, b) => a.localeCompare(b, "ja"));
   const latestTime = (forecast?.extendedFrames?.filter(frame => !frame.basetimes || frame.basetimes.length).slice(-1)[0] ?? forecast?.frames.filter(frame => !frame.basetimes || frame.basetimes.length).slice(-1)[0])?.validTime;
   const waitingForUpdate = forecast && Date.now() - forecastTime(forecast.basetime) > NATIONAL_FORECAST_FRESHNESS_MS;
+  const casePreparing = rainCasePreparing(forecast?.basetime, Date.now());
 
   if (glow) return <section className={styles.glowTheater} aria-label="LIVE JAPAN 光の地図">
-    <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} glow />
+    <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow />
     <div className={styles.glowStatus} role="status">{!hasCoverage ? "予報データ未取得" : selectedTimeLabel + "の予報"}{waitingForUpdate ? "・更新待ち" : ""}{frame?.incomplete ? "・一部未取得" : ""}</div>
   </section>;
 
@@ -213,7 +217,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
           expired={expired || timeExpired} setTime={chooseTime} formatTime={time => formatTime.format(time)}
           label={selectedTimeLabel} />
         <div className={styles.forecastMapShell}>
-          <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} glow={glow} />
+          <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow={glow} />
           <output className={styles.timelineTime} htmlFor="forecast-map-time">{selectedTimeLabel}</output>
         </div>
         <div className={styles.controls} aria-label="予報帯">
