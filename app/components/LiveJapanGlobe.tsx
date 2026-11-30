@@ -45,6 +45,11 @@ import styles from "./live-japan-globe.module.css";
 // the #361/#363 initial-framing rules via initialGlowCenter/initialGlowBounds.
 
 const RAD = Math.PI / 180;
+// Deepest-night veil strength (case #382). At 0.94 the land sank to
+// near-black and the map stopped being readable at night; the floor
+// keeps the land a deep indigo so the coastline and prefectures stay
+// legible while the night side still reads as night.
+const NIGHT_VEIL_MAX_ALPHA = 0.62;
 const TIER_COLORS: Record<number, string> = {
   30: "#FF9900",
   50: "#FF2800",
@@ -185,13 +190,6 @@ export default function LiveJapanGlobe({
     trace(JAPAN_RINGS);
     ctx.fillStyle = "#33567f";
     ctx.fill();
-    const prefAlpha = Math.min(0.8, Math.max(0, (30 - span) / 22));
-    if (prefAlpha > 0.02) {
-      trace(JAPAN_RINGS);
-      ctx.strokeStyle = `rgba(190, 220, 255, ${(prefAlpha * 0.5).toFixed(3)})`;
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
-    }
 
     // Day/night shading. Along the centre-to-antisolar axis a surface point
     // at angular distance theta has solar altitude altC - theta, so gradient
@@ -229,7 +227,7 @@ export default function LiveJapanGlobe({
     );
     const stops: [number, string][] = [
       [0, "rgba(4,10,24,0)"],
-      [1, "rgba(2,6,18,0.94)"],
+      [1, `rgba(2,6,18,${NIGHT_VEIL_MAX_ALPHA})`],
     ];
     const addStop = (alt: number, color: string) => {
       const t = Math.sin((altC - alt) * RAD);
@@ -239,7 +237,7 @@ export default function LiveJapanGlobe({
     addStop(6, "rgba(4,10,24,0.05)");
     addStop(0, "rgba(150,66,32,0.20)");
     addStop(-6, "rgba(3,8,20,0.55)");
-    addStop(-16, "rgba(2,6,18,0.94)");
+    addStop(-16, `rgba(2,6,18,${NIGHT_VEIL_MAX_ALPHA})`);
     stops.sort((a, b) => a[0] - b[0]);
     let last = -1;
     for (const [pos, color] of stops) {
@@ -254,6 +252,16 @@ export default function LiveJapanGlobe({
     ctx.fillStyle = grad;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
     ctx.restore();
+
+    // Prefecture boundaries are drawn above the night veil (case #382):
+    // under it they vanished with the land at night.
+    const prefAlpha = Math.min(0.8, Math.max(0, (30 - span) / 22));
+    if (prefAlpha > 0.02) {
+      trace(JAPAN_RINGS);
+      ctx.strokeStyle = `rgba(190, 220, 255, ${(prefAlpha * 0.5).toFixed(3)})`;
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
 
     // Night lights (VIIRS-derived points), lit only where the sun is down.
     for (const [lat, lon, intensity] of LIGHTS) {
