@@ -135,6 +135,10 @@
     "pr-362",
     "pr-364"
   ],
+  "app/components/LiveJapanGlobe.tsx": [
+    "pr-366",
+    "pr-368"
+  ],
   "app/components/NationalHeavyRainForecast.tsx": [
     "branch-100952441fa6a692",
     "branch-3cc3b2f103fcdb49",
@@ -821,6 +825,14 @@
   "lib/supabase/browser.ts": [
     "branch-b3e8dd2806e3ba6e",
     "pr-80"
+  ],
+  "lib/weather/globeProjection.test.ts": [
+    "pr-366",
+    "pr-368"
+  ],
+  "lib/weather/globeProjection.ts": [
+    "pr-366",
+    "pr-368"
   ],
   "lib/weather/providers/jma/JmaEarlyRainForecastProvider.ts": [
     "branch-d157f5472723004f",
