@@ -139,6 +139,8 @@ uniform vec3 u_sun;
 uniform sampler2D u_mask;
 uniform sampler2D u_lights;
 uniform float u_lightsReady;
+uniform float u_lightsOn;
+uniform float u_veilOn;
 varying vec2 v_uv;
 
 const float PI = 3.14159265358979;
@@ -196,11 +198,11 @@ void main() {
     vec4 mask = texture2D(u_mask, v_uv);
     vec3 surf = mix(col, mask.rgb, mask.a);
     vec4 veil = veilAt(altDeg);
-    surf = mix(surf, veil.rgb, veil.a);
+    surf = mix(surf, veil.rgb, veil.a * u_veilOn);
     // Night lights: the VIIRS mosaic itself, sampled in Web Mercator,
     // faded in with the same (1.5 - alt) / 9 curve as the light points.
     if (u_lightsReady > 0.5) {
-      float lf = clamp((1.5 - altDeg) / 9.0, 0.0, 1.0);
+      float lf = clamp((1.5 - altDeg) / 9.0, 0.0, 1.0) * u_lightsOn;
       if (lf > 0.001) {
         float latC = clamp(lat, -1.45, 1.45);
         float lonDeg = lon * 180.0 / PI;
@@ -235,6 +237,8 @@ type GlobeGl = {
   uMask: WebGLUniformLocation | null;
   uLights: WebGLUniformLocation | null;
   uLightsReady: WebGLUniformLocation | null;
+  uLightsOn: WebGLUniformLocation | null;
+  uVeilOn: WebGLUniformLocation | null;
 };
 
 function initGlobeGl(
@@ -304,6 +308,8 @@ function initGlobeGl(
     uMask: gl.getUniformLocation(program, "u_mask"),
     uLights: gl.getUniformLocation(program, "u_lights"),
     uLightsReady: gl.getUniformLocation(program, "u_lightsReady"),
+    uLightsOn: gl.getUniformLocation(program, "u_lightsOn"),
+    uVeilOn: gl.getUniformLocation(program, "u_veilOn"),
   };
   const img = new Image();
   img.onload = () => {
@@ -318,6 +324,17 @@ function initGlobeGl(
 }
 
 type View = { lat: number; lon: number; scale: number };
+
+// Layer toggles (case #391): the face's left bar switches each layer.
+// All on by default; the state is session-only and never persisted.
+type LayerKey = "rain" | "sat" | "lights" | "daynight";
+type LayerState = Record<LayerKey, boolean>;
+const ALL_LAYERS_ON: LayerState = {
+  rain: true,
+  sat: true,
+  lights: true,
+  daynight: true,
+};
 
 type SatelliteData = {
   iss: TleEntry | null;
@@ -348,6 +365,8 @@ export default function LiveJapanGlobe({
   const satHitsRef = useRef<{ x: number; y: number }[]>([]);
   const satNoticeRef = useRef("");
   const [satNotice, setSatNotice] = useState("");
+  const [layers, setLayers] = useState<LayerState>(ALL_LAYERS_ON);
+  const layersRef = useRef<LayerState>(ALL_LAYERS_ON);
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const glStateRef = useRef<GlobeGl | null | undefined>(undefined);
   const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -458,6 +477,8 @@ export default function LiveJapanGlobe({
         gl.bindTexture(gl.TEXTURE_2D, st.lightsTex);
         gl.uniform1i(st.uLights, 1);
         gl.uniform1f(st.uLightsReady, st.lightsReady ? 1 : 0);
+        gl.uniform1f(st.uLightsOn, layersRef.current.lights ? 1 : 0);
+        gl.uniform1f(st.uVeilOn, layersRef.current.daynight ? 1 : 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         glActive = true;
       }
@@ -487,6 +508,7 @@ export default function LiveJapanGlobe({
     ctx.fillStyle = "#33567f";
     ctx.fill();
 
+    if (layersRef.current.daynight) {
     // Day/night shading. Along the centre-to-antisolar axis a surface point
     // at angular distance theta has solar altitude altC - theta, so gradient
     // stops are placed at screen offsets sin(altC - alt): geographically
@@ -547,6 +569,7 @@ export default function LiveJapanGlobe({
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
     ctx.restore();
     }
+    }
 
     // Prefecture boundaries are drawn above the night veil (case #382):
     // under it they vanished with the land at night.
@@ -564,7 +587,7 @@ export default function LiveJapanGlobe({
     // points in cities accumulate into a glowing area, while a lone
     // rural point stays a point. Fallback only: with the WebGL base
     // active the lights come from the VIIRS mosaic texture instead.
-    if (!glActive) {
+    if (!glActive && layersRef.current.lights) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const lightScale = Math.min(
@@ -601,7 +624,7 @@ export default function LiveJapanGlobe({
     // way the flat map's box-shadow glow does. No blinking: rain stays a
     // sustained glow in the face's light grammar.
     const frame = frameRef.current;
-    if (frame) {
+    if (frame && layersRef.current.rain) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (const area of frame.municipalities) {
@@ -645,7 +668,7 @@ export default function LiveJapanGlobe({
     // predictions from CelesTrak TLE, recomputed on every draw.
     const sat = satRef.current;
     satHitsRef.current = [];
-    if (sat) {
+    if (sat && layersRef.current.sat) {
       const drawTrack = (entry: TleEntry) => {
         const track = groundTrack(entry, now, 45, 60);
         ctx.beginPath();
@@ -762,6 +785,20 @@ export default function LiveJapanGlobe({
       draw();
     }
   }, [draw]);
+
+  const toggleLayer = useCallback(
+    (key: LayerKey) => {
+      const next = { ...layersRef.current, [key]: !layersRef.current[key] };
+      layersRef.current = next;
+      setLayers(next);
+      if (key === "sat" && !next.sat) {
+        satNoticeRef.current = "";
+        setSatNotice("");
+      }
+      draw();
+    },
+    [draw],
+  );
 
   // Size tracking + placeholder framing before data arrives.
   useEffect(() => {
@@ -931,11 +968,12 @@ export default function LiveJapanGlobe({
             : trainNear
               ? "スターリンクトレインが日本付近を通過中"
               : "";
-      if (notice !== satNoticeRef.current) {
-        satNoticeRef.current = notice;
-        setSatNotice(notice);
+      const shownNotice = layersRef.current.sat ? notice : "";
+      if (shownNotice !== satNoticeRef.current) {
+        satNoticeRef.current = shownNotice;
+        setSatNotice(shownNotice);
       }
-      if (notice) draw();
+      if (shownNotice) draw();
     }, 5_000);
     return () => clearInterval(id);
   }, [draw]);
@@ -1049,6 +1087,30 @@ export default function LiveJapanGlobe({
         className={styles.globeCanvas}
         aria-label="LIVE JAPAN 地球儀"
       />
+      <div
+        className={styles.globeLayerBar}
+        role="group"
+        aria-label="レイヤー表示切替"
+      >
+        {(
+          [
+            ["rain", "雨"],
+            ["sat", "衛星"],
+            ["lights", "光"],
+            ["daynight", "昼夜"],
+          ] as [LayerKey, string][]
+        ).map(([key, text]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={layers[key]}
+            data-on={layers[key] ? "true" : "false"}
+            onClick={() => toggleLayer(key)}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
       <div className={styles.globeControls}>
         <button type="button" onClick={() => zoomBy(1.45)} aria-label="拡大">
           ＋
