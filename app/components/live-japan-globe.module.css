@@ -282,3 +282,15 @@
   background: rgba(43, 108, 176, 0.85);
   border-color: rgba(160, 200, 255, 0.6);
 }
+
+.globeMoonImg {
+  display: block;
+  width: 120px;
+  height: 120px;
+  margin: 2px auto 10px;
+  border-radius: 50%;
+}
+
+.globePanelLink {
+  color: #7cc4ff;
+}

@@ -19,6 +19,13 @@ import {
   type NationalForecastSnapshot,
 } from "../../lib/weather/rain/nationalForecastSnapshot";
 import { solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
+import {
+  GEMINIDS,
+  geminidsActive,
+  moonPhase,
+  moonSubPoint,
+  subPointOf,
+} from "../../lib/weather/moon";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import globeGeo from "../../lib/weather/globeGeo.json";
 import globeLights from "../../lib/weather/globeLights.json";
@@ -334,23 +341,25 @@ type View = { lat: number; lon: number; scale: number };
 
 // Layer toggles (case #391): the face's left bar switches each layer.
 // All on by default; the state is session-only and never persisted.
-type LayerKey = "rain" | "sat" | "lights" | "daynight";
+type LayerKey = "rain" | "sat" | "lights" | "daynight" | "sky";
 type LayerState = Record<LayerKey, boolean>;
 const ALL_LAYERS_ON: LayerState = {
   rain: true,
   sat: true,
   lights: true,
   daynight: true,
+  sky: true,
 };
 
 // Prototype chrome (case #393): the left menu's order and the right
 // panel's pages follow the layer order below.
-const LAYER_ORDER: LayerKey[] = ["rain", "sat", "lights", "daynight"];
+const LAYER_ORDER: LayerKey[] = ["rain", "sat", "lights", "daynight", "sky"];
 const LAYER_LABELS: Record<LayerKey, string> = {
   rain: "雨",
   sat: "衛星",
   lights: "夜の光",
   daynight: "昼夜",
+  sky: "空",
 };
 const LAYER_ICONS: Record<LayerKey, ReactNode> = {
   rain: (
@@ -377,6 +386,12 @@ const LAYER_ICONS: Record<LayerKey, ReactNode> = {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="7.5" />
       <path d="M12 4.5a7.5 7.5 0 0 1 0 15Z" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+  sky: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M19.5 14.5A8.2 8.2 0 1 1 9.5 4.5a6.6 6.6 0 0 0 10 10Z" />
+      <path d="M17.5 3.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4Z" fill="currentColor" stroke="none" />
     </svg>
   ),
 };
@@ -412,12 +427,14 @@ export default function LiveJapanGlobe({
   onEnterFlatRef.current = onEnterFlat;
   const satRef = useRef<SatelliteData | null>(null);
   const satHitsRef = useRef<{ x: number; y: number }[]>([]);
+  const skyHitsRef = useRef<{ x: number; y: number }[]>([]);
+  const moonImgRef = useRef<HTMLImageElement | null>(null);
   const satNoticeRef = useRef("");
   const [satNotice, setSatNotice] = useState("");
   const [layers, setLayers] = useState<LayerState>(ALL_LAYERS_ON);
   const layersRef = useRef<LayerState>(ALL_LAYERS_ON);
   const [selectedLayer, setSelectedLayer] = useState<LayerKey>("rain");
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [frameInfo, setFrameInfo] = useState<{
     label: string;
     counts: Record<number, number>;
@@ -788,6 +805,70 @@ export default function LiveJapanGlobe({
       ctx.restore();
     }
 
+    // Sky layer (case #395): the moon's phase photo at the sub-lunar
+    // point, and — inside the Geminids window — a star at the radiant's
+    // zenith point. Taps on either open the sky panel (see onUp).
+    skyHitsRef.current = [];
+    if (layersRef.current.sky) {
+      const skyNow = new Date();
+      const mp = moonSubPoint(skyNow);
+      const pm = projectPoint(mp.lat, mp.lon, view.lat, view.lon, R, cx, cy);
+      if (pm.visible) {
+        const r = 13;
+        const glow = ctx.createRadialGradient(pm.x, pm.y, 0, pm.x, pm.y, r * 2.2);
+        glow.addColorStop(0, "rgba(255,244,200,0.35)");
+        glow.addColorStop(1, "rgba(255,244,200,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(pm.x, pm.y, r * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        const img = moonImgRef.current;
+        if (img) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pm.x, pm.y, r, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(img, pm.x - r, pm.y - r, r * 2, r * 2);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "#f5eeda";
+          ctx.beginPath();
+          ctx.arc(pm.x, pm.y, r * 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = "rgba(255,240,200,0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(pm.x, pm.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        skyHitsRef.current.push({ x: pm.x, y: pm.y });
+      }
+      if (geminidsActive(skyNow)) {
+        const rp = subPointOf(GEMINIDS.raDeg, GEMINIDS.decDeg, skyNow);
+        const pr = projectPoint(rp.lat, rp.lon, view.lat, view.lon, R, cx, cy);
+        if (pr.visible) {
+          const s = 15;
+          const glow = ctx.createRadialGradient(pr.x, pr.y, 0, pr.x, pr.y, s * 2);
+          glow.addColorStop(0, "rgba(255,233,168,0.55)");
+          glow.addColorStop(1, "rgba(255,233,168,0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(pr.x, pr.y, s * 2, 0, Math.PI * 2);
+          ctx.fill();
+          const t = s * 0.18;
+          ctx.fillStyle = "#ffe9a8";
+          ctx.beginPath();
+          ctx.moveTo(pr.x, pr.y - s);
+          ctx.quadraticCurveTo(pr.x, pr.y - t, pr.x + s, pr.y);
+          ctx.quadraticCurveTo(pr.x, pr.y - t, pr.x, pr.y + s);
+          ctx.quadraticCurveTo(pr.x, pr.y - t, pr.x - s, pr.y);
+          ctx.quadraticCurveTo(pr.x, pr.y - t, pr.x, pr.y - s);
+          ctx.fill();
+          skyHitsRef.current.push({ x: pr.x, y: pr.y });
+        }
+      }
+    }
+
     // Atmosphere rim, only when the whole disc is on screen.
     if (R <= Math.min(w, h) * 0.75) {
       ctx.beginPath();
@@ -866,7 +947,6 @@ export default function LiveJapanGlobe({
         setSatNotice("");
       }
       setSelectedLayer(key);
-      setPanelOpen(true);
       draw();
     },
     [draw],
@@ -984,6 +1064,17 @@ export default function LiveJapanGlobe({
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Moon phase still (case #395): reload when the 1/32-cycle index rolls.
+  const moonIndex = moonPhase(now).imageIndex;
+  useEffect(() => {
+    const img = new Image();
+    img.src = `/moon/moon-${String(moonIndex).padStart(2, "0")}.jpg`;
+    img.onload = () => {
+      moonImgRef.current = img;
+      draw();
+    };
+  }, [moonIndex, draw]);
 
   // Satellite data (case #379): our own API route selects the ISS and
   // the qualifying trains from CelesTrak TLE (cached server-side for
@@ -1140,6 +1231,15 @@ export default function LiveJapanGlobe({
         const tx = event.clientX - rect.left;
         const ty = event.clientY - rect.top;
         if (
+          skyHitsRef.current.some(
+            (hit) => Math.hypot(hit.x - tx, hit.y - ty) < 30,
+          )
+        ) {
+          setSelectedLayer("sky");
+          setPanelOpen(true);
+          return;
+        }
+        if (
           satHitsRef.current.some(
             (hit) => Math.hypot(hit.x - tx, hit.y - ty) < 30,
           )
@@ -1193,6 +1293,9 @@ export default function LiveJapanGlobe({
   const sunNow = sunPosition(now);
   const subLat = (sunNow.declination / RAD).toFixed(1);
   const subLon = (((sunNow.longitude / RAD + 540) % 360) - 180).toFixed(1);
+  const phase = moonPhase(now);
+  const moonSrc = `/moon/moon-${String(phase.imageIndex).padStart(2, "0")}.jpg`;
+  const geminidsNow = geminidsActive(now);
   const nextPassText = nextPass
     ? `次の日本付近通過：${nextPass.label} ${new Intl.DateTimeFormat("ja-JP", {
         month: "numeric",
@@ -1355,6 +1458,51 @@ export default function LiveJapanGlobe({
                 現在の太陽直下点
                 <br />
                 緯度 {subLat}° / 経度 {subLon}°
+              </p>
+            </>
+          )}
+          {selectedLayer === "sky" && (
+            <>
+              <h3>空</h3>
+              <p className={styles.globePanelSub}>
+                今日の月と、空の出来事
+              </p>
+              <img
+                className={styles.globeMoonImg}
+                src={moonSrc}
+                alt={`今日の月（${phase.nameJa}）`}
+              />
+              <div className={styles.globePanelRow}>
+                <span
+                  className={styles.globePanelDot}
+                  style={{ background: "#f5eeda", borderRadius: "50%" }}
+                />
+                {phase.nameJa}
+              </div>
+              <div className={styles.globePanelRow}>
+                <span
+                  className={styles.globePanelDot}
+                  style={{ background: "#a9c3e2", borderRadius: "50%" }}
+                />
+                月齢 {phase.ageDays.toFixed(1)}日 ・ 照らし具合{" "}
+                {Math.round(phase.illumination * 100)}%
+              </div>
+              <p className={styles.globePanelNote}>
+                次の空イベント
+                <br />
+                <a className={styles.globePanelLink} href="/sky/2026-12-14-geminids">
+                  ふたご座流星群
+                </a>
+                ：12月14日 23時ごろ極大
+                {geminidsNow && (
+                  <>
+                    <br />
+                    いま、放射点の星が出ています。
+                  </>
+                )}
+              </p>
+              <p className={styles.globePanelCredit}>
+                月の画像：NASA SVS／放射点：国立天文台の公表値
               </p>
             </>
           )}
