@@ -18,7 +18,7 @@ const clock = new Intl.DateTimeFormat("ja-JP", { timeZone: zone, hour: "2-digit"
 const calendar = new Intl.DateTimeFormat("ja-JP", { timeZone: zone, year: "numeric", month: "long", day: "numeric" });
 const timedDay = new Intl.DateTimeFormat("ja-JP", { timeZone: zone, month: "numeric", day: "numeric",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const states = { forecast: "予報中", ended: "終了", verified: "答え合わせ済み" };
+const states = { forecast: "予報中", ended: "終了", verified: "リプレイ済み" };
 const bands: { key: CaseBand; label: string }[] = [
   { key: "detail", label: "詳細帯（5〜30分先）" },
   { key: "extended", label: "延長帯（35〜60分先）" },
@@ -152,9 +152,9 @@ export default async function RainCasePage({ params }: Route) {
     </>}
 
     {incident.status !== "forecast" && <section className={styles.card} aria-labelledby="case-verification">
-      <h2 id="case-verification">答え合わせ</h2>
+      <h2 id="case-verification">リプレイ</h2>
       {summary ? <p>気象庁のレーダー実況を使用。照合方法は{summary.method}。一致{summary.match}件、不一致{summary.different}件、不明{summary.unknown}件。</p>
-        : <p>予報時刻の気象庁レーダー実況で照合します。答え合わせはまだ記録されていません。</p>}
+        : <p>予報時刻の気象庁レーダー実況で照合します。リプレイはまだ記録されていません。</p>}
       {!expired && verification.length > 0 && <ul className={styles.history}>
         {verification.map(row => <li key={row.validTime}>
           <time dateTime={dateTime(row.validTime)}>{timedDay.format(forecastTime(row.validTime))}</time>
