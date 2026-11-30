@@ -1,0 +1,545 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  forecastMapSelection,
+  GLOW_QUIET_CENTER,
+  initialGlowBounds,
+  initialGlowCenter,
+} from "../../lib/weather/rain/nationalForecastMap";
+import {
+  forecastTime,
+  readNationalForecastSnapshotForDisplay,
+  type NationalForecastFrame,
+} from "../../lib/weather/rain/nationalForecastSnapshot";
+import { solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
+import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
+import globeGeo from "../../lib/weather/globeGeo.json";
+import globeLights from "../../lib/weather/globeLights.json";
+import {
+  angularDistanceDeg,
+  framingSpanDeg,
+  projectPoint,
+  scaleForSpan,
+  visibleSpanDeg,
+  GLOBE_QUIET_SPAN_DEG,
+} from "../../lib/weather/globeProjection";
+import styles from "./live-japan-globe.module.css";
+
+// LIVE JAPAN globe face (case #365). The globe is the "show" side of the top
+// page: a dark realistic earth with prefecture boundaries, day/night shading
+// from the real sun position, VIIRS night lights, and the live rain forecast
+// as glowing dots. Tapping it hands over to the flat map (the "use" side).
+// Data comes from the same snapshot endpoint as the flat top; framing reuses
+// the #361/#363 initial-framing rules via initialGlowCenter/initialGlowBounds.
+
+const RAD = Math.PI / 180;
+const TIER_COLORS: Record<number, string> = {
+  30: "#FF9900",
+  50: "#FF2800",
+  80: "#B40068",
+};
+
+const pointsRecord = municipalityPoints as unknown as Record<
+  string,
+  number[] | undefined
+>;
+
+type Ring = {
+  pts: [number, number][];
+  cLat: number;
+  cLon: number;
+  radiusDeg: number;
+};
+
+function prepRings(raw: number[][][]): Ring[] {
+  const rings: Ring[] = [];
+  for (const ring of raw) {
+    if (ring.length < 3) continue;
+    // GeoJSON order is [lon, lat]; the projection helpers take [lat, lon].
+    const pts = ring.map((coord) => [coord[1], coord[0]] as [number, number]);
+    let cLat = 0;
+    let cLon = 0;
+    for (const [lat, lon] of pts) {
+      cLat += lat;
+      cLon += lon;
+    }
+    cLat /= pts.length;
+    cLon /= pts.length;
+    let radiusDeg = 0;
+    for (const [lat, lon] of pts) {
+      radiusDeg = Math.max(radiusDeg, angularDistanceDeg(cLat, cLon, lat, lon));
+    }
+    rings.push({ pts, cLat, cLon, radiusDeg });
+  }
+  return rings;
+}
+
+const geo = globeGeo as unknown as { world: number[][][]; japan: number[][][] };
+const WORLD_RINGS = prepRings(geo.world);
+const JAPAN_RINGS = prepRings(geo.japan);
+const LIGHTS = globeLights as unknown as [number, number, number][];
+
+type View = { lat: number; lon: number; scale: number };
+
+export default function LiveJapanGlobe({
+  onEnterFlat,
+}: {
+  onEnterFlat: () => void;
+}) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const viewRef = useRef<View>({
+    lat: GLOW_QUIET_CENTER[0],
+    lon: GLOW_QUIET_CENTER[1],
+    scale: 0,
+  });
+  const fitScaleRef = useRef(0);
+  const initialViewRef = useRef<View | null>(null);
+  const frameRef = useRef<NationalForecastFrame | null>(null);
+  const framedRef = useRef(false);
+  const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
+  const onEnterFlatRef = useRef(onEnterFlat);
+  onEnterFlatRef.current = onEnterFlat;
+  const [label, setLabel] = useState("");
+
+  const draw = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const { w, h, dpr } = sizeRef.current;
+    const view = viewRef.current;
+    if (!w || !h || !view.scale) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2;
+    const cy = h / 2;
+    const R = view.scale;
+    const span = visibleSpanDeg(R, Math.min(w, h));
+
+    // Ocean.
+    const ocean = ctx.createRadialGradient(
+      cx,
+      cy,
+      R * 0.1,
+      cx,
+      cy,
+      Math.max(R, Math.max(w, h)),
+    );
+    ocean.addColorStop(0, "#14365f");
+    ocean.addColorStop(0.55, "#0d2748");
+    ocean.addColorStop(1, "#071423");
+    ctx.fillStyle = ocean;
+    ctx.fillRect(0, 0, w, h);
+
+    // Land. Rings fully on the far side are culled by their bounding circle.
+    const trace = (rings: Ring[]) => {
+      ctx.beginPath();
+      for (const ring of rings) {
+        if (
+          angularDistanceDeg(view.lat, view.lon, ring.cLat, ring.cLon) >
+          92 + ring.radiusDeg
+        ) {
+          continue;
+        }
+        let started = false;
+        for (const [lat, lon] of ring.pts) {
+          const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);
+          if (!p.visible) {
+            started = false;
+            continue;
+          }
+          if (!started) {
+            ctx.moveTo(p.x, p.y);
+            started = true;
+          } else {
+            ctx.lineTo(p.x, p.y);
+          }
+        }
+      }
+    };
+    trace(WORLD_RINGS);
+    ctx.fillStyle = "#2b4a73";
+    ctx.fill();
+    trace(JAPAN_RINGS);
+    ctx.fillStyle = "#33567f";
+    ctx.fill();
+    const prefAlpha = Math.min(0.8, Math.max(0, (30 - span) / 22));
+    if (prefAlpha > 0.02) {
+      trace(JAPAN_RINGS);
+      ctx.strokeStyle = `rgba(190, 220, 255, ${(prefAlpha * 0.5).toFixed(3)})`;
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+
+    // Day/night shading. Along the centre-to-antisolar axis a surface point
+    // at angular distance theta has solar altitude altC - theta, so gradient
+    // stops are placed at screen offsets sin(altC - alt): geographically
+    // anchored, with a warm band on the terminator itself.
+    const now = new Date();
+    const sun = sunPosition(now);
+    const altC = solarAltitude(view.lat, view.lon, sun);
+    const sp = projectPoint(
+      sun.declination / RAD,
+      sun.longitude / RAD,
+      view.lat,
+      view.lon,
+      R,
+      cx,
+      cy,
+    );
+    let dx = sp.x - cx;
+    let dy = sp.y - cy;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.5) {
+      dx = 0;
+      dy = -1;
+    } else {
+      dx /= len;
+      dy /= len;
+    }
+    const ax = -dx;
+    const ay = -dy;
+    const grad = ctx.createLinearGradient(
+      cx - ax * R,
+      cy - ay * R,
+      cx + ax * R,
+      cy + ay * R,
+    );
+    const stops: [number, string][] = [
+      [0, "rgba(4,10,24,0)"],
+      [1, "rgba(2,6,18,0.94)"],
+    ];
+    const addStop = (alt: number, color: string) => {
+      const t = Math.sin((altC - alt) * RAD);
+      stops.push([Math.min(1, Math.max(0, (t + 1) / 2)), color]);
+    };
+    addStop(16, "rgba(4,10,24,0)");
+    addStop(6, "rgba(4,10,24,0.05)");
+    addStop(0, "rgba(150,66,32,0.20)");
+    addStop(-6, "rgba(3,8,20,0.55)");
+    addStop(-16, "rgba(2,6,18,0.94)");
+    stops.sort((a, b) => a[0] - b[0]);
+    let last = -1;
+    for (const [pos, color] of stops) {
+      const p = Math.min(1, Math.max(pos, last + 0.001));
+      grad.addColorStop(p, color);
+      last = p;
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = grad;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+
+    // Night lights (VIIRS-derived points), lit only where the sun is down.
+    for (const [lat, lon, intensity] of LIGHTS) {
+      const alt = solarAltitude(lat, lon, sun);
+      if (alt >= 1.5) continue;
+      const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);
+      if (!p.visible) continue;
+      const alpha = Math.min(1, (1.5 - alt) / 9) * (0.2 + 0.8 * intensity);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 0.7 + intensity * 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 214, 150, ${(alpha * 0.85).toFixed(3)})`;
+      ctx.fill();
+    }
+
+    // Rain dots from the live forecast frame.
+    const frame = frameRef.current;
+    if (frame) {
+      for (const area of frame.municipalities) {
+        const pt = pointsRecord[area.code];
+        if (!pt) continue;
+        const color = TIER_COLORS[area.minimumMmPerHour];
+        if (!color) continue;
+        const p = projectPoint(pt[0], pt[1], view.lat, view.lon, R, cx, cy);
+        if (!p.visible) continue;
+        const core =
+          area.minimumMmPerHour === 80
+            ? 3.4
+            : area.minimumMmPerHour === 50
+              ? 2.8
+              : 2.2;
+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, core * 4.2);
+        halo.addColorStop(0, `${color}55`);
+        halo.addColorStop(1, `${color}00`);
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, core * 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, core, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, core * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Atmosphere rim, only when the whole disc is on screen.
+    if (R <= Math.min(w, h) * 0.75) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(140,190,255,0.35)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }, []);
+
+  const applyFraming = useCallback(() => {
+    if (framedRef.current) return;
+    const frame = frameRef.current;
+    const { w, h } = sizeRef.current;
+    if (!frame || !w || !h) return;
+    const center = initialGlowCenter(frame.municipalities, pointsRecord);
+    const bounds = initialGlowBounds(frame.municipalities, pointsRecord);
+    const span = framingSpanDeg(bounds, center);
+    const scale = scaleForSpan(span, Math.min(w, h));
+    viewRef.current = { lat: center[0], lon: center[1], scale };
+    initialViewRef.current = { ...viewRef.current };
+    framedRef.current = true;
+  }, []);
+
+  const clampScale = useCallback((scale: number) => {
+    const fit = fitScaleRef.current;
+    if (!fit) return scale;
+    const max = (initialViewRef.current?.scale ?? fit * 8) * 2.2;
+    return Math.min(max, Math.max(fit, scale));
+  }, []);
+
+  const zoomBy = useCallback(
+    (factor: number) => {
+      viewRef.current = {
+        ...viewRef.current,
+        scale: clampScale(viewRef.current.scale * factor),
+      };
+      draw();
+    },
+    [clampScale, draw],
+  );
+
+  const showAll = useCallback(() => {
+    if (fitScaleRef.current) {
+      viewRef.current = { ...viewRef.current, scale: fitScaleRef.current };
+      draw();
+    }
+  }, [draw]);
+
+  const resetInitial = useCallback(() => {
+    if (initialViewRef.current) {
+      viewRef.current = { ...initialViewRef.current };
+      draw();
+    }
+  }, [draw]);
+
+  // Size tracking + placeholder framing before data arrives.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return;
+    const observer = new ResizeObserver(() => {
+      const rect = wrap.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      sizeRef.current = { w: rect.width, h: rect.height, dpr };
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      fitScaleRef.current = (Math.min(rect.width, rect.height) / 2) * 0.98;
+      if (!viewRef.current.scale) {
+        viewRef.current = {
+          lat: GLOW_QUIET_CENTER[0],
+          lon: GLOW_QUIET_CENTER[1],
+          scale: scaleForSpan(
+            GLOBE_QUIET_SPAN_DEG,
+            Math.min(rect.width, rect.height),
+          ),
+        };
+      }
+      applyFraming();
+      draw();
+    });
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, [applyFraming, draw]);
+
+  // Forecast data: same endpoint and initial selection as the flat top.
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const response = await fetch("/api/rain/national-forecast", {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const snapshot = readNationalForecastSnapshotForDisplay(
+          await response.json(),
+        );
+        const selection = forecastMapSelection(snapshot, "all", null);
+        if (!alive) return;
+        frameRef.current = selection.frame ?? null;
+        if (selection.frame) {
+          const time = new Date(forecastTime(selection.frame.validTime));
+          setLabel(
+            `${new Intl.DateTimeFormat("ja-JP", {
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "Asia/Tokyo",
+            }).format(time)}の予報`,
+          );
+        }
+        applyFraming();
+        draw();
+      } catch {
+        // Keep the previous frame; the next refresh retries.
+      }
+    };
+    void load();
+    const id = setInterval(load, 5 * 60_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [applyFraming, draw]);
+
+  // The sun moves: refresh the shading once a minute.
+  useEffect(() => {
+    const id = setInterval(draw, 60_000);
+    return () => clearInterval(id);
+  }, [draw]);
+
+  // Drag to rotate, pinch / wheel to zoom, tap to hand over to the flat map.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const pointers = new Map<number, { x: number; y: number }>();
+    let lastX = 0;
+    let lastY = 0;
+    let moved = 0;
+    let pinchDist = 0;
+
+    const onDown = (event: PointerEvent) => {
+      canvas.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      lastX = event.clientX;
+      lastY = event.clientY;
+      moved = 0;
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+      }
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const view = viewRef.current;
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchDist > 0 && dist > 0) {
+          viewRef.current = {
+            ...view,
+            scale: clampScale(view.scale * (dist / pinchDist)),
+          };
+          draw();
+        }
+        pinchDist = dist;
+        moved += 10;
+        return;
+      }
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (!view.scale) return;
+      const dLon = -(dx / view.scale) / RAD;
+      const dLat = (dy / view.scale) / RAD;
+      viewRef.current = {
+        lat: Math.min(62, Math.max(-62, view.lat + dLat)),
+        lon: view.lon + dLon,
+        scale: view.scale,
+      };
+      draw();
+    };
+    const onUp = (event: PointerEvent) => {
+      pointers.delete(event.pointerId);
+      if (pointers.size === 0 && moved < 7) {
+        onEnterFlatRef.current();
+      }
+    };
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const view = viewRef.current;
+      if (!view.scale) return;
+      viewRef.current = {
+        ...view,
+        scale: clampScale(view.scale * Math.exp(-event.deltaY * 0.0012)),
+      };
+      draw();
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onUp);
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("wheel", onWheel);
+    };
+  }, [clampScale, draw]);
+
+  return (
+    <div ref={wrapRef} className={styles.globeWrap}>
+      <canvas
+        ref={canvasRef}
+        className={styles.globeCanvas}
+        aria-label="LIVE JAPAN 地球儀"
+      />
+      <div className={styles.globeControls}>
+        <button type="button" onClick={() => zoomBy(1.45)} aria-label="拡大">
+          ＋
+        </button>
+        <button type="button" onClick={() => zoomBy(1 / 1.45)} aria-label="縮小">
+          −
+        </button>
+        <button type="button" onClick={showAll}>
+          全体
+        </button>
+        <button type="button" onClick={resetInitial}>
+          初期に戻す
+        </button>
+      </div>
+      <div className={styles.globeLegend}>
+        {label && <div className={styles.globeTime}>{label}</div>}
+        <div className={styles.globeTiers}>
+          <span>
+            <i style={{ background: "#B40068" }} />
+            80
+          </span>
+          <span>
+            <i style={{ background: "#FF2800" }} />
+            50
+          </span>
+          <span>
+            <i style={{ background: "#FF9900" }} />
+            30
+          </span>
+          <span className={styles.globeUnit}>mm/h</span>
+        </div>
+        <div className={styles.globeHint}>地球儀をタップすると平面マップへ</div>
+        <div className={styles.globeCredit}>
+          地形：Natural Earth・都道府県：dataofjapan／夜の光：VIIRS
+          (EOG)／雨：気象庁
+        </div>
+      </div>
+    </div>
+  );
+}

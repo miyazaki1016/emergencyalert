@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NationalHeavyRainForecast from "./components/NationalHeavyRainForecast";
+import TheaterHome from "./components/TheaterHome";
 import MyForecastLegacyLink from "./my-forecast-legacy-link";
 import styles from "./forecast-home.module.css";
 
@@ -13,7 +14,7 @@ export default async function ForecastHome({ searchParams }: { searchParams: Pro
         <summary className={styles.brand}>さき<span>どり</span></summary>
         <nav aria-label="ページ切替"><Link href="/?view=rain">全国地図</Link><Link href="/?view=forecast">全国の大雨</Link><Link href="/my-amefuru">MYアメふる</Link></nav>
       </details>
-      <NationalHeavyRainForecast glow />
+      <TheaterHome />
     </main>
   );
   return (
