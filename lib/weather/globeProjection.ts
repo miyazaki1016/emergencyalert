@@ -2,7 +2,9 @@
 // Pure functions shared by the globe component and its tests: no DOM, no data.
 
 export const GLOBE_QUIET_SPAN_DEG = 6.2;
-export const GLOBE_MIN_SPAN_DEG = 3;
+/** Case #375: tightened from 3 so a single-point cluster opens about
+ * as close as the flat map's zoom-8 cap (case #363) makes it feel. */
+export const GLOBE_MIN_SPAN_DEG = 2;
 export const GLOBE_MAX_SPAN_DEG = 175;
 /** Case #367: cluster framing opens one step tighter than the raw bounds. */
 export const GLOBE_CLUSTER_SPAN_FACTOR = 0.75;
