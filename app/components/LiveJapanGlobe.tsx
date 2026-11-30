@@ -105,6 +105,218 @@ const WORLD_RINGS = prepRings(geo.world);
 const JAPAN_RINGS = prepRings(geo.japan);
 const LIGHTS = globeLights as unknown as [number, number, number][];
 
+// --- WebGL base (case #389) -------------------------------------------
+// The base (ocean, land, day/night veil, VIIRS night lights) is rendered
+// in WebGL so the night lights can be the very same VIIRS image the flat
+// map shows, texture-mapped onto the sphere, instead of approximated
+// light points. Rain dots, satellites, prefecture boundaries and all
+// interaction stay on the 2D canvas above it. If WebGL is unavailable
+// the component falls back to the full 2D base (light points included).
+const VIIRS_MOSAIC_URL = "/viirs/viirs-mosaic-z7.webp";
+// The mosaic stitches the production z7 tiles x107-119 / y45-55 into one
+// 3328x2816 image in Web Mercator; the shader maps lat/lon back into it
+// (tile origin and counts are literals there). The flat map alpha-blends
+// the same tiles over a bright basemap; the globe adds them over a dark
+// base with a modest gain (also a shader literal) so bright cores such
+// as Tokyo read as bright as on the flat view.
+
+const GLOBE_VERTEX_SHADER = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = vec2(a_pos.x * 0.5 + 0.5, a_pos.y * 0.5 + 0.5);
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}
+`;
+
+const GLOBE_FRAGMENT_SHADER = `
+precision highp float;
+uniform vec2 u_res;
+uniform vec2 u_center;
+uniform float u_scale;
+uniform vec2 u_view;
+uniform vec3 u_sun;
+uniform sampler2D u_mask;
+uniform sampler2D u_lights;
+uniform float u_lightsReady;
+varying vec2 v_uv;
+
+const float PI = 3.14159265358979;
+
+// The 2D base's terminator gradient stops (solar altitude in degrees ->
+// veil colour), interpolated piecewise-linearly exactly like the canvas
+// gradient did. The deepest alpha mirrors NIGHT_VEIL_MAX_ALPHA (0.62).
+vec4 veilAt(float alt) {
+  if (alt >= 16.0) return vec4(0.016, 0.039, 0.094, 0.0);
+  if (alt >= 6.0)
+    return mix(vec4(0.016, 0.039, 0.094, 0.05),
+               vec4(0.016, 0.039, 0.094, 0.0), (alt - 6.0) / 10.0);
+  if (alt >= 0.0)
+    return mix(vec4(0.588, 0.259, 0.125, 0.20),
+               vec4(0.016, 0.039, 0.094, 0.05), alt / 6.0);
+  if (alt >= -6.0)
+    return mix(vec4(0.012, 0.031, 0.078, 0.55),
+               vec4(0.588, 0.259, 0.125, 0.20), (alt + 6.0) / 6.0);
+  if (alt >= -16.0)
+    return mix(vec4(0.008, 0.024, 0.071, 0.62),
+               vec4(0.012, 0.031, 0.078, 0.55), (alt + 16.0) / 10.0);
+  return vec4(0.008, 0.024, 0.071, 0.62);
+}
+
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
+  // Ocean: the same radial gradient as the 2D base.
+  float gradR = max(u_scale, max(u_res.x, u_res.y));
+  float d = length(px - u_center);
+  float g = clamp((d - u_scale * 0.1) / max(1.0, gradR - u_scale * 0.1),
+                  0.0, 1.0);
+  vec3 col = g < 0.55
+    ? mix(vec3(0.078, 0.212, 0.373), vec3(0.051, 0.153, 0.282), g / 0.55)
+    : mix(vec3(0.051, 0.153, 0.282), vec3(0.027, 0.078, 0.137),
+          (g - 0.55) / 0.45);
+  float sx = (px.x - u_center.x) / u_scale;
+  float sy = (u_center.y - px.y) / u_scale;
+  float r2 = sx * sx + sy * sy;
+  if (r2 <= 1.0) {
+    float sz = sqrt(1.0 - r2);
+    float lat0 = u_view.x;
+    float lon0 = u_view.y;
+    vec3 east = vec3(-sin(lon0), cos(lon0), 0.0);
+    vec3 vdir = vec3(cos(lat0) * cos(lon0), cos(lat0) * sin(lon0),
+                     sin(lat0));
+    vec3 north = vec3(-sin(lat0) * cos(lon0), -sin(lat0) * sin(lon0),
+                      cos(lat0));
+    vec3 p = sx * east + sy * north + sz * vdir;
+    float lat = asin(clamp(p.z, -1.0, 1.0));
+    float lon = atan(p.y, p.x);
+    float altDeg =
+        asin(clamp(dot(p, u_sun), -1.0, 1.0)) * 180.0 / PI;
+    // Land: screen-space mask rendered from the same vector rings the
+    // 2D base fills, so the coastline stays exactly as crisp.
+    vec4 mask = texture2D(u_mask, v_uv);
+    vec3 surf = mix(col, mask.rgb, mask.a);
+    vec4 veil = veilAt(altDeg);
+    surf = mix(surf, veil.rgb, veil.a);
+    // Night lights: the VIIRS mosaic itself, sampled in Web Mercator,
+    // faded in with the same (1.5 - alt) / 9 curve as the light points.
+    if (u_lightsReady > 0.5) {
+      float lf = clamp((1.5 - altDeg) / 9.0, 0.0, 1.0);
+      if (lf > 0.001) {
+        float latC = clamp(lat, -1.45, 1.45);
+        float lonDeg = lon * 180.0 / PI;
+        float gu = (lonDeg + 180.0) / 360.0 * 128.0;
+        float merc = (1.0 - log(tan(latC) + 1.0 / cos(latC)) / PI) / 2.0
+            * 128.0;
+        vec2 luv = vec2((gu - 107.0) / 13.0, (merc - 45.0) / 11.0);
+        if (luv.x >= 0.0 && luv.x <= 1.0 && luv.y >= 0.0 &&
+            luv.y <= 1.0) {
+          vec4 tex = texture2D(u_lights, vec2(luv.x, 1.0 - luv.y));
+          surf += tex.rgb * tex.a * lf * 1.3;
+        }
+      }
+    }
+    col = surf;
+  }
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+type GlobeGl = {
+  gl: WebGLRenderingContext;
+  maskTex: WebGLTexture;
+  lightsTex: WebGLTexture;
+  lightsReady: boolean;
+  maskKey: string;
+  uRes: WebGLUniformLocation | null;
+  uCenter: WebGLUniformLocation | null;
+  uScale: WebGLUniformLocation | null;
+  uView: WebGLUniformLocation | null;
+  uSun: WebGLUniformLocation | null;
+  uMask: WebGLUniformLocation | null;
+  uLights: WebGLUniformLocation | null;
+  uLightsReady: WebGLUniformLocation | null;
+};
+
+function initGlobeGl(
+  canvas: HTMLCanvasElement,
+  onLightsReady: () => void,
+): GlobeGl | null {
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
+  if (!gl) return null;
+  const compile = (type: number, src: string): WebGLShader | null => {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, src);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return null;
+    return shader;
+  };
+  const vs = compile(gl.VERTEX_SHADER, GLOBE_VERTEX_SHADER);
+  const fs = compile(gl.FRAGMENT_SHADER, GLOBE_FRAGMENT_SHADER);
+  if (!vs || !fs) return null;
+  const program = gl.createProgram();
+  if (!program) return null;
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
+  const posLoc = gl.getAttribLocation(program, "a_pos");
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+  const makeTexture = (): WebGLTexture | null => {
+    const tex = gl.createTexture();
+    if (!tex) return null;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return tex;
+  };
+  const maskTex = makeTexture();
+  const lightsTex = makeTexture();
+  if (!maskTex || !lightsTex) return null;
+  // Placeholder so sampling before the mosaic arrives is defined.
+  gl.bindTexture(gl.TEXTURE_2D, lightsTex);
+  gl.texImage2D(
+    gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+    new Uint8Array([0, 0, 0, 0]),
+  );
+  const state: GlobeGl = {
+    gl,
+    maskTex,
+    lightsTex,
+    lightsReady: false,
+    maskKey: "",
+    uRes: gl.getUniformLocation(program, "u_res"),
+    uCenter: gl.getUniformLocation(program, "u_center"),
+    uScale: gl.getUniformLocation(program, "u_scale"),
+    uView: gl.getUniformLocation(program, "u_view"),
+    uSun: gl.getUniformLocation(program, "u_sun"),
+    uMask: gl.getUniformLocation(program, "u_mask"),
+    uLights: gl.getUniformLocation(program, "u_lights"),
+    uLightsReady: gl.getUniformLocation(program, "u_lightsReady"),
+  };
+  const img = new Image();
+  img.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, lightsTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    state.lightsReady = true;
+    onLightsReady();
+  };
+  img.src = VIIRS_MOSAIC_URL;
+  return state;
+}
+
 type View = { lat: number; lon: number; scale: number };
 
 type SatelliteData = {
@@ -136,6 +348,10 @@ export default function LiveJapanGlobe({
   const satHitsRef = useRef<{ x: number; y: number }[]>([]);
   const satNoticeRef = useRef("");
   const [satNotice, setSatNotice] = useState("");
+  const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const glStateRef = useRef<GlobeGl | null | undefined>(undefined);
+  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const drawRef = useRef<() => void>(() => {});
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -151,6 +367,103 @@ export default function LiveJapanGlobe({
     const cy = h / 2;
     const R = view.scale;
     const span = visibleSpanDeg(R, Math.min(w, h));
+    const now = new Date();
+    const sun = sunPosition(now);
+
+    // Land. Rings fully on the far side are culled by their bounding circle.
+    const trace = (target: CanvasRenderingContext2D, rings: Ring[]) => {
+      target.beginPath();
+      for (const ring of rings) {
+        if (
+          angularDistanceDeg(view.lat, view.lon, ring.cLat, ring.cLon) >
+          92 + ring.radiusDeg
+        ) {
+          continue;
+        }
+        let started = false;
+        for (const [lat, lon] of ring.pts) {
+          const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);
+          if (!p.visible) {
+            started = false;
+            continue;
+          }
+          if (!started) {
+            target.moveTo(p.x, p.y);
+            started = true;
+          } else {
+            target.lineTo(p.x, p.y);
+          }
+        }
+      }
+    };
+
+    // WebGL base (case #389): ocean, land, day/night veil and the VIIRS
+    // lights image, all in one fragment-shader pass. The land is passed
+    // as a screen-space mask rendered from the same rings and is only
+    // regenerated when the view changes. Any failure leaves glActive
+    // false and the 2D base below draws instead.
+    let glActive = false;
+    const glCanvas = glCanvasRef.current;
+    if (glCanvas) {
+      if (glStateRef.current === undefined) {
+        glStateRef.current = initGlobeGl(glCanvas, () => drawRef.current());
+      }
+      const st = glStateRef.current;
+      if (st) {
+        const maskKey = `${view.lat.toFixed(4)}|${view.lon.toFixed(4)}|${R}|${w}|${h}|${dpr}`;
+        if (st.maskKey !== maskKey) {
+          let maskCanvas = maskCanvasRef.current;
+          if (!maskCanvas) {
+            maskCanvas = document.createElement("canvas");
+            maskCanvasRef.current = maskCanvas;
+          }
+          maskCanvas.width = canvas.width;
+          maskCanvas.height = canvas.height;
+          const mctx = maskCanvas.getContext("2d");
+          if (mctx) {
+            mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            mctx.clearRect(0, 0, w, h);
+            trace(mctx, WORLD_RINGS);
+            mctx.fillStyle = "#2b4a73";
+            mctx.fill();
+            trace(mctx, JAPAN_RINGS);
+            mctx.fillStyle = "#33567f";
+            mctx.fill();
+            const { gl } = st;
+            gl.bindTexture(gl.TEXTURE_2D, st.maskTex);
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+            gl.texImage2D(
+              gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE,
+              maskCanvas,
+            );
+            st.maskKey = maskKey;
+          }
+        }
+        const { gl } = st;
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        gl.uniform2f(st.uRes, glCanvas.width, glCanvas.height);
+        gl.uniform2f(st.uCenter, cx * dpr, cy * dpr);
+        gl.uniform1f(st.uScale, R * dpr);
+        gl.uniform2f(st.uView, view.lat * RAD, view.lon * RAD);
+        gl.uniform3f(
+          st.uSun,
+          Math.cos(sun.declination) * Math.cos(sun.longitude),
+          Math.cos(sun.declination) * Math.sin(sun.longitude),
+          Math.sin(sun.declination),
+        );
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, st.maskTex);
+        gl.uniform1i(st.uMask, 0);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, st.lightsTex);
+        gl.uniform1i(st.uLights, 1);
+        gl.uniform1f(st.uLightsReady, st.lightsReady ? 1 : 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        glActive = true;
+      }
+    }
+
+    if (!glActive) {
 
     // Ocean.
     const ocean = ctx.createRadialGradient(
@@ -167,36 +480,10 @@ export default function LiveJapanGlobe({
     ctx.fillStyle = ocean;
     ctx.fillRect(0, 0, w, h);
 
-    // Land. Rings fully on the far side are culled by their bounding circle.
-    const trace = (rings: Ring[]) => {
-      ctx.beginPath();
-      for (const ring of rings) {
-        if (
-          angularDistanceDeg(view.lat, view.lon, ring.cLat, ring.cLon) >
-          92 + ring.radiusDeg
-        ) {
-          continue;
-        }
-        let started = false;
-        for (const [lat, lon] of ring.pts) {
-          const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);
-          if (!p.visible) {
-            started = false;
-            continue;
-          }
-          if (!started) {
-            ctx.moveTo(p.x, p.y);
-            started = true;
-          } else {
-            ctx.lineTo(p.x, p.y);
-          }
-        }
-      }
-    };
-    trace(WORLD_RINGS);
+    trace(ctx, WORLD_RINGS);
     ctx.fillStyle = "#2b4a73";
     ctx.fill();
-    trace(JAPAN_RINGS);
+    trace(ctx, JAPAN_RINGS);
     ctx.fillStyle = "#33567f";
     ctx.fill();
 
@@ -204,8 +491,6 @@ export default function LiveJapanGlobe({
     // at angular distance theta has solar altitude altC - theta, so gradient
     // stops are placed at screen offsets sin(altC - alt): geographically
     // anchored, with a warm band on the terminator itself.
-    const now = new Date();
-    const sun = sunPosition(now);
     const altC = solarAltitude(view.lat, view.lon, sun);
     const sp = projectPoint(
       sun.declination / RAD,
@@ -261,12 +546,13 @@ export default function LiveJapanGlobe({
     ctx.fillStyle = grad;
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
     ctx.restore();
+    }
 
     // Prefecture boundaries are drawn above the night veil (case #382):
     // under it they vanished with the land at night.
     const prefAlpha = Math.min(0.8, Math.max(0, (30 - span) / 22));
     if (prefAlpha > 0.02) {
-      trace(JAPAN_RINGS);
+      trace(ctx, JAPAN_RINGS);
       ctx.strokeStyle = `rgba(190, 220, 255, ${(prefAlpha * 0.5).toFixed(3)})`;
       ctx.lineWidth = 0.7;
       ctx.stroke();
@@ -276,7 +562,9 @@ export default function LiveJapanGlobe({
     // down. Drawn additively with a halo on the brighter points (case
     // #384), the same light grammar as the rain dots: overlapping
     // points in cities accumulate into a glowing area, while a lone
-    // rural point stays a point.
+    // rural point stays a point. Fallback only: with the WebGL base
+    // active the lights come from the VIIRS mosaic texture instead.
+    if (!glActive) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const lightScale = Math.min(
@@ -306,6 +594,7 @@ export default function LiveJapanGlobe({
       ctx.fill();
     }
     ctx.restore();
+    }
 
     // Rain dots from the live forecast frame. Drawn additively with a
     // wide, dense halo (case #369) so they pop against the dark disc the
@@ -426,6 +715,8 @@ export default function LiveJapanGlobe({
     }
   }, []);
 
+  drawRef.current = draw;
+
   const applyFraming = useCallback(() => {
     if (framedRef.current) return;
     const frame = frameRef.current;
@@ -483,6 +774,11 @@ export default function LiveJapanGlobe({
       sizeRef.current = { w: rect.width, h: rect.height, dpr };
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
+      const glCanvasEl = glCanvasRef.current;
+      if (glCanvasEl) {
+        glCanvasEl.width = Math.round(rect.width * dpr);
+        glCanvasEl.height = Math.round(rect.height * dpr);
+      }
       fitScaleRef.current = (Math.min(rect.width, rect.height) / 2) * 0.98;
       if (!viewRef.current.scale) {
         viewRef.current = {
@@ -743,6 +1039,11 @@ export default function LiveJapanGlobe({
 
   return (
     <div ref={wrapRef} className={styles.globeWrap}>
+      <canvas
+        ref={glCanvasRef}
+        className={styles.globeGlCanvas}
+        aria-hidden="true"
+      />
       <canvas
         ref={canvasRef}
         className={styles.globeCanvas}
