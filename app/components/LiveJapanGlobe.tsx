@@ -50,6 +50,11 @@ const RAD = Math.PI / 180;
 // keeps the land a deep indigo so the coastline and prefectures stay
 // legible while the night side still reads as night.
 const NIGHT_VEIL_MAX_ALPHA = 0.62;
+// Night-light glow (case #384): points at or above this intensity get a
+// soft halo, and the whole lights pass is drawn additively so dense
+// urban clusters accumulate into a glowing area instead of pinpricks.
+const NIGHT_LIGHT_HALO_MIN_INTENSITY = 0.3;
+const NIGHT_LIGHT_HALO_RADIUS_FACTOR = 4;
 const TIER_COLORS: Record<number, string> = {
   30: "#FF9900",
   50: "#FF2800",
@@ -263,18 +268,36 @@ export default function LiveJapanGlobe({
       ctx.stroke();
     }
 
-    // Night lights (VIIRS-derived points), lit only where the sun is down.
+    // Night lights (VIIRS-derived points), lit only where the sun is
+    // down. Drawn additively with a halo on the brighter points (case
+    // #384), the same light grammar as the rain dots: overlapping
+    // points in cities accumulate into a glowing area, while a lone
+    // rural point stays a point.
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
     for (const [lat, lon, intensity] of LIGHTS) {
       const alt = solarAltitude(lat, lon, sun);
       if (alt >= 1.5) continue;
       const p = projectPoint(lat, lon, view.lat, view.lon, R, cx, cy);
       if (!p.visible) continue;
       const alpha = Math.min(1, (1.5 - alt) / 9) * (0.2 + 0.8 * intensity);
+      const core = 0.7 + intensity * 1.5;
+      if (intensity >= NIGHT_LIGHT_HALO_MIN_INTENSITY) {
+        const haloR = core * NIGHT_LIGHT_HALO_RADIUS_FACTOR;
+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+        halo.addColorStop(0, `rgba(255, 196, 110, ${(alpha * 0.28).toFixed(3)})`);
+        halo.addColorStop(1, "rgba(255, 196, 110, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 0.7 + intensity * 1.5, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, core, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, 214, 150, ${(alpha * 0.85).toFixed(3)})`;
       ctx.fill();
     }
+    ctx.restore();
 
     // Rain dots from the live forecast frame. Drawn additively with a
     // wide, dense halo (case #369) so they pop against the dark disc the
