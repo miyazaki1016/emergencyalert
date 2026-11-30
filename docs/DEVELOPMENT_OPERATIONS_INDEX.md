@@ -60,7 +60,6 @@
 | #328 | 構想・思想の継承：旧総覧の移行照合台帳（第1段階） | docs/vision-continuity-327 |
 | #330 | 構想研究：いいことのさきどり — 空・季節・暮らし | docs/good-things-vision-329 |
 | #331 | 構想研究：いいことのさきどり — 空・季節・暮らしとLIVE JAPAN（Issue #329） | docs/good-things-sakidori-329 |
-| #333 | 全国大雨スキャンで予算切れのタイルを次回へ先送りする (#332) | fix/national-scan-cycle-budget-332 |
 
 全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。
 既存案件ID・判断欄は変更しません。
