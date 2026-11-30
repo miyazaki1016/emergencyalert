@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { PNG } from "pngjs";
-import { forecastRadarSources, type RadarPlaybackFrame } from "./nationalForecastRadar";
+import { forecastRadarSources, RAIN_LAYER_OPACITY, type RadarPlaybackFrame } from "./nationalForecastRadar";
 import { forecastTime } from "./nationalForecastSnapshot";
 
 const SIDE = 256;
@@ -13,7 +13,7 @@ function composite(base: Buffer, overlay: Buffer) {
   if ([map.width, map.height, rain.width, rain.height].some(size => size !== SIDE)) throw new Error("VIDEO_TILE_SIZE");
   const output = Buffer.alloc(SIDE ** 2 * 3);
   for (let pixel = 0; pixel < SIDE ** 2; pixel++) {
-    const weight = rain.data[pixel * 4 + 3] / 255;
+    const weight = (rain.data[pixel * 4 + 3] / 255) * RAIN_LAYER_OPACITY;
     for (let channel = 0; channel < 3; channel++) {
       output[pixel * 3 + channel] = Math.round(map.data[pixel * 4 + channel] * (1 - weight) + rain.data[pixel * 4 + channel] * weight);
     }
