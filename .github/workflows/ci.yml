@@ -193,3 +193,22 @@ jobs:
           deno-version: v2.x
       - name: Type-check the actual watch-rain Edge Function (no DB or Push)
         run: deno check --node-modules-dir=auto supabase/functions/watch-rain/index.ts
+
+  verify-current-head:
+    if: always()
+    needs: [validate-target, verify, phase1-feedback-rls, phase1-feedback-http, rain-delivery-concurrency, edge-deno-check]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all CI jobs to pass and PR head to remain current
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+          if [ -n "$PR_NUMBER" ]; then
+            current=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .head.sha)
+            test "$current" = "$PR_HEAD"
+          fi
