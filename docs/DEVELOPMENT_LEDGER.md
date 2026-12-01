@@ -489,4 +489,5 @@
 | #410 | エマージェンシーモード Phase 1（気象庁XML取り込み＋現在状態＋顔の切替） (#407) | merged | `6949f6ebd73bf4267ddec8ec46eb0afefad7f749` | 2026-12-01T04:33:26Z |
 | #411 | jma-xml-ingest の起動方法を修正（トップレベル await → main().catch） (#407) | merged | `48f9690f4edbb354066928bfc84f1bcf1a46d774` | 2026-12-01T04:59:02Z |
 | #412 | jma-xml-ingest の重複排除を量に耐える形へ（ページング＋官署ごとの最新のみ＋透かしガード） (#407) | merged | `51c21402e06ba19830e0529ad9806a62f6c89256` | 2026-12-01T05:06:19Z |
+| #413 | jma-xml-ingest：透かし以下の官署グループはダウンロード前に除外する (#407) | merged | `a170b5e8baf3fa48b5e0b0896194dd3e8cac145d` | 2026-12-01T05:14:45Z |
 <!-- INVENTORY_FACTS_END -->
