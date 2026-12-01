@@ -424,3 +424,17 @@ PR検索 returningRain→#206本文に既存returningRain=falseを維持、C案�
 
 ### 共有記憶の横断検索（2026-11-29）
 ユーザーは構想継承システムの検索可否を質問し、構想・研究・開発履歴の横断検索案に「あれば助かるね」と同意。既存の共有記憶構想を拡張する。AI提案：所有者限定ダッシュボードの既存検索を再利用し、基本思想・構想・研究・開発履歴・失敗と教訓を単一検索窓から検索、分類で絞り込み、実測条件・判断理由・原本リンク・現行実装との照合状態を表示する。自然文検索は候補、方式未決定。既存の権限を拡張しない。実装は別案件の着手前照合を経る。現時点は構想保存のみ。
+
+## 第55回：未マージ終了PRの一次発掘（2026-12-01）
+Muse手動照合 [46610633573](https://github.com/miyazaki1016/emergencyalert/actions/runs/46610633573) のpreflight job 142514670576 success、[PR報告](https://github.com/miyazaki1016/emergencyalert/pull/328#issuecomment-7305908340) REVIEW_RECORDED、対象HEAD b303bee14b4e1169ba065566310445215c972f36 と再取得HEAD一致。検索 is:pr is:closed is:unmerged（最大100）で6件、各PR原本と変更パス一覧を取得。現行コード同等性・閉鎖理由は次回確認。
+
+| PR | 固定HEAD | 研究資産・次の照合 |
+|---|---|---|
+| [#21](https://github.com/miyazaki1016/emergencyalert/pull/21) | 6dca8cedc99d2e468cc1d1bbf86a03f1f82bb739 | early API試作1ファイル、数時間先JMA、frames/firstRain、通知なし。現行経路確認待ち |
+| [#62](https://github.com/miyazaki1016/emergencyalert/pull/62) | e746d022179a99daa2d16b2d31542aaa41f95698 | 3ファイル、Z4全画素対stride2実測、#181と第12回の証拠を再利用、再測定不要 |
+| [#236](https://github.com/miyazaki1016/emergencyalert/pull/236) | e3ca534aee6c15b06c6e74567a218d3378ce5a0d | 7ファイル、滋賀25件一括・次回0件・異常件数テスト、300秒/途中停止/DB原子性未解決。後続照合待ち |
+| [#253](https://github.com/miyazaki1016/emergencyalert/pull/253) | a7fdb56c4788c02a8b0a583deadfd37d963530ef | 9ファイル、全国トップとMY分離、旧PWA導線、401テスト成功はPR報告。後続mainとの差確認待ち |
+| [#270](https://github.com/miyazaki1016/emergencyalert/pull/270) | f85e1fd682696c218d221295c4ff2bf390768a76 | public/hakone-guide.html 原本保存・公開計画。現行公開と同一性未確認 |
+| [#271](https://github.com/miyazaki1016/emergencyalert/pull/271) | 4fd8dd875ea4f875b4490a00478a18ce0cdc74f2 | public/hakone.html 原本保存・公開計画。#270との関係未確認 |
+
+次は6件の後続・現行実装照合とPRなしブランチ一覧の取得。検索結果の完全性は別確認。main・本番・PR状態変更なし。最新保存後CIは別途確認。
