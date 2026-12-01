@@ -6,6 +6,12 @@ import type { ForecastPostCandidate } from "./nationalForecastBluesky";
 export const HOUR_MS = 3_600_000;
 export const HOURLY_LIMIT = 6;
 export const PREFECTURE_GROUP_THRESHOLD = 3;
+// 50mm/h is disaster-level rain, so every 50mm case is planned as an
+// individual post (decision 2026-12-01, case #408). Only when a single
+// planning pass sees more 50mm cases than this limit does that pass fall
+// back to the prefecture bundles, so an extreme day cannot flood the
+// timeline with individual posts.
+export const MEDIUM_INDIVIDUAL_LIMIT = 10;
 const COLLECTION = "app.bsky.feed.post";
 const CASE_URL = "https://emergencyalert.news/cases/";
 const segmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
@@ -96,8 +102,11 @@ export function planCasePosts(items: PostItem[], now: number, recorded: Readonly
     group.push(item);
     groups.set(key, group);
   }
-  const medium = [...prefectures].flatMap(([name, group]) => group.length < PREFECTURE_GROUP_THRESHOLD
-    ? group.map(individual) : groupPosts("prefecture", `【アメふる 大雨予報】${name}・50 mm/h以上`, group));
+  const mediumItems = eligible.filter(item => item.intensity === 50);
+  const medium = mediumItems.length > MEDIUM_INDIVIDUAL_LIMIT
+    ? [...prefectures].flatMap(([name, group]) => group.length < PREFECTURE_GROUP_THRESHOLD
+        ? group.map(individual) : groupPosts("prefecture", `【アメふる 大雨予報】${name}・50 mm/h以上`, group))
+    : mediumItems.map(individual);
   const digest = [...hours].flatMap(([due, group]) =>
     groupPosts("digest", `【アメふる 30 mm/h大雨予報】${clock.format(forecastTime(due))}締め・過去1時間に発表`, group));
   return [...strongest, ...medium, ...digest];
