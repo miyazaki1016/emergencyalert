@@ -55,18 +55,22 @@ export default function SkyView() {
   const [phase, setPhase] = useState<"intro" | "starting" | "live">("intro");
   const [status, setStatus] = useState("");
   const [assumedPlace, setAssumedPlace] = useState(false);
-  const [noCompass, setNoCompass] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const issRef = useRef<TleEntry | null>(null);
   const tleFailedRef = useRef(false);
   const observerRef = useRef<{ lat: number; lon: number }>(TOKYO);
-  const orientRef = useRef<{ heading: number; pitch: number; has: boolean }>({
+  const orientRef = useRef<{ heading: number; pitch: number; has: boolean; lastAt: number }>({
     heading: 0,
     pitch: 30,
     has: false,
+    lastAt: 0,
   });
+  const permRef = useRef<"unknown" | "granted" | "denied" | "none">("unknown");
+  const liveSinceRef = useRef(0);
+  const [banner, setBanner] = useState<string | null>(null);
+  const bannerRef = useRef<string | null>(null);
   const samplesRef = useRef<{ at: number; samples: Sample[] }>({ at: 0, samples: [] });
   const statusRef = useRef("");
 
@@ -74,6 +78,13 @@ export default function SkyView() {
     if (text !== statusRef.current) {
       statusRef.current = text;
       setStatus(text);
+    }
+  }, []);
+
+  const setBannerOnce = useCallback((text: string | null) => {
+    if (text !== bannerRef.current) {
+      bannerRef.current = text;
+      setBanner(text);
     }
   }, []);
 
@@ -100,10 +111,15 @@ export default function SkyView() {
         requestPermission?: () => Promise<string>;
       };
       if (typeof doe.requestPermission === "function") {
-        await doe.requestPermission();
+        const result = await doe.requestPermission();
+        permRef.current = result === "granted" ? "granted" : "denied";
+      } else {
+        permRef.current = "none";
       }
     } catch {
-      // Denied or unsupported: the static-chart fallback covers it.
+      // Denied or unsupported: the static-chart fallback covers it,
+      // and the banner says so out loud (case #418).
+      permRef.current = "denied";
     }
     // Camera (best effort: without it the overlay still works on a
     // dark background).
@@ -137,6 +153,7 @@ export default function SkyView() {
     } catch {
       tleFailedRef.current = true;
     }
+    liveSinceRef.current = Date.now();
     setPhase("live");
   }, []);
 
@@ -152,13 +169,33 @@ export default function SkyView() {
       } else if (typeof event.alpha === "number") {
         heading = (360 - event.alpha) % 360;
       }
-      const pitch = typeof event.beta === "number" ? 90 - event.beta : null;
+      // Camera pointing elevation is beta - 90 (beta=90: phone upright,
+      // camera level → 0°; beta=180: camera at the zenith → +90°). The
+      // original 90 - beta inverted the tilt, so raising the phone
+      // pushed the overlay the wrong way and the path never slid in
+      // (case #418).
+      const pitch =
+        typeof event.beta === "number"
+          ? Math.max(-90, Math.min(90, event.beta - 90))
+          : null;
       if (heading !== null && pitch !== null) {
-        orientRef.current = { heading, pitch, has: true };
+        const prev = orientRef.current;
+        orientRef.current = {
+          heading: prev.has
+            ? (prev.heading + angDiff(heading - prev.heading) * 0.35 + 360) % 360
+            : heading,
+          pitch: prev.has ? prev.pitch + (pitch - prev.pitch) * 0.35 : pitch,
+          has: true,
+          lastAt: Date.now(),
+        };
       }
     };
     window.addEventListener("deviceorientation", onOrient);
-    return () => window.removeEventListener("deviceorientation", onOrient);
+    window.addEventListener("deviceorientationabsolute", onOrient as EventListener);
+    return () => {
+      window.removeEventListener("deviceorientation", onOrient);
+      window.removeEventListener("deviceorientationabsolute", onOrient as EventListener);
+    };
   }, []);
 
   // Draw loop.
@@ -223,12 +260,28 @@ export default function SkyView() {
         ? samples.reduce((best, s) => (s.el > best.el ? s : best))
         : null;
 
-      // Camera framing: live orientation when available, otherwise a
-      // static chart centred on the pass peak.
+      // Camera framing: live orientation when it is actually flowing,
+      // otherwise a static chart centred on the pass peak.
       const orient = orientRef.current;
-      const heading = orient.has ? orient.heading : peak ? peak.az : 180;
-      const pitch = orient.has ? orient.pitch : peak ? Math.max(25, peak.el) : 35;
-      setNoCompass((prev) => (prev === !orient.has ? prev : !orient.has));
+      const compassAlive = orient.has && nowMs - orient.lastAt < 3000;
+      const heading = compassAlive ? orient.heading : peak ? peak.az : 180;
+      const pitch = compassAlive ? orient.pitch : peak ? Math.max(25, peak.el) : 35;
+      // A dead compass must not fail silently (case #418): after a
+      // grace period, put a banner up naming the peak's direction in
+      // words, so the viewer still knows which way to face.
+      if (!compassAlive && liveSinceRef.current && nowMs - liveSinceRef.current > 2500) {
+        const lead =
+          permRef.current === "denied"
+            ? "モーション（コンパス）の許可が取れていないため、固定表示になっています。"
+            : "コンパスが取れていないため、固定表示になっています。";
+        setBannerOnce(
+          peak && peak.el > 0
+            ? `${lead}ピークは${compassWord(peak.az)}の空（方位${Math.round(peak.az)}°）・高度${Math.round(peak.el)}°です。`
+            : lead,
+        );
+      } else {
+        setBannerOnce(null);
+      }
       const vfov = w > h ? 42 : 55;
       const hfov = (2 * Math.atan(Math.tan(((vfov / 2) * Math.PI) / 180) * (w / h)) * 180) / Math.PI;
       const project = (az: number, el: number): [number, number] => [
@@ -305,6 +358,34 @@ export default function SkyView() {
         ctx.fillText("ISS", x, y - 16);
       }
 
+      // Off-screen guide (case #418): when the thing to look at is
+      // outside the frame, point at the edge it will slide in from and
+      // say how far to turn.
+      const guideTarget =
+        nowSample && nowSample.el >= 0 ? nowSample : peak && peak.el > 0 ? peak : null;
+      if (guideTarget) {
+        const [gx, gy] = project(guideTarget.az, guideTarget.el);
+        if (gx < 0 || gx > w || gy < 0 || gy > h) {
+          const turn = Math.round(angDiff(guideTarget.az - heading));
+          const arrow =
+            gx > w ? "»" : gx < 0 ? "«" : guideTarget.el > pitch ? "∧" : "∨";
+          const label =
+            Math.abs(turn) >= 8
+              ? `あと${turn > 0 ? "右" : "左"}へ ${Math.abs(turn)}°`
+              : guideTarget.el > pitch
+                ? "もう少し上"
+                : "もう少し下";
+          const ax = Math.max(34, Math.min(w - 34, gx));
+          const ay = Math.max(96, Math.min(h - 176, gy));
+          ctx.fillStyle = "rgba(255, 240, 200, 0.95)";
+          ctx.textAlign = "center";
+          ctx.font = "bold 26px sans-serif";
+          ctx.fillText(arrow, ax, ay);
+          ctx.font = "bold 13px sans-serif";
+          ctx.fillText(label, ax, ay + 22);
+        }
+      }
+
       // Status line.
       if (nowSample && nowSample.el >= 0) {
         setStatusOnce(
@@ -321,7 +402,7 @@ export default function SkyView() {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [phase, setStatusOnce]);
+  }, [phase, setStatusOnce, setBannerOnce]);
 
   // Stop the camera when leaving.
   useEffect(() => {
@@ -379,6 +460,25 @@ export default function SkyView() {
       >
         ← 通過リスト
       </a>
+      {phase === "live" && banner && (
+        <div
+          style={{
+            position: "absolute",
+            top: 56,
+            left: 12,
+            right: 12,
+            zIndex: 5,
+            background: "rgba(96, 34, 8, 0.88)",
+            border: "1px solid rgba(255, 190, 120, 0.55)",
+            borderRadius: 12,
+            padding: "10px 14px",
+            fontSize: 13.5,
+            lineHeight: 1.6,
+          }}
+        >
+          {banner}
+        </div>
+      )}
       {phase === "live" && (
         <div
           style={{
@@ -399,7 +499,6 @@ export default function SkyView() {
           <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 4 }}>
             方角はスマホのコンパス頼みなので、少しずれることがあります（8の字に振ると補正されることがあります）。
             {assumedPlace && "位置情報が取れなかったので、東京の空で計算しています。"}
-            {noCompass && "コンパスの動きが取れないため、ピーク方向を中心に固定表示しています。"}
           </div>
         </div>
       )}
