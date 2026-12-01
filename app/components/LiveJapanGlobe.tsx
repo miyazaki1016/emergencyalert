@@ -436,6 +436,14 @@ export default function LiveJapanGlobe({
   const moonImgRef = useRef<HTMLImageElement | null>(null);
   const satNoticeRef = useRef("");
   const [satNotice, setSatNotice] = useState("");
+  const flyRef = useRef<{
+    fromLat: number;
+    fromLon: number;
+    toLat: number;
+    toLon: number;
+    startedAt: number;
+  } | null>(null);
+  const flyRafRef = useRef(0);
   const [layers, setLayers] = useState<LayerState>(ALL_LAYERS_ON);
   const layersRef = useRef<LayerState>(ALL_LAYERS_ON);
   const [selectedLayer, setSelectedLayer] = useState<LayerKey>("rain");
@@ -1064,6 +1072,57 @@ export default function LiveJapanGlobe({
     }
   }, [draw]);
 
+  // The during-pass notice chip flies the globe to the satellite's
+  // current position instead of leaving for the pass list (case #414):
+  // the pass is happening here and now, so the face stays the stage.
+  // The zoom scale is left as the user set it.
+  const flyToSatellite = useCallback(() => {
+    const sat = satRef.current;
+    if (!sat) return;
+    const now = new Date();
+    const nearGeo = (entry: TleEntry | null): GeoPoint | null => {
+      if (!entry) return null;
+      const g = satelliteGeoAt(entry, now);
+      return g && inRegion(g, DISPLAY_REGION) ? g : null;
+    };
+    let target = nearGeo(sat.iss);
+    if (!target) {
+      for (const train of sat.trains) {
+        for (const member of train.members) {
+          target = nearGeo(member);
+          if (target) break;
+        }
+        if (target) break;
+      }
+    }
+    if (!target) return;
+    cancelAnimationFrame(flyRafRef.current);
+    flyRef.current = {
+      fromLat: viewRef.current.lat,
+      fromLon: viewRef.current.lon,
+      toLat: Math.min(62, Math.max(-62, target.lat)),
+      toLon: target.lon,
+      startedAt: performance.now(),
+    };
+    const step = () => {
+      const fly = flyRef.current;
+      if (!fly) return;
+      const t = Math.min(1, (performance.now() - fly.startedAt) / 900);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      let dLon = fly.toLon - fly.fromLon;
+      dLon = ((dLon + 540) % 360) - 180;
+      viewRef.current = {
+        ...viewRef.current,
+        lat: fly.fromLat + (fly.toLat - fly.fromLat) * e,
+        lon: fly.fromLon + dLon * e,
+      };
+      draw();
+      if (t < 1) flyRafRef.current = requestAnimationFrame(step);
+      else flyRef.current = null;
+    };
+    flyRafRef.current = requestAnimationFrame(step);
+  }, [draw]);
+
   const toggleLayer = useCallback(
     (key: LayerKey) => {
       const next = { ...layersRef.current, [key]: !layersRef.current[key] };
@@ -1352,6 +1411,10 @@ export default function LiveJapanGlobe({
     let pinchDist = 0;
 
     const onDown = (event: PointerEvent) => {
+      // A touch of the globe cancels any notice-chip flight (case #414):
+      // the user's hand always wins over the animation.
+      flyRef.current = null;
+      cancelAnimationFrame(flyRafRef.current);
       canvas.setPointerCapture(event.pointerId);
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       lastX = event.clientX;
@@ -1541,9 +1604,13 @@ export default function LiveJapanGlobe({
         </button>
       </div>
       {satNotice && (
-        <a href="/satellites" className={styles.globeSatNotice}>
-          {satNotice} — 通過リストへ
-        </a>
+        <button
+          type="button"
+          className={styles.globeSatNotice}
+          onClick={flyToSatellite}
+        >
+          {satNotice} — 軌跡へ
+        </button>
       )}
       {panelOpen ? (
         <section className={styles.globePanel} aria-label="レイヤー情報">
