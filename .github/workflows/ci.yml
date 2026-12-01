@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  issues:
+    types: [opened]
   workflow_dispatch:
     inputs:
       pull_request_number:
@@ -21,9 +23,15 @@ permissions:
 
 jobs:
   validate-target:
+    if: github.event_name != 'issues' || (github.actor == github.repository_owner && github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'CI recovery: '))
+    outputs:
+      target: ${{ steps.target.outputs.sha }}
+      pr: ${{ steps.target.outputs.pr }}
+      head: ${{ steps.target.outputs.head }}
     runs-on: ubuntu-latest
     steps:
       - name: Validate immutable dispatch target
+        id: target
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
           EVENT_NAME: ${{ github.event_name }}
@@ -31,13 +39,23 @@ jobs:
           PR_NUMBER: ${{ inputs.pull_request_number }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+          if [ "$EVENT_NAME" = issues ]; then
+            [[ "$ISSUE_TITLE" =~ ^CI\ recovery:\ ([1-9][0-9]*)\ ([0-9a-f]{40})$ ]] || exit 1
+            PR_NUMBER="${BASH_REMATCH[1]}"
+            EXPECTED_SHA="${BASH_REMATCH[2]}"
+            EVENT_SHA="$EXPECTED_SHA"
+          fi
+          if [ "$EVENT_NAME" = workflow_dispatch ] || [ "$EVENT_NAME" = issues ]; then
             [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] && [ "$EXPECTED_SHA" = "$EVENT_SHA" ] || exit 1
             [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
             gh api "repos/$GH_REPO/pulls/$PR_NUMBER" | jq -e --arg sha "$EXPECTED_SHA" --arg repo "$GH_REPO" '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo'
           fi
           printf 'CI target: %s\n' "$EVENT_SHA"
+          printf 'sha=%s\npr=%s\nhead=%s\n' "$EVENT_SHA" "${PR_NUMBER:-$EVENT_PR}" "${EXPECTED_SHA:-$EVENT_HEAD}" >> "$GITHUB_OUTPUT"
   verify:
     needs: validate-target
     runs-on: ubuntu-latest
@@ -45,7 +63,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: ${{ github.sha }}
+          ref: ${{ needs.validate-target.outputs.target }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -74,7 +92,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: ${{ github.sha }}
+          ref: ${{ needs.validate-target.outputs.target }}
       - name: Test developer dashboard permissions and ground reports
         env:
           PGPASSWORD: local-test-only
@@ -129,7 +147,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: ${{ github.sha }}
+          ref: ${{ needs.validate-target.outputs.target }}
       - name: Initialize disposable feedback RLS fixture
         env:
           PGPASSWORD: local-test-only
@@ -186,7 +204,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: ${{ github.sha }}
+          ref: ${{ needs.validate-target.outputs.target }}
       - run: psql -v ON_ERROR_STOP=1 -f tests/sql/rain-delivery-setup.sql
       - run: python tests/rain-delivery-concurrency.py
 
@@ -197,7 +215,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: ${{ github.sha }}
+          ref: ${{ needs.validate-target.outputs.target }}
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
@@ -205,15 +223,15 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/watch-rain/index.ts
 
   verify-current-head:
-    if: always()
+    if: always() && needs.validate-target.result != 'skipped'
     needs: [validate-target, verify, phase1-feedback-rls, phase1-feedback-http, rain-delivery-concurrency, edge-deno-check]
     runs-on: ubuntu-latest
     steps:
       - name: Require all CI jobs to pass and PR head to remain current
         env:
           RESULTS: ${{ toJSON(needs) }}
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request_number }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
+          PR_NUMBER: ${{ needs.validate-target.outputs.pr }}
+          PR_HEAD: ${{ needs.validate-target.outputs.head }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
