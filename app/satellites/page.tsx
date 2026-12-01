@@ -27,6 +27,26 @@ export default function SatellitesPage() {
         ISS（国際宇宙ステーション）とスターリンクトレインが、日本上空にかかる今後の通過です。
         地球儀の顔で軌道が光っているときにタップすると、この一覧に来ます。
       </p>
+      <p style={{ margin: "0 0 20px" }}>
+        <a
+          href="/satellites/skyview"
+          style={{
+            display: "inline-block",
+            color: "#dff2ff",
+            background: "rgba(20, 60, 100, 0.9)",
+            border: "1px solid rgba(160, 220, 255, 0.55)",
+            borderRadius: 999,
+            padding: "8px 18px",
+            fontSize: 14,
+            textDecoration: "none",
+          }}
+        >
+          空にかざして見る
+        </a>{" "}
+        <span style={{ fontSize: 12.5, opacity: 0.75 }}>
+          スマホを空に向けると、ISSの通り道がカメラの映像に重なって見えます
+        </span>
+      </p>
       <SatellitePassList />
       <p style={{ marginTop: 32, fontSize: 13 }}>
         <a href="/" style={{ color: "#9fd0ff" }}>

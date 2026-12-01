@@ -1670,6 +1670,12 @@ export default function LiveJapanGlobe({
                 <br />
                 軌道の線や光の点をタップすると、通過リストへ進みます。
               </p>
+              <p className={styles.globePanelNote}>
+                <a className={styles.globePanelLink} href="/satellites/skyview">
+                  空にかざして見る
+                </a>
+                ：スマホを空に向けるとISSの通り道が見えます
+              </p>
             </>
           )}
           {selectedLayer === "lights" && (
