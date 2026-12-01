@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import {
+  SKY_EVENTS,
+  SKY_EVENT_MONTHS,
+  daysUntil,
+  jstDateString,
+  nextSkyEvent,
+  skyEventsInMonth,
+} from "./skyEvents";
+
+describe("SKY_EVENTS seed", () => {
+  it("is sorted by date and covers December 2026 and January 2027", () => {
+    const dates = SKY_EVENTS.map((event) => event.date);
+    expect(dates).toEqual([...dates].sort());
+    expect(SKY_EVENT_MONTHS).toEqual(["2026-12", "2027-01"]);
+  });
+
+  it("carries a NAOJ source on every event", () => {
+    for (const event of SKY_EVENTS) {
+      expect(event.sourceUrl).toMatch(/^https:\/\/www\.nao\.ac\.jp\//);
+    }
+  });
+
+  it("links the Geminids to its own page", () => {
+    const geminids = SKY_EVENTS.find((event) => event.id.includes("geminids"));
+    expect(geminids?.pagePath).toBe("/sky/2026-12-14-geminids");
+    expect(geminids?.date).toBe("2026-12-14");
+  });
+
+  it("has the NAOJ-checked January Quadrantids", () => {
+    const quadrantids = skyEventsInMonth("2027-01").find(
+      (event) => event.kind === "流星群",
+    );
+    expect(quadrantids?.date).toBe("2027-01-04");
+    expect(quadrantids?.note).toContain("15〜20個");
+  });
+});
+
+describe("nextSkyEvent / daysUntil", () => {
+  it("returns the same day's event on 2026-12-01 JST", () => {
+    // 2026-12-01 03:00 UTC = 12:00 JST. Dec 1 itself has an event
+    // (last quarter), so the next event is that same day's.
+    const now = new Date("2026-12-01T03:00:00Z");
+    expect(jstDateString(now)).toBe("2026-12-01");
+    expect(nextSkyEvent(now)?.date).toBe("2026-12-01");
+    expect(daysUntil(nextSkyEvent(now)!, now)).toBe(0);
+  });
+
+  it("counts down to the Geminids from Dec 10 JST", () => {
+    const now = new Date("2026-12-09T15:00:00Z"); // Dec 10 00:00 JST
+    const next = nextSkyEvent(now);
+    expect(next?.id).toBe("2026-12-12-saturn-stationary");
+    const geminids = SKY_EVENTS.find((event) => event.id.includes("geminids"))!;
+    expect(daysUntil(geminids, now)).toBe(4);
+  });
+
+  it("rolls into January after the last December event", () => {
+    const now = new Date("2027-01-01T00:00:00Z"); // Jan 1 09:00 JST
+    expect(nextSkyEvent(now)?.date).toBe("2027-01-04");
+  });
+});

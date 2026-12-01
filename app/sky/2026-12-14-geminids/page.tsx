@@ -72,6 +72,10 @@ export default function Geminids2026Page() {
 
         <footer style={{ marginTop: 24, color: "#c7d9eb" }}>
           <p>見頃と流星数の目安は <a href={source} style={link}>国立天文台「ほしぞら情報 2026年12月」</a> から。</p>
+          <p style={{ margin: "0 0 8px" }}>
+            <Link href="/sky" style={{ ...link, fontWeight: 700 }}>空の予定（カレンダー）へ</Link>
+            ：ほかの空の出来事も見られます。
+          </p>
           <Link href="/" style={{ ...link, fontWeight: 700 }}>全国地図に戻る</Link>
         </footer>
       </article>
