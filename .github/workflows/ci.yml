@@ -4,12 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -35,6 +41,8 @@ jobs:
           --health-retries 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Test developer dashboard permissions and ground reports
         env:
           PGPASSWORD: local-test-only
@@ -86,6 +94,8 @@ jobs:
           --health-retries 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Initialize disposable feedback RLS fixture
         env:
           PGPASSWORD: local-test-only
@@ -139,6 +149,8 @@ jobs:
       PGDATABASE: rain_delivery_test
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - run: psql -v ON_ERROR_STOP=1 -f tests/sql/rain-delivery-setup.sql
       - run: python tests/rain-delivery-concurrency.py
 
@@ -146,6 +158,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
