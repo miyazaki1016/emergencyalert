@@ -5,17 +5,37 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Immutable commit SHA to verify (must equal dispatch ref SHA)
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
+  validate-target:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate immutable dispatch target
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] && [ "$EXPECTED_SHA" = "$EVENT_SHA" ] || exit 1
+          fi
+          printf 'CI target: %s\n' "$EVENT_SHA"
   verify:
+    needs: validate-target
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -24,6 +44,7 @@ jobs:
       - run: npm run build
 
   phase1-feedback-rls:
+    needs: validate-target
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -43,6 +64,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.sha }}
       - name: Test developer dashboard permissions and ground reports
         env:
           PGPASSWORD: local-test-only
@@ -77,6 +99,7 @@ jobs:
         run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/national-rain-cases-integration.sql
 
   phase1-feedback-http:
+    needs: validate-target
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -96,6 +119,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.sha }}
       - name: Initialize disposable feedback RLS fixture
         env:
           PGPASSWORD: local-test-only
@@ -128,6 +152,7 @@ jobs:
         run: docker rm -f phase1-postgrest || true
 
   rain-delivery-concurrency:
+    needs: validate-target
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -151,15 +176,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.sha }}
       - run: psql -v ON_ERROR_STOP=1 -f tests/sql/rain-delivery-setup.sql
       - run: python tests/rain-delivery-concurrency.py
 
   edge-deno-check:
+    needs: validate-target
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.sha }}
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
