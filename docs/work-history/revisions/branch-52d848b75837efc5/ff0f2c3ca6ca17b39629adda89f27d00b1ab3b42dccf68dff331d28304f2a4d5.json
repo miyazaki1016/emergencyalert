@@ -1,0 +1,28 @@
+{
+  "id": "branch-52d848b75837efc5",
+  "title": "feat/ci-recovery-420",
+  "head": "0488b47e1043c7adaf67fd27c723e084a30d6398",
+  "head_ref": "feat/ci-recovery-420",
+  "linked_prs": [
+    421
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/0488b47e1043c7adaf67fd27c723e084a30d6398/.github/workflows/ci.yml"
+    }
+  ],
+  "commits": "0488b47e1043c7adaf67fd27c723e084a30d6398 ci: serialize recovery requests and cap issue reruns (#420)\nc3426e952bfbb0cbe36f491c563a65c5a9f82a05 ci: add owner-only issue recovery entry and pin all test jobs to validated target (#420)\n2f74fe9e7ee0ea063bb2383a3e093069251116ec ci: bind manual CI to same-repository open PR and current SHA (#420)\neb2b6d7159a876ef48b7f32c21acbb24399bdf90 ci: reject stale pull request results and require all CI jobs (#420)\n77ee2c5df679047400b5a566931745ba588441aa ci: validate immutable dispatch SHA before all existing CI jobs (#420)\nfe390590e4b42d8b637d79a0a31c586c08de1ade ci: add manual CI entry and disable persisted checkout credentials (#420)",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "d5508172ea53f2c5efa95642bcdcf4d7a4b86db3229c8a60b439e740e8b1ff47",
+  "collected_at": "2026-12-01T17:22:28.232828+00:00"
+}
