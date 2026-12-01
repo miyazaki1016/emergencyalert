@@ -28,7 +28,8 @@ concurrency:
 
 jobs:
   validate-target:
-    if: github.event_name != 'issues' || (github.actor == github.repository_owner && github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'CI recovery: '))
+    if: >-
+      github.event_name != 'issues' || (github.actor == github.repository_owner && github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'CI recovery: '))
     outputs:
       target: ${{ steps.target.outputs.sha }}
       pr: ${{ steps.target.outputs.pr }}
@@ -49,6 +50,7 @@ jobs:
           EVENT_PR: ${{ github.event.pull_request.number }}
           EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -euo pipefail
           if [ "$EVENT_NAME" = issues ]; then
             [[ "$ISSUE_TITLE" =~ ^CI\ recovery:\ ([1-9][0-9]*)\ ([0-9a-f]{40})$ ]] || exit 1
             PR_NUMBER="${BASH_REMATCH[1]}"
