@@ -1595,6 +1595,12 @@ export default function LiveJapanGlobe({
                   </>
                 )}
               </p>
+              <p className={styles.globePanelNote}>
+                <a className={styles.globePanelLink} href="/sky">
+                  空の予定を見る
+                </a>
+                ：これからの空の出来事（カレンダー）
+              </p>
               <p className={styles.globePanelCredit}>
                 月の画像：NASA SVS／放射点：国立天文台の公表値
               </p>
