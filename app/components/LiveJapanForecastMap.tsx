@@ -8,6 +8,7 @@ import {
 } from "../../lib/weather/rain/nationalForecastMapOverlay";
 import { GLOW_CLUSTER_MAX_ZOOM, GLOW_INITIAL_ZOOM, initialGlowBounds, initialGlowCenter } from "../../lib/weather/rain/nationalForecastMap";
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
+import type { EmergencyView } from "../../lib/weather/jmaXml/jmaEmergency";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
 import styles from "./live-japan-forecast-map.module.css";
@@ -79,6 +80,56 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   const element = useRef<HTMLDivElement>(null);
   const initialViewApplied = useRef(false);
   const [map, setMap] = useState<LeafletMap>();
+  const [emergency, setEmergency] = useState<EmergencyView | null>(null);
+  const emergencyFramed = useRef(false);
+
+  // Emergency Mode (case #407): poll the current warning state so the
+  // flat map switches together with the globe.
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const response = await fetch("/api/emergency/current", { cache: "no-store" });
+        if (!response.ok) return;
+        const view = (await response.json()) as EmergencyView;
+        if (alive) setEmergency(view);
+      } catch {
+        // Keep the previous state; the next refresh retries.
+      }
+    };
+    void load();
+    const id = setInterval(load, 60_000);
+    return () => { alive = false; clearInterval(id); };
+  }, []);
+
+  // While an emergency is in effect, the warned municipalities get a
+  // sustained red marker, and the map frames on them once per emergency.
+  useEffect(() => {
+    if (!map) return;
+    let disposed = false;
+    let layer: { remove: () => void } | undefined;
+    void import("leaflet").then(L => {
+      if (disposed) return;
+      const points = (emergency?.items ?? []).filter(item => item.point && !item.cancelled);
+      if (!emergency?.active || !points.length) {
+        emergencyFramed.current = false;
+        return;
+      }
+      const group = L.layerGroup().addTo(map);
+      layer = group;
+      for (const item of points) {
+        L.circleMarker([item.point![0], item.point![1]], {
+          radius: 11, color: "#FF2D20", weight: 2, fillColor: "#FF2D20", fillOpacity: 0.75,
+        }).addTo(group).bindTooltip(`${item.kindName}：${item.areaName}`, { direction: "top" });
+      }
+      if (!emergencyFramed.current) {
+        emergencyFramed.current = true;
+        map.fitBounds(L.latLngBounds(points.map(item => [item.point![0], item.point![1]] as [number, number])),
+          { padding: [36, 36], maxZoom: 9 });
+      }
+    });
+    return () => { disposed = true; layer?.remove(); };
+  }, [map, emergency]);
   useEffect(() => {
     let disposed = false;
     let instance: LeafletMap | undefined;
@@ -296,6 +347,12 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
 
   return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""}`}>
     <div ref={element} className={styles.map} role="region" aria-label="日本地図・全国の大雨予報" />
+    {emergency?.active && (
+      <a href="/emergency" className={styles.emergencyBand}>
+        <strong>緊急 {[...new Set(emergency.items.map(item => item.kindName))].join("・")}</strong>
+        <span>{emergency.items.find(item => !item.cancelled)?.headline ?? emergency.items[0]?.headline}</span>
+      </a>
+    )}
     <button type="button" className={styles.overview} disabled={!map} onClick={() => {
       if (!map) return;
       map.closePopup();
