@@ -1,0 +1,339 @@
+{
+  "id": "pr-412",
+  "number": 412,
+  "title": "jma-xml-ingest の重複排除を量に耐える形へ（ページング＋官署ごとの最新のみ＋透かしガード） (#407)",
+  "topics": [
+    "雨量・全国検知"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "# jma-xml-ingest の重複排除を量に耐える形へ（#407 有効化時の失敗対応・第2弾）\n\n案件：Issue #407 https://github.com/miyazaki1016/emergencyalert/issues/407\n\n## 経緯\n\nPR #411（起動形式の修正）マージ後の初回実行（実行 https://github.com/miyazaki1016/emergencyalert/actions/runs/46579651248 ）が `TELEGRAM_LOG_UNAVAILABLE` で失敗した。原因は初版の重複排除の設計：候補URLを `.in(...)` で一括照合していたが、長期フィード内の VPWW53 は実測で **2,208件**（URL合計 約177KB）あり、GET のURL長上限を大きく超えていた。\n\nあわせて、初回に2,208件すべてを取り込む設計は、量の面でも（1件 約60KB の原文保存で年間数十GB）持続可能でないため、取り込み方そのものを見直した。\n\n## 変更内容（scripts/jma-xml-ingest.ts のみ）\n\n- 重複排除：ログを新しい順にページング（1,000件×最大8ページ）して既知URL集合を作る。URL長の問題は起きない。\n- 取得の絞り込み：気象警報電文は「官署ごとに未取得の最新1件」だけをダウンロードする。現在状態は各官署の最新電文だけで決まるため、古い電文は状態に影響しない。津波電文は全件取得（件数が少なく、事象の履歴が要る）。\n- 透かし（watermark）ガード：ログから官署ごと・事象ごとの「状態へ反映済みの最新発表時刻」を作り、それより古い電文は、後からダウンロードされても状態へ適用しない。古い電文が新しい状態を上書きすることはない。\n- 原文保存の範囲：原文（raw_xml）を残すのは状態に関わる電文だけ（津波電文／対象種別を含む電文／発令中の官署の電文）。それ以外はメタデータのみで記録し、重複排除と透かしは全電文に効く。ログの肥大化を防ぐため。\n- エラーには PostgREST のメッセージを含めるようにした（原因追跡のため）。\n\n## 検証\n\n- ローカルで tsc クリーン。ダミー接続先で実行し、フィード取得→ログ読み込みの段階まで進んで想定どおりのエラーで止まることを確認。\n- マージ後、workflow を手動 dispatch して初回取り込みの成功（官署ごとの最新 約47件＋津波0件の想定）と、2回目の実行で downloaded が小さくなること（重複排除の実測）を本番で確認する（S1 の確認を兼ねる）。\n\n## 着手前照合\n\n- Issue #407 の合格（REVIEW_RECORDED／confirmed／success）は本PRの親案件として有効。本PRで新たな候補が提示された場合は、原本確認のうえ本欄へ判断を追記して再照合する。\n\n## 着手前照合（PR #412 で提示された候補への判断）\n\n候補8件（pr-410／pr-411／pr-251／pr-181／pr-59／pr-62／pr-99／pr-159）について原本を確認し、判断を下の記録に残す。pr-410 は本PRが直す対象そのものの PR、pr-411 は同じスクリプトの直前の修正PRであり、いずれも extend。その他6件は雨パイプライン・走査・検証側の案件で本PRの変更範囲と重ならない。\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-410\", \"decision\": \"extend\", \"reason\": \"pr-410（#407 エマージェンシーモード Phase 1）が作った scripts/jma-xml-ingest.ts の重複排除を量に耐える形へ直す修正であり、その成果の不具合対応として拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-410.md\"}, {\"id\": \"pr-411\", \"decision\": \"extend\", \"reason\": \"pr-411 は同じスクリプトの起動形式を直した直前の修正PRで、本PRはその続きの有効化時不具合対応であり同一の修理連鎖として拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-411.md\"}, {\"id\": \"pr-251\", \"decision\": \"distinct\", \"reason\": \"pr-251 は5分起動を GitHub Actions へ移した基盤側の案件で、本PRは起動基盤に触れず取り込みスクリプト内部の重複排除だけを直すため別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-251.md\"}, {\"id\": \"pr-181\", \"decision\": \"distinct\", \"reason\": \"pr-181 は z4 大雨スキャンの全数走査と fail-closed 化で、走査側の案件であり本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-181.md\"}, {\"id\": \"pr-59\", \"decision\": \"distinct\", \"reason\": \"pr-59 は詳細タイル・自治体照合と N03 分割・キャッシュ負荷の検証で、雨パイプライン内部の案件であり本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-59.md\"}, {\"id\": \"pr-62\", \"decision\": \"distinct\", \"reason\": \"pr-62 は JMA Z4 stride-2 の取りこぼし実測テストで、測定側の案件であり本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-62.md\"}, {\"id\": \"pr-99\", \"decision\": \"distinct\", \"reason\": \"pr-99 は通知予測の本番記録とレーダー実況の自動照合で、検証・記録側の案件であり本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-99.md\"}, {\"id\": \"pr-159\", \"decision\": \"distinct\", \"reason\": \"pr-159 は雨の判定ラボでレーダー自動評価を主役にする表示・評価側の案件であり、本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-159.md\"}]} -->\n",
+  "snapshot_head": "51c21402e06ba19830e0529ad9806a62f6c89256",
+  "snapshot_consistent": true,
+  "head": "51c21402e06ba19830e0529ad9806a62f6c89256",
+  "base": "6a0bb4687f7c2332edb7744a6c33c0962f8129a2",
+  "base_ref": "main",
+  "head_ref": "fix/jma-xml-ingest-dedupe-407",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-01T05:06:19Z",
+  "merge_commit_sha": "c0056ca2f4459ca2461e8fcdbb295a94b12dac06",
+  "updated_at": "2026-12-01T05:06:19Z",
+  "code_facts": [
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "// it light:",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "//    newer state, even if it is downloaded later.",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const LOG_PAGE = 1000;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const LOG_MAX_PAGES = 8;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function urlStamp(url: string): string {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function urlOffice(url: string): string | null {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "const { data, error } = await db.from(\"jma_emergency_telegrams\")",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (error) throw new Error(`TELEGRAM_LOG_UNAVAILABLE:${error.message}`);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (office && reportMs > (officeWatermark.get(office) ?? 0)) officeWatermark.set(office, reportMs);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (row.event_id && reportMs > (eventWatermark.get(row.event_id as string) ?? 0)) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!data || data.length < LOG_PAGE) break;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "file": "scripts/jma-xml-ingest.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!item.entry.title.includes(\"津波\") && office) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "scripts/jma-xml-ingest.ts",
+      "status": "modified",
+      "additions": 112,
+      "deletions": 28,
+      "patch": "diff --git a/scripts/jma-xml-ingest.ts b/scripts/jma-xml-ingest.ts\nindex e6f7e0fd7..1a4a39ec8 100644\n--- a/scripts/jma-xml-ingest.ts\n+++ b/scripts/jma-xml-ingest.ts\n@@ -1,20 +1,29 @@\n // Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention\n-// XML PULL feeds, store new telegrams verbatim, and fold them into the\n-// \"currently in effect\" state for heavy-rain special warnings and\n-// tsunami warnings.\n+// XML PULL feeds, store new telegrams, and fold them into the \"currently\n+// in effect\" state for heavy-rain special warnings and tsunami warnings.\n //\n // This is the only fetcher for these feeds (JMA asks heavy consumers to\n-// stay well under its published access guidance). Dedupe is by telegram\n-// URL: a telegram is downloaded and applied exactly once. The short\n-// feeds cover the last ten minutes; the long feed is fetched in the same\n-// run as the backfill safety net, so a missed cycle self-heals.\n+// stay well under its published access guidance). Two scale guards keep\n+// it light:\n+//  - Weather-warning telegrams (VPWW53) are issued by every office many\n+//    times a day, but the current state only ever depends on each\n+//    office's newest one — so per office and run, only the newest\n+//    not-yet-logged telegram is downloaded. A per-office watermark from\n+//    the ingest log guarantees a stale telegram is never applied over a\n+//    newer state, even if it is downloaded later.\n+//  - The raw XML is kept verbatim for state-relevant telegrams (tsunami\n+//    telegrams, telegrams carrying a Phase 1 target kind, and telegrams\n+//    from offices with live state rows). All other telegrams are logged\n+//    as metadata only, which keeps the log's growth near zero while\n+//    dedupe and watermarks keep working for every telegram seen.\n //\n-// Feed XML and telegram XML are passed through unaltered — the state is\n+// Feed XML and telegram content are never altered — the state is\n // derived from the telegrams' own kind names and area codes only.\n \n import { createClient } from \"@supabase/supabase-js\";\n import {\n-  applyTelegram, parseTelegram, purgeExpired, type EmergencyRow, type ParsedTelegram,\n+  applyTelegram, parseTelegram, purgeExpired, targetAreas,\n+  type EmergencyRow, type ParsedTelegram,\n } from \"../lib/weather/jmaXml/jmaEmergency\";\n \n const FEEDS: { name: string; url: string }[] = [\n@@ -23,6 +32,8 @@ const FEEDS: { name: string; url: string }[] = [\n   { name: \"extra_l\", url: \"https://www.data.jma.go.jp/developer/xml/feed/extra_l.xml\" },\n ];\n const ROW_FIELDS = \"category,area_code,area_name,kind_name,publishing_office,event_id,headline_text,report_datetime,first_report_datetime,cancelled_at\";\n+const LOG_PAGE = 1000;\n+const LOG_MAX_PAGES = 8;\n \n interface FeedEntry { title: string; url: string }\n \n@@ -43,6 +54,16 @@ function isCandidate(entry: FeedEntry): boolean {\n   return entry.title.includes(\"気象特別警報・警報・注意報\") || entry.title.includes(\"津波\");\n }\n \n+// Telegram URLs look like .../20261201041821_0_VPWW53_070000.xml — the\n+// leading digits are the issue time (lexicographically sortable) and\n+// the trailing six digits are the publishing office's code.\n+function urlStamp(url: string): string {\n+  return url.match(/\\/(\\d{14})_\\d+_/)?.[1] ?? \"\";\n+}\n+function urlOffice(url: string): string | null {\n+  return url.match(/_VPWW\\d{2}_(\\d{6})\\.xml$/)?.[1] ?? null;\n+}\n+\n async function fetchText(url: string, timeoutMs: number): Promise<string> {\n   const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });\n   if (!response.ok) throw new Error(`FETCH_${response.status}:${url}`);\n@@ -71,17 +92,51 @@ async function main() {\n   }\n   if (Object.values(feedResults).every(result => result === \"failed\")) throw new Error(\"ALL_FEEDS_UNAVAILABLE\");\n \n-  // 2. Drop the ones already ingested (dedupe by URL, checked against\n-  // exactly the candidate set so the lookup never hits a row cap).\n-  const known = await db.from(\"jma_emergency_telegrams\").select(\"source_url\")\n-    .in(\"source_url\", [...candidates.keys()]).abortSignal(deadline);\n-  if (known.error) throw new Error(\"TELEGRAM_LOG_UNAVAILABLE\");\n-  const knownUrls = new Set((known.data ?? []).map(row => row.source_url as string));\n+  // 2. Load the ingest log (paginated, newest first): the known-URL set\n+  // for dedupe plus per-office / per-event watermarks — the newest\n+  // report time already reflected in the state, per scope.\n+  const knownUrls = new Set<string>();\n+  const officeWatermark = new Map<string, number>();\n+  const eventWatermark = new Map<string, number>();\n+  for (let page = 0; page < LOG_MAX_PAGES; page++) {\n+    const { data, error } = await db.from(\"jma_emergency_telegrams\")\n+      .select(\"source_url,report_datetime,event_id,info_kind\")\n+      .order(\"fetched_at\", { ascending: false })\n+      .range(page * LOG_PAGE, page * LOG_PAGE + LOG_PAGE - 1)\n+      .abortSignal(deadline);\n+    if (error) throw new Error(`TELEGRAM_LOG_UNAVAILABLE:${error.message}`);\n+    for (const row of data ?? []) {\n+      const url = row.source_url as string;\n+      knownUrls.add(url);\n+      const reportMs = Date.parse(row.report_datetime as string);\n+      const office = urlOffice(url);\n+      if (office && reportMs > (officeWatermark.get(office) ?? 0)) officeWatermark.set(office, reportMs);\n+      if (row.event_id && reportMs > (eventWatermark.get(row.event_id as string) ?? 0)) {\n+        eventWatermark.set(row.event_id as string, reportMs);\n+      }\n+    }\n+    if (!data || data.length < LOG_PAGE) break;\n+  }\n+\n+  // 3. Fresh telegrams: all tsunami candidates, but only the newest per\n+  // office for weather warnings (the state never needs the older ones).\n   const fresh = [...candidates.values()].filter(({ entry }) => !knownUrls.has(entry.url));\n+  const weatherByOffice = new Map<string, { entry: FeedEntry; feed: string }>();\n+  const toFetch: { entry: FeedEntry; feed: string }[] = [];\n+  for (const item of fresh) {\n+    const office = urlOffice(item.entry.url);\n+    if (!item.entry.title.includes(\"津波\") && office) {\n+      const current = weatherByOffice.get(office);\n+      if (!current || urlStamp(item.entry.url) > urlStamp(current.entry.url)) weatherByOffice.set(office, item);\n+    } else {\n+      toFetch.push(item);\n+    }\n+  }\n+  toFetch.push(...weatherByOffice.values());\n \n-  // 3. Download and parse the new telegrams.\n+  // 4. Download and parse.\n   const parsedNew: { sourceUrl: string; feed: string; parsed: ParsedTelegram; raw: string }[] = [];\n-  for (const { entry, feed } of fresh) {\n+  for (const { entry, feed } of toFetch) {\n     try {\n       const raw = await fetchText(entry.url, 30_000);\n       const parsed = parseTelegram(raw);\n@@ -93,7 +148,41 @@ async function main() {\n   }\n   parsedNew.sort((a, b) => a.parsed.reportDateTime.localeCompare(b.parsed.reportDateTime));\n \n-  // 4. Store the telegrams verbatim, then fold them into the state.\n+  // 5. Load the current state, then fold the new telegrams in report\n+  // order behind the watermark guard.\n+  const current = await db.from(\"jma_emergency_current\").select(ROW_FIELDS).abortSignal(deadline);\n+  if (current.error) throw new Error(`CURRENT_STATE_UNAVAILABLE:${current.error.message}`);\n+  let rows = (current.data ?? []) as unknown as EmergencyRow[];\n+  const liveOffices = new Set(rows.map(row => row.publishing_office));\n+  const keepRaw = ({ parsed }: { parsed: ParsedTelegram }) =>\n+    parsed.category === \"tsunami\" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice);\n+\n+  let applied = 0;\n+  let skippedStale = 0;\n+  for (const item of parsedNew) {\n+    const { parsed, sourceUrl } = item;\n+    const reportMs = Date.parse(parsed.reportDateTime);\n+    const office = urlOffice(sourceUrl);\n+    if (parsed.category === \"weather_warning\" && office && reportMs <= (officeWatermark.get(office) ?? 0)) {\n+      skippedStale++;\n+      item.raw = \"\";\n+      continue;\n+    }\n+    if (parsed.category === \"tsunami\" && parsed.eventId && reportMs <= (eventWatermark.get(parsed.eventId) ?? 0)) {\n+      skippedStale++;\n+      item.raw = \"\";\n+      continue;\n+    }\n+    rows = applyTelegram(rows, parsed);\n+    applied++;\n+    if (office) officeWatermark.set(office, reportMs);\n+    if (parsed.eventId) eventWatermark.set(parsed.eventId, reportMs);\n+    item.raw = keepRaw(item) ? item.raw : \"\";\n+  }\n+  rows = purgeExpired(rows, now);\n+\n+  // 6. Store the telegrams (verbatim where state-relevant), then write\n+  // the state back: upsert the surviving rows, delete the rest.\n   if (parsedNew.length) {\n     const insert = await db.from(\"jma_emergency_telegrams\").insert(parsedNew.map(({ sourceUrl, feed, parsed, raw }) => ({\n       source_url: sourceUrl,\n@@ -106,18 +195,11 @@ async function main() {\n       headline_text: parsed.headlineText,\n       raw_xml: raw,\n     }))).abortSignal(deadline);\n-    if (insert.error) throw new Error(\"TELEGRAM_LOG_INSERT_FAILED\");\n+    if (insert.error) throw new Error(`TELEGRAM_LOG_INSERT_FAILED:${insert.error.message}`);\n   }\n-\n-  const current = await db.from(\"jma_emergency_current\").select(ROW_FIELDS).abortSignal(deadline);\n-  if (current.error) throw new Error(\"CURRENT_STATE_UNAVAILABLE\");\n-  let rows = (current.data ?? []) as unknown as EmergencyRow[];\n-  for (const { parsed } of parsedNew) rows = applyTelegram(rows, parsed);\n-  rows = purgeExpired(rows, now);\n-\n   if (rows.length) {\n     const upsert = await db.from(\"jma_emergency_current\").upsert(rows, { onConflict: \"category,area_code\" }).abortSignal(deadline);\n-    if (upsert.error) throw new Error(\"CURRENT_STATE_UPSERT_FAILED\");\n+    if (upsert.error) throw new Error(`CURRENT_STATE_UPSERT_FAILED:${upsert.error.message}`);\n   }\n   const keep = new Set(rows.map(row => `${row.category}:${row.area_code}`));\n   const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}`));\n@@ -129,7 +211,9 @@ async function main() {\n   console.log(JSON.stringify({\n     feeds: feedResults,\n     candidates: candidates.size,\n-    newTelegrams: parsedNew.length,\n+    downloaded: parsedNew.length,\n+    applied,\n+    skippedStale,\n     activeItems: rows.filter(row => !row.cancelled_at).length,\n     heldItems: rows.filter(row => row.cancelled_at).length,\n   }));\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/scripts/jma-xml-ingest.ts",
+      "source": {
+        "path": "scripts/jma-xml-ingest.ts",
+        "coverage": "全文",
+        "text": "// Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention\n// XML PULL feeds, store new telegrams, and fold them into the \"currently\n// in effect\" state for heavy-rain special warnings and tsunami warnings.\n//\n// This is the only fetcher for these feeds (JMA asks heavy consumers to\n// stay well under its published access guidance). Two scale guards keep\n// it light:\n//  - Weather-warning telegrams (VPWW53) are issued by every office many\n//    times a day, but the current state only ever depends on each\n//    office's newest one — so per office and run, only the newest\n//    not-yet-logged telegram is downloaded. A per-office watermark from\n//    the ingest log guarantees a stale telegram is never applied over a\n//    newer state, even if it is downloaded later.\n//  - The raw XML is kept verbatim for state-relevant telegrams (tsunami\n//    telegrams, telegrams carrying a Phase 1 target kind, and telegrams\n//    from offices with live state rows). All other telegrams are logged\n//    as metadata only, which keeps the log's growth near zero while\n//    dedupe and watermarks keep working for every telegram seen.\n//\n// Feed XML and telegram content are never altered — the state is\n// derived from the telegrams' own kind names and area codes only.\n\nimport { createClient } from \"@supabase/supabase-js\";\nimport {\n  applyTelegram, parseTelegram, purgeExpired, targetAreas,\n  type EmergencyRow, type ParsedTelegram,\n} from \"../lib/weather/jmaXml/jmaEmergency\";\n\nconst FEEDS: { name: string; url: string }[] = [\n  { name: \"extra\", url: \"https://www.data.jma.go.jp/developer/xml/feed/extra.xml\" },\n  { name: \"eqvol\", url: \"https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml\" },\n  { name: \"extra_l\", url: \"https://www.data.jma.go.jp/developer/xml/feed/extra_l.xml\" },\n];\nconst ROW_FIELDS = \"category,area_code,area_name,kind_name,publishing_office,event_id,headline_text,report_datetime,first_report_datetime,cancelled_at\";\nconst LOG_PAGE = 1000;\nconst LOG_MAX_PAGES = 8;\n\ninterface FeedEntry { title: string; url: string }\n\nfunction feedEntries(xml: string): FeedEntry[] {\n  const entries: FeedEntry[] = [];\n  for (const match of xml.matchAll(/<entry>([\\s\\S]*?)<\\/entry>/g)) {\n    const title = match[1].match(/<title>([\\s\\S]*?)<\\/title>/)?.[1]?.trim() ?? \"\";\n    const url = match[1].match(/<link[^>]*href=\"([^\"]+)\"/)?.[1] ?? \"\";\n    if (title && url) entries.push({ title, url });\n  }\n  return entries;\n}\n\n// Phase 1 watches weather-warning telegrams (the VPWW53 series carries\n// special warnings) and every tsunami telegram. Other telegrams are not\n// downloaded at all.\nfunction isCandidate(entry: FeedEntry): boolean {\n  return entry.title.includes(\"気象特別警報・警報・注意報\") || entry.title.includes(\"津波\");\n}\n\n// Telegram URLs look like .../20261201041821_0_VPWW53_070000.xml — the\n// leading digits are the issue time (lexicographically sortable) and\n// the trailing six digits are the publishing office's code.\nfunction urlStamp(url: string): string {\n  return url.match(/\\/(\\d{14})_\\d+_/)?.[1] ?? \"\";\n}\nfunction urlOffice(url: string): string | null {\n  return url.match(/_VPWW\\d{2}_(\\d{6})\\.xml$/)?.[1] ?? null;\n}\n\nasync function fetchText(url: string, timeoutMs: number): Promise<string> {\n  const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });\n  if (!response.ok) throw new Error(`FETCH_${response.status}:${url}`);\n  return response.text();\n}\n\nasync function main() {\n  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;\n  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error(\"INGEST_SECRETS_UNAVAILABLE\");\n  const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });\n  const deadline = AbortSignal.timeout(100_000);\n  const now = Date.now();\n\n  // 1. Collect candidate telegram URLs from every reachable feed.\n  const candidates = new Map<string, { entry: FeedEntry; feed: string }>();\n  const feedResults: Record<string, string> = {};\n  for (const feed of FEEDS) {\n    try {\n      const xml = await fetchText(feed.url, 30_000);\n      const entries = feedEntries(xml).filter(isCandidate);\n      feedResults[feed.name] = `ok:${entries.length}`;\n      for (const entry of entries) if (!candidates.has(entry.url)) candidates.set(entry.url, { entry, feed: feed.name });\n    } catch {\n      feedResults[feed.name] = \"failed\";\n    }\n  }\n  if (Object.values(feedResults).every(result => result === \"failed\")) throw new Error(\"ALL_FEEDS_UNAVAILABLE\");\n\n  // 2. Load the ingest log (paginated, newest first): the known-URL set\n  // for dedupe plus per-office / per-event watermarks — the newest\n  // report time already reflected in the state, per scope.\n  const knownUrls = new Set<string>();\n  const officeWatermark = new Map<string, number>();\n  const eventWatermark = new Map<string, number>();\n  for (let page = 0; page < LOG_MAX_PAGES; page++) {\n    const { data, error } = await db.from(\"jma_emergency_telegrams\")\n      .select(\"source_url,report_datetime,event_id,info_kind\")\n      .order(\"fetched_at\", { ascending: false })\n      .range(page * LOG_PAGE, page * LOG_PAGE + LOG_PAGE - 1)\n      .abortSignal(deadline);\n    if (error) throw new Error(`TELEGRAM_LOG_UNAVAILABLE:${error.message}`);\n    for (const row of data ?? []) {\n      const url = row.source_url as string;\n      knownUrls.add(url);\n      const reportMs = Date.parse(row.report_datetime as string);\n      const office = urlOffice(url);\n      if (office && reportMs > (officeWatermark.get(office) ?? 0)) officeWatermark.set(office, reportMs);\n      if (row.event_id && reportMs > (eventWatermark.get(row.event_id as string) ?? 0)) {\n        eventWatermark.set(row.event_id as string, reportMs);\n      }\n    }\n    if (!data || data.length < LOG_PAGE) break;\n  }\n\n  // 3. Fresh telegrams: all tsunami candidates, but only the newest per\n  // office for weather warnings (the state never needs the older ones).\n  const fresh = [...candidates.values()].filter(({ entry }) => !knownUrls.has(entry.url));\n  const weatherByOffice = new Map<string, { entry: FeedEntry; feed: string }>();\n  const toFetch: { entry: FeedEntry; feed: string }[] = [];\n  for (const item of fresh) {\n    const office = urlOffice(item.entry.url);\n    if (!item.entry.title.includes(\"津波\") && office) {\n      const current = weatherByOffice.get(office);\n      if (!current || urlStamp(item.entry.url) > urlStamp(current.entry.url)) weatherByOffice.set(office, item);\n    } else {\n      toFetch.push(item);\n    }\n  }\n  toFetch.push(...weatherByOffice.values());\n\n  // 4. Download and parse.\n  const parsedNew: { sourceUrl: string; feed: string; parsed: ParsedTelegram; raw: string }[] = [];\n  for (const { entry, feed } of toFetch) {\n    try {\n      const raw = await fetchText(entry.url, 30_000);\n      const parsed = parseTelegram(raw);\n      if (parsed && parsed.category !== \"other\") parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });\n    } catch {\n      // A telegram that cannot be fetched now stays unknown (never read\n      // as \"no warning\"); the long feed offers it again next run.\n    }\n  }\n  parsedNew.sort((a, b) => a.parsed.reportDateTime.localeCompare(b.parsed.reportDateTime));\n\n  // 5. Load the current state, then fold the new telegrams in report\n  // order behind the watermark guard.\n  const current = await db.from(\"jma_emergency_current\").select(ROW_FIELDS).abortSignal(deadline);\n  if (current.error) throw new Error(`CURRENT_STATE_UNAVAILABLE:${current.error.message}`);\n  let rows = (current.data ?? []) as unknown as EmergencyRow[];\n  const liveOffices = new Set(rows.map(row => row.publishing_office));\n  const keepRaw = ({ parsed }: { parsed: ParsedTelegram }) =>\n    parsed.category === \"tsunami\" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice);\n\n  let applied = 0;\n  let skippedStale = 0;\n  for (const item of parsedNew) {\n    const { parsed, sourceUrl } = item;\n    const reportMs = Date.parse(parsed.reportDateTime);\n    const office = urlOffice(sourceUrl);\n    if (parsed.category === \"weather_warning\" && office && reportMs <= (officeWatermark.get(office) ?? 0)) {\n      skippedStale++;\n      item.raw = \"\";\n      continue;\n    }\n    if (parsed.category === \"tsunami\" && parsed.eventId && reportMs <= (eventWatermark.get(parsed.eventId) ?? 0)) {\n      skippedStale++;\n      item.raw = \"\";\n      continue;\n    }\n    rows = applyTelegram(rows, parsed);\n    applied++;\n    if (office) officeWatermark.set(office, reportMs);\n    if (parsed.eventId) eventWatermark.set(parsed.eventId, reportMs);\n    item.raw = keepRaw(item) ? item.raw : \"\";\n  }\n  rows = purgeExpired(rows, now);\n\n  // 6. Store the telegrams (verbatim where state-relevant), then write\n  // the state back: upsert the surviving rows, delete the rest.\n  if (parsedNew.length) {\n    const insert = await db.from(\"jma_emergency_telegrams\").insert(parsedNew.map(({ sourceUrl, feed, parsed, raw }) => ({\n      source_url: sourceUrl,\n      feed,\n      control_title: parsed.controlTitle,\n      info_kind: parsed.infoKind,\n      event_id: parsed.eventId,\n      info_type: parsed.infoType,\n      report_datetime: parsed.reportDateTime,\n      headline_text: parsed.headlineText,\n      raw_xml: raw,\n    }))).abortSignal(deadline);\n    if (insert.error) throw new Error(`TELEGRAM_LOG_INSERT_FAILED:${insert.error.message}`);\n  }\n  if (rows.length) {\n    const upsert = await db.from(\"jma_emergency_current\").upsert(rows, { onConflict: \"category,area_code\" }).abortSignal(deadline);\n    if (upsert.error) throw new Error(`CURRENT_STATE_UPSERT_FAILED:${upsert.error.message}`);\n  }\n  const keep = new Set(rows.map(row => `${row.category}:${row.area_code}`));\n  const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}`));\n  for (const row of stale) {\n    await db.from(\"jma_emergency_current\").delete()\n      .eq(\"category\", row.category as string).eq(\"area_code\", row.area_code as string).abortSignal(deadline);\n  }\n\n  console.log(JSON.stringify({\n    feeds: feedResults,\n    candidates: candidates.size,\n    downloaded: parsedNew.length,\n    applied,\n    skippedStale,\n    activeItems: rows.filter(row => !row.cancelled_at).length,\n    heldItems: rows.filter(row => row.cancelled_at).length,\n  }));\n}\n\nmain().catch(error => {\n  console.error(error instanceof Error ? error.message : \"JMA_XML_INGEST_FAILED\");\n  process.exitCode = 1;\n});\n",
+        "sha256": "8ef823c77fbe198f78aa094beecd7c10383256a036fca8dee34a15207ff90ab3"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "51c21402e06ba19830e0529ad9806a62f6c89256",
+      "message": "jma-xml-ingest の重複排除を量に耐える形へ（ページング＋官署ごとの最新のみ取得＋透かしガード） (#407)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/51c21402e06ba19830e0529ad9806a62f6c89256"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "51c21402e06ba19830e0529ad9806a62f6c89256",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580522752",
+      "id": 46580522752,
+      "updated_at": "2026-12-01T05:06:40Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "51c21402e06ba19830e0529ad9806a62f6c89256",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580523276",
+      "id": 46580523276,
+      "updated_at": "2026-12-01T05:06:38Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "51c21402e06ba19830e0529ad9806a62f6c89256",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580316303",
+      "id": 46580316303,
+      "updated_at": "2026-12-01T05:05:00Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "51c21402e06ba19830e0529ad9806a62f6c89256",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580057333",
+      "id": 46580057333,
+      "updated_at": "2026-12-01T05:02:34Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "51c21402e06ba19830e0529ad9806a62f6c89256",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580057381",
+      "id": 46580057381,
+      "updated_at": "2026-12-01T05:02:46Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "51c21402e06ba19830e0529ad9806a62f6c89256",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580057368",
+      "id": 46580057368,
+      "updated_at": "2026-12-01T05:03:37Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "51c21402e06ba19830e0529ad9806a62f6c89256",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580030478",
+      "id": 46580030478,
+      "updated_at": "2026-12-01T05:04:39Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "c0056ca2f4459ca2461e8fcdbb295a94b12dac06",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580528131",
+      "id": 46580528131,
+      "updated_at": "2026-12-01T05:06:26Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "c0056ca2f4459ca2461e8fcdbb295a94b12dac06",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580528156",
+      "id": 46580528156,
+      "updated_at": "2026-12-01T05:06:26Z",
+      "event": "push"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "c0056ca2f4459ca2461e8fcdbb295a94b12dac06",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580527760",
+      "id": 46580527760,
+      "updated_at": "2026-12-01T05:06:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "c0056ca2f4459ca2461e8fcdbb295a94b12dac06",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46580528256",
+      "id": 46580528256,
+      "updated_at": "2026-12-01T05:06:39Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "FEEDS",
+    "LOG_MAX_PAGES",
+    "LOG_PAGE",
+    "ROW_FIELDS",
+    "applied",
+    "candidates",
+    "current",
+    "db",
+    "deadline",
+    "entries",
+    "entry",
+    "eventWatermark",
+    "feed",
+    "feedEntries",
+    "feedResults",
+    "fetchText",
+    "fresh",
+    "insert",
+    "isCandidate",
+    "item",
+    "keep",
+    "keepRaw",
+    "known",
+    "knownUrls",
+    "liveOffices",
+    "main",
+    "match",
+    "now",
+    "office",
+    "officeWatermark",
+    "page",
+    "parsed",
+    "parsedNew",
+    "raw",
+    "reportMs",
+    "response",
+    "row",
+    "rows",
+    "skippedStale",
+    "stale",
+    "title",
+    "toFetch",
+    "upsert",
+    "url",
+    "urlOffice",
+    "urlStamp",
+    "weatherByOffice",
+    "xml"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-159.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/docs/work-history/cases/pr-159.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-181.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/docs/work-history/cases/pr-181.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-251.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/docs/work-history/cases/pr-251.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-410.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/docs/work-history/cases/pr-410.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-411.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/docs/work-history/cases/pr-411.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-59.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/docs/work-history/cases/pr-59.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-62.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/docs/work-history/cases/pr-62.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-99.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/51c21402e06ba19830e0529ad9806a62f6c89256/docs/work-history/cases/pr-99.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "80bf046944131ab66e79417a62f39624346452991a1b6f026cffd898d700531b",
+  "ci_digest": "2594c3350a24be85bd5415441fe5b341c93fead0b1cba894e75d315c06af6422",
+  "collected_at": "2026-12-01T05:06:39.834481+00:00",
+  "decisions": []
+}
