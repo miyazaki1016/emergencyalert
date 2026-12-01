@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      pull_request_number:
+        description: Same-repository open PR number
+        required: true
+        type: string
       expected_sha:
         description: Immutable commit SHA to verify (must equal dispatch ref SHA)
         required: true
@@ -13,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   validate-target:
@@ -23,9 +28,14 @@ jobs:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_SHA: ${{ github.sha }}
+          PR_NUMBER: ${{ inputs.pull_request_number }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if [ "$EVENT_NAME" = workflow_dispatch ]; then
             [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] && [ "$EXPECTED_SHA" = "$EVENT_SHA" ] || exit 1
+            [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
+            gh api "repos/$GH_REPO/pulls/$PR_NUMBER" | jq -e --arg sha "$EXPECTED_SHA" --arg repo "$GH_REPO" '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo'
           fi
           printf 'CI target: %s\n' "$EVENT_SHA"
   verify:
@@ -202,8 +212,8 @@ jobs:
       - name: Require all CI jobs to pass and PR head to remain current
         env:
           RESULTS: ${{ toJSON(needs) }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request_number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha || inputs.expected_sha }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
