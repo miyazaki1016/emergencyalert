@@ -1,0 +1,39 @@
+name: JMA XML emergency ingest
+
+# Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention
+# XML feeds every five minutes and fold new telegrams into the current
+# emergency state. Gated by the JMA_XML_ACTIONS_ENABLED repository
+# variable: the job stays off until the jma_emergency_* migration has
+# been applied to the production database, so a merge alone never starts
+# failing runs against missing tables.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jma-xml-ingest-production
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    if: github.repository == 'miyazaki1016/emergencyalert' && vars.JMA_XML_ACTIONS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: Production
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund tsx@4.20.6
+      - name: Ingest JMA XML telegrams and rebuild the emergency state
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node --import tsx scripts/jma-xml-ingest.ts

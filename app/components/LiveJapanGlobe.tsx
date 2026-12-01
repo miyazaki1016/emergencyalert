@@ -26,6 +26,7 @@ import {
   moonSubPoint,
   subPointOf,
 } from "../../lib/weather/moon";
+import type { EmergencyView } from "../../lib/weather/jmaXml/jmaEmergency";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import globeGeo from "../../lib/weather/globeGeo.json";
 import globeLights from "../../lib/weather/globeLights.json";
@@ -421,6 +422,9 @@ export default function LiveJapanGlobe({
   const fitScaleRef = useRef(0);
   const initialViewRef = useRef<View | null>(null);
   const frameRef = useRef<NationalForecastFrame | null>(null);
+  const emergencyRef = useRef<EmergencyView | null>(null);
+  const emergencyFramedRef = useRef(false);
+  const [emergency, setEmergency] = useState<EmergencyView | null>(null);
   const framedRef = useRef(false);
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
   const onEnterFlatRef = useRef(onEnterFlat);
@@ -803,6 +807,42 @@ export default function LiveJapanGlobe({
       ctx.restore();
     }
 
+    // Emergency Mode (case #407): while a heavy-rain special warning or
+    // a tsunami warning is in effect, the warned municipalities glow in
+    // a sustained warning red — the strongest steady light in the face's
+    // grammar, never blinking — and the satellite / sky layers step
+    // aside below. Tsunami forecast zones have no representative point
+    // in Phase 1; they ride on the headline band alone.
+    const emergencyView = emergencyRef.current;
+    if (emergencyView?.active) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const item of emergencyView.items) {
+        if (!item.point || item.cancelled) continue;
+        const p = projectPoint(item.point[0], item.point[1], view.lat, view.lon, R, cx, cy);
+        if (!p.visible) continue;
+        const core = 5.6;
+        const haloR = core * 5;
+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+        halo.addColorStop(0, "rgba(255,45,32,0.72)");
+        halo.addColorStop(0.35, "rgba(255,45,32,0.35)");
+        halo.addColorStop(1, "rgba(255,45,32,0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FF2D20";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, core, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, core * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     // Satellites (case #379): ground tracks and flowing light dots for
     // the ISS and any qualifying Starlink train whose subpoint is inside
     // the display window. Nothing is drawn when no pass is near Japan —
@@ -810,7 +850,7 @@ export default function LiveJapanGlobe({
     // predictions from CelesTrak TLE, recomputed on every draw.
     const sat = satRef.current;
     satHitsRef.current = [];
-    if (sat && layersRef.current.sat) {
+    if (sat && layersRef.current.sat && !emergencyRef.current?.active) {
       const drawTrack = (entry: TleEntry) => {
         const track = groundTrack(entry, now, 45, 60);
         ctx.beginPath();
@@ -874,7 +914,7 @@ export default function LiveJapanGlobe({
     // point, and — inside the Geminids window — a star at the radiant's
     // zenith point. Taps on either open the sky panel (see onUp).
     skyHitsRef.current = [];
-    if (layersRef.current.sky) {
+    if (layersRef.current.sky && !emergencyRef.current?.active) {
       const skyNow = new Date();
       // Moon track (case #399): the sub-lunar point's ±12h path at
       // 30-minute steps, so the photo marker reads as moving along it.
@@ -1139,6 +1179,52 @@ export default function LiveJapanGlobe({
       clearInterval(id);
     };
   }, [applyFraming, draw]);
+
+  // Emergency Mode (case #407): poll the current warning state. When an
+  // emergency with municipality points first appears, frame on the
+  // warned area once (the #361/#363 framing helpers, fed with the warned
+  // municipalities); the user's own pan/zoom keeps control afterwards.
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const response = await fetch("/api/emergency/current", { cache: "no-store" });
+        if (!response.ok) return;
+        const view = (await response.json()) as EmergencyView;
+        if (!alive) return;
+        const wasActive = emergencyRef.current?.active ?? false;
+        emergencyRef.current = view;
+        setEmergency(view);
+        if (view.active && !wasActive && !emergencyFramedRef.current) {
+          const areas = [...new Map(view.items
+            .filter(item => item.point)
+            .map(item => [item.areaCode.slice(0, 5), { code: item.areaCode.slice(0, 5), minimumMmPerHour: 80 as const }]))
+            .values()];
+          const { w, h } = sizeRef.current;
+          if (areas.length && w && h) {
+            const center = initialGlowCenter(areas, pointsRecord);
+            const bounds = initialGlowBounds(areas, pointsRecord);
+            const span = framingSpanDeg(bounds, center);
+            const scale = scaleForSpan(span, Math.min(w, h));
+            viewRef.current = { lat: center[0], lon: center[1], scale };
+            initialViewRef.current = { ...viewRef.current };
+            framedRef.current = true;
+            emergencyFramedRef.current = true;
+          }
+        }
+        if (!view.active) emergencyFramedRef.current = false;
+        draw();
+      } catch {
+        // Keep the previous state; the next refresh retries.
+      }
+    };
+    void load();
+    const id = setInterval(load, 60_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [draw]);
 
   // The sun moves: refresh the shading once a minute.
   useEffect(() => {
@@ -1409,6 +1495,16 @@ export default function LiveJapanGlobe({
         className={styles.globeCanvas}
         aria-label="LIVE JAPAN 地球儀"
       />
+      {emergency?.active && (
+        <a href="/emergency" className={styles.globeEmergencyBand}>
+          <span className={styles.globeEmergencyKind}>
+            緊急 {[...new Set(emergency.items.map(item => item.kindName))].join("・")}
+          </span>
+          <span className={styles.globeEmergencyHeadline}>
+            {emergency.items.find(item => !item.cancelled)?.headline ?? emergency.items[0]?.headline}
+          </span>
+        </a>
+      )}
       <div className={styles.globeSide}>
         <div className={styles.globeLayers} role="group" aria-label="レイヤー表示切替">
           {LAYER_ORDER.map((key) => (

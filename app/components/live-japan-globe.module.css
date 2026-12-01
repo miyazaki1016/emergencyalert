@@ -366,3 +366,37 @@
 .globePanelLink {
   color: #7cc4ff;
 }
+
+/* Emergency Mode headline band (case #407): JMA's headline, verbatim,
+   over the top of the globe while a Phase 1 warning is in effect. */
+.globeEmergencyBand {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: min(92%, 760px);
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(165, 12, 12, 0.94);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 4px 24px rgba(255, 45, 32, 0.35);
+}
+.globeEmergencyKind {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.globeEmergencyHeadline {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
