@@ -487,4 +487,5 @@
 | #406 | 空レイヤーのトップ /sky（空の予定カレンダー）を新設 (#405) | merged | `4ed5a6ade6398c877e7c40e549d3dbcb133f9372` | 2026-12-01T03:59:30Z |
 | #409 | Bluesky の 50mm 投稿を全件個別にする（安全弁つき） (#408) | merged | `eca15858700b9354a5c733b1fb5756d429e14488` | 2026-12-01T04:14:03Z |
 | #410 | エマージェンシーモード Phase 1（気象庁XML取り込み＋現在状態＋顔の切替） (#407) | merged | `6949f6ebd73bf4267ddec8ec46eb0afefad7f749` | 2026-12-01T04:33:26Z |
+| #411 | jma-xml-ingest の起動方法を修正（トップレベル await → main().catch） (#407) | merged | `48f9690f4edbb354066928bfc84f1bcf1a46d774` | 2026-12-01T04:59:02Z |
 <!-- INVENTORY_FACTS_END -->
