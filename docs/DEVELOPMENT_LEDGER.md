@@ -492,4 +492,5 @@
 | #413 | jma-xml-ingest：透かし以下の官署グループはダウンロード前に除外する (#407) | merged | `a170b5e8baf3fa48b5e0b0896194dd3e8cac145d` | 2026-12-01T05:14:45Z |
 | #415 | 通過中ポップアップのタップで軌跡へ飛ぶ (#414) | merged | `4f4b1515be0ca427c31ad26f65fe79bc7fd61513` | 2026-12-01T05:28:16Z |
 | #417 | 空にかざしてISSの通り道を見るページ /satellites/skyview (#416) | merged | `1e022c05b5c553c22b3c4f8ddcf9fbeccfefe737` | 2026-12-01T05:52:41Z |
+| #419 | 空ビューアーの方角追従を修正（傾き符号・コンパス明示・画面外ガイド） (#418) | merged | `7be765718fc5eef29b1c9e292bc301fdaef7e71a` | 2026-12-01T08:46:51Z |
 <!-- INVENTORY_FACTS_END -->
