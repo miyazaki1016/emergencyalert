@@ -1,0 +1,250 @@
+{
+  "id": "pr-411",
+  "number": 411,
+  "title": "jma-xml-ingest の起動方法を修正（トップレベル await → main().catch） (#407)",
+  "topics": [
+    "雨量・全国検知"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "# jma-xml-ingest の起動方法を修正（#407 有効化時の失敗対応）\n\n案件：Issue #407 https://github.com/miyazaki1016/emergencyalert/issues/407\n\n## 経緯\n\nPR #410 のマージ後、本番DBへのマイグレーション適用と変数 `JMA_XML_ACTIONS_ENABLED=true` の設定が済み、巡回ジョブの初回実行（手動 dispatch、実行 https://github.com/miyazaki1016/emergencyalert/actions/runs/46578952935 ）が失敗した。ジョブログのエラーは esbuild の `Top-level await is currently not supported with the \"cjs\" output format` —— スクリプト末尾の `await main();` が、このリポジトリの tsx 実行形式（CJS）では変換できないことが原因。\n\n## 変更内容\n\n`scripts/jma-xml-ingest.ts` の末尾だけを、既存スクリプト（bluesky-case-publication.ts 等）と同じ `main().catch(...)` 形式に変える。取り込みのロジックには一切触らない。\n\n## 検証\n\n- ローカルで `node --import tsx scripts/jma-xml-ingest.ts` を実行し、変換エラーを越えて実際の処理（フィード取得→DB接続試行）まで進むことを確認した（接続先が無い環境のため、最後は想定どおり DB 未接続のエラーで終了コード1）。\n- マージ後、workflow を手動 dispatch して初回取り込みの成功と、本番テーブルへの記録を実測する（S1 の確認を兼ねる）。\n\n## 着手前照合\n\n- Issue #407 の合格（REVIEW_RECORDED／confirmed／success）は本PRの親案件として有効。本PRで新たな候補が提示された場合は、原本確認のうえ本欄へ判断を追記して再照合する。\n\n## 着手前照合（PR #411 で提示された候補への判断）\n\n候補8件（pr-410／pr-251／pr-181／pr-59／pr-40／pr-62／pr-99／pr-33）について原本を確認し、判断を下の記録に残す。pr-410 は本PRが起動形式を直す対象そのものの PR であり extend、その他7件は雨パイプライン・走査・検証側の案件で本PRの変更範囲と重ならない。\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-410\", \"decision\": \"extend\", \"reason\": \"pr-410（#407 エマージェンシーモード Phase 1）が作った scripts/jma-xml-ingest.ts の起動形式だけを直す修正であり、その成果の不具合対応として拡張する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-410.md\"}, {\"id\": \"pr-251\", \"decision\": \"distinct\", \"reason\": \"pr-251 は5分起動を GitHub Actions へ移した基盤側の案件で、本PRは起動基盤に触れず取り込みスクリプトの末尾1か所だけを直すため別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-251.md\"}, {\"id\": \"pr-181\", \"decision\": \"distinct\", \"reason\": \"pr-181 は z4 大雨スキャンの全数走査と fail-closed 化で、走査側の案件であり本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-181.md\"}, {\"id\": \"pr-59\", \"decision\": \"distinct\", \"reason\": \"pr-59 は詳細タイル・自治体照合と N03 分割・キャッシュ負荷の検証で、雨パイプライン内部の案件であり本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-59.md\"}, {\"id\": \"pr-40\", \"decision\": \"distinct\", \"reason\": \"pr-40 は短い雨の途切れを同一エピソードに保つ解釈側の変更で、本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-40.md\"}, {\"id\": \"pr-62\", \"decision\": \"distinct\", \"reason\": \"pr-62 は JMA Z4 stride-2 の取りこぼし実測テストで、測定側の案件であり本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-62.md\"}, {\"id\": \"pr-99\", \"decision\": \"distinct\", \"reason\": \"pr-99 は通知予測の本番記録とレーダー実況の自動照合で、検証・記録側の案件であり本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-99.md\"}, {\"id\": \"pr-33\", \"decision\": \"distinct\", \"reason\": \"pr-33 は透明な JMA ピクセルが雨の終了判定を妨げる問題の修正で、雨量解釈側の案件であり本PRとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-33.md\"}]} -->\n",
+  "snapshot_head": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+  "snapshot_consistent": true,
+  "head": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+  "base": "23d5b95dd6b23452de92dd6dcb75b791f711f0e8",
+  "base_ref": "main",
+  "head_ref": "fix/jma-xml-ingest-main-407",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-01T04:59:02Z",
+  "merge_commit_sha": "6a0bb4687f7c2332edb7744a6c33c0962f8129a2",
+  "updated_at": "2026-12-01T04:59:02Z",
+  "code_facts": [],
+  "files": [
+    {
+      "path": "scripts/jma-xml-ingest.ts",
+      "status": "modified",
+      "additions": 4,
+      "deletions": 1,
+      "patch": "diff --git a/scripts/jma-xml-ingest.ts b/scripts/jma-xml-ingest.ts\nindex 90a82a61f..e6f7e0fd7 100644\n--- a/scripts/jma-xml-ingest.ts\n+++ b/scripts/jma-xml-ingest.ts\n@@ -135,4 +135,7 @@ async function main() {\n   }));\n }\n \n-await main();\n+main().catch(error => {\n+  console.error(error instanceof Error ? error.message : \"JMA_XML_INGEST_FAILED\");\n+  process.exitCode = 1;\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/48f9690f4edbb354066928bfc84f1bcf1a46d774/scripts/jma-xml-ingest.ts",
+      "source": {
+        "path": "scripts/jma-xml-ingest.ts",
+        "coverage": "全文",
+        "text": "// Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention\n// XML PULL feeds, store new telegrams verbatim, and fold them into the\n// \"currently in effect\" state for heavy-rain special warnings and\n// tsunami warnings.\n//\n// This is the only fetcher for these feeds (JMA asks heavy consumers to\n// stay well under its published access guidance). Dedupe is by telegram\n// URL: a telegram is downloaded and applied exactly once. The short\n// feeds cover the last ten minutes; the long feed is fetched in the same\n// run as the backfill safety net, so a missed cycle self-heals.\n//\n// Feed XML and telegram XML are passed through unaltered — the state is\n// derived from the telegrams' own kind names and area codes only.\n\nimport { createClient } from \"@supabase/supabase-js\";\nimport {\n  applyTelegram, parseTelegram, purgeExpired, type EmergencyRow, type ParsedTelegram,\n} from \"../lib/weather/jmaXml/jmaEmergency\";\n\nconst FEEDS: { name: string; url: string }[] = [\n  { name: \"extra\", url: \"https://www.data.jma.go.jp/developer/xml/feed/extra.xml\" },\n  { name: \"eqvol\", url: \"https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml\" },\n  { name: \"extra_l\", url: \"https://www.data.jma.go.jp/developer/xml/feed/extra_l.xml\" },\n];\nconst ROW_FIELDS = \"category,area_code,area_name,kind_name,publishing_office,event_id,headline_text,report_datetime,first_report_datetime,cancelled_at\";\n\ninterface FeedEntry { title: string; url: string }\n\nfunction feedEntries(xml: string): FeedEntry[] {\n  const entries: FeedEntry[] = [];\n  for (const match of xml.matchAll(/<entry>([\\s\\S]*?)<\\/entry>/g)) {\n    const title = match[1].match(/<title>([\\s\\S]*?)<\\/title>/)?.[1]?.trim() ?? \"\";\n    const url = match[1].match(/<link[^>]*href=\"([^\"]+)\"/)?.[1] ?? \"\";\n    if (title && url) entries.push({ title, url });\n  }\n  return entries;\n}\n\n// Phase 1 watches weather-warning telegrams (the VPWW53 series carries\n// special warnings) and every tsunami telegram. Other telegrams are not\n// downloaded at all.\nfunction isCandidate(entry: FeedEntry): boolean {\n  return entry.title.includes(\"気象特別警報・警報・注意報\") || entry.title.includes(\"津波\");\n}\n\nasync function fetchText(url: string, timeoutMs: number): Promise<string> {\n  const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });\n  if (!response.ok) throw new Error(`FETCH_${response.status}:${url}`);\n  return response.text();\n}\n\nasync function main() {\n  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;\n  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error(\"INGEST_SECRETS_UNAVAILABLE\");\n  const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });\n  const deadline = AbortSignal.timeout(100_000);\n  const now = Date.now();\n\n  // 1. Collect candidate telegram URLs from every reachable feed.\n  const candidates = new Map<string, { entry: FeedEntry; feed: string }>();\n  const feedResults: Record<string, string> = {};\n  for (const feed of FEEDS) {\n    try {\n      const xml = await fetchText(feed.url, 30_000);\n      const entries = feedEntries(xml).filter(isCandidate);\n      feedResults[feed.name] = `ok:${entries.length}`;\n      for (const entry of entries) if (!candidates.has(entry.url)) candidates.set(entry.url, { entry, feed: feed.name });\n    } catch {\n      feedResults[feed.name] = \"failed\";\n    }\n  }\n  if (Object.values(feedResults).every(result => result === \"failed\")) throw new Error(\"ALL_FEEDS_UNAVAILABLE\");\n\n  // 2. Drop the ones already ingested (dedupe by URL, checked against\n  // exactly the candidate set so the lookup never hits a row cap).\n  const known = await db.from(\"jma_emergency_telegrams\").select(\"source_url\")\n    .in(\"source_url\", [...candidates.keys()]).abortSignal(deadline);\n  if (known.error) throw new Error(\"TELEGRAM_LOG_UNAVAILABLE\");\n  const knownUrls = new Set((known.data ?? []).map(row => row.source_url as string));\n  const fresh = [...candidates.values()].filter(({ entry }) => !knownUrls.has(entry.url));\n\n  // 3. Download and parse the new telegrams.\n  const parsedNew: { sourceUrl: string; feed: string; parsed: ParsedTelegram; raw: string }[] = [];\n  for (const { entry, feed } of fresh) {\n    try {\n      const raw = await fetchText(entry.url, 30_000);\n      const parsed = parseTelegram(raw);\n      if (parsed && parsed.category !== \"other\") parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });\n    } catch {\n      // A telegram that cannot be fetched now stays unknown (never read\n      // as \"no warning\"); the long feed offers it again next run.\n    }\n  }\n  parsedNew.sort((a, b) => a.parsed.reportDateTime.localeCompare(b.parsed.reportDateTime));\n\n  // 4. Store the telegrams verbatim, then fold them into the state.\n  if (parsedNew.length) {\n    const insert = await db.from(\"jma_emergency_telegrams\").insert(parsedNew.map(({ sourceUrl, feed, parsed, raw }) => ({\n      source_url: sourceUrl,\n      feed,\n      control_title: parsed.controlTitle,\n      info_kind: parsed.infoKind,\n      event_id: parsed.eventId,\n      info_type: parsed.infoType,\n      report_datetime: parsed.reportDateTime,\n      headline_text: parsed.headlineText,\n      raw_xml: raw,\n    }))).abortSignal(deadline);\n    if (insert.error) throw new Error(\"TELEGRAM_LOG_INSERT_FAILED\");\n  }\n\n  const current = await db.from(\"jma_emergency_current\").select(ROW_FIELDS).abortSignal(deadline);\n  if (current.error) throw new Error(\"CURRENT_STATE_UNAVAILABLE\");\n  let rows = (current.data ?? []) as unknown as EmergencyRow[];\n  for (const { parsed } of parsedNew) rows = applyTelegram(rows, parsed);\n  rows = purgeExpired(rows, now);\n\n  if (rows.length) {\n    const upsert = await db.from(\"jma_emergency_current\").upsert(rows, { onConflict: \"category,area_code\" }).abortSignal(deadline);\n    if (upsert.error) throw new Error(\"CURRENT_STATE_UPSERT_FAILED\");\n  }\n  const keep = new Set(rows.map(row => `${row.category}:${row.area_code}`));\n  const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}`));\n  for (const row of stale) {\n    await db.from(\"jma_emergency_current\").delete()\n      .eq(\"category\", row.category as string).eq(\"area_code\", row.area_code as string).abortSignal(deadline);\n  }\n\n  console.log(JSON.stringify({\n    feeds: feedResults,\n    candidates: candidates.size,\n    newTelegrams: parsedNew.length,\n    activeItems: rows.filter(row => !row.cancelled_at).length,\n    heldItems: rows.filter(row => row.cancelled_at).length,\n  }));\n}\n\nmain().catch(error => {\n  console.error(error instanceof Error ? error.message : \"JMA_XML_INGEST_FAILED\");\n  process.exitCode = 1;\n});\n",
+        "sha256": "7b249a25c1a66597b349a4b8090e77daa0fd98aef7a701ca0cb98488ffff2247"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+      "message": "jma-xml-ingest の起動方法を修正（トップレベル await をやめ main().catch 形式に） (#407)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/48f9690f4edbb354066928bfc84f1bcf1a46d774"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579645606",
+      "id": 46579645606,
+      "updated_at": "2026-12-01T04:59:16Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579645635",
+      "id": 46579645635,
+      "updated_at": "2026-12-01T04:59:27Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579442530",
+      "id": 46579442530,
+      "updated_at": "2026-12-01T04:57:45Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579184106",
+      "id": 46579184106,
+      "updated_at": "2026-12-01T04:55:24Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579184171",
+      "id": 46579184171,
+      "updated_at": "2026-12-01T04:55:36Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579184259",
+      "id": 46579184259,
+      "updated_at": "2026-12-01T04:56:28Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "48f9690f4edbb354066928bfc84f1bcf1a46d774",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579167268",
+      "id": 46579167268,
+      "updated_at": "2026-12-01T04:57:09Z",
+      "event": "create"
+    },
+    {
+      "name": "CI",
+      "head_sha": "6a0bb4687f7c2332edb7744a6c33c0962f8129a2",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579651573",
+      "id": 46579651573,
+      "updated_at": "2026-12-01T04:59:09Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "6a0bb4687f7c2332edb7744a6c33c0962f8129a2",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579651529",
+      "id": 46579651529,
+      "updated_at": "2026-12-01T04:59:08Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "6a0bb4687f7c2332edb7744a6c33c0962f8129a2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579651583",
+      "id": 46579651583,
+      "updated_at": "2026-12-01T04:59:21Z",
+      "event": "push"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "6a0bb4687f7c2332edb7744a6c33c0962f8129a2",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46579651248",
+      "id": 46579651248,
+      "updated_at": "2026-12-01T04:59:10Z",
+      "event": "workflow_dispatch"
+    }
+  ],
+  "symbols": [
+    "FEEDS",
+    "ROW_FIELDS",
+    "candidates",
+    "current",
+    "db",
+    "deadline",
+    "entries",
+    "entry",
+    "feed",
+    "feedEntries",
+    "feedResults",
+    "fetchText",
+    "fresh",
+    "insert",
+    "isCandidate",
+    "keep",
+    "known",
+    "knownUrls",
+    "main",
+    "match",
+    "now",
+    "parsed",
+    "parsedNew",
+    "raw",
+    "response",
+    "row",
+    "rows",
+    "stale",
+    "title",
+    "upsert",
+    "url",
+    "xml"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-181.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/48f9690f4edbb354066928bfc84f1bcf1a46d774/docs/work-history/cases/pr-181.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-251.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/48f9690f4edbb354066928bfc84f1bcf1a46d774/docs/work-history/cases/pr-251.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-33.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/48f9690f4edbb354066928bfc84f1bcf1a46d774/docs/work-history/cases/pr-33.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-40.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/48f9690f4edbb354066928bfc84f1bcf1a46d774/docs/work-history/cases/pr-40.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-410.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/48f9690f4edbb354066928bfc84f1bcf1a46d774/docs/work-history/cases/pr-410.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-59.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/48f9690f4edbb354066928bfc84f1bcf1a46d774/docs/work-history/cases/pr-59.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-62.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/48f9690f4edbb354066928bfc84f1bcf1a46d774/docs/work-history/cases/pr-62.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-99.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/48f9690f4edbb354066928bfc84f1bcf1a46d774/docs/work-history/cases/pr-99.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "32191493ee416384245326d3c4153c86e4f9ab3ac32403373588d2eec4c8f67f",
+  "ci_digest": "d9a65ff3a3840f97cfd2209757e4d4af7be1c770f1622b88560995b8e04568f0",
+  "collected_at": "2026-12-01T04:59:23.992788+00:00",
+  "decisions": []
+}
