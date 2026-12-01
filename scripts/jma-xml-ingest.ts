@@ -135,4 +135,7 @@ async function main() {
   }));
 }
 
-await main();
+main().catch(error => {
+  console.error(error instanceof Error ? error.message : "JMA_XML_INGEST_FAILED");
+  process.exitCode = 1;
+});
