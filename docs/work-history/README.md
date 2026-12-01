@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-01T05:52:59.722910+00:00
+更新 (UTC): 2026-12-01T08:47:14.243855+00:00
 
 ## 全案件
 
@@ -187,6 +187,7 @@
 | [work/national-rain-fixed-n03-209](cases/branch-8ac7382a5a280d93.md) | 雨量・全国検知・開発管理・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/jaspic-supabase-trailing-slash-20261106](cases/branch-8c6a80e8f4c87a06.md) | 通知・配信・認証・安全性：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/feedback-observation-summary-20261022](cases/branch-8d4b5b57bc91e1f1.md) | 雨量・全国検知・通知・配信・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [fix/skyview-orientation-418](cases/branch-8e33c3aa4c313d20.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/jaspic-google-identity-callback-20261106](cases/branch-8e34b82c3ff2a9ac.md) | 通知・配信・認証・安全性：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [docs/good-things-vision-329](cases/branch-8ecc4539d59f4f7c.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [chore-push-test-ui](cases/branch-91ead96821aaeff5.md) | 通知・配信・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -582,6 +583,7 @@
 | [jma-xml-ingest：透かし以下の官署グループはダウンロード前に除外する (#407)](cases/pr-413.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [通過中ポップアップのタップで軌跡へ飛ぶ (#414)](cases/pr-415.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [空にかざしてISSの通り道を見るページ /satellites/skyview (#416)](cases/pr-417.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [空ビューアーの方角追従を修正（傾き符号・コンパス明示・画面外ガイド） (#418)](cases/pr-419.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Refresh EmergencyAlert mobile design](cases/pr-42.md) | 画面・表示：モバイル画面のデザインを更新 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten rain-blue visual theme](cases/pr-43.md) | 雨量・全国検知・画面・表示：雨を示す青色テーマを明るく調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten blue theme and move rain result above alerts](cases/pr-44.md) | 雨量・全国検知・画面・表示：青色テーマを明るくし、雨判定を通知一覧より上へ移動 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -712,6 +714,7 @@
 - app/page.tsx：[branch-137eb0d47116605a](cases/branch-137eb0d47116605a.md), [branch-1472cf746702250d](cases/branch-1472cf746702250d.md), [branch-153fab71251172b0](cases/branch-153fab71251172b0.md), [branch-15e527c001981f05](cases/branch-15e527c001981f05.md), [branch-28cc10b2d6d01d4c](cases/branch-28cc10b2d6d01d4c.md), [branch-50e63eed8ecf47eb](cases/branch-50e63eed8ecf47eb.md), [branch-57dd9197ee251797](cases/branch-57dd9197ee251797.md), [branch-5ae89a497357326f](cases/branch-5ae89a497357326f.md), [branch-827c5e290502cb7e](cases/branch-827c5e290502cb7e.md), [branch-87d4561c05ed70fb](cases/branch-87d4561c05ed70fb.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [branch-91ead96821aaeff5](cases/branch-91ead96821aaeff5.md), [branch-a5f2511bf36597a1](cases/branch-a5f2511bf36597a1.md), [branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [branch-aeef70603b294028](cases/branch-aeef70603b294028.md), [branch-b5bac1644f15f8e7](cases/branch-b5bac1644f15f8e7.md), [branch-b71ab24ac30a1cb5](cases/branch-b71ab24ac30a1cb5.md), [branch-d47e9b0dcd4ebc9b](cases/branch-d47e9b0dcd4ebc9b.md), [branch-d5162b95174defec](cases/branch-d5162b95174defec.md), [branch-db53b568abce0bbd](cases/branch-db53b568abce0bbd.md), [branch-dbcfae267568d52d](cases/branch-dbcfae267568d52d.md), [branch-ed8571ecfbfa4b90](cases/branch-ed8571ecfbfa4b90.md), [branch-f0d1cc348ec11a37](cases/branch-f0d1cc348ec11a37.md), [branch-f481c53a0ffb9f36](cases/branch-f481c53a0ffb9f36.md), [branch-fd5202c6b3114feb](cases/branch-fd5202c6b3114feb.md), [pr-10](cases/pr-10.md), [pr-102](cases/pr-102.md), [pr-11](cases/pr-11.md), [pr-14](cases/pr-14.md), [pr-15](cases/pr-15.md), [pr-210](cases/pr-210.md), [pr-211](cases/pr-211.md), [pr-22](cases/pr-22.md), [pr-253](cases/pr-253.md), [pr-27](cases/pr-27.md), [pr-282](cases/pr-282.md), [pr-29](cases/pr-29.md), [pr-297](cases/pr-297.md), [pr-313](cases/pr-313.md), [pr-355](cases/pr-355.md), [pr-36](cases/pr-36.md), [pr-366](cases/pr-366.md), [pr-394](cases/pr-394.md), [pr-41](cases/pr-41.md), [pr-42](cases/pr-42.md), [pr-43](cases/pr-43.md), [pr-44](cases/pr-44.md), [pr-45](cases/pr-45.md), [pr-46](cases/pr-46.md), [pr-49](cases/pr-49.md), [pr-54](cases/pr-54.md), [pr-55](cases/pr-55.md), [pr-56](cases/pr-56.md), [pr-6](cases/pr-6.md), [pr-61](cases/pr-61.md), [pr-63](cases/pr-63.md), [pr-65](cases/pr-65.md), [pr-76](cases/pr-76.md), [pr-77](cases/pr-77.md), [pr-78](cases/pr-78.md), [pr-79](cases/pr-79.md), [pr-8](cases/pr-8.md), [pr-9](cases/pr-9.md)
 - app/pwa-register.tsx：[branch-8850eea2b9e8ed04](cases/branch-8850eea2b9e8ed04.md), [pr-2](cases/pr-2.md)
 - app/satellites/page.tsx：[pr-380](cases/pr-380.md), [pr-417](cases/pr-417.md)
+- app/satellites/skyview/SkyView.tsx：[pr-417](cases/pr-417.md), [pr-419](cases/pr-419.md)
 - app/sky/2026-12-14-geminids/page.tsx：[branch-c3de2c2817efa4dd](cases/branch-c3de2c2817efa4dd.md), [pr-316](cases/pr-316.md), [pr-406](cases/pr-406.md)
 - components/weather/NationalRainPlayer.tsx：[branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [pr-222](cases/pr-222.md)
 - lib/diagnostics/pwaResumeDiagnostics.ts：[branch-a5f2511bf36597a1](cases/branch-a5f2511bf36597a1.md), [pr-76](cases/pr-76.md)

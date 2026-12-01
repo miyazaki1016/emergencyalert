@@ -1,0 +1,275 @@
+{
+  "id": "pr-419",
+  "number": 419,
+  "title": "空ビューアーの方角追従を修正（傾き符号・コンパス明示・画面外ガイド） (#418)",
+  "topics": [
+    "画面・表示"
+  ],
+  "purpose": "画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "# 空ビューアーの方角追従の修正（#418）\n\n案件：Issue #418 https://github.com/miyazaki1016/emergencyalert/issues/418\nIssue 側の着手前照合は合格済み（NO_STRONG_MATCH／confirmed／success、実行 https://github.com/miyazaki1016/emergencyalert/actions/runs/46608862035 ）。\n\n## 背景\n\n#416 の空ビューアーを利用者が実機で試したところ「軌跡が固定で表示されていて、どっちの方角に向ければいいのか分からなかった」。コード確認で3点の不具合が確定した。\n\n## 変更内容（`app/satellites/skyview/SkyView.tsx` のみ）\n\n1. **傾き計算の符号反転を修正**：カメラの向きの高度は `beta - 90` が正しいのに `90 - beta` になっていた（beta=90＝端末が立ってカメラ水平→0°、beta=180＝カメラ天頂→+90°）。空へ傾けるほど表示が逆に動いていた。\n2. **コンパス不達を黙って固定表示にしない**：モーション許可の結果を保持し、`deviceorientationabsolute` も併せて購読。方位イベントが流れているかを最終受信時刻で判定し、開始から2.5秒経っても取れなければ、画面上部にバナーで「固定表示中」であることとピークの方角（八方位＋方位角）・高度を明示する。向きの値には軽い平滑化も入れた。\n3. **画面外ガイド**：ピーク（通過前）または現在のISS（通過中）が視野外のとき、画面の端に矢印と「あと右へ○°／左へ○°」（縦方向だけ外れている場合は「もう少し上／下」）を出す。向けた方向に軌跡がスライドインする体験に寄せる。\n\n## 検証\n\n- ローカル：tsc クリーン、vitest 520件全通過、next build 成功。\n- 本番：マージ後に /satellites/skyview の新チャンクに修正文言が含まれることを確認する。実機の追従確認は今夜19:02–19:05の通過で利用者が行う。\n\n## 着手前照合（PR #419 で提示された候補への判断）\n\n候補2件（pr-417／pr-164）について原本を確認し、判断を下の記録に残す。pr-417 は本PRが修正する空ビューアー本体の PR であり extend。pr-164 は Vercel デプロイ履歴監視の案件で変更範囲が重ならず distinct。\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-417\", \"decision\": \"extend\", \"reason\": \"pr-417 は空ビューアー（/satellites/skyview）そのものを作った PR であり、本PRはその方角追従の不具合修正として同一ファイルを引き継ぐ拡張である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-417.md\"}, {\"id\": \"pr-164\", \"decision\": \"distinct\", \"reason\": \"pr-164 は Vercel デプロイ履歴の読み取り専用監視の案件であり、本PRの空ビューアーの変更範囲と重ならないため別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-164.md\"}]} -->\n",
+  "snapshot_head": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+  "snapshot_consistent": true,
+  "head": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+  "base": "5713956b67124fe9d02bbc7277bf82e5d1b91358",
+  "base_ref": "main",
+  "head_ref": "fix/skyview-orientation-418",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-01T08:46:51Z",
+  "merge_commit_sha": "54571e36d61d41e865e7c1fc7c6f0cdcec18f7f9",
+  "updated_at": "2026-12-01T08:46:51Z",
+  "code_facts": [
+    {
+      "file": "app/satellites/skyview/SkyView.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (text !== bannerRef.current) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7be765718fc5eef29b1c9e292bc301fdaef7e71a/app/satellites/skyview/SkyView.tsx"
+    },
+    {
+      "file": "app/satellites/skyview/SkyView.tsx",
+      "kind": "テストの期待値・条件",
+      "expression": "// Camera framing: live orientation when it is actually flowing,",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7be765718fc5eef29b1c9e292bc301fdaef7e71a/app/satellites/skyview/SkyView.tsx"
+    },
+    {
+      "file": "app/satellites/skyview/SkyView.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!compassAlive && liveSinceRef.current && nowMs - liveSinceRef.current > 2500) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7be765718fc5eef29b1c9e292bc301fdaef7e71a/app/satellites/skyview/SkyView.tsx"
+    },
+    {
+      "file": "app/satellites/skyview/SkyView.tsx",
+      "kind": "テストの期待値・条件",
+      "expression": "// outside the frame, point at the edge it will slide in from and",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7be765718fc5eef29b1c9e292bc301fdaef7e71a/app/satellites/skyview/SkyView.tsx"
+    },
+    {
+      "file": "app/satellites/skyview/SkyView.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (guideTarget) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7be765718fc5eef29b1c9e292bc301fdaef7e71a/app/satellites/skyview/SkyView.tsx"
+    },
+    {
+      "file": "app/satellites/skyview/SkyView.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (gx < 0 || gx > w || gy < 0 || gy > h) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7be765718fc5eef29b1c9e292bc301fdaef7e71a/app/satellites/skyview/SkyView.tsx"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/satellites/skyview/SkyView.tsx",
+      "status": "modified",
+      "additions": 113,
+      "deletions": 14,
+      "patch": "diff --git a/app/satellites/skyview/SkyView.tsx b/app/satellites/skyview/SkyView.tsx\nindex accfc830a..ad1ae43ce 100644\n--- a/app/satellites/skyview/SkyView.tsx\n+++ b/app/satellites/skyview/SkyView.tsx\n@@ -55,18 +55,22 @@ export default function SkyView() {\n   const [phase, setPhase] = useState<\"intro\" | \"starting\" | \"live\">(\"intro\");\n   const [status, setStatus] = useState(\"\");\n   const [assumedPlace, setAssumedPlace] = useState(false);\n-  const [noCompass, setNoCompass] = useState(false);\n   const videoRef = useRef<HTMLVideoElement | null>(null);\n   const canvasRef = useRef<HTMLCanvasElement | null>(null);\n   const streamRef = useRef<MediaStream | null>(null);\n   const issRef = useRef<TleEntry | null>(null);\n   const tleFailedRef = useRef(false);\n   const observerRef = useRef<{ lat: number; lon: number }>(TOKYO);\n-  const orientRef = useRef<{ heading: number; pitch: number; has: boolean }>({\n+  const orientRef = useRef<{ heading: number; pitch: number; has: boolean; lastAt: number }>({\n     heading: 0,\n     pitch: 30,\n     has: false,\n+    lastAt: 0,\n   });\n+  const permRef = useRef<\"unknown\" | \"granted\" | \"denied\" | \"none\">(\"unknown\");\n+  const liveSinceRef = useRef(0);\n+  const [banner, setBanner] = useState<string | null>(null);\n+  const bannerRef = useRef<string | null>(null);\n   const samplesRef = useRef<{ at: number; samples: Sample[] }>({ at: 0, samples: [] });\n   const statusRef = useRef(\"\");\n \n@@ -77,6 +81,13 @@ export default function SkyView() {\n     }\n   }, []);\n \n+  const setBannerOnce = useCallback((text: string | null) => {\n+    if (text !== bannerRef.current) {\n+      bannerRef.current = text;\n+      setBanner(text);\n+    }\n+  }, []);\n+\n   const start = useCallback(async () => {\n     setPhase(\"starting\");\n     // GPS first (the user is fine being asked: it is what makes the\n@@ -100,10 +111,15 @@ export default function SkyView() {\n         requestPermission?: () => Promise<string>;\n       };\n       if (typeof doe.requestPermission === \"function\") {\n-        await doe.requestPermission();\n+        const result = await doe.requestPermission();\n+        permRef.current = result === \"granted\" ? \"granted\" : \"denied\";\n+      } else {\n+        permRef.current = \"none\";\n       }\n     } catch {\n-      // Denied or unsupported: the static-chart fallback covers it.\n+      // Denied or unsupported: the static-chart fallback covers it,\n+      // and the banner says so out loud (case #418).\n+      permRef.current = \"denied\";\n     }\n     // Camera (best effort: without it the overlay still works on a\n     // dark background).\n@@ -137,6 +153,7 @@ export default function SkyView() {\n     } catch {\n       tleFailedRef.current = true;\n     }\n+    liveSinceRef.current = Date.now();\n     setPhase(\"live\");\n   }, []);\n \n@@ -152,13 +169,33 @@ export default function SkyView() {\n       } else if (typeof event.alpha === \"number\") {\n         heading = (360 - event.alpha) % 360;\n       }\n-      const pitch = typeof event.beta === \"number\" ? 90 - event.beta : null;\n+      // Camera pointing elevation is beta - 90 (beta=90: phone upright,\n+      // camera level → 0°; beta=180: camera at the zenith → +90°). The\n+      // original 90 - beta inverted the tilt, so raising the phone\n+      // pushed the overlay the wrong way and the path never slid in\n+      // (case #418).\n+      const pitch =\n+        typeof event.beta === \"number\"\n+          ? Math.max(-90, Math.min(90, event.beta - 90))\n+          : null;\n       if (heading !== null && pitch !== null) {\n-        orientRef.current = { heading, pitch, has: true };\n+        const prev = orientRef.current;\n+        orientRef.current = {\n+          heading: prev.has\n+            ? (prev.heading + angDiff(heading - prev.heading) * 0.35 + 360) % 360\n+            : heading,\n+          pitch: prev.has ? prev.pitch + (pitch - prev.pitch) * 0.35 : pitch,\n+          has: true,\n+          lastAt: Date.now(),\n+        };\n       }\n     };\n     window.addEventListener(\"deviceorientation\", onOrient);\n-    return () => window.removeEventListener(\"deviceorientation\", onOrient);\n+    window.addEventListener(\"deviceorientationabsolute\", onOrient as EventListener);\n+    return () => {\n+      window.removeEventListener(\"deviceorientation\", onOrient);\n+      window.removeEventListener(\"deviceorientationabsolute\", onOrient as EventListener);\n+    };\n   }, []);\n \n   // Draw loop.\n@@ -223,12 +260,28 @@ export default function SkyView() {\n         ? samples.reduce((best, s) => (s.el > best.el ? s : best))\n         : null;\n \n-      // Camera framing: live orientation when available, otherwise a\n-      // static chart centred on the pass peak.\n+      // Camera framing: live orientation when it is actually flowing,\n+      // otherwise a static chart centred on the pass peak.\n       const orient = orientRef.current;\n-      const heading = orient.has ? orient.heading : peak ? peak.az : 180;\n-      const pitch = orient.has ? orient.pitch : peak ? Math.max(25, peak.el) : 35;\n-      setNoCompass((prev) => (prev === !orient.has ? prev : !orient.has));\n+      const compassAlive = orient.has && nowMs - orient.lastAt < 3000;\n+      const heading = compassAlive ? orient.heading : peak ? peak.az : 180;\n+      const pitch = compassAlive ? orient.pitch : peak ? Math.max(25, peak.el) : 35;\n+      // A dead compass must not fail silently (case #418): after a\n+      // grace period, put a banner up naming the peak's direction in\n+      // words, so the viewer still knows which way to face.\n+      if (!compassAlive && liveSinceRef.current && nowMs - liveSinceRef.current > 2500) {\n+        const lead =\n+          permRef.current === \"denied\"\n+            ? \"モーション（コンパス）の許可が取れていないため、固定表示になっています。\"\n+            : \"コンパスが取れていないため、固定表示になっています。\";\n+        setBannerOnce(\n+          peak && peak.el > 0\n+            ? `${lead}ピークは${compassWord(peak.az)}の空（方位${Math.round(peak.az)}°）・高度${Math.round(peak.el)}°です。`\n+            : lead,\n+        );\n+      } else {\n+        setBannerOnce(null);\n+      }\n       const vfov = w > h ? 42 : 55;\n       const hfov = (2 * Math.atan(Math.tan(((vfov / 2) * Math.PI) / 180) * (w / h)) * 180) / Math.PI;\n       const project = (az: number, el: number): [number, number] => [\n@@ -305,6 +358,34 @@ export default function SkyView() {\n         ctx.fillText(\"ISS\", x, y - 16);\n       }\n \n+      // Off-screen guide (case #418): when the thing to look at is\n+      // outside the frame, point at the edge it will slide in from and\n+      // say how far to turn.\n+      const guideTarget =\n+        nowSample && nowSample.el >= 0 ? nowSample : peak && peak.el > 0 ? peak : null;\n+      if (guideTarget) {\n+        const [gx, gy] = project(guideTarget.az, guideTarget.el);\n+        if (gx < 0 || gx > w || gy < 0 || gy > h) {\n+          const turn = Math.round(angDiff(guideTarget.az - heading));\n+          const arrow =\n+            gx > w ? \"»\" : gx < 0 ? \"«\" : guideTarget.el > pitch ? \"∧\" : \"∨\";\n+          const label =\n+            Math.abs(turn) >= 8\n+              ? `あと${turn > 0 ? \"右\" : \"左\"}へ ${Math.abs(turn)}°`\n+              : guideTarget.el > pitch\n+                ? \"もう少し上\"\n+                : \"もう少し下\";\n+          const ax = Math.max(34, Math.min(w - 34, gx));\n+          const ay = Math.max(96, Math.min(h - 176, gy));\n+          ctx.fillStyle = \"rgba(255, 240, 200, 0.95)\";\n+          ctx.textAlign = \"center\";\n+          ctx.font = \"bold 26px sans-serif\";\n+          ctx.fillText(arrow, ax, ay);\n+          ctx.font = \"bold 13px sans-serif\";\n+          ctx.fillText(label, ax, ay + 22);\n+        }\n+      }\n+\n       // Status line.\n       if (nowSample && nowSample.el >= 0) {\n         setStatusOnce(\n@@ -321,7 +402,7 @@ export default function SkyView() {\n     };\n     raf = requestAnimationFrame(draw);\n     return () => cancelAnimationFrame(raf);\n-  }, [phase, setStatusOnce]);\n+  }, [phase, setStatusOnce, setBannerOnce]);\n \n   // Stop the camera when leaving.\n   useEffect(() => {\n@@ -379,6 +460,25 @@ export default function SkyView() {\n       >\n         ← 通過リスト\n       </a>\n+      {phase === \"live\" && banner && (\n+        <div\n+          style={{\n+            position: \"absolute\",\n+            top: 56,\n+            left: 12,\n+            right: 12,\n+            zIndex: 5,\n+            background: \"rgba(96, 34, 8, 0.88)\",\n+            border: \"1px solid rgba(255, 190, 120, 0.55)\",\n+            borderRadius: 12,\n+            padding: \"10px 14px\",\n+            fontSize: 13.5,\n+            lineHeight: 1.6,\n+          }}\n+        >\n+          {banner}\n+        </div>\n+      )}\n       {phase === \"live\" && (\n         <div\n           style={{\n@@ -399,7 +499,6 @@ export default function SkyView() {\n           <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 4 }}>\n             方角はスマホのコンパス頼みなので、少しずれることがあります（8の字に振ると補正されることがあります）。\n             {assumedPlace && \"位置情報が取れなかったので、東京の空で計算しています。\"}\n-            {noCompass && \"コンパスの動きが取れないため、ピーク方向を中心に固定表示しています。\"}\n           </div>\n         </div>\n       )}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7be765718fc5eef29b1c9e292bc301fdaef7e71a/app/satellites/skyview/SkyView.tsx",
+      "source": {
+        "path": "app/satellites/skyview/SkyView.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\n// Sky viewer (case #416): hold the phone up to the sky and the ISS's\n// upcoming path is drawn over the camera view. No WebXR (iPhone Safari\n// has none) — this is the sensor-overlay approach: camera video +\n// device orientation (compass / tilt) + GPS position, with the orbit\n// itself computed from the same TLE feed and SGP4 code as the globe.\n// When a sensor is unavailable the view degrades gracefully: no camera\n// → dark sky background; no orientation → a static chart framing the\n// pass peak. The compass is the weak link, and the UI says so.\n\nimport { useCallback, useEffect, useRef, useState } from \"react\";\nimport {\n  entryFromLines,\n  type TleEntry,\n} from \"../../../lib/weather/satellites/tle\";\nimport {\n  satelliteGeoAt,\n  satelliteSunlitAt,\n} from \"../../../lib/weather/satellites/passes\";\nimport { lookAngles } from \"../../../lib/weather/satellites/lookAngles\";\n\nconst TOKYO = { lat: 35.6762, lon: 139.6503 };\nconst CARDINALS: { az: number; label: string }[] = [\n  { az: 0, label: \"北\" },\n  { az: 45, label: \"北東\" },\n  { az: 90, label: \"東\" },\n  { az: 135, label: \"南東\" },\n  { az: 180, label: \"南\" },\n  { az: 225, label: \"南西\" },\n  { az: 270, label: \"西\" },\n  { az: 315, label: \"北西\" },\n];\n\ninterface Sample {\n  at: Date;\n  az: number;\n  el: number;\n  sunlit: boolean;\n}\n\nfunction compassWord(az: number): string {\n  return CARDINALS[Math.round(az / 45) % 8].label;\n}\n\nfunction angDiff(deg: number): number {\n  return ((deg + 540) % 360) - 180;\n}\n\nfunction hhmm(d: Date): string {\n  return `${String(d.getHours()).padStart(2, \"0\")}:${String(d.getMinutes()).padStart(2, \"0\")}`;\n}\n\nexport default function SkyView() {\n  const [phase, setPhase] = useState<\"intro\" | \"starting\" | \"live\">(\"intro\");\n  const [status, setStatus] = useState(\"\");\n  const [assumedPlace, setAssumedPlace] = useState(false);\n  const videoRef = useRef<HTMLVideoElement | null>(null);\n  const canvasRef = useRef<HTMLCanvasElement | null>(null);\n  const streamRef = useRef<MediaStream | null>(null);\n  const issRef = useRef<TleEntry | null>(null);\n  const tleFailedRef = useRef(false);\n  const observerRef = useRef<{ lat: number; lon: number }>(TOKYO);\n  const orientRef = useRef<{ heading: number; pitch: number; has: boolean; lastAt: number }>({\n    heading: 0,\n    pitch: 30,\n    has: false,\n    lastAt: 0,\n  });\n  const permRef = useRef<\"unknown\" | \"granted\" | \"denied\" | \"none\">(\"unknown\");\n  const liveSinceRef = useRef(0);\n  const [banner, setBanner] = useState<string | null>(null);\n  const bannerRef = useRef<string | null>(null);\n  const samplesRef = useRef<{ at: number; samples: Sample[] }>({ at: 0, samples: [] });\n  const statusRef = useRef(\"\");\n\n  const setStatusOnce = useCallback((text: string) => {\n    if (text !== statusRef.current) {\n      statusRef.current = text;\n      setStatus(text);\n    }\n  }, []);\n\n  const setBannerOnce = useCallback((text: string | null) => {\n    if (text !== bannerRef.current) {\n      bannerRef.current = text;\n      setBanner(text);\n    }\n  }, []);\n\n  const start = useCallback(async () => {\n    setPhase(\"starting\");\n    // GPS first (the user is fine being asked: it is what makes the\n    // overlay line up with their sky). Fallback: Tokyo, clearly marked.\n    try {\n      const pos = await new Promise<GeolocationPosition>((resolve, reject) => {\n        navigator.geolocation.getCurrentPosition(resolve, reject, {\n          timeout: 8000,\n          maximumAge: 60_000,\n        });\n      });\n      observerRef.current = { lat: pos.coords.latitude, lon: pos.coords.longitude };\n      setAssumedPlace(false);\n    } catch {\n      observerRef.current = TOKYO;\n      setAssumedPlace(true);\n    }\n    // Motion permission (iOS requires a user-gesture request).\n    try {\n      const doe = DeviceOrientationEvent as unknown as {\n        requestPermission?: () => Promise<string>;\n      };\n      if (typeof doe.requestPermission === \"function\") {\n        const result = await doe.requestPermission();\n        permRef.current = result === \"granted\" ? \"granted\" : \"denied\";\n      } else {\n        permRef.current = \"none\";\n      }\n    } catch {\n      // Denied or unsupported: the static-chart fallback covers it,\n      // and the banner says so out loud (case #418).\n      permRef.current = \"denied\";\n    }\n    // Camera (best effort: without it the overlay still works on a\n    // dark background).\n    try {\n      const stream = await navigator.mediaDevices.getUserMedia({\n        video: { facingMode: \"environment\" },\n        audio: false,\n      });\n      streamRef.current = stream;\n      if (videoRef.current) {\n        videoRef.current.srcObject = stream;\n        await videoRef.current.play().catch(() => {});\n      }\n    } catch {\n      // No camera: dark-sky mode.\n    }\n    // Orbit data: the same feed the globe uses.\n    try {\n      const response = await fetch(\"/api/satellites/tle\");\n      if (response.ok) {\n        const payload = (await response.json()) as {\n          iss: { name: string; line1: string; line2: string } | null;\n        };\n        issRef.current = payload.iss\n          ? entryFromLines(payload.iss.name, payload.iss.line1, payload.iss.line2)\n          : null;\n        if (!issRef.current) tleFailedRef.current = true;\n      } else {\n        tleFailedRef.current = true;\n      }\n    } catch {\n      tleFailedRef.current = true;\n    }\n    liveSinceRef.current = Date.now();\n    setPhase(\"live\");\n  }, []);\n\n  // Orientation listener (registered once; reads land in a ref).\n  useEffect(() => {\n    const onOrient = (event: DeviceOrientationEvent) => {\n      const e = event as DeviceOrientationEvent & {\n        webkitCompassHeading?: number;\n      };\n      let heading: number | null = null;\n      if (typeof e.webkitCompassHeading === \"number\") {\n        heading = e.webkitCompassHeading;\n      } else if (typeof event.alpha === \"number\") {\n        heading = (360 - event.alpha) % 360;\n      }\n      // Camera pointing elevation is beta - 90 (beta=90: phone upright,\n      // camera level → 0°; beta=180: camera at the zenith → +90°). The\n      // original 90 - beta inverted the tilt, so raising the phone\n      // pushed the overlay the wrong way and the path never slid in\n      // (case #418).\n      const pitch =\n        typeof event.beta === \"number\"\n          ? Math.max(-90, Math.min(90, event.beta - 90))\n          : null;\n      if (heading !== null && pitch !== null) {\n        const prev = orientRef.current;\n        orientRef.current = {\n          heading: prev.has\n            ? (prev.heading + angDiff(heading - prev.heading) * 0.35 + 360) % 360\n            : heading,\n          pitch: prev.has ? prev.pitch + (pitch - prev.pitch) * 0.35 : pitch,\n          has: true,\n          lastAt: Date.now(),\n        };\n      }\n    };\n    window.addEventListener(\"deviceorientation\", onOrient);\n    window.addEventListener(\"deviceorientationabsolute\", onOrient as EventListener);\n    return () => {\n      window.removeEventListener(\"deviceorientation\", onOrient);\n      window.removeEventListener(\"deviceorientationabsolute\", onOrient as EventListener);\n    };\n  }, []);\n\n  // Draw loop.\n  useEffect(() => {\n    if (phase !== \"live\") return;\n    let raf = 0;\n    const draw = () => {\n      raf = requestAnimationFrame(draw);\n      const canvas = canvasRef.current;\n      if (!canvas) return;\n      const parent = canvas.parentElement;\n      if (!parent) return;\n      const w = parent.clientWidth;\n      const h = parent.clientHeight;\n      if (canvas.width !== Math.round(w * devicePixelRatio) || canvas.height !== Math.round(h * devicePixelRatio)) {\n        canvas.width = Math.round(w * devicePixelRatio);\n        canvas.height = Math.round(h * devicePixelRatio);\n        canvas.style.width = `${w}px`;\n        canvas.style.height = `${h}px`;\n      }\n      const ctx = canvas.getContext(\"2d\");\n      if (!ctx) return;\n      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);\n      ctx.clearRect(0, 0, w, h);\n\n      const iss = issRef.current;\n      if (!iss) {\n        setStatusOnce(\n          tleFailedRef.current\n            ? \"軌道データを取得できませんでした。通信環境を確認して、開き直してみてください。\"\n            : \"軌道データを読み込み中…\",\n        );\n        return;\n      }\n\n      // Recompute the path samples about once a second: now-1min to\n      // now+12min in 10-second steps.\n      const nowMs = Date.now();\n      if (nowMs - samplesRef.current.at > 1000) {\n        const samples: Sample[] = [];\n        for (let offsetSec = -60; offsetSec <= 720; offsetSec += 10) {\n          const at = new Date(nowMs + offsetSec * 1000);\n          const geo = satelliteGeoAt(iss, at);\n          if (!geo) continue;\n          const look = lookAngles(observerRef.current, geo);\n          samples.push({\n            at,\n            az: look.azimuthDeg,\n            el: look.elevationDeg,\n            sunlit: satelliteSunlitAt(iss, at),\n          });\n        }\n        samplesRef.current = { at: nowMs, samples };\n      }\n      const samples = samplesRef.current.samples;\n      const nowSample = samples.length\n        ? samples.reduce((best, s) =>\n            Math.abs(s.at.getTime() - nowMs) < Math.abs(best.at.getTime() - nowMs) ? s : best,\n          )\n        : null;\n      const peak = samples.length\n        ? samples.reduce((best, s) => (s.el > best.el ? s : best))\n        : null;\n\n      // Camera framing: live orientation when it is actually flowing,\n      // otherwise a static chart centred on the pass peak.\n      const orient = orientRef.current;\n      const compassAlive = orient.has && nowMs - orient.lastAt < 3000;\n      const heading = compassAlive ? orient.heading : peak ? peak.az : 180;\n      const pitch = compassAlive ? orient.pitch : peak ? Math.max(25, peak.el) : 35;\n      // A dead compass must not fail silently (case #418): after a\n      // grace period, put a banner up naming the peak's direction in\n      // words, so the viewer still knows which way to face.\n      if (!compassAlive && liveSinceRef.current && nowMs - liveSinceRef.current > 2500) {\n        const lead =\n          permRef.current === \"denied\"\n            ? \"モーション（コンパス）の許可が取れていないため、固定表示になっています。\"\n            : \"コンパスが取れていないため、固定表示になっています。\";\n        setBannerOnce(\n          peak && peak.el > 0\n            ? `${lead}ピークは${compassWord(peak.az)}の空（方位${Math.round(peak.az)}°）・高度${Math.round(peak.el)}°です。`\n            : lead,\n        );\n      } else {\n        setBannerOnce(null);\n      }\n      const vfov = w > h ? 42 : 55;\n      const hfov = (2 * Math.atan(Math.tan(((vfov / 2) * Math.PI) / 180) * (w / h)) * 180) / Math.PI;\n      const project = (az: number, el: number): [number, number] => [\n        w / 2 + (angDiff(az - heading) / hfov) * w,\n        h / 2 - ((el - pitch) / vfov) * h,\n      ];\n\n      // Horizon line + cardinal labels.\n      ctx.strokeStyle = \"rgba(160, 210, 255, 0.5)\";\n      ctx.lineWidth = 1;\n      ctx.beginPath();\n      for (let az = heading - hfov; az <= heading + hfov; az += 4) {\n        const [x, y] = project(az, 0);\n        if (az === heading - hfov) ctx.moveTo(x, y);\n        else ctx.lineTo(x, y);\n      }\n      ctx.stroke();\n      ctx.fillStyle = \"rgba(210, 235, 255, 0.9)\";\n      ctx.font = \"13px sans-serif\";\n      ctx.textAlign = \"center\";\n      for (const c of CARDINALS) {\n        if (Math.abs(angDiff(c.az - heading)) > hfov / 2) continue;\n        const [x, y] = project(c.az, 0);\n        ctx.fillText(c.label, x, y - 8);\n      }\n\n      // The path: past minute dimmer, upcoming brighter; sunlit parts\n      // warm, eclipsed parts cool.\n      for (let i = 1; i < samples.length; i++) {\n        const a = samples[i - 1];\n        const b = samples[i];\n        if (a.el < -2 && b.el < -2) continue;\n        const [x1, y1] = project(a.az, a.el);\n        const [x2, y2] = project(b.az, b.el);\n        const past = b.at.getTime() < nowMs;\n        ctx.strokeStyle = b.sunlit\n          ? past\n            ? \"rgba(255, 220, 150, 0.45)\"\n            : \"rgba(255, 220, 150, 0.95)\"\n          : past\n            ? \"rgba(140, 190, 255, 0.35)\"\n            : \"rgba(140, 190, 255, 0.8)\";\n        ctx.lineWidth = past ? 1.5 : 2.5;\n        ctx.beginPath();\n        ctx.moveTo(x1, y1);\n        ctx.lineTo(x2, y2);\n        ctx.stroke();\n      }\n      // Peak marker.\n      if (peak && peak.el > 0) {\n        const [px, py] = project(peak.az, peak.el);\n        ctx.fillStyle = \"rgba(255, 255, 255, 0.85)\";\n        ctx.beginPath();\n        ctx.arc(px, py, 3, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.font = \"12px sans-serif\";\n        ctx.fillText(`${hhmm(peak.at)} ピーク ${Math.round(peak.el)}°`, px, py - 10);\n      }\n      // The ISS right now.\n      if (nowSample && nowSample.el > -2) {\n        const [x, y] = project(nowSample.az, nowSample.el);\n        const glow = ctx.createRadialGradient(x, y, 0, x, y, 26);\n        glow.addColorStop(0, nowSample.sunlit ? \"rgba(255,240,200,0.95)\" : \"rgba(170,210,255,0.8)\");\n        glow.addColorStop(1, \"rgba(255,240,200,0)\");\n        ctx.fillStyle = glow;\n        ctx.beginPath();\n        ctx.arc(x, y, 26, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.fillStyle = \"#fffbe8\";\n        ctx.beginPath();\n        ctx.arc(x, y, 5, 0, Math.PI * 2);\n        ctx.fill();\n        ctx.font = \"bold 14px sans-serif\";\n        ctx.fillText(\"ISS\", x, y - 16);\n      }\n\n      // Off-screen guide (case #418): when the thing to look at is\n      // outside the frame, point at the edge it will slide in from and\n      // say how far to turn.\n      const guideTarget =\n        nowSample && nowSample.el >= 0 ? nowSample : peak && peak.el > 0 ? peak : null;\n      if (guideTarget) {\n        const [gx, gy] = project(guideTarget.az, guideTarget.el);\n        if (gx < 0 || gx > w || gy < 0 || gy > h) {\n          const turn = Math.round(angDiff(guideTarget.az - heading));\n          const arrow =\n            gx > w ? \"»\" : gx < 0 ? \"«\" : guideTarget.el > pitch ? \"∧\" : \"∨\";\n          const label =\n            Math.abs(turn) >= 8\n              ? `あと${turn > 0 ? \"右\" : \"左\"}へ ${Math.abs(turn)}°`\n              : guideTarget.el > pitch\n                ? \"もう少し上\"\n                : \"もう少し下\";\n          const ax = Math.max(34, Math.min(w - 34, gx));\n          const ay = Math.max(96, Math.min(h - 176, gy));\n          ctx.fillStyle = \"rgba(255, 240, 200, 0.95)\";\n          ctx.textAlign = \"center\";\n          ctx.font = \"bold 26px sans-serif\";\n          ctx.fillText(arrow, ax, ay);\n          ctx.font = \"bold 13px sans-serif\";\n          ctx.fillText(label, ax, ay + 22);\n        }\n      }\n\n      // Status line.\n      if (nowSample && nowSample.el >= 0) {\n        setStatusOnce(\n          `ISSは今、${compassWord(nowSample.az)}の空・高度${Math.round(nowSample.el)}°あたり。` +\n            (nowSample.sunlit ? \"日に照らされている時間帯です。\" : \"ただし地球の影の中なので、光って見えないかもしれません。\"),\n        );\n      } else if (peak && peak.el > 0) {\n        setStatusOnce(\n          `ISSはまだ地平線の下。${hhmm(peak.at)}ごろ、${compassWord(peak.az)}の空で高度${Math.round(peak.el)}°まで上がります。`,\n        );\n      } else {\n        setStatusOnce(\"この場所では、しばらくの間ISSは地平線より上に来ません。\");\n      }\n    };\n    raf = requestAnimationFrame(draw);\n    return () => cancelAnimationFrame(raf);\n  }, [phase, setStatusOnce, setBannerOnce]);\n\n  // Stop the camera when leaving.\n  useEffect(() => {\n    return () => {\n      streamRef.current?.getTracks().forEach((t) => t.stop());\n    };\n  }, []);\n\n  return (\n    <div\n      style={{\n        position: \"fixed\",\n        inset: 0,\n        background: \"#04070d\",\n        color: \"#eaf2ff\",\n        overflow: \"hidden\",\n      }}\n    >\n      <video\n        ref={videoRef}\n        playsInline\n        muted\n        style={{\n          position: \"absolute\",\n          inset: 0,\n          width: \"100%\",\n          height: \"100%\",\n          objectFit: \"cover\",\n          display: phase === \"live\" ? \"block\" : \"none\",\n        }}\n      />\n      <canvas\n        ref={canvasRef}\n        style={{\n          position: \"absolute\",\n          inset: 0,\n          display: phase === \"live\" ? \"block\" : \"none\",\n        }}\n      />\n      <a\n        href=\"/satellites\"\n        style={{\n          position: \"absolute\",\n          top: 12,\n          left: 12,\n          zIndex: 5,\n          color: \"#dff2ff\",\n          background: \"rgba(7, 30, 50, 0.75)\",\n          border: \"1px solid rgba(160, 220, 255, 0.4)\",\n          borderRadius: 999,\n          padding: \"6px 12px\",\n          fontSize: 13,\n          textDecoration: \"none\",\n        }}\n      >\n        ← 通過リスト\n      </a>\n      {phase === \"live\" && banner && (\n        <div\n          style={{\n            position: \"absolute\",\n            top: 56,\n            left: 12,\n            right: 12,\n            zIndex: 5,\n            background: \"rgba(96, 34, 8, 0.88)\",\n            border: \"1px solid rgba(255, 190, 120, 0.55)\",\n            borderRadius: 12,\n            padding: \"10px 14px\",\n            fontSize: 13.5,\n            lineHeight: 1.6,\n          }}\n        >\n          {banner}\n        </div>\n      )}\n      {phase === \"live\" && (\n        <div\n          style={{\n            position: \"absolute\",\n            left: 12,\n            right: 12,\n            bottom: 12,\n            zIndex: 5,\n            background: \"rgba(4, 12, 24, 0.78)\",\n            border: \"1px solid rgba(160, 220, 255, 0.25)\",\n            borderRadius: 12,\n            padding: \"10px 14px\",\n            fontSize: 13.5,\n            lineHeight: 1.6,\n          }}\n        >\n          <div>{status}</div>\n          <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 4 }}>\n            方角はスマホのコンパス頼みなので、少しずれることがあります（8の字に振ると補正されることがあります）。\n            {assumedPlace && \"位置情報が取れなかったので、東京の空で計算しています。\"}\n          </div>\n        </div>\n      )}\n      {phase !== \"live\" && (\n        <div\n          style={{\n            position: \"absolute\",\n            inset: 0,\n            display: \"flex\",\n            alignItems: \"center\",\n            justifyContent: \"center\",\n            padding: 24,\n          }}\n        >\n          <div style={{ maxWidth: 440, textAlign: \"center\" }}>\n            <h1 style={{ fontSize: 22, margin: \"0 0 12px\" }}>空にかざして見る</h1>\n            <p style={{ fontSize: 14.5, lineHeight: 1.8, opacity: 0.9 }}>\n              スマホを空に向けると、カメラの映像の上にISSがこれから通る道と、\n              今いる場所の光の点が重なって見えます。\n            </p>\n            <p style={{ fontSize: 13, lineHeight: 1.8, opacity: 0.75 }}>\n              位置情報（GPS）・カメラ・モーションの許可を使います。\n              位置は、あなたの空に合わせるためだけに使います。スマホは縦持ちでどうぞ。\n            </p>\n            <button\n              type=\"button\"\n              onClick={start}\n              disabled={phase === \"starting\"}\n              style={{\n                marginTop: 16,\n                fontSize: 16,\n                padding: \"12px 32px\",\n                borderRadius: 999,\n                border: \"1px solid rgba(160, 220, 255, 0.6)\",\n                background: \"rgba(20, 60, 100, 0.9)\",\n                color: \"#eaf6ff\",\n                cursor: \"pointer\",\n              }}\n            >\n              {phase === \"starting\" ? \"準備中…\" : \"はじめる\"}\n            </button>\n          </div>\n        </div>\n      )}\n    </div>\n  );\n}\n",
+        "sha256": "0bc12665ba88d57d1748506e4ad9a9994173c8fbb24019d7e958594faa307bd7"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+      "message": "空ビューアーの方角追従を修正：傾き計算の符号反転・コンパス不達の明示・画面外ガイド (#418)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/7be765718fc5eef29b1c9e292bc301fdaef7e71a"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46610089375",
+      "id": 46610089375,
+      "updated_at": "2026-12-01T08:47:03Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46610089389",
+      "id": 46610089389,
+      "updated_at": "2026-12-01T08:47:11Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46609727983",
+      "id": 46609727983,
+      "updated_at": "2026-12-01T08:44:58Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46609411086",
+      "id": 46609411086,
+      "updated_at": "2026-12-01T08:42:55Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46609410946",
+      "id": 46609410946,
+      "updated_at": "2026-12-01T08:42:44Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46609411356",
+      "id": 46609411356,
+      "updated_at": "2026-12-01T08:44:57Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "7be765718fc5eef29b1c9e292bc301fdaef7e71a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46609386566",
+      "id": 46609386566,
+      "updated_at": "2026-12-01T08:45:07Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "54571e36d61d41e865e7c1fc7c6f0cdcec18f7f9",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46610097952",
+      "id": 46610097952,
+      "updated_at": "2026-12-01T08:46:58Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "54571e36d61d41e865e7c1fc7c6f0cdcec18f7f9",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46610097998",
+      "id": 46610097998,
+      "updated_at": "2026-12-01T08:47:06Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "54571e36d61d41e865e7c1fc7c6f0cdcec18f7f9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46610097938",
+      "id": 46610097938,
+      "updated_at": "2026-12-01T08:47:13Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "CARDINALS",
+    "SkyView",
+    "TOKYO",
+    "a",
+    "angDiff",
+    "arrow",
+    "at",
+    "ax",
+    "ay",
+    "az",
+    "b",
+    "bannerRef",
+    "c",
+    "canvas",
+    "canvasRef",
+    "compassAlive",
+    "compassWord",
+    "ctx",
+    "doe",
+    "draw",
+    "e",
+    "geo",
+    "glow",
+    "guideTarget",
+    "h",
+    "heading",
+    "hfov",
+    "hhmm",
+    "i",
+    "iss",
+    "issRef",
+    "label",
+    "lead",
+    "liveSinceRef",
+    "look",
+    "nowMs",
+    "nowSample",
+    "observerRef",
+    "offsetSec",
+    "onOrient",
+    "orient",
+    "orientRef",
+    "parent",
+    "past",
+    "payload",
+    "peak",
+    "permRef",
+    "pitch",
+    "pos",
+    "prev",
+    "project",
+    "raf",
+    "response",
+    "result",
+    "samples",
+    "samplesRef",
+    "setBannerOnce",
+    "setStatusOnce",
+    "start",
+    "statusRef"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-164.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7be765718fc5eef29b1c9e292bc301fdaef7e71a/docs/work-history/cases/pr-164.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-417.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7be765718fc5eef29b1c9e292bc301fdaef7e71a/docs/work-history/cases/pr-417.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "179fcd3d891e20bc360933eb1a5295fe9e44ea29793e395e5bce3fa7f017342c",
+  "ci_digest": "0dd7b158124fd4b05c51c2bc167220dc7321c91910973f6c96fcb2c1f2a1153a",
+  "collected_at": "2026-12-01T08:47:14.243855+00:00",
+  "decisions": []
+}
