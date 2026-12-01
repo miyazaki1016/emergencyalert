@@ -64,6 +64,15 @@ function urlOffice(url: string): string | null {
   return url.match(/_VPWW\d{2}_(\d{6})\.xml$/)?.[1] ?? null;
 }
 
+// The URL stamp is the telegram's issue time in JST — the same instant
+// as its report datetime — so it can be compared with the watermarks
+// (which are report times) before anything is downloaded.
+function stampToMs(stamp: string): number {
+  const m = stamp.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/);
+  if (!m) return 0;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - 9 * 3_600_000;
+}
+
 async function fetchText(url: string, timeoutMs: number): Promise<string> {
   const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
   if (!response.ok) throw new Error(`FETCH_${response.status}:${url}`);
@@ -132,7 +141,14 @@ async function main() {
       toFetch.push(item);
     }
   }
-  toFetch.push(...weatherByOffice.values());
+  // Groups whose newest telegram is not newer than the office's
+  // watermark can never change the state — skip them without
+  // downloading (they are re-checked cheaply on every run).
+  let skippedByWatermark = 0;
+  for (const [office, item] of weatherByOffice) {
+    if (stampToMs(urlStamp(item.entry.url)) > (officeWatermark.get(office) ?? 0)) toFetch.push(item);
+    else skippedByWatermark++;
+  }
 
   // 4. Download and parse.
   const parsedNew: { sourceUrl: string; feed: string; parsed: ParsedTelegram; raw: string }[] = [];
@@ -214,6 +230,7 @@ async function main() {
     downloaded: parsedNew.length,
     applied,
     skippedStale,
+    skippedByWatermark,
     activeItems: rows.filter(row => !row.cancelled_at).length,
     heldItems: rows.filter(row => row.cancelled_at).length,
   }));
