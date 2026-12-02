@@ -17,6 +17,11 @@ on:
         required: true
         type: string
 
+      recovery_request_id:
+        description: Durable reservation identifier (optional for legacy runs)
+        required: false
+        type: string
+
 permissions:
   contents: read
   pull-requests: read
@@ -35,6 +40,8 @@ jobs:
       - name: Validate immutable dispatch target
         id: target
         env:
+          RECOVERY_REQUEST_ID: ${{ inputs.recovery_request_id }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
           EXPECTED_SHA: ${{ inputs.expected_sha }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_SHA: ${{ github.sha }}
@@ -49,6 +56,7 @@ jobs:
           set -euo pipefail
           if [ "$EVENT_NAME" = issues ]; then
             [[ "$ISSUE_TITLE" =~ ^CI\ recovery:\ ([1-9][0-9]*)\ ([0-9a-f]{40})$ ]] || exit 1
+            RECOVERY_REQUEST_ID="issue-$ISSUE_NUMBER"
             PR_NUMBER="${BASH_REMATCH[1]}"
             EXPECTED_SHA="${BASH_REMATCH[2]}"
             EVENT_SHA="$EXPECTED_SHA"
@@ -63,7 +71,8 @@ jobs:
             gh api "repos/$GH_REPO/pulls/$PR_NUMBER" | jq -e --arg sha "$EXPECTED_SHA" --arg repo "$GH_REPO" '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo'
           fi
           if [ "$EVENT_NAME" = issues ] || [ "$EVENT_NAME" = workflow_dispatch ]; then
-            jq -cn --arg repo "$GH_REPO" --arg pr "$PR_NUMBER" --arg sha "$EXPECTED_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg event "$EVENT_NAME" '{schema:1,repository:$repo,pr:($pr|tonumber),sha:$sha,runId:$run,attempt:($attempt|tonumber),event:$event}' | sed 's/^/CI_RECOVERY_TARGET /'
+            [[ -z "$RECOVERY_REQUEST_ID" || "$RECOVERY_REQUEST_ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]] || exit 1
+            jq -cn --arg request "$RECOVERY_REQUEST_ID" --arg repo "$GH_REPO" --arg pr "$PR_NUMBER" --arg sha "$EXPECTED_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg event "$EVENT_NAME" '{schema:1,repository:$repo,pr:($pr|tonumber),sha:$sha,runId:$run,attempt:($attempt|tonumber),event:$event,requestId:$request}' | sed 's/^/CI_RECOVERY_TARGET /'
           fi
           printf 'CI target: %s\n' "$EVENT_SHA"
           printf 'sha=%s\npr=%s\nhead=%s\n' "$EVENT_SHA" "${PR_NUMBER:-$EVENT_PR}" "${EXPECTED_SHA:-$EVENT_HEAD}" >> "$GITHUB_OUTPUT"
