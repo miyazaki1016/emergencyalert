@@ -483,3 +483,14 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 | [ヘッダー画像](https://github.com/miyazaki1016/emergencyalert/tree/2dd9bb36a67c611f734557480c42b8d7b9098563) | public/header-cityrain.webp の差分名のみ確認。画像原本・現行同一性は未確認。 |
 
 次：画像のblob照合、3検証workflowの実行証拠、現行コード差分、旧監査枝の残り資料、LRPMデザイン・SNS戦略、終了PR閉鎖理由。第57回保存64db9caffc9a675574fae29d0a0e23f5c415da4bのActions/check runsは0件、CI未完了。main・本番変更なし。
+
+
+## 第59回：隔離検証の実行証拠復元（2026-12-02）
+
+第58回の3 workflowを枝指定Actions APIとjob APIで照合。全て対象枝の最終HEADで成功。
+- LRPM [43691208573](https://github.com/miyazaki1016/emergencyalert/actions/runs/43691208573) HEAD a48ab8133da993d55c2eef8e8adfac76191af1c8：audit成功、全国N03確認、隔離Supabase、private upload・署名付きdownload、連続5分枠測定、artifact保存、停止が全て成功。先行失敗43654534055/43654380147も履歴として保持。
+- 全国snapshot [43737985147](https://github.com/miyazaki1016/emergencyalert/actions/runs/43737985147) HEAD 808d55b51941ab4e750414c890dc385eca1793b6：snapshot成功、既存LRPM展開、公式N03準備、連続2枠更新、artifact保存成功。
+- Cron [43749033486](https://github.com/miyazaki1016/emergencyalert/actions/runs/43749033486) HEAD b992c6ba305231a1850811c329bb9259822b836a：cron-http成功、隔離DBのpg_cron/pg_net step成功。実際の本番Vercel接続・定期稼働は証明しない。
+
+数値・artifact中身・現在の本番同等性は未確認。再実行せず証拠を再利用する。構想枝のbranch指定Actions取得も成功したが、最新表示は890feb11a0a368b083b1244accb9ad07edf05ffaの4成功であり第58回HEADのCI成功ではない。
+次：画像blob、現行差分、旧監査資料、LRPMデザイン/SNS、閉鎖理由、独立再現。main・本番変更なし。
