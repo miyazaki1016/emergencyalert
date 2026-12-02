@@ -11,3 +11,18 @@ const history={repository:x.repository,pr:x.pr,sha:x.sha,complete:true,runs:[{ru
 test('collect verified attempt',()=>assert.equal(collectRecoveryRecords(history).records.length,1));
 test('missing attempt blocks budget',()=>assert.equal(collectRecoveryRecords({...history,runs:[{...history.runs[0],attemptCount:2}]}).complete,false));
 test('incomplete enumeration blocks budget',()=>assert.equal(collectRecoveryRecords({...history,complete:false}).complete,false));
+
+import {verifyRecoveryCandidates} from './ci-recovery-evidence.mjs';
+const candidate={id:123,event:'issues',run_attempt:1};
+const verify=(runs,readAttempts)=>verifyRecoveryCandidates({...x,candidates:{status:'CANDIDATES_ONLY',runs},readAttempts});
+const attempt=(patch={},verified=true)=>({attempt:patch.attempt??1,state:'completed',jobVerified:verified,log:'CI_RECOVERY_TARGET '+JSON.stringify({...x,...patch})});
+test('candidate binds verified matching evidence',async()=>assert.equal((await verify([candidate],async()=>[attempt()])).records.length,1));
+test('authenticated unrelated candidate excluded',async()=>{
+ const result=await verify([candidate],async()=>[attempt({pr:422})]);
+ assert.equal(result.complete,true);assert.equal(result.records.length,0);
+});
+test('unverified unrelated candidate blocks',async()=>assert.equal((await verify([candidate],async()=>[attempt({pr:422},false)])).complete,false));
+test('missing attempt blocks',async()=>assert.equal((await verify([candidate],async()=>[])).complete,false));
+test('mixed target attempts block',async()=>assert.equal((await verify([{...candidate,run_attempt:2}],async()=>[attempt(),attempt({attempt:2,pr:422})])).complete,false));
+test('duplicate candidate blocks',async()=>assert.equal((await verify([candidate,candidate],async()=>[attempt()])).complete,false));
+test('failed log retrieval blocks',async()=>assert.equal((await verify([candidate],async()=>{throw Error('offline')})).complete,false));
