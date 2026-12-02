@@ -1,3 +1,4 @@
+import {prepareRecoveryDispatch} from './ci-recovery-trust.mjs';
 import {readVerifiedRecoveryCompletion} from './ci-recovery-github.mjs';
 import {createRecoveryStore,createGitHubRecoveryBackend} from './ci-recovery-store.mjs';
 import {reserveRecovery,recoveryLockKey} from './ci-recovery-decision.mjs';
@@ -28,6 +29,22 @@ export async function launchReservedRecovery({target,requestId,request,readVerif
  }
 
  // Authenticated read-only evidence adapter, separate from the state write transport.
- export async function reconcileGitHubRecovery({target,requestId,runId,workflowId,request,readVerifiedHistory,readApi,readLog,enabled=false}={}){
-  return reconcileReservedRecovery({target,requestId,request,readVerifiedHistory,enabled,readVerifiedCompletion:(t,id)=>readVerifiedRecoveryCompletion({...t,requestId:id,runId,workflowId,request:readApi,readLog})});
+ export async function reconcileGitHubRecovery({target,requestId,runId,workflowId,trust,request,readVerifiedHistory,readApi,readLog,enabled=false}={}){
+  return reconcileReservedRecovery({target,requestId,request,readVerifiedHistory,enabled,readVerifiedCompletion:(t,id)=>readVerifiedRecoveryCompletion({...t,requestId:id,runId,workflowId,trust,request:readApi,readLog})});
+ }
+
+ // Resolve the reviewed tag before reservation and again immediately before dispatch.
+ // Ambiguous dispatch retains the reservation; no automatic retry.
+ export async function launchPinnedRecovery({target,trust,requestId,request,readVerifiedHistory,resolveTrustedRef,dispatch,enabled=false}={}){
+  if(enabled!==true||typeof resolveTrustedRef!=='function'||typeof dispatch!=='function')return {status:'BLOCK_UNVERIFIED'};
+  try{
+   const plan=prepareRecoveryDispatch(target,trust,requestId);
+   if(await resolveTrustedRef(target.repository,trust.ref)!==trust.commit)return {status:'BLOCK_UNVERIFIED'};
+   const status=await launchReservedRecovery({target,requestId:plan.requestId,request,readVerifiedHistory,enabled,launch:async(t,id)=>{
+    if(id!==plan.requestId||await resolveTrustedRef(t.repository,trust.ref)!==trust.commit)throw Error('trusted ref changed');
+    const response=await dispatch(plan.endpoint,plan.body);
+    if(response?.status!==204)throw Error('dispatch unconfirmed');
+   }});
+   return {status,requestId:plan.requestId};
+  }catch{return {status:'BLOCK_UNVERIFIED'};}
  }
