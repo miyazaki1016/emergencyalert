@@ -93,12 +93,15 @@
     {
       "issue": 327,
       "goal": "構想・基本思想を復元し、継続保存と実装整合性照合を検証する",
-      "status": "active",
+      "status": "paused",
       "updated": "2026-12-02",
-      "blocked_by": [],
-      "next": "第70回まで保存済み。旧監査375資産の機械照合、未マージ終了6PRの後継確認を再利用。次は旧降雨境界テストの残差、独立通常チャットでの自発保存・再取得・再引継ぎ、最新HEAD CI確認。#420/#421は別案件。main・本番・機能変更・PR終了禁止。",
+      "blocked_by": [
+        420
+      ],
+      "next": "第71回保存済み。所有者指示で開発運用 #420/#421 を優先。復帰後は第72回旧降雨境界残差、独立通常チャット引継ぎ、最新HEAD CI。main・本番・機能変更禁止。",
       "completion": "旧総覧の個別移行確認、構想と実装の差異記録、通常チャット間の自発保存・再取得・再引継ぎ検証、最新CI成功、正式導入の承認。自動化は別案件で追跡。",
       "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/commit/1f09d8e3b2ad05a028f82334dad62929dd669956",
         "https://github.com/miyazaki1016/emergencyalert/commit/ceb71e535bcf2634f5f16e0998a1e08aa971cf08",
         "https://github.com/miyazaki1016/emergencyalert/issues/327",
         "https://github.com/miyazaki1016/emergencyalert/pull/328",
