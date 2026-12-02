@@ -516,3 +516,9 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 - feedbackPhase1Repository.test.ts blob 61dd5af10a13e34047c6ebc2bcd14cc58779ed81：所有者分離・回答保存の検証あり。旧7日テストの代替と断定しない。
 
 次：旧19項目の厳密な対応表、残り関連テスト検索、旧監査資料・LRPMデザイン/SNS、閉鎖理由、独立再現。CI未完了。main・本番変更なし。
+
+
+## 第62回：7日超履歴の既存案件照合（2026-12-02）
+
+[PR #73](https://github.com/miyazaki1016/emergencyalert/pull/73) を再取得。open/Draft/未マージ/mergeable=false、HEAD fb1d1a3f9f0cee3985fffa1831dc52b187c182b3。本文は通常7日、過去履歴モード最大200件、既存owner RLS、DELETE/SQL/Push変更なし。意図的廃止の根拠は取得コメントにない。第61回の現行7日固定取得と整合する未統合案件。別枝4d3acfeca1a30dc47223b7788ab351d89e783234は直リンク追加の後続候補。既存#73を再利用候補とし新規PRを重複作成しない。実機・現行CI・200件外保証は未確認。今回の構想継承では実装修正しない。
+次：旧降雨テスト残差、旧監査資料、LRPMデザイン/SNS、閉鎖理由、独立再現。最新CI未完了。main・本番変更なし。
