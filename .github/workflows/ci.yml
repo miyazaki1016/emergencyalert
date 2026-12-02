@@ -56,12 +56,12 @@ jobs:
             PR_NUMBER="${BASH_REMATCH[1]}"
             EXPECTED_SHA="${BASH_REMATCH[2]}"
             EVENT_SHA="$EXPECTED_SHA"
-            # Count immutable request titles, including closed requests. Fail closed on API errors.
+            # Count matching request titles, including closed requests. Fail closed on API errors.
             requests=$(gh api --paginate "repos/$GH_REPO/issues?state=all&creator=$REPO_OWNER&per_page=100" | jq -s --arg title "$ISSUE_TITLE" '[.[][] | select(.pull_request == null and .title == $title)] | sort_by(.number)')
             test "$(jq length <<< "$requests")" -eq 1 || exit 1
-            test "$GITHUB_RUN_ATTEMPT" -le 3 || exit 1
           fi
           if [ "$EVENT_NAME" = workflow_dispatch ] || [ "$EVENT_NAME" = issues ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3 || exit 1
             [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] && [ "$EXPECTED_SHA" = "$EVENT_SHA" ] || exit 1
             [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
             gh api "repos/$GH_REPO/pulls/$PR_NUMBER" | jq -e --arg sha "$EXPECTED_SHA" --arg repo "$GH_REPO" '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo'
@@ -72,6 +72,11 @@ jobs:
     needs: validate-target
     runs-on: ubuntu-latest
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -101,6 +106,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -156,6 +166,11 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -213,6 +228,11 @@ jobs:
       PGPASSWORD: local-test-only
       PGDATABASE: rain_delivery_test
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -224,6 +244,11 @@ jobs:
     needs: validate-target
     runs-on: ubuntu-latest
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -239,6 +264,11 @@ jobs:
     needs: [validate-target, verify, phase1-feedback-rls, phase1-feedback-http, rain-delivery-concurrency, edge-deno-check]
     runs-on: ubuntu-latest
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - name: Require all CI jobs to pass and PR head to remain current
         env:
           RESULTS: ${{ toJSON(needs) }}
