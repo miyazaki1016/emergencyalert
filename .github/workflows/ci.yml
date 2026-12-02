@@ -66,6 +66,9 @@ jobs:
             [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
             gh api "repos/$GH_REPO/pulls/$PR_NUMBER" | jq -e --arg sha "$EXPECTED_SHA" --arg repo "$GH_REPO" '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo'
           fi
+          if [ "$EVENT_NAME" = issues ] || [ "$EVENT_NAME" = workflow_dispatch ]; then
+            jq -cn --arg repo "$GH_REPO" --arg pr "$PR_NUMBER" --arg sha "$EXPECTED_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg event "$EVENT_NAME" '{schema:1,repository:$repo,pr:($pr|tonumber),sha:$sha,runId:$run,attempt:($attempt|tonumber),event:$event}' | sed 's/^/CI_RECOVERY_TARGET /'
+          fi
           printf 'CI target: %s\n' "$EVENT_SHA"
           printf 'sha=%s\npr=%s\nhead=%s\n' "$EVENT_SHA" "${PR_NUMBER:-$EVENT_PR}" "${EXPECTED_SHA:-$EVENT_HEAD}" >> "$GITHUB_OUTPUT"
   verify:
