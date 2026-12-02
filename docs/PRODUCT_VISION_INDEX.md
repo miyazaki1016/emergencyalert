@@ -573,3 +573,8 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 ## 第70回：終了PR後継確定と復帰記録更新（2026-12-02）
 
 #240 merged本文で#236 extend（原子的保存、20件、PREPARED）確認。Issue #247 openは#236/#240再利用の自動継続・認証健全性、別案件。#269 closedのtimelineから#272/#273を取得、両方merged。#272はpublic/hakone-guide/index.html、#273は短縮URL rewrite。#270/#271と同目的の後継であり原本バイト同一・現在の公開稼働・個別閉鎖理由は未確認。旧PRの再開不要候補。WORK_RESUME.mdは手順書であり正本はDEVELOPMENT_LEDGER.mdのwork-resume:v1、そこを更新する。最新CI未完了。
+
+
+## 第71回：箱根ガイド終了判断の継承（2026-12-02）
+
+所有者の明示指示により [Issue #424](https://github.com/miyazaki1016/emergencyalert/issues/424) completed、[PR #425](https://github.com/miyazaki1016/emergencyalert/pull/425) merged。main 655270cd2f5a4bf9c7488f92f6a5b79379448954、CI 46819816120、再照合 46819982152 成功。Vercel production dpl_CqzudenoHBee4YsugDci5PXD1Kor READY・対象SHA一致、所有者が /hakone-guide の404を確認（[記録](https://github.com/miyazaki1016/emergencyalert/issues/424#issuecomment-7341745135)）。AI直接HTTP確認・別URL形式は未取得。#272/#273は歴史資産として保全し、現行公開を復活させない。終了対象は専用ガイドのみで、暮らし・いいことのさきどりというVISION-021の上位思想は維持する。#327のmain統合は未承認。次は旧降雨境界テスト残差と独立引継ぎ検証、最新HEAD CI。
