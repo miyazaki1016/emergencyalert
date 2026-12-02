@@ -26,3 +26,16 @@ test('rejects capped recovery listing',async()=>assert.equal((await observeEvent
 test('rejects duplicate recovery IDs',async()=>assert.equal((await observeEvents({total_count:2,workflow_runs:[issueRun,issueRun]},empty)).status,'UNOBSERVED'));
 test('rejects unrelated workflow',async()=>assert.equal((await observeEvents({total_count:1,workflow_runs:[{...issueRun,workflow_id:43}]},empty)).status,'UNOBSERVED'));
 test('empty recovery listing remains candidates only',async()=>assert.equal((await observeEvents(empty,empty)).status,'CANDIDATES_ONLY'));
+
+import {readRecoveryAttempts} from './ci-recovery-github.mjs';
+const c={id:123,run_attempt:2};
+const jobFor=i=>({id:100+i,run_id:123,run_attempt:i,name:'validate-target',status:'completed',conclusion:'success'});
+const readAll=(request,readLog=async id=>'log '+id)=>readRecoveryAttempts({repository:target.repository,candidate:c,request,readLog});
+test('reads every attempt separately',async()=>{
+ const result=await readAll(async p=>({total_count:1,jobs:[jobFor(Number(p.match(/attempts\/(\d+)/)[1]))]}));
+ assert.deepEqual(result,[{attempt:1,state:'completed',log:'log 101',jobVerified:true},{attempt:2,state:'completed',log:'log 102',jobVerified:true}]);
+});
+test('rejects wrong attempt identity',async()=>assert.equal(await readAll(async()=>({total_count:1,jobs:[jobFor(1)]})),null));
+test('rejects incomplete jobs',async()=>assert.equal(await readAll(async()=>({total_count:2,jobs:[jobFor(1)]})),null));
+test('rejects unsuccessful target validation',async()=>assert.equal(await readAll(async()=>({total_count:1,jobs:[{...jobFor(1),conclusion:'failure'}]})),null));
+test('rejects missing log',async()=>assert.equal(await readAll(async()=>({total_count:1,jobs:[jobFor(1)]}),async()=>null),null));
