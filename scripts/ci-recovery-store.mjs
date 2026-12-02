@@ -19,3 +19,30 @@ export function createRecoveryStore({read,compareAndSwap,readVerifiedHistory}={}
   return await compareAndSwap(key,snapshot.version,rows)===true?'RESERVED':'BLOCK_UNVERIFIED';
  }};
 }
+
+// GitHub Contents API backend. Use only an explicitly provisioned, isolated
+// state branch; never write to main or the application development branch.
+// request must return {status,body} and must not retry conditional writes.
+export function createGitHubRecoveryBackend({repository,stateBranch,request,readVerifiedHistory}={}) {
+ if(typeof repository!=='string'||!/^[-\w.]+\/[-\w.]+$/.test(repository)||stateBranch!=='ci-recovery-state'||typeof request!=='function'||typeof readVerifiedHistory!=='function') throw Error('isolated state backend required');
+ const endpoint=key=>{
+  if(typeof key!=='string'||!/^ci-[-\w.]+\/[-\w.]+-pr-[1-9][0-9]*$/.test(key)||!key.startsWith('ci-'+repository.toLowerCase()+'-pr-'))throw Error('invalid key');
+  return '/repos/'+repository+'/contents/reservations/'+encodeURIComponent(key.split('-pr-').at(-1))+'.json';
+ };
+ return {
+  readVerifiedHistory,
+  async read(key){
+   const response=await request('GET',endpoint(key)+'?ref='+encodeURIComponent(stateBranch));
+   // Missing state is not evidence of an empty ledger. Explicit provisioning required.
+   if(response?.status!==200||response.body?.encoding!=='base64'||!/^[a-f0-9]{40}$/.test(response.body?.sha||''))throw Error('state unavailable');
+   const rows=JSON.parse(Buffer.from(response.body.content,'base64').toString('utf8'));
+   if(!Array.isArray(rows))throw Error('invalid state');
+   return {version:response.body.sha,rows};
+  },
+  async compareAndSwap(key,version,rows){
+   if(!/^[a-f0-9]{40}$/.test(version))return false;
+   const response=await request('PUT',endpoint(key),{branch:stateBranch,sha:version,message:'Record CI recovery reservation',content:Buffer.from(JSON.stringify(rows)+'\n').toString('base64')});
+   return response?.status===200;
+  }
+ };
+}
