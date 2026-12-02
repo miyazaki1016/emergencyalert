@@ -36,7 +36,8 @@ test('three verified attempts prevent operation',async()=>{
   assert.equal(await simulate(base,{...history,records},()=>{throw Error('unexpected read')},()=>{throw Error('unexpected operation')}),'STOP_LIMIT');
 });
 
-import {executeRecovery} from './ci-recovery-execution.mjs';
+import {createRecoveryExecutor} from './ci-recovery-execution.mjs';
+const executeRecovery=args=>createRecoveryExecutor()(args);
 const job={...base,runId:'1',attempt:1,jobId:'2'};
 const ledger={...history,records:[{...target,runId:'1',attempt:1,state:'completed',verified:true}]};
 const forbidden=()=>{throw Error('unexpected call')};
@@ -51,5 +52,20 @@ test('executor blocks missing completed evidence',async()=>assert.equal(await ex
 test('executor never repeats ambiguous write',async()=>{
  let count=0;
  assert.equal(await executeRecovery({observation:job,history:ledger,approved:true,read:async()=>({observation:job,history:ledger}),rerun:async()=>{count++;throw Error('timeout')}}),'RECHECK_REQUIRED');
+ assert.equal(count,1);
+});
+
+test('same executor excludes concurrent and repeated writes for one attempt',async()=>{
+ const execute=createRecoveryExecutor();
+ let release,entered;
+ const ready=new Promise(resolve=>{entered=resolve});
+ const hold=new Promise(resolve=>{release=resolve});
+ let count=0;
+ const args={observation:job,history:ledger,approved:true,read:async()=>({observation:job,history:ledger}),rerun:async()=>{count++;entered();await hold;throw Error('ambiguous')}};
+ const first=execute(args);
+ await ready;
+ try { assert.equal(await execute(args),'RECHECK_REQUIRED'); } finally { release(); }
+ assert.equal(await first,'RECHECK_REQUIRED');
+ assert.equal(await execute(args),'RECHECK_REQUIRED');
  assert.equal(count,1);
 });
