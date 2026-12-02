@@ -544,3 +544,12 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 
 基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f。app/page.tsx c9f1f2219d99798d9090bbd110c4c314f988e347 に全国地図・全国大雨・MYナビ。NationalHeavyRainForecast.tsx 15988c9f44536fb0d593a43679d83416dc1565ff に階級/県グループ、要約、基準時刻、更新待ち、未取得斜線説明、事案リンク/準備中分岐。nationalRainCaseDisplay.ts a732559c8719c9d220bb93c9dec083fd9c8c9425 に自治体コードとslugの検証、検証集計型。nationalBlueskyCasePosts.test.ts b0fb8cee7fd199c8b95870950edaf36a10fea522 に事案リンク、50mm個別/上限超県束ね、30mm時間集約、安定ID再送防止、MP4/失敗時テキスト。旧全量投稿/GIF案を現行仕様として復活させない。平常時の昼夜・季節演出、公開答え合わせの実稼働、X戦略は未確認。コード静的確認のみ。
 次：旧監査資料、閉鎖理由、降雨境界残差、独立再現。最新CI未完了。
+
+
+## 第66回：旧監査・交代運用の原本継承（2026-12-02）
+
+固定HEAD f480cc9eea0e41756f8e5f2ba86c2ab1b0116351。旧監査基準main 024bb57ac04a7830eeea61183baee4f249a65e4c。66branch/63PR/375 path+blob/47 Markdown版は旧時点の所在確認で、全内容精査ではない。
+- docs/AMAFURU_AUDIT_CHECKPOINT_20261021.md d50d97d12203875e7c9a9a20687d5ae39cdb8026：保存commit e622d3ab3b7a9b04707665f974aff5ccd400e7d5、8 blob再取得一致、ローカル未pushを区別、#63 CI 39435320536は隔離検証のみ。Vercel403、全ログ/削除枝/実機未完了。
+- docs/AMAFURU_BRANCH_AUDIT_20261021.md a0d7c525f1dc00d782215f3b9f00bd68277483fa、docs/AMAFURU_CHAT_HANDOFF_20261021.md 57e527da40ac813923f3fc316f2e53fa27fb26e1、docs/AMAFURU_SOURCE_AUDIT_20261016.md abd49e870a8b19000ddc7eea3023dc398159c177：思想と理由、実装と実稼働の分離、UNKNOWN維持、りょ=安全な継続、remote再読、次操作保存。現行AGENTSを優先し旧手順は歴史証拠。旧NO-GOを現時点の状態と混同しない。
+- assets.json 3c7f8fb74b46c885eea6ccb7f2f28bf50d495e79、documents.json 5dbeb371ed66d42fd89182b7f8a4f75a1d81367f：所在表の原本確認。全行の再集計・意味精査は未実施。branches.json/prs.jsonは次回。旧総覧64/64を重複調査しない。
+次：旧JSONの差分集計、閉鎖理由、降雨境界残差、独立再現、CI。
