@@ -19,3 +19,28 @@ export async function observePullRequest({repository,pr,sha,request}={}) {
     return {status:'UNOBSERVED'};
   } catch {return {status:'CONNECTION_FAILED'};}
 }
+
+// Recovery issue events may run on the default branch, not the target SHA.
+// Enumerate by workflow and event; callers must authenticate each attempt's target log.
+export async function observeRecoveryRuns({repository,workflowId,request}={}) {
+  if(typeof repository!=='string'||!/^[-\w.]+\/[-\w.]+$/.test(repository)||!Number.isSafeInteger(workflowId)||workflowId<1||typeof request!=='function') return {status:'UNOBSERVED'};
+  try {
+    const runs=[];
+    for(const event of ['issues','workflow_dispatch']){
+      const found=[];
+      let total;
+      for(let page=1;page<=100;page++){
+        const data=await request('/repos/'+repository+'/actions/workflows/'+workflowId+'/runs?event='+event+'&per_page=100&page='+page);
+        if(!Array.isArray(data?.workflow_runs)||!Number.isSafeInteger(data.total_count)||data.total_count>1000||(total!==undefined&&total!==data.total_count)) return {status:'UNOBSERVED'};
+        total=data.total_count;
+        found.push(...data.workflow_runs);
+        if(found.length===total) break;
+        if(data.workflow_runs.length<100||found.length>total) return {status:'UNOBSERVED'};
+      }
+      if(found.length!==total||found.some(x=>x.event!==event||x.workflow_id!==workflowId||!Number.isSafeInteger(x.id))) return {status:'UNOBSERVED'};
+      runs.push(...found);
+    }
+    if(new Set(runs.map(x=>x.id)).size!==runs.length) return {status:'UNOBSERVED'};
+    return {status:'CANDIDATES_ONLY',runs};
+  } catch {return {status:'CONNECTION_FAILED'};}
+}
