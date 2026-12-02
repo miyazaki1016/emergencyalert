@@ -38,3 +38,7 @@ python3 scripts/development_resume.py --live
 `resumed` は active の親に記録し、担当を `by`、日時を `at`、再開地点を `from`、作業記録URLを `evidence` に入れる。`review_when` には再確認する条件を書く。
 
 PRのCIを根拠に使うときは、`stages.verification` に `pr`（PR番号）と `head_sha`（検証対象の40桁SHA）を対で記録する。棚卸し時のPR HEADと異なる場合は「最新HEADのCIを再確認」、取得できない場合は「要確認」を表示する。SHAが一致した場合も、CIの結果・本番版・実機動作はそれぞれの原本で確認する。
+
+## 常時引き継ぎ（所有者決定 #420）
+チャット終了時ではなく、各工程の完了時・重要判断時・待機移行前に開発台帳の既存チェックポイントを更新する。目的、許可範囲、Issue/PR/ブランチ、確認済み対象SHA、検証証拠、未完了事項、次の具体的操作を記録し、保存後に原本を再取得する。記録不能なら実際のエラーと未保存範囲を報告する。新しい通常チャットはmainのAGENTS.mdから未完了Issue・PRを確認し、対象ブランチの台帳と最新原本を読み、照合・許可条件を満たした次工程から再開する。記録コミット自体のCIは別途最新HEADで確認する。終了時の特別な引き継ぎ指示を必須にしない。
+根拠: https://github.com/miyazaki1016/emergencyalert/issues/420#issuecomment-7332941367
