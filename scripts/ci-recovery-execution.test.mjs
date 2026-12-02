@@ -35,3 +35,21 @@ test('three verified attempts prevent operation',async()=>{
   const records=[1,2,3].map(attempt=>({...target,verified:true,runId:'1',attempt,state:'completed'}));
   assert.equal(await simulate(base,{...history,records},()=>{throw Error('unexpected read')},()=>{throw Error('unexpected operation')}),'STOP_LIMIT');
 });
+
+import {executeRecovery} from './ci-recovery-execution.mjs';
+const job={...base,runId:'1',attempt:1,jobId:'2'};
+const ledger={...history,records:[{...target,runId:'1',attempt:1,state:'completed',verified:true}]};
+const forbidden=()=>{throw Error('unexpected call')};
+test('executor defaults to no approval',async()=>assert.equal(await executeRecovery({observation:job,history:ledger,read:forbidden,rerun:forbidden}),'APPROVAL_REQUIRED'));
+test('executor revalidates exact job',async()=>assert.equal(await executeRecovery({observation:job,history:ledger,approved:true,read:async()=>({observation:{...job,jobId:'3'},history:ledger}),rerun:forbidden}),'TARGET_CHANGED'));
+test('executor calls once and reobserves',async()=>{
+ const calls=[];
+ const result=await executeRecovery({observation:job,history:ledger,approved:true,read:async()=>{calls.push('read');return {observation:job,history:ledger}},rerun:async t=>{assert.equal(t.jobId,'2');calls.push('rerun')}});
+ assert.equal(result,'RECHECK_REQUIRED');assert.deepEqual(calls,['read','rerun','read']);
+});
+test('executor blocks missing completed evidence',async()=>assert.equal(await executeRecovery({observation:job,history,approved:true,read:async()=>({observation:job,history}),rerun:forbidden}),'BLOCK_UNVERIFIED'));
+test('executor never repeats ambiguous write',async()=>{
+ let count=0;
+ assert.equal(await executeRecovery({observation:job,history:ledger,approved:true,read:async()=>({observation:job,history:ledger}),rerun:async()=>{count++;throw Error('timeout')}}),'RECHECK_REQUIRED');
+ assert.equal(count,1);
+});
