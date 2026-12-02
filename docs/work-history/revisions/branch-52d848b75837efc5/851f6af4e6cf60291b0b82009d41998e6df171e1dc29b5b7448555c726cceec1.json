@@ -1,0 +1,84 @@
+{
+  "id": "branch-52d848b75837efc5",
+  "title": "feat/ci-recovery-420",
+  "head": "bd6dc8d6e0a138af64015a40ca9ed63e4035f284",
+  "head_ref": "feat/ci-recovery-420",
+  "linked_prs": [
+    421
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/bd6dc8d6e0a138af64015a40ca9ed63e4035f284/.github/workflows/ci.yml"
+    },
+    {
+      "path": "AGENTS.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/bd6dc8d6e0a138af64015a40ca9ed63e4035f284/AGENTS.md"
+    },
+    {
+      "path": "docs/WORK_HISTORY_PREFLIGHT.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/bd6dc8d6e0a138af64015a40ca9ed63e4035f284/docs/WORK_HISTORY_PREFLIGHT.md"
+    },
+    {
+      "path": "scripts/ci-recovery-decision.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/bd6dc8d6e0a138af64015a40ca9ed63e4035f284/scripts/ci-recovery-decision.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-decision.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/bd6dc8d6e0a138af64015a40ca9ed63e4035f284/scripts/ci-recovery-decision.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-ledger.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/bd6dc8d6e0a138af64015a40ca9ed63e4035f284/scripts/ci-recovery-ledger.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-ledger.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/bd6dc8d6e0a138af64015a40ca9ed63e4035f284/scripts/ci-recovery-ledger.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-observation.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/bd6dc8d6e0a138af64015a40ca9ed63e4035f284/scripts/ci-recovery-observation.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-observation.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/bd6dc8d6e0a138af64015a40ca9ed63e4035f284/scripts/ci-recovery-observation.test.mjs"
+    }
+  ],
+  "commits": "bd6dc8d6e0a138af64015a40ca9ed63e4035f284 test: heartbeat observation states #420\nff7cde48914ed4084dbc4914968380490bc8fc04 feat: distinguish stale monitoring from connection failure #420\n1df472ff592ce620d06767bd4932980e3049bc2b test: verified history integration #420\n84a9de8192a56d9274f2e63722b4c0b6611b7e09 feat: connect verified cross-run budget to recovery decisions #420\nee6dff17bc08625e60d8dffcaf3f1135caaa39ae test: cross-run recovery accounting #420\ne27292c984367feceafaccefbe323b065925b0a3 feat: account for verified recovery attempts across runs #420\neb2c9aecbbb6733f7fa137a7d392cb914663a327 fix: enforce recovery attempt limit on partial reruns #420\nb7519b3bf09bacab2cec13dced6d9fa7ac224d01 docs: continue independent authorized work during waits #420\n702b54e4a458db4e9e893df2ab2ca3507d68aa1a test: cover stale success and invalid evidence #420\n826e71fb17fac5294ceec36dba093745af8b57ce fix: reject stale healthy recovery observations #420\naeeb8dd7211a8e445c82d4f3e89344a4f6d316e1 docs: clarify preflight recovery boundaries and stale publication #420\n6f9fcbe4e607512db95bd4091a857d3e362cc191 docs: consolidate development execution order for #420\nc90805aa1be343e2000202c98dc089599dabc808 ci: run recovery tests once through existing npm test (#420)\ne2287a9c2f3071f6eadcb2617c45bdf390f2cbeb fix: use existing Vitest runner for recovery tests (#420)\nead664a83cedeeff51e8096e5fa1cd6452eb92c7 ci: execute recovery decision regression tests (#420)\n8309f55f338bf6f53cb3cfde64b343754bceeafe test: cover recovery decisions and fail-closed boundaries (#420)\n15bfc0fe79cea1b6cbb0f426bb287dd7d0e34215 feat: add fail-closed recovery decision core (#420)\nd9a47c7340f1cd4c4216c02e1c8ba22183103ab2 fix(ci): quote recovery condition with YAML block scalar and fail closed (#420)\n310b4f2398dfda2774c7657353ff8d9bf85f489d docs: require fresh external connection checks on every resume (#420)\n0488b47e1043c7adaf67fd27c723e084a30d6398 ci: serialize recovery requests and cap issue reruns (#420)\nc3426e952bfbb0cbe36f491c563a65c5a9f82a05 ci: add owner-only issue recovery entry and pin all test jobs to validated target (#420)\n2f74fe9e7ee0ea063bb2383a3e093069251116ec ci: bind manual CI to same-repository open PR and current SHA (#420)\neb2b6d7159a876ef48b7f32c21acbb24399bdf90 ci: reject stale pull request results and require all CI jobs (#420)\n77ee2c5df679047400b5a566931745ba588441aa ci: validate immutable dispatch SHA before all existing CI jobs (#420)\nfe390590e4b42d8b637d79a0a31c586c08de1ade ci: add manual CI entry and disable persisted checkout credentials (#420)",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "12f0553488f3e7189deb52e23ebee3765850ce7e8c7ad6eeba637a5cb49e9d39",
+  "collected_at": "2026-12-02T01:51:29.993284+00:00"
+}

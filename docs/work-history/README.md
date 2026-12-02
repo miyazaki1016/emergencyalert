@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-01T17:22:28.232828+00:00
+更新 (UTC): 2026-12-02T01:51:29.993284+00:00
 
 ## 全案件
 
@@ -16,6 +16,7 @@
 | [feat/japanese-development-history-20261109](cases/branch-02f9f023f7c9991c.md) | 雨量・全国検知・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/japanese-address-search](cases/branch-04c8f793320315f9.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [automation/ledger-facts-41361771659](cases/branch-051c30db2c2ec79a.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/jma-xml-cloudflare-trigger-407](cases/branch-06ad0e597d4a639c.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [research/notification-replay-20261029](cases/branch-06febc013000a880.md) | 雨量・全国検知・通知・配信・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [automation/ledger-facts-41481560407-1](cases/branch-083f29c4f7c978b0.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/ledger-proposal-table-columns-20261101](cases/branch-08e76fdd73cd4686.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -113,7 +114,7 @@
 | [feat/visual-map-picker](cases/branch-50e63eed8ecf47eb.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [automation/ledger-facts-41439012181](cases/branch-512ee974c7b0695a.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/globe-min-span-375](cases/branch-52653d589df73af0.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
-| [feat/ci-recovery-420](cases/branch-52d848b75837efc5.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/ci-recovery-420](cases/branch-52d848b75837efc5.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/map-location-picker](cases/branch-52dac5d3c9480200.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/feedback-compact-list-20261021](cases/branch-5437e621b3e2f897.md) | 雨量・全国検知・通知・配信・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/jaspic-oauth-stage-ts-20261108](cases/branch-5471c028848cfd01.md) | 通知・配信・認証・安全性：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -586,7 +587,8 @@
 | [空にかざしてISSの通り道を見るページ /satellites/skyview (#416)](cases/pr-417.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [空ビューアーの方角追従を修正（傾き符号・コンパス明示・画面外ガイド） (#418)](cases/pr-419.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Refresh EmergencyAlert mobile design](cases/pr-42.md) | 画面・表示：モバイル画面のデザインを更新 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
-| [CI復旧：通常チャットからの代替起動 (#420)](cases/pr-421.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
+| [CI復旧：通常チャットからの代替起動 (#420)](cases/pr-421.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
+| [JMA XML取り込みの起動元をCloudflare Cronへ切り替える受け口（#407）](cases/pr-422.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten rain-blue visual theme](cases/pr-43.md) | 雨量・全国検知・画面・表示：雨を示す青色テーマを明るく調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten blue theme and move rain result above alerts](cases/pr-44.md) | 雨量・全国検知・画面・表示：青色テーマを明るくし、雨判定を通知一覧より上へ移動 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Restore visual hierarchy on light blue theme](cases/pr-45.md) | 画面・表示：明るいテーマで表示の優先順位を回復 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -905,6 +907,12 @@
 - scripts/census-town-boundary-benchmark.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/census-town-boundary-topojson-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/check-jma-early-rain.ts：[branch-94d665cd64c44050](cases/branch-94d665cd64c44050.md), [pr-25](cases/pr-25.md)
+- scripts/ci-recovery-decision.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-decision.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-ledger.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-ledger.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-observation.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-observation.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/compare-jaspic-eml.mjs：[branch-c32f0f97af1ba1b5](cases/branch-c32f0f97af1ba1b5.md), [pr-155](cases/pr-155.md)
 - scripts/development-preflight-publish.mjs：[branch-ffc3354680bad3ec](cases/branch-ffc3354680bad3ec.md), [pr-197](cases/pr-197.md), [pr-305](cases/pr-305.md)
 - scripts/development_branch_case_handoff.py：[branch-f4a34127c79a783d](cases/branch-f4a34127c79a783d.md), [pr-149](cases/pr-149.md)
