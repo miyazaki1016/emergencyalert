@@ -27,3 +27,22 @@ export function collectRecoveryRecords({repository,pr,sha,complete,runs}={}) {
   }
   return {repository,pr,sha,complete:true,records};
 }
+
+// Bind the candidate listing to attempt evidence before computing any budget.
+// readAttempts must obtain authenticated validate-target job logs, not PR text.
+export async function verifyRecoveryCandidates({repository,pr,sha,candidates,readAttempts}={}) {
+  const blocked={repository,pr,sha,complete:false,records:[]};
+  if(candidates?.status!=='CANDIDATES_ONLY'||!Array.isArray(candidates.runs)||typeof readAttempts!=='function') return blocked;
+  try {
+    const runs=[];
+    const seen=new Set();
+    for(const candidate of candidates.runs){
+      if(!Number.isSafeInteger(candidate.id)||candidate.id<1||seen.has(candidate.id)||!Number.isSafeInteger(candidate.run_attempt)||candidate.run_attempt<1||candidate.run_attempt>100||!['issues','workflow_dispatch'].includes(candidate.event)) return blocked;
+      seen.add(candidate.id);
+      const attempts=await readAttempts(candidate);
+      if(!Array.isArray(attempts)||attempts.length!==candidate.run_attempt) return blocked;
+      runs.push({runId:String(candidate.id),event:candidate.event,attemptCount:candidate.run_attempt,attempts});
+    }
+    return collectRecoveryRecords({repository,pr,sha,complete:true,runs});
+  } catch {return blocked;}
+}
