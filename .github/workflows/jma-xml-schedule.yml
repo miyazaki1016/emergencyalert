@@ -6,6 +6,14 @@ name: JMA XML emergency ingest
 # variable: the job stays off until the jma_emergency_* migration has
 # been applied to the production database, so a merge alone never starts
 # failing runs against missing tables.
+#
+# Trigger source (switched 2026-12-02, owner decision on #407): the
+# five-minute cadence is fired by the Cloudflare Workers Cron that
+# already dispatches the rain scans (case #274) via workflow_dispatch,
+# because this workflow's GitHub `schedule` produced no runs at all in
+# its first day. While JMA_XML_TRIGGER_SOURCE is 'cloudflare', any
+# GitHub-schedule run is skipped so the two sources never double-run;
+# removing that variable re-enables the schedule path.
 on:
   workflow_dispatch:
   schedule:
@@ -20,7 +28,7 @@ concurrency:
 
 jobs:
   ingest:
-    if: github.repository == 'miyazaki1016/emergencyalert' && vars.JMA_XML_ACTIONS_ENABLED == 'true'
+    if: github.repository == 'miyazaki1016/emergencyalert' && vars.JMA_XML_ACTIONS_ENABLED == 'true' && (github.event_name != 'schedule' || vars.JMA_XML_TRIGGER_SOURCE != 'cloudflare')
     runs-on: ubuntu-latest
     environment: Production
     timeout-minutes: 4
