@@ -553,3 +553,8 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 - docs/AMAFURU_BRANCH_AUDIT_20261021.md a0d7c525f1dc00d782215f3b9f00bd68277483fa、docs/AMAFURU_CHAT_HANDOFF_20261021.md 57e527da40ac813923f3fc316f2e53fa27fb26e1、docs/AMAFURU_SOURCE_AUDIT_20261016.md abd49e870a8b19000ddc7eea3023dc398159c177：思想と理由、実装と実稼働の分離、UNKNOWN維持、りょ=安全な継続、remote再読、次操作保存。現行AGENTSを優先し旧手順は歴史証拠。旧NO-GOを現時点の状態と混同しない。
 - assets.json 3c7f8fb74b46c885eea6ccb7f2f28bf50d495e79、documents.json 5dbeb371ed66d42fd89182b7f8a4f75a1d81367f：所在表の原本確認。全行の再集計・意味精査は未実施。branches.json/prs.jsonは次回。旧総覧64/64を重複調査しない。
 次：旧JSONの差分集計、閉鎖理由、降雨境界残差、独立再現、CI。
+
+
+## 第67回：旧監査JSON全件の機械照合（2026-12-02）
+
+旧HEAD f480cc9eea0e41756f8e5f2ba86c2ab1b0116351、基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f のtreeを使用。4 JSONを全件parse成功。assets.json 375件=同一path+blob 84、同一path別blob 126、pathなし165。documents.json 47版=11/23/13（assetsの部分集合、加算しない）。branches.json 21cc4b1d5490935b240f2cd887a3c1dc9e9e4f34 66件、prs.json 8ec664ad335958242cd16db09b9a678ddc851dad 63件。pathなしは消失/未実装の証明ではない。旧N03/全国proof、MY通知検証、LIVE JAPAN実データ、美咲契約等の後継を確認する。旧総覧64/64を再調査しない。意味精査・閉鎖理由・境界残差・独立再現・最新CIは未完了。
