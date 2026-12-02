@@ -39,3 +39,26 @@ test('rejects wrong attempt identity',async()=>assert.equal(await readAll(async(
 test('rejects incomplete jobs',async()=>assert.equal(await readAll(async()=>({total_count:2,jobs:[jobFor(1)]})),null));
 test('rejects unsuccessful target validation',async()=>assert.equal(await readAll(async()=>({total_count:1,jobs:[{...jobFor(1),conclusion:'failure'}]})),null));
 test('rejects missing log',async()=>assert.equal(await readAll(async()=>({total_count:1,jobs:[jobFor(1)]}),async()=>null),null));
+
+import {observeRecoveryRunsByPeriod} from './ci-recovery-github.mjs';
+const period={repository:target.repository,workflowId:42,from:'2026-12-01T00:00:00Z',to:'2026-12-01T00:00:01Z'};
+test('period fallback splits without gaps and filters workflow',async()=>{
+ const ranges=[];
+ const result=await observeRecoveryRunsByPeriod({...period,request:async p=>{
+ const q=new URLSearchParams(p.split('?')[1]),range=q.get('created'),event=q.get('event');
+ const [lo,hi]=range.split('..');ranges.push([event,lo,hi]);
+ if(event==='workflow_dispatch')return {total_count:0,workflow_runs:[]};
+ if(lo!==hi)return {total_count:1001,workflow_runs:[]};
+ return {total_count:1,workflow_runs:[{id:lo.includes('01.000Z')?2:1,event,created_at:lo,workflow_id:lo.includes('01.000Z')?42:43}]};
+ }});
+ assert.equal(result.status,'PERIOD_CANDIDATES_ONLY');assert.deepEqual(result.runs.map(x=>x.id),[2]);assert.equal(ranges.length,4);
+});
+test('period fallback blocks unsplittable overflow',async()=>{
+ assert.equal((await observeRecoveryRunsByPeriod({...period,to:period.from,request:async()=>({total_count:1001,workflow_runs:[]})})).status,'UNOBSERVED');
+});
+test('period fallback blocks incomplete page',async()=>{
+ assert.equal((await observeRecoveryRunsByPeriod({...period,request:async()=>({total_count:1,workflow_runs:[]})})).status,'UNOBSERVED');
+});
+test('period fallback blocks out-of-range record',async()=>{
+ assert.equal((await observeRecoveryRunsByPeriod({...period,request:async()=>({total_count:1,workflow_runs:[{id:1,event:'issues',workflow_id:42,created_at:'2025-01-01T00:00:00Z'}]})})).status,'UNOBSERVED');
+});
