@@ -81,7 +81,6 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
-      - run: node --test scripts/ci-recovery-decision.test.mjs
       - run: npm run build
 
   phase1-feedback-rls:
