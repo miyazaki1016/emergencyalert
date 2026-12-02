@@ -1,0 +1,28 @@
+{
+  "id": "branch-06ad0e597d4a639c",
+  "title": "feat/jma-xml-cloudflare-trigger-407",
+  "head": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+  "head_ref": "feat/jma-xml-cloudflare-trigger-407",
+  "linked_prs": [
+    422
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/jma-xml-schedule.yml",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/.github/workflows/jma-xml-schedule.yml"
+    }
+  ],
+  "commits": "7eec7d396bf289e6397004984c27585f9a2b3df9 ci: gate JMA XML ingest schedule behind trigger-source variable (#407)",
+  "topics": [
+    "雨量・全国検知"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "a934368060871d16c69ea45b2bc3dbf937390fb784b88bf309109ceba7a34b72",
+  "collected_at": "2026-12-02T08:02:51.191397+00:00"
+}

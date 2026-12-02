@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-02T01:51:29.993284+00:00
+更新 (UTC): 2026-12-02T08:02:51.191397+00:00
 
 ## 全案件
 
@@ -105,6 +105,7 @@
 | [fix/rain-lab-vitest-20261109](cases/branch-4668fe49872efde3.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [audit/push-concurrency-20261026](cases/branch-46947f66e3d9fd69.md) | 通知・配信：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/sat-notice-fly-414](cases/branch-46d449dccef1abbd.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [chore/retire-hakone-guide-424](cases/branch-46ded6fe1e990c79.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/globe-reader-fix-373](cases/branch-46efc0f437e46bbb.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/jma-xml-ingest-watermark-prefilter-407](cases/branch-47c5bec0741bc275.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [docs/auth-recovery-security-assessment-20261024](cases/branch-48c2a1d7535af739.md) | 認証・安全性：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -589,6 +590,7 @@
 | [Refresh EmergencyAlert mobile design](cases/pr-42.md) | 画面・表示：モバイル画面のデザインを更新 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [CI復旧：通常チャットからの代替起動 (#420)](cases/pr-421.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [JMA XML取り込みの起動元をCloudflare Cronへ切り替える受け口（#407）](cases/pr-422.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [箱根ガイド公開終了 (#424)](cases/pr-425.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten rain-blue visual theme](cases/pr-43.md) | 雨量・全国検知・画面・表示：雨を示す青色テーマを明るく調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten blue theme and move rain result above alerts](cases/pr-44.md) | 雨量・全国検知・画面・表示：青色テーマを明るくし、雨判定を通知一覧より上へ移動 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Restore visual hierarchy on light blue theme](cases/pr-45.md) | 画面・表示：明るいテーマで表示の優先順位を回復 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -892,8 +894,8 @@
 - lib/weather/rain/watchNotificationDecision.test.ts：[branch-2bdb21c9ebdedc36](cases/branch-2bdb21c9ebdedc36.md), [branch-2d4d1257bf897e74](cases/branch-2d4d1257bf897e74.md), [branch-62efc69d0291dcce](cases/branch-62efc69d0291dcce.md), [branch-6f858d7bdec005b4](cases/branch-6f858d7bdec005b4.md), [branch-b9691c1437f39bb8](cases/branch-b9691c1437f39bb8.md), [branch-f28e11c53b06fa5f](cases/branch-f28e11c53b06fa5f.md), [pr-103](cases/pr-103.md), [pr-13](cases/pr-13.md), [pr-17](cases/pr-17.md), [pr-58](cases/pr-58.md), [pr-89](cases/pr-89.md)
 - public/external-ai-review.html：[branch-ba3b4daa8793346b](cases/branch-ba3b4daa8793346b.md), [pr-96](cases/pr-96.md)
 - public/hakone-guide.html：[branch-73e6b0b5ff225598](cases/branch-73e6b0b5ff225598.md), [pr-270](cases/pr-270.md)
-- public/hakone-guide/.gitkeep：[branch-a340a18cf43767d4](cases/branch-a340a18cf43767d4.md), [pr-272](cases/pr-272.md)
-- public/hakone-guide/index.html：[branch-a340a18cf43767d4](cases/branch-a340a18cf43767d4.md), [pr-272](cases/pr-272.md)
+- public/hakone-guide/.gitkeep：[branch-46ded6fe1e990c79](cases/branch-46ded6fe1e990c79.md), [branch-a340a18cf43767d4](cases/branch-a340a18cf43767d4.md), [pr-272](cases/pr-272.md), [pr-425](cases/pr-425.md)
+- public/hakone-guide/index.html：[branch-46ded6fe1e990c79](cases/branch-46ded6fe1e990c79.md), [branch-a340a18cf43767d4](cases/branch-a340a18cf43767d4.md), [pr-272](cases/pr-272.md), [pr-425](cases/pr-425.md)
 - public/hakone.html：[branch-d3098223d84bfb12](cases/branch-d3098223d84bfb12.md), [pr-271](cases/pr-271.md)
 - public/header-cityrain.webp：[branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [branch-aa03068761c4cdeb](cases/branch-aa03068761c4cdeb.md), [pr-313](cases/pr-313.md)
 - public/sw.js：[branch-8850eea2b9e8ed04](cases/branch-8850eea2b9e8ed04.md), [branch-d5162b95174defec](cases/branch-d5162b95174defec.md), [branch-ed8571ecfbfa4b90](cases/branch-ed8571ecfbfa4b90.md), [branch-fd5202c6b3114feb](cases/branch-fd5202c6b3114feb.md), [pr-2](cases/pr-2.md), [pr-253](cases/pr-253.md), [pr-282](cases/pr-282.md), [pr-8](cases/pr-8.md)
@@ -909,6 +911,10 @@
 - scripts/check-jma-early-rain.ts：[branch-94d665cd64c44050](cases/branch-94d665cd64c44050.md), [pr-25](cases/pr-25.md)
 - scripts/ci-recovery-decision.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-decision.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-evidence.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-evidence.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-github.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-github.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-ledger.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-ledger.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-observation.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
