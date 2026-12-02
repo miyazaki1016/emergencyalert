@@ -71,3 +71,45 @@ export async function readRecoveryAttempts({repository,candidate,request,readLog
     return attempts;
   } catch {return null;}
 }
+
+// Repository-wide fallback: split inclusive UTC second ranges without gaps.
+export async function observeRecoveryRunsByPeriod({repository,workflowId,from,to,request}={}) {
+  const start=Date.parse(from),end=Date.parse(to);
+  if(typeof repository!=='string'||!/^[-\w.]+\/[-\w.]+$/.test(repository)||!Number.isSafeInteger(workflowId)||workflowId<1||!Number.isFinite(start)||!Number.isFinite(end)||start>end||start%1000||end%1000||typeof request!=='function') return {status:'UNOBSERVED'};
+  try {
+    const seen=new Set(),runs=[];
+    let calls=0;
+    for(const event of ['issues','workflow_dispatch']){
+      const pending=[[start,end]];
+      while(pending.length){
+        const [lo,hi]=pending.pop();
+        const found=[];
+        let total;
+        for(let page=1;page<=10;page++){
+          if(++calls>500) return {status:'UNOBSERVED'};
+          const range=new Date(lo).toISOString()+'..'+new Date(hi).toISOString();
+          const data=await request('/repos/'+repository+'/actions/runs?event='+event+'&created='+encodeURIComponent(range)+'&per_page=100&page='+page);
+          if(!Array.isArray(data?.workflow_runs)||!Number.isSafeInteger(data.total_count)||data.total_count<0||(total!==undefined&&total!==data.total_count)) return {status:'UNOBSERVED'};
+          total=data.total_count;
+          if(total>1000){
+            if(lo===hi) return {status:'UNOBSERVED'};
+            const mid=lo+Math.floor((hi-lo)/2000)*1000;
+            pending.push([mid+1000,hi],[lo,mid]); break;
+          }
+          found.push(...data.workflow_runs);
+          if(found.length===total) break;
+          if(data.workflow_runs.length<100||found.length>total) return {status:'UNOBSERVED'};
+        }
+        if(total>1000) continue;
+        if(found.length!==total) return {status:'UNOBSERVED'};
+        for(const x of found){
+          const t=Date.parse(x.created_at);
+          if(!Number.isSafeInteger(x.id)||seen.has(x.id)||x.event!==event||!Number.isFinite(t)||t<lo||t>hi||!Number.isSafeInteger(x.workflow_id)) return {status:'UNOBSERVED'};
+          seen.add(x.id);
+          if(x.workflow_id===workflowId) runs.push(x);
+        }
+      }
+    }
+    return {status:'PERIOD_CANDIDATES_ONLY',from,to,runs};
+  } catch {return {status:'CONNECTION_FAILED'};}
+}
