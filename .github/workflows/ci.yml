@@ -22,10 +22,6 @@ permissions:
   pull-requests: read
   issues: read
 
-concurrency:
-  group: ci-${{ github.event.issue.title || github.event.pull_request.number || inputs.pull_request_number || github.ref }}
-  cancel-in-progress: false
-
 jobs:
   validate-target:
     if: >-
@@ -72,6 +68,9 @@ jobs:
           printf 'CI target: %s\n' "$EVENT_SHA"
           printf 'sha=%s\npr=%s\nhead=%s\n' "$EVENT_SHA" "${PR_NUMBER:-$EVENT_PR}" "${EXPECTED_SHA:-$EVENT_HEAD}" >> "$GITHUB_OUTPUT"
   verify:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-verify
+      cancel-in-progress: false
     needs: validate-target
     runs-on: ubuntu-latest
     steps:
@@ -112,6 +111,9 @@ jobs:
           JS
 
   phase1-feedback-rls:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-phase1-feedback-rls
+      cancel-in-progress: false
     needs: validate-target
     runs-on: ubuntu-latest
     services:
@@ -172,6 +174,9 @@ jobs:
         run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/national-rain-cases-integration.sql
 
   phase1-feedback-http:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-phase1-feedback-http
+      cancel-in-progress: false
     needs: validate-target
     runs-on: ubuntu-latest
     services:
@@ -230,6 +235,9 @@ jobs:
         run: docker rm -f phase1-postgrest || true
 
   rain-delivery-concurrency:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-rain-delivery-concurrency
+      cancel-in-progress: false
     needs: validate-target
     runs-on: ubuntu-latest
     services:
@@ -264,6 +272,9 @@ jobs:
       - run: python tests/rain-delivery-concurrency.py
 
   edge-deno-check:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-edge-deno-check
+      cancel-in-progress: false
     needs: validate-target
     runs-on: ubuntu-latest
     steps:
@@ -283,6 +294,9 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/watch-rain/index.ts
 
   verify-current-head:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-verify-current-head
+      cancel-in-progress: false
     if: always() && needs.validate-target.result != 'skipped'
     needs: [validate-target, verify, phase1-feedback-rls, phase1-feedback-http, rain-delivery-concurrency, edge-deno-check]
     runs-on: ubuntu-latest
