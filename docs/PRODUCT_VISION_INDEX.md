@@ -494,3 +494,14 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 
 数値・artifact中身・現在の本番同等性は未確認。再実行せず証拠を再利用する。構想枝のbranch指定Actions取得も成功したが、最新表示は890feb11a0a368b083b1244accb9ad07edf05ffaの4成功であり第58回HEADのCI成功ではない。
 次：画像blob、現行差分、旧監査資料、LRPMデザイン/SNS、閉鎖理由、独立再現。main・本番変更なし。
+
+
+## 第60回：現行差分の一次照合（2026-12-02）
+
+比較基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f。第58回の固定原本を再利用。
+- header-cityrain.webp：UTF-8取得失敗後、Git tree APIに切替。旧枝・mainともblob f0560c854fca195c6dd8fc647e06970e9f8f6a1c、414258 bytes、tree非truncated。バイナリ同一、再導入不要。画面表示は未確認。
+- feedbackPhase1.test.ts：旧31/main27のテスト名比較。旧の7日下限・過去通知表示・focused historical link・通常リンクなしの4名称がmain同ファイルにない。別ファイル移動・仕様変更・実装欠落の区別は未完了。
+- watchNotificationDecision.test.ts：旧32/main19、旧15名称がmain同ファイルにない。JMA時刻解析、30分境界、弱雨INFO、終了単独通知、再通知ラッチ等。別テスト・現行仕様を照合するまで回帰と断定しない。
+- JASPIC preview：read-only認証・DBガード・県別診断・候補詳細は双方に存在。旧20件上限と現行countsComplete/blockersの差を確認。旧コードの丸ごと復活は禁止、現行仕様を優先して詳細照合。
+
+次：不足テスト名の全リポジトリ検索と実装対応、旧監査資料、LRPMデザイン/SNS、閉鎖理由、再現試験。CI未完了。main・本番変更なし。
