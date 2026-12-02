@@ -538,3 +538,9 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 - design/nationwide-forecast-display-memo-2026-11-20.md blob 20f456674bc2a526ed0010b8c2b1a74acdf755a1：承認済みv6を根拠とする提案。予報ページに大地図ヒーローを置かず、要約、県まとめ、開始＋帯、JMA色、鮮度・未取得を見出しに。トップ地図と予報ページを区別。提案の採否・現行実装照合は未完了。
 - strategy/sakidori-sns-content-strategy-2026-11-15.md blob f3a49a733558c0a0da5901ee2cefaff7cec719da：SNS→自治体詳細→PWA/MY、Bluesky実況/X厳選、公開答え合わせと個人検証の分離、見逃し・空振りを隠さない。#209/#210/#213/#216/#219/#221再利用候補。料金・API制限は当時の記述で現在未確認。申請・課金・投稿は承認なしに実施しない。戦略は提案であり、VISION-021の暮らし・いいことのさきどりを優先し防災偏重に戻さない。
 次：現行実装照合、旧監査資料、閉鎖理由、降雨境界残差、独立再現。最新CI未完了。
+
+
+## 第65回：デザイン・SNS現行実装照合（2026-12-02）
+
+基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f。app/page.tsx c9f1f2219d99798d9090bbd110c4c314f988e347 に全国地図・全国大雨・MYナビ。NationalHeavyRainForecast.tsx 15988c9f44536fb0d593a43679d83416dc1565ff に階級/県グループ、要約、基準時刻、更新待ち、未取得斜線説明、事案リンク/準備中分岐。nationalRainCaseDisplay.ts a732559c8719c9d220bb93c9dec083fd9c8c9425 に自治体コードとslugの検証、検証集計型。nationalBlueskyCasePosts.test.ts b0fb8cee7fd199c8b95870950edaf36a10fea522 に事案リンク、50mm個別/上限超県束ね、30mm時間集約、安定ID再送防止、MP4/失敗時テキスト。旧全量投稿/GIF案を現行仕様として復活させない。平常時の昼夜・季節演出、公開答え合わせの実稼働、X戦略は未確認。コード静的確認のみ。
+次：旧監査資料、閉鎖理由、降雨境界残差、独立再現。最新CI未完了。
