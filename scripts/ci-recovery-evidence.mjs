@@ -41,7 +41,19 @@ export async function verifyRecoveryCandidates({repository,pr,sha,candidates,rea
       seen.add(candidate.id);
       const attempts=await readAttempts(candidate);
       if(!Array.isArray(attempts)||attempts.length!==candidate.run_attempt) return blocked;
-      runs.push({runId:String(candidate.id),event:candidate.event,attemptCount:candidate.run_attempt,attempts});
+      const matching=[];
+      for(let i=1;i<=candidate.run_attempt;i++){
+        const a=attempts.find(x=>x?.attempt===i);
+        if(!a||a.jobVerified!==true||typeof a.log!=='string'||!['pending','running','completed'].includes(a.state)) return blocked;
+        const lines=a.log.split(/\r?\n/).map(line=>line.match(/^(?:\d{4}-\d\d-\d\dT\S+\s+)?CI_RECOVERY_TARGET (\{.*\})$/)).filter(Boolean);
+        if(lines.length!==1) return blocked;
+        const x=JSON.parse(lines[0][1]);
+        if(x.repository!==repository||!Number.isSafeInteger(x.pr)||x.pr<1||typeof x.sha!=='string'||!/^[a-f0-9]{40}$/.test(x.sha)) return blocked;
+        if(!recoveryEvidence({log:a.log,runId:candidate.id,attempt:i,event:candidate.event,repository,pr:x.pr,sha:x.sha,jobVerified:true})) return blocked;
+        matching.push(x.pr===pr&&x.sha===sha);
+      }
+      if(matching.every(Boolean)) runs.push({runId:String(candidate.id),event:candidate.event,attemptCount:candidate.run_attempt,attempts});
+      else if(matching.some(Boolean)) return blocked;
     }
     return collectRecoveryRecords({repository,pr,sha,complete:true,runs});
   } catch {return blocked;}
