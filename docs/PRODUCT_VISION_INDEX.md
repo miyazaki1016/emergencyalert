@@ -529,3 +529,12 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f。RainInterpretationEngine.test.ts blob c942d82c5ce069334b4a919ad449b32ba1f9057e に弱雨単発抑制・3連続・UNKNOWN中断・30分超抑制・降雨開始後の接近抑制・不正フレームの検証あり。forecastEpisode.ts blob 42d865455bdc51f44bc805271426db1203c5f9e8 に enabled&&ending とエピソードキー、notificationDecision.ts blob 696eade94af7d8a59e2c8f737dd5129a17bfabca に新鮮な14桁観測時刻の条件あり。
 旧15項目の対応候補：終了単独（実装候補、厳密テスト未確認）、14桁Date.parse問題・有効JMA時刻（forecastEpisode.test.tsに後続検証）、ISO・不正時刻（未確定）、弱INFO抑制（現行判定と通知単体に部分証拠）、接近一回・重複抑制（エピソードテスト）、弱雨抑制後終了単独（組合せ未確認）、OFF終了（エピソードテストに部分証拠）、3雨観測再武装（現行ラッチテスト）、30分境界・不正JMA未来化・30分以内・期限切れ除外・欠損不正時刻（30分超抑制以外の厳密境界は未確定）。名称一致でなく条件一致が必要。旧テスト一括復活はしない。
 次：厳密境界の残差、旧監査資料、LRPMデザイン/SNS、閉鎖理由、独立再現。最新CI未完了。main・本番変更なし。
+
+
+## 第64回：LIVE JAPANデザイン・SNS戦略原本（2026-12-02）
+
+原本固定HEAD 073da5c1959e88765b64be02c3d6ee858c6de25b。
+- design/live-japan-design-mock-spec.md blob 24190ae67b315f41a298eaf888eb440987e28329：平常・雨・大雨の3状態、平常の暖色/昼夜/季節演出、警戒時管制室、地図と公式有効時刻の連動、未取得ハッチ、基準時刻と旧版区別。#61再利用、#293段階設計。名称・地図素材未決、埋込サンプルは本番ではない。
+- design/nationwide-forecast-display-memo-2026-11-20.md blob 20f456674bc2a526ed0010b8c2b1a74acdf755a1：承認済みv6を根拠とする提案。予報ページに大地図ヒーローを置かず、要約、県まとめ、開始＋帯、JMA色、鮮度・未取得を見出しに。トップ地図と予報ページを区別。提案の採否・現行実装照合は未完了。
+- strategy/sakidori-sns-content-strategy-2026-11-15.md blob f3a49a733558c0a0da5901ee2cefaff7cec719da：SNS→自治体詳細→PWA/MY、Bluesky実況/X厳選、公開答え合わせと個人検証の分離、見逃し・空振りを隠さない。#209/#210/#213/#216/#219/#221再利用候補。料金・API制限は当時の記述で現在未確認。申請・課金・投稿は承認なしに実施しない。戦略は提案であり、VISION-021の暮らし・いいことのさきどりを優先し防災偏重に戻さない。
+次：現行実装照合、旧監査資料、閉鎖理由、降雨境界残差、独立再現。最新CI未完了。
