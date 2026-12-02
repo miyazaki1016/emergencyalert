@@ -1,4 +1,4 @@
-import {test} from 'node:test';
+import {test} from 'vitest';
 import assert from 'node:assert/strict';
 import {decideRecovery} from './ci-recovery-decision.mjs';
 const base={identityVerified:true,observationComplete:true,attempts:0};
