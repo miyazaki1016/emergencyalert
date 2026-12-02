@@ -1,3 +1,4 @@
+import {recoveryEvidence} from './ci-recovery-evidence.mjs';
 // Read-only GitHub observation. Never treats a partial listing as proof of absence.
 export async function observePullRequest({repository,pr,sha,request}={}) {
   if(typeof repository!=='string'||!/^[-\w.]+\/[-\w.]+$/.test(repository)||!Number.isSafeInteger(pr)||pr<1||typeof sha!=='string'||!/^[a-f0-9]{40}$/.test(sha)||typeof request!=='function') return {status:'UNOBSERVED'};
@@ -113,3 +114,23 @@ export async function observeRecoveryRunsByPeriod({repository,workflowId,from,to
     return {status:'PERIOD_CANDIDATES_ONLY',from,to,runs};
   } catch {return {status:'CONNECTION_FAILED'};}
 }
+
+ // Read a specific authenticated workflow run; never infer completion from jobs alone.
+ export async function readVerifiedRecoveryCompletion({repository,pr,sha,requestId,runId,workflowId,request,readLog}={}){
+  if(typeof repository!=='string'||!/^[-\w.]+\/[-\w.]+$/.test(repository)||!Number.isSafeInteger(pr)||pr<1||!/^[a-f0-9]{40}$/.test(sha||'')||typeof requestId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(requestId)||!Number.isSafeInteger(runId)||runId<1||!Number.isSafeInteger(workflowId)||workflowId<1||typeof request!=='function'||typeof readLog!=='function')return null;
+  try{
+   const endpoint='/repos/'+repository+'/actions/runs/'+runId;
+   const valid=x=>x?.id===runId&&x.workflow_id===workflowId&&x.repository?.full_name===repository&&x.head_repository?.full_name===repository&&['issues','workflow_dispatch'].includes(x.event)&&x.status==='completed'&&typeof x.conclusion==='string'&&!!x.conclusion&&Number.isSafeInteger(x.run_attempt)&&x.run_attempt>=1&&x.run_attempt<=3;
+   const before=await request(endpoint);
+   if(!valid(before))return null;
+   const attempts=await readRecoveryAttempts({repository,candidate:before,request,readLog});
+   if(!attempts||attempts.some(a=>a.state!=='completed'))return null;
+   for(const a of attempts){
+    const evidence=recoveryEvidence({log:a.log,runId,attempt:a.attempt,event:before.event,repository,pr,sha,jobVerified:a.jobVerified});
+    if(!evidence||evidence.requestId!==requestId)return null;
+   }
+   const after=await request(endpoint);
+   if(!valid(after)||after.run_attempt!==before.run_attempt||after.event!==before.event||after.conclusion!==before.conclusion)return null;
+   return {repository,pr,sha,requestId,runId:String(runId),attempt:before.run_attempt,state:'completed',verified:true};
+  }catch{return null;}
+ }
