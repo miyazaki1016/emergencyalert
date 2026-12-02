@@ -154,7 +154,7 @@
       "status": "active",
       "updated": "2026-12-02",
       "blocked_by": [],
-      "next": "独立通常チャット受入2回実施。第2回は最新台帳・611テスト・指紋照合記録の継承改善、連続実行は2回とも不合格。次はGitHub文書の追加ではなく応答終了制御と実行方式の限界・代替を検証。最新HEADとCI、Issue指紋を原本確認後、許可済み工程を実行。全期間履歴、実復旧、排他、外部監視、美咲共通化は未完了。#420 CI復旧のみ条件付きmain・本番承認、権限・DB・通知・他案件変更禁止。親#327/#328は第71回保存済み、第72回から復帰。",
+      "next": "独立通常チャット受入2回実施。第2回は最新台帳・611テスト・指紋照合記録の継承改善、連続実行は2回とも不合格。Issue指紋独立一致、HEAD f89fddc3 のCI全7ジョブ成功・前後HEAD一致を確認。連続実行は複数ターンに分断され受入未合格。次は一括ツール実行方式と実復旧・排他の既存実装を検証する。全期間履歴、実復旧、排他、外部監視、美咲共通化は未完了。#420 CI復旧のみ条件付きmain・本番承認、権限・DB・通知・他案件変更禁止。親#327/#328は第71回保存済み、第72回から復帰。",
       "completion": "最新照合・CI・実復旧経路・常時記録・新規通常チャット再開の証拠を確認し、許可範囲で統合・本番確認",
       "evidence": [
         "https://github.com/miyazaki1016/emergencyalert/issues/420",
@@ -177,9 +177,11 @@
         "verification": {
           "status": "unconfirmed",
           "pr": 421,
-          "head_sha": "f88d8ee6c3f848b5b6177f6fe61befa65c1a3d7c",
+          "head_sha": "f89fddc3dc49014b447b5e3dfec5c411e96ae48a",
           "evidence": [
-            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46890204366"
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46896384972",
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46896384924",
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46857116942"
           ]
         },
         "main": {
