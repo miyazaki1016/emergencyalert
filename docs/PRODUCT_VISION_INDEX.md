@@ -563,3 +563,8 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 ## 第68回：旧研究資産の後継候補（2026-12-02）
 
 基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f。lightRainNationwideN03.ts 3ffa840be26c136ae116067cee20301062875009 は#59のprepared N03を47県で再利用、欠損・重複拒否。明示的にproof-onlyで本番route非接続。MY_RAIN_FEEDBACK_PHASE1_CHECKPOINT_20261021.md 64026210a39203d655e60dfec0a15d7d6c318878 は#65第一段階と#63第二段階、#64保留、暫定1時間、実機ゲートを区別。tests/feedback-phase1-http.mjs 8cae1cd562140f547e195a29cfdf1ab91ab20221 はローカルPostgREST/Postgres JWT隔離試験で実Supabase Authの証明ではない。tests/shadowRainIntegration.test.ts 293d3e6f9d8ab877ba232127781af38bd7420ee2 は画像・mask・snapshotと模擬DBのshadow検証。旧資産の完全同等性や最新CIは未確認。
+
+
+## 第69回：未マージ終了6PRの履歴照合（2026-12-02）
+
+6件のtimeline取得。#21は閉鎖直前#23参照、#23 merged本文にrebased replacement明記（reuse）。#253は#282 merged本文にページ分離・要約の再利用明記（extend）、#297/#300 mergedは地図/再生の後続。#236の2026-11-14所有者コメントに20+14件、Gmail受付34/34、未確定/未送信0の歴史実績。受信到達・現行安全性とは別。#247はPR取得404、Issueとして次回確認。#62はDO NOT MERGE研究、閉鎖イベント確認。#270/#271は閉鎖イベントのみ、理由未記録。#62/#236/#253/#270/#271は11/27 09:31:19〜24Zに所有者閉鎖、同時期という事実のみで理由推定しない。#21/#253は明示後継確認済み、他は理由未確定。メール/DB/本番操作なし。
