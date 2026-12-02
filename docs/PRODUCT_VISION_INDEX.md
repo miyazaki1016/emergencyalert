@@ -438,3 +438,16 @@ Muse手動照合 [46610633573](https://github.com/miyazaki1016/emergencyalert/ac
 | [#271](https://github.com/miyazaki1016/emergencyalert/pull/271) | 4fd8dd875ea4f875b4490a00478a18ce0cdc74f2 | public/hakone.html 原本保存・公開計画。#270との関係未確認 |
 
 次は6件の後続・現行実装照合とPRなしブランチ一覧の取得。検索結果の完全性は別確認。main・本番・PR状態変更なし。最新保存後CIは別途確認。
+
+
+## 第56回：未マージ終了PRの後続照合（2026-12-02）
+
+[Issue照合 46813823644](https://github.com/miyazaki1016/emergencyalert/actions/runs/46813823644) REVIEW_RECORDED・公開確定・独立SHA-256一致。第55回の6件を再利用。現行mainの取得時点のblobを記録し、完全同等・本番・閉鎖理由とは区別する。
+
+- #21：現行 app/api/rain/early/route.ts blob `109dd5b865407bd0dbf5f4d4e0e3602626a5affe` に getForecastFrames と firstRain が存在。試作の後続経路候補、応答契約全体は未照合。
+- #62：#253本文の既存判断に88雨域中47見逃しと#181全画素走査再利用が記録される。第12回の証拠を保持し再測定しない。
+- #236：現行 app/jaspic/dispatch/route.ts blob `aa551c89d0f8409571b005e2b28ae6fba98d8ab7` に PREPARED・不確定送信停止・selectDispatchBatch・300秒制限。25件/次回0件/原子性の同等性は未確認。
+- #253：現行 app/page.tsx blob `c9f1f2219d99798d9090bbd110c4c314f988e347` と app/my-amefuru/page.tsx blob `0e072ad20b56e0516a7712a0e0dce0c7adfde5d6` に全国/MY分離。旧PWA通知導線の同等性は未確認。
+- #270/#271：固定HEADのHTML原本を再取得、blobはそれぞれ `2f468c757590e5be22da48f1b236736e42f0e8b3` / `db2bdab3e33e4f8599bba3589d29af85ed110fbe`。main取得は成功せず、公開状況・両資料の関係は未確認。
+
+次は6件の残差と閉鎖理由、PRなしブランチの発掘。別チャットの独立再現試験も未完了。main・本番・機能変更なし。最新CIは保存後確認。
