@@ -558,3 +558,8 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 ## 第67回：旧監査JSON全件の機械照合（2026-12-02）
 
 旧HEAD f480cc9eea0e41756f8e5f2ba86c2ab1b0116351、基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f のtreeを使用。4 JSONを全件parse成功。assets.json 375件=同一path+blob 84、同一path別blob 126、pathなし165。documents.json 47版=11/23/13（assetsの部分集合、加算しない）。branches.json 21cc4b1d5490935b240f2cd887a3c1dc9e9e4f34 66件、prs.json 8ec664ad335958242cd16db09b9a678ddc851dad 63件。pathなしは消失/未実装の証明ではない。旧N03/全国proof、MY通知検証、LIVE JAPAN実データ、美咲契約等の後継を確認する。旧総覧64/64を再調査しない。意味精査・閉鎖理由・境界残差・独立再現・最新CIは未完了。
+
+
+## 第68回：旧研究資産の後継候補（2026-12-02）
+
+基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f。lightRainNationwideN03.ts 3ffa840be26c136ae116067cee20301062875009 は#59のprepared N03を47県で再利用、欠損・重複拒否。明示的にproof-onlyで本番route非接続。MY_RAIN_FEEDBACK_PHASE1_CHECKPOINT_20261021.md 64026210a39203d655e60dfec0a15d7d6c318878 は#65第一段階と#63第二段階、#64保留、暫定1時間、実機ゲートを区別。tests/feedback-phase1-http.mjs 8cae1cd562140f547e195a29cfdf1ab91ab20221 はローカルPostgREST/Postgres JWT隔離試験で実Supabase Authの証明ではない。tests/shadowRainIntegration.test.ts 293d3e6f9d8ab877ba232127781af38bd7420ee2 は画像・mask・snapshotと模擬DBのshadow検証。旧資産の完全同等性や最新CIは未確認。
