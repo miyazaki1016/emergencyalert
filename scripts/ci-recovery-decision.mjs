@@ -20,3 +20,33 @@ export function decideObservedRecovery(observation, history) {
   if (!budget.verified) return 'BLOCK_UNVERIFIED';
   return decideRecovery({...observation,attempts:budget.attempts,duplicatePending:budget.duplicatePending});
 }
+
+
+// Admission contract: caller must supply a durable linearizable per-PR transaction.
+// No production fallback to process-local locks is permitted.
+export function recoveryLockKey(target) {
+  return 'ci-' + target.repository.toLowerCase() + '-pr-' + target.pr;
+}
+export async function reserveRecovery(store, target, requestId) {
+  if (!store || typeof store.transact !== 'function' || !target ||
+      typeof target.repository !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(target.repository) ||
+      !Number.isSafeInteger(target.pr) || target.pr < 1 ||
+      typeof target.sha !== 'string' || !/^[a-f0-9]{40}$/.test(target.sha) ||
+      typeof requestId !== 'string' || !requestId) return 'BLOCK_UNVERIFIED';
+  try {
+    return await store.transact(recoveryLockKey(target), async tx => {
+      const history = await tx.readVerifiedHistory(target);
+      if (!history || history.repository !== target.repository || history.pr !== target.pr || history.sha !== target.sha) return 'BLOCK_UNVERIFIED';
+      const budget = recoveryBudget(history);
+      if (!budget.verified) return 'BLOCK_UNVERIFIED';
+      const rows = await tx.readReservations(target.sha);
+      if (!Array.isArray(rows) || rows.some(x => !x || typeof x.id !== 'string' || !['pending','completed'].includes(x.state)) || new Set(rows.map(x=>x.id)).size !== rows.length) return 'BLOCK_UNVERIFIED';
+      if (rows.some(x=>x.id===requestId)) return 'WAIT';
+      // Conservative accounting: overlapping history and reservations may stop early.
+      if (budget.attempts + rows.length >= 3) return 'STOP_LIMIT';
+      if (budget.duplicatePending || rows.some(x=>x.state==='pending')) return 'WAIT';
+      await tx.insertReservation(target.sha,{id:requestId,state:'pending'});
+      return 'RESERVED';
+    });
+  } catch { return 'BLOCK_UNVERIFIED'; }
+}
