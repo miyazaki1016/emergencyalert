@@ -463,3 +463,23 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 - 第56回の終了PR6件はPR本文再取得済み。#62は明示DO NOT MERGE、他の閉鎖理由は未確定。閉鎖を不要・実装済みと解釈しない。
 
 次：残り10枝の固有資産と現行正本の照合、旧監査枝の残り資料、LRPMデザイン・SNS戦略の詳細、閉鎖理由、別チャット独立再現。最新HEADのCIは別途確認し、未確認を合格にしない。文書のみ、main・本番変更なし。
+
+
+## 第58回：PR未対応枝の原本照合（2026-12-02）
+
+第57回の12枝比較を再利用。残り10枝のうち9枝のテキスト原本を取得。比較基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f。以下は原本の記録であり、現行稼働・新規実装承認ではない。
+
+| 原本（固定枝HEAD） | 継承内容・残差 |
+|---|---|
+| [認証復旧](https://github.com/miyazaki1016/emergencyalert/tree/893ce1ecac43e229b1d771e8895c93a92e946653) | AUTH_RECOVERY_SECURITY_ASSESSMENT_20261024.md blob aa1ae7f962421c25f8ee58c41950b6fc8a263eb8。Push識別子は認証根拠にしない。独立した所有証明なしの旧アカウント復旧禁止。 |
+| [旧履歴移行](https://github.com/miyazaki1016/emergencyalert/tree/8d0fac858ba849f0075ac9ca098c1618a4ad122c) | LEGACY_NOTIFICATION_HISTORY_MIGRATION_20261024.md blob ce8a1f2413c5ccc92aea88cff512979c07b60f85。最終ユーザー判断は旧履歴復元せず再開。旧Push削除は当時未実施。現在の状態は未確認。 |
+| [雨域形態](https://github.com/miyazaki1016/emergencyalert/tree/283b9131f7634b5a893e74ee098b668d51ae9e0d) | RAIN_FIELD_MORPHOLOGY_PLAN.md blob f68319eeddbd1145d7a1698572e3b71c0d8aa4e7。既存の雨域形態研究項目を再利用。地表距離250/500/1000/2000m、占有率・連結性・穴・欠損区別、独立地上観測、事例単位分割。研究計画であり改善実測未確認。 |
+| [LRPM監査](https://github.com/miyazaki1016/emergencyalert/tree/a48ab8133da993d55c2eef8e8adfac76191af1c8) | lrpm-isolated-audit-220.yml blob 8e2ccac50b4c0ec8538192a765c46ab216009175。隔離Supabase、署名付き取得、連続全国枠。実行結果は別確認。 |
+| [全国予報snapshot](https://github.com/miyazaki1016/emergencyalert/tree/808d55b51941ab4e750414c890dc385eca1793b6) | national-forecast-snapshot-proof-209.yml blob 7b798043e5d00cc5eccbc38430694913c53cc763。既存LRPM・N03・連続2枠。実行結果は別確認。 |
+| [Cron隔離](https://github.com/miyazaki1016/emergencyalert/tree/b992c6ba305231a1850811c329bb9259822b836a) | isolated-cron-vercel-209.yml blob 75447481586127f1987802758bdea4e8f24b54e0。pg_cron/pg_net隔離検証。実行結果は別確認。 |
+| [履歴直リンク](https://github.com/miyazaki1016/emergencyalert/tree/4d3acfeca1a30dc47223b7788ab351d89e783234) | tests/feedbackPhase1.test.ts blob c5ed146f0046e7237e9c0a12a3abf5d9b5bc544e、main 1b41b4357c4465e8c0cc2236b81991d19d830ed0。同等性未確認。 |
+| [防犯プレビュー](https://github.com/miyazaki1016/emergencyalert/tree/298f6add4686f71104c9d47aa8acede3f720096a) | preview/route.ts blob 3ceee2a2f10b13ca90fd21de3b346d5f7de69277、main e4b78d1356948d6ea550e2fee5f81ea6462537ee。診断差分の意味は未照合。 |
+| [降雨通知回帰](https://github.com/miyazaki1016/emergencyalert/tree/0e8ed4c4e61f228a404b3d97e93355c3229cfbfb) | watchNotificationDecision.test.ts blob d1380eeca1022a3f6b76b3e5f375ecb01b5c7097、main 4c9b6b40f9f062e4c8d5abf656c9df9350d17898。再送・UNKNOWN・終了ラッチ・時刻解析。同等性未確認。 |
+| [ヘッダー画像](https://github.com/miyazaki1016/emergencyalert/tree/2dd9bb36a67c611f734557480c42b8d7b9098563) | public/header-cityrain.webp の差分名のみ確認。画像原本・現行同一性は未確認。 |
+
+次：画像のblob照合、3検証workflowの実行証拠、現行コード差分、旧監査枝の残り資料、LRPMデザイン・SNS戦略、終了PR閉鎖理由。第57回保存64db9caffc9a675574fae29d0a0e23f5c415da4bのActions/check runsは0件、CI未完了。main・本番変更なし。
