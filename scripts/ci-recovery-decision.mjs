@@ -39,6 +39,7 @@ export async function reserveRecovery(store, target, requestId) {
       if (!history || history.repository !== target.repository || history.pr !== target.pr || history.sha !== target.sha) return 'BLOCK_UNVERIFIED';
       const budget = recoveryBudget(history);
       if (!budget.verified) return 'BLOCK_UNVERIFIED';
+      if (typeof tx.hasOtherPending === 'function' && await tx.hasOtherPending(target.sha)) return 'WAIT';
       const rows = await tx.readReservations(target.sha);
       if (!Array.isArray(rows) || rows.some(x => !x || typeof x.id !== 'string' || !['pending','completed'].includes(x.state)) || new Set(rows.map(x=>x.id)).size !== rows.length) return 'BLOCK_UNVERIFIED';
       if (rows.some(x=>x.id===requestId)) return 'WAIT';
