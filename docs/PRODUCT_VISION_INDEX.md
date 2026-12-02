@@ -451,3 +451,15 @@ Muse手動照合 [46610633573](https://github.com/miyazaki1016/emergencyalert/ac
 - #270/#271：固定HEADのHTML原本を再取得、blobはそれぞれ `2f468c757590e5be22da48f1b236736e42f0e8b3` / `db2bdab3e33e4f8599bba3589d29af85ed110fbe`。main取得は成功せず、公開状況・両資料の関係は未確認。
 
 次は6件の残差と閉鎖理由、PRなしブランチの発掘。別チャットの独立再現試験も未完了。main・本番・機能変更なし。最新CIは保存後確認。
+
+
+## 第57回：PR未対応ブランチの発掘（2026-12-02）
+
+Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyalert/actions/runs/46813823644) の依頼指紋を独立SHA-256で一致確認。main 45dab651b01d772a905f08c96ecc1c2b6f77b36f を比較基準とし、全ページ取得で現存126枝・全状態307 PR、HEAD名未対応25枝。main・development-history・自動台帳11枝を除いた12枝の比較API差分を取得した。HEAD名による分類であり、過去の削除枝や別名PRとの同一性は未認定。
+
+- [旧監査枝](https://github.com/miyazaki1016/emergencyalert/tree/f480cc9eea0e41756f8e5f2ba86c2ab1b0116351)：14差分ファイル。AMAFURU_CONCEPT.md / SAKIKURU_CONCEPT.md / AMAFURU_DEVELOPMENT_OVERVIEW.md を取得。憲章§6と重なる生活の見守りを再利用し、通知数・強い言葉を成功指標にしない、日常の正直さが緊急時の信頼を支えるという判断理由を原本参照で保全。自律AIはVISION-008関連の探索案（観察・必要性判断・許可済み動作・何もしない判断）。機能承認ではない。
+- [LRPM引継ぎ枝](https://github.com/miyazaki1016/emergencyalert/tree/073da5c1959e88765b64be02c3d6ee858c6de25b)：全国マスク、デザイン、SNS戦略、検証設計。verification/nationwide-heavy-rain-verification-design-2026-11-16.md は計算経路と予報精度の二層、発表時予測保存、全自治体母集団、同一マスク・分類、開始誤差、雨域単位集計、95%CIを提案。現行実装との一致・採用・稼働は未確認。
+- 残り10枝の差分取得済み：design/header-bg-cityrain-2026-11-27、docs/auth-recovery-security-assessment-20261024、fix/archived-history-deeplink-20261023、fix/jaspic-preview-diagnostics-only、plan/legacy-notification-history-migration-20261024、research/rain-field-morphology-20261023、test/watch-rain-notification-regression-20261018、verify/lrpm-storage-audit-220、verify/national-forecast-snapshot-209、verify/supabase-vercel-cron-209。個別原本・現行同等性は次回。
+- 第56回の終了PR6件はPR本文再取得済み。#62は明示DO NOT MERGE、他の閉鎖理由は未確定。閉鎖を不要・実装済みと解釈しない。
+
+次：残り10枝の固有資産と現行正本の照合、旧監査枝の残り資料、LRPMデザイン・SNS戦略の詳細、閉鎖理由、別チャット独立再現。最新HEADのCIは別途確認し、未確認を合格にしない。文書のみ、main・本番変更なし。
