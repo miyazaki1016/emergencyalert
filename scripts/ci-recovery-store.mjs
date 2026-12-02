@@ -12,6 +12,7 @@ export function createRecoveryStore({read,compareAndSwap,readVerifiedHistory}={}
   const result=await fn({
    readVerifiedHistory,
    readReservations:async sha=>rows.filter(x=>x.sha===sha),
+   hasOtherPending:async sha=>rows.some(x=>x.sha!==sha&&x.state==='pending'),
    insertReservation:async(sha,row)=>{if(changed)throw Error('multiple writes');rows.push({...row,sha});changed=true;}
   });
   if(result!=='RESERVED')return result;
