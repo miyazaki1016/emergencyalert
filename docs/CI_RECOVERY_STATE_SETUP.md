@@ -25,3 +25,19 @@
   - /actions/permissions/workflow: unverified INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: HTTPError: 400: GitHub Fetch URL is not an allowed public GitHub repository or search endpoint. (Response: None)
 - 接続権限: {"admin":true,"maintain":true,"pull":true,"push":true,"triage":true}。これは将来の復旧実行主体の権限証明ではない。
 - 実タグ・権限・設定変更なし。保護の完全性と実行主体の隔離が確認されるまで有効化しない。
+
+## 状態ストア隔離方式の比較（未採用・設計審査）
+
+検証基準HEAD: 124bac63b6e763ec001d430001755717809341be、全4 CI成功。
+
+| 項目 | 現行: 同一repo専用branch | 別repo隔離 |
+|---|---|---|
+| Contents write の影響 | アプリrepo全体 | 状態repoのみ（別資格情報・単一repo限定の場合） |
+| CAS | 実API競合試験済み | 同じContents API方式を再利用可能、実API未検証 |
+| 起動権限 | Actions write が別途必要 | 同じ。アプリrepoにContents writeを与えない |
+| 保護 | 全アプリrefと固定タグの保護が必要 | 状態repoの保護とアプリ固定タグ保護が必要 |
+| 運用 | 既存branch再利用 | 新repo、資格情報、移行、監査が必要 |
+
+現行実装は createGitHubRecoveryBackend の repository が対象PRのrepoと状態保存先を兼ね、launch/reconcile が target.repository を渡す。隔離案では targetRepository と stateRepository を信頼済み設定で分離し、状態キーに対象repoとPRを含める。別repoの固定許可リスト、同一repoへの誤接続拒否、状態専用transportとActions専用transportの分離が必要。履歴照合は対象repoのread-only経路を維持する。新repo作成・資格情報発行・権限変更・状態移行は未承認なので実行しない。
+
+推奨候補は単一repo限定の状態書込資格情報とアプリrepo限定のActions起動資格情報を分離する方式。Actions write は特定workflow限定ではないため、それだけで安全性が証明されるわけではない。信頼済み実行主体、固定タグ保護、既存workflowの権限・副作用監査、任意ref起動の防止を別途確認する。状態repoの公開可否も別途決定する。現行方式の有効化は禁止のまま。隔離方式の採用決定も未実施。
