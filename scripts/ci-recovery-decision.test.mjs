@@ -1,6 +1,6 @@
 import {test} from 'vitest';
 import assert from 'node:assert/strict';
-import {decideRecovery} from './ci-recovery-decision.mjs';
+import {decideRecovery,decideObservedRecovery} from './ci-recovery-decision.mjs';
 const base={identityVerified:true,observationComplete:true,attempts:0};
 const cases=[
  ['unverified',{identityVerified:false},'BLOCK_UNVERIFIED'],
@@ -28,3 +28,13 @@ const cases=[
  ['unknown',{},'BLOCK_UNVERIFIED']
 ];
 for(const [name,input,expected] of cases) test(name,()=>assert.equal(decideRecovery({...base,...input}),expected));
+
+const target={repository:'owner/repo',pr:421,sha:'a'.repeat(40)};
+const observation={...base,...target,runMissing:true};
+const history={...target,complete:true,records:[]};
+const record={...target,verified:true,runId:'1',attempt:1,state:'completed'};
+test('observed recovery allows verified empty history',()=>assert.equal(decideObservedRecovery(observation,history),'REQUEST_FRESH_RUN'));
+test('observed recovery ignores caller attempt count',()=>assert.equal(decideObservedRecovery({...observation,attempts:0},{...history,records:[record,{...record,attempt:2},{...record,runId:'2'}]}),'STOP_LIMIT'));
+test('observed recovery waits for pending run',()=>assert.equal(decideObservedRecovery(observation,{...history,records:[{...record,state:'running'}]}),'WAIT'));
+test('observed recovery blocks incomplete history',()=>assert.equal(decideObservedRecovery(observation,{...history,complete:false}),'BLOCK_UNVERIFIED'));
+test('observed recovery blocks mismatched target',()=>assert.equal(decideObservedRecovery(observation,{...history,pr:422}),'BLOCK_UNVERIFIED'));
