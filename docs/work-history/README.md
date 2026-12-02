@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-02T08:02:51.191397+00:00
+更新 (UTC): 2026-12-02T15:07:44.610468+00:00
 
 ## 全案件
 
@@ -23,6 +23,7 @@
 | [feat/live-japan-forecast-295](cases/branch-08f8ed01a2a456eb.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/feedback-expandable-cards-20261022](cases/branch-091c543ebb50d507.md) | 雨量・全国検知・通知・配信・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/jaspic-preview-candidate-details-20261113](cases/branch-09bdbf4a9671c3f0.md) | 通知・配信・認証・安全性：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [ci-recovery-state](cases/branch-0a958d4d3327ae11.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/national-rain-production-env-267](cases/branch-0af77e8d873bbe46.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/inventory-decision-evidence-20261112](cases/branch-0c5bdefb1e721367.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/internal-rain-confirmation-state](cases/branch-0e3b28be9309bc80.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -909,16 +910,29 @@
 - scripts/census-town-boundary-benchmark.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/census-town-boundary-topojson-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/check-jma-early-rain.ts：[branch-94d665cd64c44050](cases/branch-94d665cd64c44050.md), [pr-25](cases/pr-25.md)
-- scripts/ci-recovery-decision.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
-- scripts/ci-recovery-decision.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
-- scripts/ci-recovery-evidence.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
-- scripts/ci-recovery-evidence.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
-- scripts/ci-recovery-github.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
-- scripts/ci-recovery-github.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
-- scripts/ci-recovery-ledger.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
-- scripts/ci-recovery-ledger.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
-- scripts/ci-recovery-observation.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
-- scripts/ci-recovery-observation.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-admission.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-binding.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-completion.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-cross-head.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-decision.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-decision.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-evidence.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-evidence.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-execution.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-execution.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-github-store.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-github.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-github.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-launch.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-launch.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-ledger.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-ledger.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-observation.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-observation.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-store.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-store.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-workflow-config.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-workflow-key.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/compare-jaspic-eml.mjs：[branch-c32f0f97af1ba1b5](cases/branch-c32f0f97af1ba1b5.md), [pr-155](cases/pr-155.md)
 - scripts/development-preflight-publish.mjs：[branch-ffc3354680bad3ec](cases/branch-ffc3354680bad3ec.md), [pr-197](cases/pr-197.md), [pr-305](cases/pr-305.md)
 - scripts/development_branch_case_handoff.py：[branch-f4a34127c79a783d](cases/branch-f4a34127c79a783d.md), [pr-149](cases/pr-149.md)

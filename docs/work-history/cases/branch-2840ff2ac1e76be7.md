@@ -18,19 +18,19 @@
 
 関連PR：[#328](https://github.com/miyazaki1016/emergencyalert/pull/328)
 
-根拠取得日時 (UTC)：2026-12-02T08:02:51.191397+00:00
+根拠取得日時 (UTC)：2026-12-02T15:07:44.610468+00:00
 
 
 ## 実際の変更処理（コードから抽出）
 
 差分・ソースを参照
 
-- [AGENTS.md](https://github.com/miyazaki1016/emergencyalert/blob/671648bec39ab428e98f9e1270849007e6c50ee6/AGENTS.md)：同一HEADのPR案件に原文収録
-- [docs/DEVELOPMENT_LEDGER.md](https://github.com/miyazaki1016/emergencyalert/blob/671648bec39ab428e98f9e1270849007e6c50ee6/docs/DEVELOPMENT_LEDGER.md)：同一HEADのPR案件に原文収録
-- [docs/PRODUCT_VISION_INDEX.md](https://github.com/miyazaki1016/emergencyalert/blob/671648bec39ab428e98f9e1270849007e6c50ee6/docs/PRODUCT_VISION_INDEX.md)：同一HEADのPR案件に原文収録
-- [docs/PROJECT_OVERVIEW.md](https://github.com/miyazaki1016/emergencyalert/blob/671648bec39ab428e98f9e1270849007e6c50ee6/docs/PROJECT_OVERVIEW.md)：同一HEADのPR案件に原文収録
-- [docs/SAKIKURU_PRODUCT_CHARTER.md](https://github.com/miyazaki1016/emergencyalert/blob/671648bec39ab428e98f9e1270849007e6c50ee6/docs/SAKIKURU_PRODUCT_CHARTER.md)：同一HEADのPR案件に原文収録
-- [docs/VISION_MIGRATION_LEDGER.md](https://github.com/miyazaki1016/emergencyalert/blob/671648bec39ab428e98f9e1270849007e6c50ee6/docs/VISION_MIGRATION_LEDGER.md)：同一HEADのPR案件に原文収録
+- [AGENTS.md](https://github.com/miyazaki1016/emergencyalert/blob/01bc50ced4c6be1bddec785d4567ecdba7c9bc03/AGENTS.md)：同一HEADのPR案件に原文収録
+- [docs/DEVELOPMENT_LEDGER.md](https://github.com/miyazaki1016/emergencyalert/blob/01bc50ced4c6be1bddec785d4567ecdba7c9bc03/docs/DEVELOPMENT_LEDGER.md)：同一HEADのPR案件に原文収録
+- [docs/PRODUCT_VISION_INDEX.md](https://github.com/miyazaki1016/emergencyalert/blob/01bc50ced4c6be1bddec785d4567ecdba7c9bc03/docs/PRODUCT_VISION_INDEX.md)：同一HEADのPR案件に原文収録
+- [docs/PROJECT_OVERVIEW.md](https://github.com/miyazaki1016/emergencyalert/blob/01bc50ced4c6be1bddec785d4567ecdba7c9bc03/docs/PROJECT_OVERVIEW.md)：同一HEADのPR案件に原文収録
+- [docs/SAKIKURU_PRODUCT_CHARTER.md](https://github.com/miyazaki1016/emergencyalert/blob/01bc50ced4c6be1bddec785d4567ecdba7c9bc03/docs/SAKIKURU_PRODUCT_CHARTER.md)：同一HEADのPR案件に原文収録
+- [docs/VISION_MIGRATION_LEDGER.md](https://github.com/miyazaki1016/emergencyalert/blob/01bc50ced4c6be1bddec785d4567ecdba7c9bc03/docs/VISION_MIGRATION_LEDGER.md)：同一HEADのPR案件に原文収録
 
 ## 検証実行の事実
 
