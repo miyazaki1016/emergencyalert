@@ -44,3 +44,30 @@ export async function observeRecoveryRuns({repository,workflowId,request}={}) {
     return {status:'CANDIDATES_ONLY',runs};
   } catch {return {status:'CONNECTION_FAILED'};}
 }
+
+// Read every attempt's authenticated target job; never infer missing logs.
+export async function readRecoveryAttempts({repository,candidate,request,readLog}={}) {
+  if(typeof repository!=='string'||!/^[-\w.]+\/[-\w.]+$/.test(repository)||!Number.isSafeInteger(candidate?.id)||candidate.id<1||!Number.isSafeInteger(candidate.run_attempt)||candidate.run_attempt<1||candidate.run_attempt>100||typeof request!=='function'||typeof readLog!=='function') return null;
+  try {
+    const attempts=[];
+    for(let attempt=1;attempt<=candidate.run_attempt;attempt++){
+      const jobs=[];
+      let total;
+      for(let page=1;page<=100;page++){
+        const data=await request('/repos/'+repository+'/actions/runs/'+candidate.id+'/attempts/'+attempt+'/jobs?per_page=100&page='+page);
+        if(!Array.isArray(data?.jobs)||!Number.isSafeInteger(data.total_count)||(total!==undefined&&total!==data.total_count)) return null;
+        total=data.total_count; jobs.push(...data.jobs);
+        if(jobs.length===total) break;
+        if(data.jobs.length<100||jobs.length>total) return null;
+      }
+      if(jobs.length!==total||new Set(jobs.map(j=>j.id)).size!==jobs.length||jobs.some(j=>j.run_id!==candidate.id||j.run_attempt!==attempt)) return null;
+      const matches=jobs.filter(j=>j.name==='validate-target');
+      if(matches.length!==1||matches[0].status!=='completed'||matches[0].conclusion!=='success'||!Number.isSafeInteger(matches[0].id)) return null;
+      const log=await readLog(matches[0].id);
+      if(typeof log!=='string') return null;
+      const state=jobs.every(j=>j.status==='completed')?'completed':jobs.some(j=>j.status==='in_progress')?'running':'pending';
+      attempts.push({attempt,state,log,jobVerified:true});
+    }
+    return attempts;
+  } catch {return null;}
+}
