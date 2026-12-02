@@ -9,15 +9,25 @@ export function createRecoveryStore({read,compareAndSwap,readVerifiedHistory}={}
   const rows=snapshot.rows.map(x=>({...x}));
   if(rows.some(x=>!x||typeof x.id!=='string'||typeof x.sha!=='string'||!/^[a-f0-9]{40}$/.test(x.sha)||!['pending','completed'].includes(x.state))) throw Error('invalid rows');
   let changed=false;
+  if(new Set(rows.map(x=>x.sha+':'+x.id)).size!==rows.length) throw Error('duplicate reservation');
   const result=await fn({
    readVerifiedHistory,
    readReservations:async sha=>rows.filter(x=>x.sha===sha),
    hasOtherPending:async sha=>rows.some(x=>x.sha!==sha&&x.state==='pending'),
+   completeReservation:async(sha,id,proof)=>{
+    const row=rows.find(x=>x.sha===sha&&x.id===id);
+    if(!row||!proof||proof.verified!==true||proof.state!=='completed'||proof.sha!==sha||proof.requestId!==id||typeof proof.runId!=='string'||!/^[1-9][0-9]*$/.test(proof.runId)||!Number.isSafeInteger(proof.attempt)||proof.attempt<1) return 'BLOCK_UNVERIFIED';
+    if(rows.some(x=>x!==row&&x.runId===proof.runId&&x.attempt===proof.attempt)) return 'BLOCK_UNVERIFIED';
+    if(row.state==='completed') return row.runId===proof.runId&&row.attempt===proof.attempt?'ALREADY_COMPLETED':'BLOCK_UNVERIFIED';
+    if(changed)throw Error('multiple writes');
+    Object.assign(row,{state:'completed',runId:proof.runId,attempt:proof.attempt});changed=true;
+    return 'COMPLETED';
+   },
    insertReservation:async(sha,row)=>{if(changed)throw Error('multiple writes');rows.push({...row,sha});changed=true;}
   });
-  if(result!=='RESERVED')return result;
+  if(!['RESERVED','COMPLETED'].includes(result)){if(changed)throw Error('unexpected mutation');return result;}
   if(!changed)throw Error('missing reservation');
-  return await compareAndSwap(key,snapshot.version,rows)===true?'RESERVED':'BLOCK_UNVERIFIED';
+  return await compareAndSwap(key,snapshot.version,rows)===true?result:'BLOCK_UNVERIFIED';
  }};
 }
 
