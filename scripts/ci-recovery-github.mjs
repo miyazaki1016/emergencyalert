@@ -1,3 +1,4 @@
+import {recoveryRunTrusted} from './ci-recovery-trust.mjs';
 import {recoveryEvidence} from './ci-recovery-evidence.mjs';
 // Read-only GitHub observation. Never treats a partial listing as proof of absence.
 export async function observePullRequest({repository,pr,sha,request}={}) {
@@ -116,11 +117,11 @@ export async function observeRecoveryRunsByPeriod({repository,workflowId,from,to
 }
 
  // Read a specific authenticated workflow run; never infer completion from jobs alone.
- export async function readVerifiedRecoveryCompletion({repository,pr,sha,requestId,runId,workflowId,request,readLog}={}){
+ export async function readVerifiedRecoveryCompletion({repository,pr,sha,requestId,runId,workflowId,trust,request,readLog}={}){
   if(typeof repository!=='string'||!/^[-\w.]+\/[-\w.]+$/.test(repository)||!Number.isSafeInteger(pr)||pr<1||!/^[a-f0-9]{40}$/.test(sha||'')||typeof requestId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(requestId)||!Number.isSafeInteger(runId)||runId<1||!Number.isSafeInteger(workflowId)||workflowId<1||typeof request!=='function'||typeof readLog!=='function')return null;
   try{
    const endpoint='/repos/'+repository+'/actions/runs/'+runId;
-   const valid=x=>x?.id===runId&&x.workflow_id===workflowId&&x.repository?.full_name===repository&&x.head_repository?.full_name===repository&&['issues','workflow_dispatch'].includes(x.event)&&x.status==='completed'&&typeof x.conclusion==='string'&&!!x.conclusion&&Number.isSafeInteger(x.run_attempt)&&x.run_attempt>=1&&x.run_attempt<=3;
+   const valid=x=>recoveryRunTrusted(x,trust)&&x?.id===runId&&x.workflow_id===workflowId&&x.repository?.full_name===repository&&x.head_repository?.full_name===repository&&['issues','workflow_dispatch'].includes(x.event)&&x.status==='completed'&&typeof x.conclusion==='string'&&!!x.conclusion&&Number.isSafeInteger(x.run_attempt)&&x.run_attempt>=1&&x.run_attempt<=3;
    const before=await request(endpoint);
    if(!valid(before))return null;
    const attempts=await readRecoveryAttempts({repository,candidate:before,request,readLog});
