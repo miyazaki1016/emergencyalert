@@ -154,7 +154,7 @@
       "status": "active",
       "updated": "2026-12-02",
       "blocked_by": [],
-      "next": "PR #421 / feat/ci-recovery-420。b88970d のCI全7ジョブ・611テスト成功、試行別ログ取得と期間指定407/407件実取得済み。次は独立通常チャットでこの台帳と最新HEAD/CIを読み、許可済みの次工程を実行する受入試験。全期間の復旧履歴、実復旧操作、排他、外部監視、美咲共通化は未完了。#420 CI復旧のみ条件付きmain・本番承認済み、権限・DB・通知・他案件変更禁止。親 #327 / #328 は第71回保存済み、復帰は第72回。",
+      "next": "独立通常チャット受入2回実施。第2回は最新台帳・611テスト・指紋照合記録の継承改善、連続実行は2回とも不合格。次はGitHub文書の追加ではなく応答終了制御と実行方式の限界・代替を検証。最新HEADとCI、Issue指紋を原本確認後、許可済み工程を実行。全期間履歴、実復旧、排他、外部監視、美咲共通化は未完了。#420 CI復旧のみ条件付きmain・本番承認、権限・DB・通知・他案件変更禁止。親#327/#328は第71回保存済み、第72回から復帰。",
       "completion": "最新照合・CI・実復旧経路・常時記録・新規通常チャット再開の証拠を確認し、許可範囲で統合・本番確認",
       "evidence": [
         "https://github.com/miyazaki1016/emergencyalert/issues/420",
@@ -164,7 +164,10 @@
         "https://github.com/miyazaki1016/emergencyalert/actions/runs/46793821581",
         "https://github.com/miyazaki1016/emergencyalert/commit/afb09bccda49e30f51271be4f45014786ec23467",
         "https://github.com/miyazaki1016/emergencyalert/pull/421#issuecomment-7346048740",
-        "https://github.com/miyazaki1016/emergencyalert/actions/runs/46885229962"
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/46885229962",
+        "https://github.com/miyazaki1016/emergencyalert/issues/420#issuecomment-7346777533",
+        "https://github.com/miyazaki1016/emergencyalert/issues/420#issuecomment-7346781457",
+        "https://github.com/miyazaki1016/emergencyalert/issues/420#issuecomment-7346836772"
       ],
       "stages": {
         "implementation": {
@@ -174,9 +177,9 @@
         "verification": {
           "status": "unconfirmed",
           "pr": 421,
-          "head_sha": "b88970d1176941d1cc55ef2380f7cabf74a66c6b",
+          "head_sha": "f88d8ee6c3f848b5b6177f6fe61befa65c1a3d7c",
           "evidence": [
-            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46885229962"
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46890204366"
           ]
         },
         "main": {
