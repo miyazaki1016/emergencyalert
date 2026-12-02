@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-02T15:07:44.610468+00:00
+更新 (UTC): 2026-12-02T22:42:42.650916+00:00
 
 ## 全案件
 
@@ -931,6 +931,8 @@
 - scripts/ci-recovery-observation.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-store.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-store.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-trust.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-trust.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-workflow-config.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-workflow-key.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/compare-jaspic-eml.mjs：[branch-c32f0f97af1ba1b5](cases/branch-c32f0f97af1ba1b5.md), [pr-155](cases/pr-155.md)

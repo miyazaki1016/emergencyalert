@@ -1,0 +1,2494 @@
+{
+  "id": "pr-422",
+  "number": 422,
+  "title": "JMA XML取り込みの起動元をCloudflare Cronへ切り替える受け口（#407）",
+  "topics": [
+    "雨量・全国検知"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "Refs #407\n\n## 変更内容\n\n`.github/workflows/jma-xml-schedule.yml` の1ファイルのみ。\n\n- ジョブの実行条件に、全国大雨予報ワークフロー（`national-heavy-rain-schedule.yml`）と同じ起動元ゲートを追加：`JMA_XML_TRIGGER_SOURCE == 'cloudflare'` の間は GitHub `schedule` 由来の実行をスキップし、`workflow_dispatch`（Cloudflare Workers Cron からの起動）だけを実行する。\n- ヘッダーコメントに切り替えの経緯と変数の意味を記録。\n\n## 経緯\n\n- 2026-12-01 の有効化後、GitHub `schedule` 由来の実行は 18:27 JST の確認時点まで0件（手動 dispatch の5件のみ成功）。所有者判断（2026-12-02）で、雨スキャンと同じ Cloudflare Cron 起動方式（#274 の前例）へ切り替える。\n- 本PRのマージだけでは挙動は変わらない（変数未設定の間は従来どおり）。切り替えは次の順序で完了する：\n  1. 本PRをマージ。\n  2. Cloudflare Worker（雨スキャンを5分間隔で dispatch している既存のもの）に `jma-xml-schedule.yml` の dispatch を追加（所有者作業）。\n  3. リポジトリ変数 `JMA_XML_TRIGGER_SOURCE=cloudflare` を設定（所有者作業）。\n  4. dispatch 由来の実行が5分間隔で成功することを Actions 履歴で確認し、#407 を閉じる。\n- 変数を外せば GitHub schedule 経路に戻せる（schedule 自体は残してある）。取り込み処理本体・DB・画面には変更なし。\n\n\n<!-- history-preflight\n{\"decisions\": [{\"id\": \"pr-410\", \"decision\": \"extend\", \"reason\": \"本PRは #407 エマージェンシーモード Phase 1（PR #410 で main 統合済み）の取り込みワークフローに対し、起動元ゲートを追加する同一案件の継続作業であるため拡張として扱う\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-410.md\"}, {\"id\": \"pr-251\", \"decision\": \"reuse\", \"reason\": \"5分起動の Actions 移行（#250）の系譜にある全国大雨ワークフローの起動元ゲート式（schedule を変数で止め dispatch を実行する形）を、そのまま JMA XML 側へ再利用する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-251.md\"}, {\"id\": \"pr-59\", \"decision\": \"distinct\", \"reason\": \"全国大雨候補の詳細タイル・自治体照合と N03 分割・負荷検証の案件であり、ワークフローの起動元切り替えとは対象が異なるため別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-59.md\"}, {\"id\": \"pr-252\", \"decision\": \"distinct\", \"reason\": \"トップ画面の全国大雨カードと雨雲再生の表示機能（#209）であり、取り込みワークフローの起動方式とは無関係のため別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-252.md\"}, {\"id\": \"pr-181\", \"decision\": \"distinct\", \"reason\": \"z4 大雨走査の網羅性と未取得タイルの fail-closed 修正であり、スキャン内部処理の案件で起動元切り替えとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-181.md\"}, {\"id\": \"branch-0af77e8d873bbe46\", \"decision\": \"distinct\", \"reason\": \"全国雨走査の本番環境修正ブランチ（fix/national-rain-production-env-267）であり、JMA XML 取り込みの起動元とは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/branch-0af77e8d873bbe46.md\"}, {\"id\": \"branch-28ea85fa6e490e62\", \"decision\": \"distinct\", \"reason\": \"全国大雨の事案ページ機能ブランチ（feat/national-rain-cases-307）であり、起動元切り替えとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/branch-28ea85fa6e490e62.md\"}, {\"id\": \"branch-8ac7382a5a280d93\", \"decision\": \"distinct\", \"reason\": \"N03 固定データの作業ブランチ（work/national-rain-fixed-n03-209）であり、起動元切り替えとは別案件\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/branch-8ac7382a5a280d93.md\"}]}\n-->\n",
+  "snapshot_head": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+  "snapshot_consistent": true,
+  "head": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+  "base": "54571e36d61d41e865e7c1fc7c6f0cdcec18f7f9",
+  "base_ref": "main",
+  "head_ref": "feat/jma-xml-cloudflare-trigger-407",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-02T01:51:13Z",
+  "merge_commit_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+  "updated_at": "2026-12-02T01:51:13Z",
+  "code_facts": [],
+  "files": [
+    {
+      "path": ".github/workflows/jma-xml-schedule.yml",
+      "status": "modified",
+      "additions": 9,
+      "deletions": 1,
+      "patch": "diff --git a/.github/workflows/jma-xml-schedule.yml b/.github/workflows/jma-xml-schedule.yml\nindex f89ce1d22..444508e1f 100644\n--- a/.github/workflows/jma-xml-schedule.yml\n+++ b/.github/workflows/jma-xml-schedule.yml\n@@ -6,6 +6,14 @@ name: JMA XML emergency ingest\n # variable: the job stays off until the jma_emergency_* migration has\n # been applied to the production database, so a merge alone never starts\n # failing runs against missing tables.\n+#\n+# Trigger source (switched 2026-12-02, owner decision on #407): the\n+# five-minute cadence is fired by the Cloudflare Workers Cron that\n+# already dispatches the rain scans (case #274) via workflow_dispatch,\n+# because this workflow's GitHub `schedule` produced no runs at all in\n+# its first day. While JMA_XML_TRIGGER_SOURCE is 'cloudflare', any\n+# GitHub-schedule run is skipped so the two sources never double-run;\n+# removing that variable re-enables the schedule path.\n on:\n   workflow_dispatch:\n   schedule:\n@@ -20,7 +28,7 @@ concurrency:\n \n jobs:\n   ingest:\n-    if: github.repository == 'miyazaki1016/emergencyalert' && vars.JMA_XML_ACTIONS_ENABLED == 'true'\n+    if: github.repository == 'miyazaki1016/emergencyalert' && vars.JMA_XML_ACTIONS_ENABLED == 'true' && (github.event_name != 'schedule' || vars.JMA_XML_TRIGGER_SOURCE != 'cloudflare')\n     runs-on: ubuntu-latest\n     environment: Production\n     timeout-minutes: 4\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/.github/workflows/jma-xml-schedule.yml",
+      "source": {
+        "path": ".github/workflows/jma-xml-schedule.yml",
+        "coverage": "全文",
+        "text": "name: JMA XML emergency ingest\n\n# Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention\n# XML feeds every five minutes and fold new telegrams into the current\n# emergency state. Gated by the JMA_XML_ACTIONS_ENABLED repository\n# variable: the job stays off until the jma_emergency_* migration has\n# been applied to the production database, so a merge alone never starts\n# failing runs against missing tables.\n#\n# Trigger source (switched 2026-12-02, owner decision on #407): the\n# five-minute cadence is fired by the Cloudflare Workers Cron that\n# already dispatches the rain scans (case #274) via workflow_dispatch,\n# because this workflow's GitHub `schedule` produced no runs at all in\n# its first day. While JMA_XML_TRIGGER_SOURCE is 'cloudflare', any\n# GitHub-schedule run is skipped so the two sources never double-run;\n# removing that variable re-enables the schedule path.\non:\n  workflow_dispatch:\n  schedule:\n    - cron: '*/5 * * * *'\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: jma-xml-ingest-production\n  cancel-in-progress: false\n\njobs:\n  ingest:\n    if: github.repository == 'miyazaki1016/emergencyalert' && vars.JMA_XML_ACTIONS_ENABLED == 'true' && (github.event_name != 'schedule' || vars.JMA_XML_TRIGGER_SOURCE != 'cloudflare')\n    runs-on: ubuntu-latest\n    environment: Production\n    timeout-minutes: 4\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: npm install --no-save --no-package-lock --no-audit --no-fund tsx@4.20.6\n      - name: Ingest JMA XML telegrams and rebuild the emergency state\n        env:\n          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}\n          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}\n        run: node --import tsx scripts/jma-xml-ingest.ts\n",
+        "sha256": "478dd15423493982a1d4dd192f00d42ddaf0941f609de0463dd6e63aca947a03"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+      "message": "ci: gate JMA XML ingest schedule behind trigger-source variable (#407)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/7eec7d396bf289e6397004984c27585f9a2b3df9"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46790497502",
+      "id": 46790497502,
+      "updated_at": "2026-12-02T01:51:36Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46790497548",
+      "id": 46790497548,
+      "updated_at": "2026-12-02T01:51:37Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46790366994",
+      "id": 46790366994,
+      "updated_at": "2026-12-02T01:50:36Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46837470810",
+      "id": 46837470810,
+      "updated_at": "2026-12-02T08:01:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46837470878",
+      "id": 46837470878,
+      "updated_at": "2026-12-02T08:01:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46837470619",
+      "id": 46837470619,
+      "updated_at": "2026-12-02T08:07:17Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Schedule heartbeat diagnostic (no external calls)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46837430232",
+      "id": 46837430232,
+      "updated_at": "2026-12-02T08:00:48Z",
+      "event": "schedule"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46836750517",
+      "id": 46836750517,
+      "updated_at": "2026-12-02T07:56:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46836750605",
+      "id": 46836750605,
+      "updated_at": "2026-12-02T07:56:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46836750367",
+      "id": 46836750367,
+      "updated_at": "2026-12-02T07:58:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46836041167",
+      "id": 46836041167,
+      "updated_at": "2026-12-02T07:51:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46836040826",
+      "id": 46836040826,
+      "updated_at": "2026-12-02T07:51:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46836040878",
+      "id": 46836040878,
+      "updated_at": "2026-12-02T07:51:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46835342731",
+      "id": 46835342731,
+      "updated_at": "2026-12-02T07:46:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46835342480",
+      "id": 46835342480,
+      "updated_at": "2026-12-02T07:46:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46835342390",
+      "id": 46835342390,
+      "updated_at": "2026-12-02T07:48:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46834649051",
+      "id": 46834649051,
+      "updated_at": "2026-12-02T07:43:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46834648982",
+      "id": 46834648982,
+      "updated_at": "2026-12-02T07:41:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46834649718",
+      "id": 46834649718,
+      "updated_at": "2026-12-02T07:41:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46833969019",
+      "id": 46833969019,
+      "updated_at": "2026-12-02T07:36:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46833969295",
+      "id": 46833969295,
+      "updated_at": "2026-12-02T07:36:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46833968848",
+      "id": 46833968848,
+      "updated_at": "2026-12-02T07:39:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46833275088",
+      "id": 46833275088,
+      "updated_at": "2026-12-02T07:31:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46833275179",
+      "id": 46833275179,
+      "updated_at": "2026-12-02T07:33:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46833275154",
+      "id": 46833275154,
+      "updated_at": "2026-12-02T07:31:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46832584414",
+      "id": 46832584414,
+      "updated_at": "2026-12-02T07:26:21Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46832584561",
+      "id": 46832584561,
+      "updated_at": "2026-12-02T07:26:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46832584710",
+      "id": 46832584710,
+      "updated_at": "2026-12-02T07:28:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46831905716",
+      "id": 46831905716,
+      "updated_at": "2026-12-02T07:21:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46831905866",
+      "id": 46831905866,
+      "updated_at": "2026-12-02T07:21:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46831906012",
+      "id": 46831906012,
+      "updated_at": "2026-12-02T07:23:14Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46831236372",
+      "id": 46831236372,
+      "updated_at": "2026-12-02T07:16:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46831235822",
+      "id": 46831235822,
+      "updated_at": "2026-12-02T07:18:09Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46831235944",
+      "id": 46831235944,
+      "updated_at": "2026-12-02T07:16:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46830552401",
+      "id": 46830552401,
+      "updated_at": "2026-12-02T07:11:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46830552311",
+      "id": 46830552311,
+      "updated_at": "2026-12-02T07:11:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46830552352",
+      "id": 46830552352,
+      "updated_at": "2026-12-02T07:11:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46829877920",
+      "id": 46829877920,
+      "updated_at": "2026-12-02T07:06:43Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46829878098",
+      "id": 46829878098,
+      "updated_at": "2026-12-02T07:09:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46829877940",
+      "id": 46829877940,
+      "updated_at": "2026-12-02T07:06:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46829192450",
+      "id": 46829192450,
+      "updated_at": "2026-12-02T07:06:57Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46829192637",
+      "id": 46829192637,
+      "updated_at": "2026-12-02T07:01:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46829192541",
+      "id": 46829192541,
+      "updated_at": "2026-12-02T07:01:43Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46828525105",
+      "id": 46828525105,
+      "updated_at": "2026-12-02T06:58:14Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46828525083",
+      "id": 46828525083,
+      "updated_at": "2026-12-02T06:56:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46828525117",
+      "id": 46828525117,
+      "updated_at": "2026-12-02T06:56:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46827858148",
+      "id": 46827858148,
+      "updated_at": "2026-12-02T06:51:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46827858562",
+      "id": 46827858562,
+      "updated_at": "2026-12-02T06:51:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46827857936",
+      "id": 46827857936,
+      "updated_at": "2026-12-02T06:53:02Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46827207924",
+      "id": 46827207924,
+      "updated_at": "2026-12-02T06:47:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46827208092",
+      "id": 46827208092,
+      "updated_at": "2026-12-02T06:46:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46827207973",
+      "id": 46827207973,
+      "updated_at": "2026-12-02T06:46:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46826547196",
+      "id": 46826547196,
+      "updated_at": "2026-12-02T06:41:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46826547116",
+      "id": 46826547116,
+      "updated_at": "2026-12-02T06:41:58Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46826547198",
+      "id": 46826547198,
+      "updated_at": "2026-12-02T06:43:15Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46825898231",
+      "id": 46825898231,
+      "updated_at": "2026-12-02T06:36:56Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46825898326",
+      "id": 46825898326,
+      "updated_at": "2026-12-02T06:36:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46825898306",
+      "id": 46825898306,
+      "updated_at": "2026-12-02T06:36:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46825235324",
+      "id": 46825235324,
+      "updated_at": "2026-12-02T06:31:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46825235547",
+      "id": 46825235547,
+      "updated_at": "2026-12-02T06:31:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46825235502",
+      "id": 46825235502,
+      "updated_at": "2026-12-02T06:33:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46824574338",
+      "id": 46824574338,
+      "updated_at": "2026-12-02T06:26:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46824574322",
+      "id": 46824574322,
+      "updated_at": "2026-12-02T06:26:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46824574434",
+      "id": 46824574434,
+      "updated_at": "2026-12-02T06:28:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46823925979",
+      "id": 46823925979,
+      "updated_at": "2026-12-02T06:23:13Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46823925968",
+      "id": 46823925968,
+      "updated_at": "2026-12-02T06:21:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46823925894",
+      "id": 46823925894,
+      "updated_at": "2026-12-02T06:21:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46823294114",
+      "id": 46823294114,
+      "updated_at": "2026-12-02T06:16:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46823294039",
+      "id": 46823294039,
+      "updated_at": "2026-12-02T06:16:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46823294104",
+      "id": 46823294104,
+      "updated_at": "2026-12-02T06:16:53Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46822632270",
+      "id": 46822632270,
+      "updated_at": "2026-12-02T06:13:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46822632555",
+      "id": 46822632555,
+      "updated_at": "2026-12-02T06:11:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46822632490",
+      "id": 46822632490,
+      "updated_at": "2026-12-02T06:11:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46821988588",
+      "id": 46821988588,
+      "updated_at": "2026-12-02T06:06:21Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46821988517",
+      "id": 46821988517,
+      "updated_at": "2026-12-02T06:06:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46821988693",
+      "id": 46821988693,
+      "updated_at": "2026-12-02T06:08:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46821356910",
+      "id": 46821356910,
+      "updated_at": "2026-12-02T06:01:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46821357152",
+      "id": 46821357152,
+      "updated_at": "2026-12-02T06:01:54Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46821357096",
+      "id": 46821357096,
+      "updated_at": "2026-12-02T06:03:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46820735362",
+      "id": 46820735362,
+      "updated_at": "2026-12-02T05:58:12Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46820735207",
+      "id": 46820735207,
+      "updated_at": "2026-12-02T05:56:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46820735094",
+      "id": 46820735094,
+      "updated_at": "2026-12-02T05:56:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46820118703",
+      "id": 46820118703,
+      "updated_at": "2026-12-02T05:53:18Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46820118641",
+      "id": 46820118641,
+      "updated_at": "2026-12-02T05:51:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46820118745",
+      "id": 46820118745,
+      "updated_at": "2026-12-02T05:51:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46819781421",
+      "id": 46819781421,
+      "updated_at": "2026-12-02T05:50:28Z",
+      "event": "create"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46819637810",
+      "id": 46819637810,
+      "updated_at": "2026-12-02T05:47:35Z",
+      "event": "issues"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46819501019",
+      "id": 46819501019,
+      "updated_at": "2026-12-02T05:46:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46819500914",
+      "id": 46819500914,
+      "updated_at": "2026-12-02T05:48:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46819500806",
+      "id": 46819500806,
+      "updated_at": "2026-12-02T05:46:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46819101939",
+      "id": 46819101939,
+      "updated_at": "2026-12-02T05:43:18Z",
+      "event": "issues"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46818884584",
+      "id": 46818884584,
+      "updated_at": "2026-12-02T05:41:19Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46818884530",
+      "id": 46818884530,
+      "updated_at": "2026-12-02T05:41:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46818884663",
+      "id": 46818884663,
+      "updated_at": "2026-12-02T05:41:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46818273955",
+      "id": 46818273955,
+      "updated_at": "2026-12-02T05:36:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46818273739",
+      "id": 46818273739,
+      "updated_at": "2026-12-02T05:36:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46818274423",
+      "id": 46818274423,
+      "updated_at": "2026-12-02T05:38:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46817665765",
+      "id": 46817665765,
+      "updated_at": "2026-12-02T05:31:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46817665603",
+      "id": 46817665603,
+      "updated_at": "2026-12-02T05:31:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46817665646",
+      "id": 46817665646,
+      "updated_at": "2026-12-02T05:33:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46817056099",
+      "id": 46817056099,
+      "updated_at": "2026-12-02T05:26:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46817055796",
+      "id": 46817055796,
+      "updated_at": "2026-12-02T05:26:43Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46817056016",
+      "id": 46817056016,
+      "updated_at": "2026-12-02T05:28:57Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46816446524",
+      "id": 46816446524,
+      "updated_at": "2026-12-02T05:23:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46816446395",
+      "id": 46816446395,
+      "updated_at": "2026-12-02T05:21:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46816446478",
+      "id": 46816446478,
+      "updated_at": "2026-12-02T05:21:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46816055145",
+      "id": 46816055145,
+      "updated_at": "2026-12-02T05:18:08Z",
+      "event": "issues"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46815832185",
+      "id": 46815832185,
+      "updated_at": "2026-12-02T05:18:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46815832123",
+      "id": 46815832123,
+      "updated_at": "2026-12-02T05:16:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46815832312",
+      "id": 46815832312,
+      "updated_at": "2026-12-02T05:16:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46815722230",
+      "id": 46815722230,
+      "updated_at": "2026-12-02T05:18:41Z",
+      "event": "issues"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46815204413",
+      "id": 46815204413,
+      "updated_at": "2026-12-02T05:11:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46815204299",
+      "id": 46815204299,
+      "updated_at": "2026-12-02T05:11:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46815204366",
+      "id": 46815204366,
+      "updated_at": "2026-12-02T05:13:02Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46814594170",
+      "id": 46814594170,
+      "updated_at": "2026-12-02T05:06:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46814593943",
+      "id": 46814593943,
+      "updated_at": "2026-12-02T05:06:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46814593907",
+      "id": 46814593907,
+      "updated_at": "2026-12-02T05:06:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46813992800",
+      "id": 46813992800,
+      "updated_at": "2026-12-02T05:01:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46813992773",
+      "id": 46813992773,
+      "updated_at": "2026-12-02T05:01:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46813992724",
+      "id": 46813992724,
+      "updated_at": "2026-12-02T05:03:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46813823644",
+      "id": 46813823644,
+      "updated_at": "2026-12-02T05:00:12Z",
+      "event": "issues"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46813389338",
+      "id": 46813389338,
+      "updated_at": "2026-12-02T04:56:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46813389365",
+      "id": 46813389365,
+      "updated_at": "2026-12-02T04:56:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46813389212",
+      "id": 46813389212,
+      "updated_at": "2026-12-02T04:58:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46812791009",
+      "id": 46812791009,
+      "updated_at": "2026-12-02T04:51:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46812790692",
+      "id": 46812790692,
+      "updated_at": "2026-12-02T04:51:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46812790735",
+      "id": 46812790735,
+      "updated_at": "2026-12-02T04:53:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46812200241",
+      "id": 46812200241,
+      "updated_at": "2026-12-02T04:46:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46812200047",
+      "id": 46812200047,
+      "updated_at": "2026-12-02T04:46:43Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46812200114",
+      "id": 46812200114,
+      "updated_at": "2026-12-02T04:48:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46811602353",
+      "id": 46811602353,
+      "updated_at": "2026-12-02T04:41:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46811602015",
+      "id": 46811602015,
+      "updated_at": "2026-12-02T04:41:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46811602240",
+      "id": 46811602240,
+      "updated_at": "2026-12-02T04:43:04Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46811010125",
+      "id": 46811010125,
+      "updated_at": "2026-12-02T04:36:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46811010133",
+      "id": 46811010133,
+      "updated_at": "2026-12-02T04:36:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46811010189",
+      "id": 46811010189,
+      "updated_at": "2026-12-02T04:36:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46810403753",
+      "id": 46810403753,
+      "updated_at": "2026-12-02T04:31:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46810403932",
+      "id": 46810403932,
+      "updated_at": "2026-12-02T04:31:53Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46810403688",
+      "id": 46810403688,
+      "updated_at": "2026-12-02T04:33:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46809797494",
+      "id": 46809797494,
+      "updated_at": "2026-12-02T04:26:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46809797378",
+      "id": 46809797378,
+      "updated_at": "2026-12-02T04:26:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46809797404",
+      "id": 46809797404,
+      "updated_at": "2026-12-02T04:26:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46809200155",
+      "id": 46809200155,
+      "updated_at": "2026-12-02T04:21:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46809200130",
+      "id": 46809200130,
+      "updated_at": "2026-12-02T04:21:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46809200021",
+      "id": 46809200021,
+      "updated_at": "2026-12-02T04:24:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46808604901",
+      "id": 46808604901,
+      "updated_at": "2026-12-02T04:16:37Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46808604807",
+      "id": 46808604807,
+      "updated_at": "2026-12-02T04:16:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46808604851",
+      "id": 46808604851,
+      "updated_at": "2026-12-02T04:21:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46807995904",
+      "id": 46807995904,
+      "updated_at": "2026-12-02T04:11:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46807995821",
+      "id": 46807995821,
+      "updated_at": "2026-12-02T04:11:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46807995909",
+      "id": 46807995909,
+      "updated_at": "2026-12-02T04:13:02Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46807374674",
+      "id": 46807374674,
+      "updated_at": "2026-12-02T04:06:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46807374581",
+      "id": 46807374581,
+      "updated_at": "2026-12-02T04:06:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46807374658",
+      "id": 46807374658,
+      "updated_at": "2026-12-02T04:06:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46806765818",
+      "id": 46806765818,
+      "updated_at": "2026-12-02T04:01:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46806765851",
+      "id": 46806765851,
+      "updated_at": "2026-12-02T04:01:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46806765767",
+      "id": 46806765767,
+      "updated_at": "2026-12-02T04:03:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46806166311",
+      "id": 46806166311,
+      "updated_at": "2026-12-02T03:57:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46806166736",
+      "id": 46806166736,
+      "updated_at": "2026-12-02T03:56:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46806166875",
+      "id": 46806166875,
+      "updated_at": "2026-12-02T03:56:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46805561578",
+      "id": 46805561578,
+      "updated_at": "2026-12-02T03:51:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46805561830",
+      "id": 46805561830,
+      "updated_at": "2026-12-02T03:51:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46805561628",
+      "id": 46805561628,
+      "updated_at": "2026-12-02T03:51:51Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46804962865",
+      "id": 46804962865,
+      "updated_at": "2026-12-02T03:46:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46804962855",
+      "id": 46804962855,
+      "updated_at": "2026-12-02T03:46:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46804962872",
+      "id": 46804962872,
+      "updated_at": "2026-12-02T03:48:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46804349070",
+      "id": 46804349070,
+      "updated_at": "2026-12-02T03:41:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46804348855",
+      "id": 46804348855,
+      "updated_at": "2026-12-02T03:42:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46804349168",
+      "id": 46804349168,
+      "updated_at": "2026-12-02T03:41:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46803736305",
+      "id": 46803736305,
+      "updated_at": "2026-12-02T03:36:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46803736137",
+      "id": 46803736137,
+      "updated_at": "2026-12-02T03:36:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46803736661",
+      "id": 46803736661,
+      "updated_at": "2026-12-02T03:38:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46803112083",
+      "id": 46803112083,
+      "updated_at": "2026-12-02T03:31:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46803112101",
+      "id": 46803112101,
+      "updated_at": "2026-12-02T03:31:30Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46803111756",
+      "id": 46803111756,
+      "updated_at": "2026-12-02T03:36:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46802492198",
+      "id": 46802492198,
+      "updated_at": "2026-12-02T03:26:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46802491575",
+      "id": 46802491575,
+      "updated_at": "2026-12-02T03:26:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46802491534",
+      "id": 46802491534,
+      "updated_at": "2026-12-02T03:27:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46801895172",
+      "id": 46801895172,
+      "updated_at": "2026-12-02T03:23:13Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46801894984",
+      "id": 46801894984,
+      "updated_at": "2026-12-02T03:21:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46801895095",
+      "id": 46801895095,
+      "updated_at": "2026-12-02T03:21:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46801281698",
+      "id": 46801281698,
+      "updated_at": "2026-12-02T03:16:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46801280656",
+      "id": 46801280656,
+      "updated_at": "2026-12-02T03:16:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46801280404",
+      "id": 46801280404,
+      "updated_at": "2026-12-02T03:17:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46800646254",
+      "id": 46800646254,
+      "updated_at": "2026-12-02T03:11:53Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46800645748",
+      "id": 46800645748,
+      "updated_at": "2026-12-02T03:11:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46800645926",
+      "id": 46800645926,
+      "updated_at": "2026-12-02T03:13:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46800018928",
+      "id": 46800018928,
+      "updated_at": "2026-12-02T03:06:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46800018594",
+      "id": 46800018594,
+      "updated_at": "2026-12-02T03:06:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46800019133",
+      "id": 46800019133,
+      "updated_at": "2026-12-02T03:08:17Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "skipped",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46799867446",
+      "id": 46799867446,
+      "updated_at": "2026-12-02T03:04:54Z",
+      "event": "schedule"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46799390238",
+      "id": 46799390238,
+      "updated_at": "2026-12-02T03:03:10Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46799389868",
+      "id": 46799389868,
+      "updated_at": "2026-12-02T03:01:43Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46799389634",
+      "id": 46799389634,
+      "updated_at": "2026-12-02T03:01:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46798763373",
+      "id": 46798763373,
+      "updated_at": "2026-12-02T02:56:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46798763339",
+      "id": 46798763339,
+      "updated_at": "2026-12-02T02:56:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46798763387",
+      "id": 46798763387,
+      "updated_at": "2026-12-02T02:56:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46798132101",
+      "id": 46798132101,
+      "updated_at": "2026-12-02T02:51:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46798132285",
+      "id": 46798132285,
+      "updated_at": "2026-12-02T02:51:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46798132304",
+      "id": 46798132304,
+      "updated_at": "2026-12-02T02:53:06Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46797514780",
+      "id": 46797514780,
+      "updated_at": "2026-12-02T02:46:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46797514666",
+      "id": 46797514666,
+      "updated_at": "2026-12-02T02:46:40Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46797514598",
+      "id": 46797514598,
+      "updated_at": "2026-12-02T02:46:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46796885794",
+      "id": 46796885794,
+      "updated_at": "2026-12-02T02:41:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46796886320",
+      "id": 46796886320,
+      "updated_at": "2026-12-02T02:44:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46796885968",
+      "id": 46796885968,
+      "updated_at": "2026-12-02T02:41:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46796268328",
+      "id": 46796268328,
+      "updated_at": "2026-12-02T02:42:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46796268274",
+      "id": 46796268274,
+      "updated_at": "2026-12-02T02:36:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46796268018",
+      "id": 46796268018,
+      "updated_at": "2026-12-02T02:36:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46795890141",
+      "id": 46795890141,
+      "updated_at": "2026-12-02T02:33:34Z",
+      "event": "issues"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46795629889",
+      "id": 46795629889,
+      "updated_at": "2026-12-02T02:31:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46795629920",
+      "id": 46795629920,
+      "updated_at": "2026-12-02T02:31:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46795630093",
+      "id": 46795630093,
+      "updated_at": "2026-12-02T02:33:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46794980541",
+      "id": 46794980541,
+      "updated_at": "2026-12-02T02:28:16Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46794980875",
+      "id": 46794980875,
+      "updated_at": "2026-12-02T02:26:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46794980699",
+      "id": 46794980699,
+      "updated_at": "2026-12-02T02:26:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46794339027",
+      "id": 46794339027,
+      "updated_at": "2026-12-02T02:21:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46794339104",
+      "id": 46794339104,
+      "updated_at": "2026-12-02T02:21:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46794339212",
+      "id": 46794339212,
+      "updated_at": "2026-12-02T02:23:21Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46793704875",
+      "id": 46793704875,
+      "updated_at": "2026-12-02T02:16:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46793705082",
+      "id": 46793705082,
+      "updated_at": "2026-12-02T02:16:49Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46793704610",
+      "id": 46793704610,
+      "updated_at": "2026-12-02T02:19:19Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46793086385",
+      "id": 46793086385,
+      "updated_at": "2026-12-02T02:11:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46793078857",
+      "id": 46793078857,
+      "updated_at": "2026-12-02T02:11:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46793078467",
+      "id": 46793078467,
+      "updated_at": "2026-12-02T02:13:14Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46792442712",
+      "id": 46792442712,
+      "updated_at": "2026-12-02T02:06:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46792441699",
+      "id": 46792441699,
+      "updated_at": "2026-12-02T02:06:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46792441782",
+      "id": 46792441782,
+      "updated_at": "2026-12-02T02:06:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46791781491",
+      "id": 46791781491,
+      "updated_at": "2026-12-02T02:05:10Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46791781452",
+      "id": 46791781452,
+      "updated_at": "2026-12-02T02:01:54Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46791121414",
+      "id": 46791121414,
+      "updated_at": "2026-12-02T02:02:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46791121274",
+      "id": 46791121274,
+      "updated_at": "2026-12-02T01:56:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46790503093",
+      "id": 46790503093,
+      "updated_at": "2026-12-02T01:51:32Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46790503171",
+      "id": 46790503171,
+      "updated_at": "2026-12-02T01:52:29Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "45dab651b01d772a905f08c96ecc1c2b6f77b36f",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46790503116",
+      "id": 46790503116,
+      "updated_at": "2026-12-02T01:54:52Z",
+      "event": "push"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46790168413",
+      "id": 46790168413,
+      "updated_at": "2026-12-02T01:49:08Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46790168178",
+      "id": 46790168178,
+      "updated_at": "2026-12-02T01:49:01Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "7eec7d396bf289e6397004984c27585f9a2b3df9",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/46790168215",
+      "id": 46790168215,
+      "updated_at": "2026-12-02T01:49:40Z",
+      "event": "pull_request"
+    }
+  ],
+  "symbols": [],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/branch-0af77e8d873bbe46.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/docs/work-history/cases/branch-0af77e8d873bbe46.md"
+    },
+    {
+      "path": "docs/work-history/cases/branch-28ea85fa6e490e62.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/docs/work-history/cases/branch-28ea85fa6e490e62.md"
+    },
+    {
+      "path": "docs/work-history/cases/branch-8ac7382a5a280d93.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/docs/work-history/cases/branch-8ac7382a5a280d93.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-181.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/docs/work-history/cases/pr-181.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-251.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/docs/work-history/cases/pr-251.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-252.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/docs/work-history/cases/pr-252.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-410.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/docs/work-history/cases/pr-410.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-59.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/docs/work-history/cases/pr-59.md"
+    },
+    {
+      "path": "scripts/jma-xml-ingest.ts",
+      "coverage": "全文",
+      "text": "// Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention\n// XML PULL feeds, store new telegrams, and fold them into the \"currently\n// in effect\" state for heavy-rain special warnings and tsunami warnings.\n//\n// This is the only fetcher for these feeds (JMA asks heavy consumers to\n// stay well under its published access guidance). Two scale guards keep\n// it light:\n//  - Weather-warning telegrams (VPWW53) are issued by every office many\n//    times a day, but the current state only ever depends on each\n//    office's newest one — so per office and run, only the newest\n//    not-yet-logged telegram is downloaded. A per-office watermark from\n//    the ingest log guarantees a stale telegram is never applied over a\n//    newer state, even if it is downloaded later.\n//  - The raw XML is kept verbatim for state-relevant telegrams (tsunami\n//    telegrams, telegrams carrying a Phase 1 target kind, and telegrams\n//    from offices with live state rows). All other telegrams are logged\n//    as metadata only, which keeps the log's growth near zero while\n//    dedupe and watermarks keep working for every telegram seen.\n//\n// Feed XML and telegram content are never altered — the state is\n// derived from the telegrams' own kind names and area codes only.\n\nimport { createClient } from \"@supabase/supabase-js\";\nimport {\n  applyTelegram, parseTelegram, purgeExpired, targetAreas,\n  type EmergencyRow, type ParsedTelegram,\n} from \"../lib/weather/jmaXml/jmaEmergency\";\n\nconst FEEDS: { name: string; url: string }[] = [\n  { name: \"extra\", url: \"https://www.data.jma.go.jp/developer/xml/feed/extra.xml\" },\n  { name: \"eqvol\", url: \"https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml\" },\n  { name: \"extra_l\", url: \"https://www.data.jma.go.jp/developer/xml/feed/extra_l.xml\" },\n];\nconst ROW_FIELDS = \"category,area_code,area_name,kind_name,publishing_office,event_id,headline_text,report_datetime,first_report_datetime,cancelled_at\";\nconst LOG_PAGE = 1000;\nconst LOG_MAX_PAGES = 8;\n\ninterface FeedEntry { title: string; url: string }\n\nfunction feedEntries(xml: string): FeedEntry[] {\n  const entries: FeedEntry[] = [];\n  for (const match of xml.matchAll(/<entry>([\\s\\S]*?)<\\/entry>/g)) {\n    const title = match[1].match(/<title>([\\s\\S]*?)<\\/title>/)?.[1]?.trim() ?? \"\";\n    const url = match[1].match(/<link[^>]*href=\"([^\"]+)\"/)?.[1] ?? \"\";\n    if (title && url) entries.push({ title, url });\n  }\n  return entries;\n}\n\n// Phase 1 watches weather-warning telegrams (the VPWW53 series carries\n// special warnings) and every tsunami telegram. Other telegrams are not\n// downloaded at all.\nfunction isCandidate(entry: FeedEntry): boolean {\n  return entry.title.includes(\"気象特別警報・警報・注意報\") || entry.title.includes(\"津波\");\n}\n\n// Telegram URLs look like .../20261201041821_0_VPWW53_070000.xml — the\n// leading digits are the issue time (lexicographically sortable) and\n// the trailing six digits are the publishing office's code.\nfunction urlStamp(url: string): string {\n  return url.match(/\\/(\\d{14})_\\d+_/)?.[1] ?? \"\";\n}\nfunction urlOffice(url: string): string | null {\n  return url.match(/_VPWW\\d{2}_(\\d{6})\\.xml$/)?.[1] ?? null;\n}\n\n// The URL stamp is the telegram's issue time in JST — the same instant\n// as its report datetime — so it can be compared with the watermarks\n// (which are report times) before anything is downloaded.\nfunction stampToMs(stamp: string): number {\n  const m = stamp.match(/^(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})$/);\n  if (!m) return 0;\n  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - 9 * 3_600_000;\n}\n\nasync function fetchText(url: string, timeoutMs: number): Promise<string> {\n  const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });\n  if (!response.ok) throw new Error(`FETCH_${response.status}:${url}`);\n  return response.text();\n}\n\nasync function main() {\n  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;\n  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error(\"INGEST_SECRETS_UNAVAILABLE\");\n  const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });\n  const deadline = AbortSignal.timeout(100_000);\n  const now = Date.now();\n\n  // 1. Collect candidate telegram URLs from every reachable feed.\n  const candidates = new Map<string, { entry: FeedEntry; feed: string }>();\n  const feedResults: Record<string, string> = {};\n  for (const feed of FEEDS) {\n    try {\n      const xml = await fetchText(feed.url, 30_000);\n      const entries = feedEntries(xml).filter(isCandidate);\n      feedResults[feed.name] = `ok:${entries.length}`;\n      for (const entry of entries) if (!candidates.has(entry.url)) candidates.set(entry.url, { entry, feed: feed.name });\n    } catch {\n      feedResults[feed.name] = \"failed\";\n    }\n  }\n  if (Object.values(feedResults).every(result => result === \"failed\")) throw new Error(\"ALL_FEEDS_UNAVAILABLE\");\n\n  // 2. Load the ingest log (paginated, newest first): the known-URL set\n  // for dedupe plus per-office / per-event watermarks — the newest\n  // report time already reflected in the state, per scope.\n  const knownUrls = new Set<string>();\n  const officeWatermark = new Map<string, number>();\n  const eventWatermark = new Map<string, number>();\n  for (let page = 0; page < LOG_MAX_PAGES; page++) {\n    const { data, error } = await db.from(\"jma_emergency_telegrams\")\n      .select(\"source_url,report_datetime,event_id,info_kind\")\n      .order(\"fetched_at\", { ascending: false })\n      .range(page * LOG_PAGE, page * LOG_PAGE + LOG_PAGE - 1)\n      .abortSignal(deadline);\n    if (error) throw new Error(`TELEGRAM_LOG_UNAVAILABLE:${error.message}`);\n    for (const row of data ?? []) {\n      const url = row.source_url as string;\n      knownUrls.add(url);\n      const reportMs = Date.parse(row.report_datetime as string);\n      const office = urlOffice(url);\n      if (office && reportMs > (officeWatermark.get(office) ?? 0)) officeWatermark.set(office, reportMs);\n      if (row.event_id && reportMs > (eventWatermark.get(row.event_id as string) ?? 0)) {\n        eventWatermark.set(row.event_id as string, reportMs);\n      }\n    }\n    if (!data || data.length < LOG_PAGE) break;\n  }\n\n  // 3. Fresh telegrams: all tsunami candidates, but only the newest per\n  // office for weather warnings (the state never needs the older ones).\n  const fresh = [...candidates.values()].filter(({ entry }) => !knownUrls.has(entry.url));\n  const weatherByOffice = new Map<string, { entry: FeedEntry; feed: string }>();\n  const toFetch: { entry: FeedEntry; feed: string }[] = [];\n  for (const item of fresh) {\n    const office = urlOffice(item.entry.url);\n    if (!item.entry.title.includes(\"津波\") && office) {\n      const current = weatherByOffice.get(office);\n      if (!current || urlStamp(item.entry.url) > urlStamp(current.entry.url)) weatherByOffice.set(office, item);\n    } else {\n      toFetch.push(item);\n    }\n  }\n  // Groups whose newest telegram is not newer than the office's\n  // watermark can never change the state — skip them without\n  // downloading (they are re-checked cheaply on every run).\n  let skippedByWatermark = 0;\n  for (const [office, item] of weatherByOffice) {\n    if (stampToMs(urlStamp(item.entry.url)) > (officeWatermark.get(office) ?? 0)) toFetch.push(item);\n    else skippedByWatermark++;\n  }\n\n  // 4. Download and parse.\n  const parsedNew: { sourceUrl: string; feed: string; parsed: ParsedTelegram; raw: string }[] = [];\n  for (const { entry, feed } of toFetch) {\n    try {\n      const raw = await fetchText(entry.url, 30_000);\n      const parsed = parseTelegram(raw);\n      if (parsed && parsed.category !== \"other\") parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });\n    } catch {\n      // A telegram that cannot be fetched now stays unknown (never read\n      // as \"no warning\"); the long feed offers it again next run.\n    }\n  }\n  parsedNew.sort((a, b) => a.parsed.reportDateTime.localeCompare(b.parsed.reportDateTime));\n\n  // 5. Load the current state, then fold the new telegrams in report\n  // order behind the watermark guard.\n  const current = await db.from(\"jma_emergency_current\").select(ROW_FIELDS).abortSignal(deadline);\n  if (current.error) throw new Error(`CURRENT_STATE_UNAVAILABLE:${current.error.message}`);\n  let rows = (current.data ?? []) as unknown as EmergencyRow[];\n  const liveOffices = new Set(rows.map(row => row.publishing_office));\n  const keepRaw = ({ parsed }: { parsed: ParsedTelegram }) =>\n    parsed.category === \"tsunami\" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice);\n\n  let applied = 0;\n  let skippedStale = 0;\n  for (const item of parsedNew) {\n    const { parsed, sourceUrl } = item;\n    const reportMs = Date.parse(parsed.reportDateTime);\n    const office = urlOffice(sourceUrl);\n    if (parsed.category === \"weather_warning\" && office && reportMs <= (officeWatermark.get(office) ?? 0)) {\n      skippedStale++;\n      item.raw = \"\";\n      continue;\n    }\n    if (parsed.category === \"tsunami\" && parsed.eventId && reportMs <= (eventWatermark.get(parsed.eventId) ?? 0)) {\n      skippedStale++;\n      item.raw = \"\";\n      continue;\n    }\n    rows = applyTelegram(rows, parsed);\n    applied++;\n    if (office) officeWatermark.set(office, reportMs);\n    if (parsed.eventId) eventWatermark.set(parsed.eventId, reportMs);\n    item.raw = keepRaw(item) ? item.raw : \"\";\n  }\n  rows = purgeExpired(rows, now);\n\n  // 6. Store the telegrams (verbatim where state-relevant), then write\n  // the state back: upsert the surviving rows, delete the rest.\n  if (parsedNew.length) {\n    const insert = await db.from(\"jma_emergency_telegrams\").insert(parsedNew.map(({ sourceUrl, feed, parsed, raw }) => ({\n      source_url: sourceUrl,\n      feed,\n      control_title: parsed.controlTitle,\n      info_kind: parsed.infoKind,\n      event_id: parsed.eventId,\n      info_type: parsed.infoType,\n      report_datetime: parsed.reportDateTime,\n      headline_text: parsed.headlineText,\n      raw_xml: raw,\n    }))).abortSignal(deadline);\n    if (insert.error) throw new Error(`TELEGRAM_LOG_INSERT_FAILED:${insert.error.message}`);\n  }\n  if (rows.length) {\n    const upsert = await db.from(\"jma_emergency_current\").upsert(rows, { onConflict: \"category,area_code\" }).abortSignal(deadline);\n    if (upsert.error) throw new Error(`CURRENT_STATE_UPSERT_FAILED:${upsert.error.message}`);\n  }\n  const keep = new Set(rows.map(row => `${row.category}:${row.area_code}`));\n  const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}`));\n  for (const row of stale) {\n    await db.from(\"jma_emergency_current\").delete()\n      .eq(\"category\", row.category as string).eq(\"area_code\", row.area_code as string).abortSignal(deadline);\n  }\n\n  console.log(JSON.stringify({\n    feeds: feedResults,\n    candidates: candidates.size,\n    downloaded: parsedNew.length,\n    applied,\n    skippedStale,\n    skippedByWatermark,\n    activeItems: rows.filter(row => !row.cancelled_at).length,\n    heldItems: rows.filter(row => row.cancelled_at).length,\n  }));\n}\n\nmain().catch(error => {\n  console.error(error instanceof Error ? error.message : \"JMA_XML_INGEST_FAILED\");\n  process.exitCode = 1;\n});\n",
+      "sha256": "547f4d90b2b5706116300802027c7d36705b2530c5b67bddb2b10c7a62da2a77",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7eec7d396bf289e6397004984c27585f9a2b3df9/scripts/jma-xml-ingest.ts"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "b94dc7ffd8f7eb27fb0203a38696b72563d4e2fb97176868d239b073cbc96908",
+  "ci_digest": "904d44a38187c32706bbbe9b3cad56c58d043e05d287d0673711dd3bc2880423",
+  "collected_at": "2026-12-02T22:42:42.650916+00:00",
+  "decisions": []
+}
