@@ -1,3 +1,4 @@
+import {readVerifiedRecoveryCompletion} from './ci-recovery-github.mjs';
 import {createRecoveryStore,createGitHubRecoveryBackend} from './ci-recovery-store.mjs';
 import {reserveRecovery,recoveryLockKey} from './ci-recovery-decision.mjs';
 // Trusted caller only. Not enabled in the read-only CI workflow.
@@ -24,4 +25,9 @@ export async function launchReservedRecovery({target,requestId,request,readVerif
     return tx.completeReservation(target.sha,requestId,proof);
    });
   }catch{return 'BLOCK_UNVERIFIED';}
+ }
+
+ // Authenticated read-only evidence adapter, separate from the state write transport.
+ export async function reconcileGitHubRecovery({target,requestId,runId,workflowId,request,readVerifiedHistory,readApi,readLog,enabled=false}={}){
+  return reconcileReservedRecovery({target,requestId,request,readVerifiedHistory,enabled,readVerifiedCompletion:(t,id)=>readVerifiedRecoveryCompletion({...t,requestId:id,runId,workflowId,request:readApi,readLog})});
  }
