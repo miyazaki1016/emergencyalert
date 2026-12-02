@@ -8,6 +8,7 @@ function fixture(){
   const run=(queues.get(key)||Promise.resolve()).then(()=>fn({
    readVerifiedHistory:async t=>({...t,complete:true,records:[]}),
    readReservations:async sha=>rows.get(key+sha)||[],
+   hasOtherPending:async sha=>[...rows].some(([k,v])=>k.startsWith(key)&&k!==key+sha&&v.some(x=>x.state==='pending')),
    insertReservation:async(sha,row)=>{const k=key+sha;rows.set(k,[...(rows.get(k)||[]),row]);}
   }));
   queues.set(key,run.catch(()=>{}));return run;
@@ -34,3 +35,5 @@ test('independent PRs and stable PR key across HEADs',async()=>{
  assert.deepEqual(await Promise.all([reserveRecovery(store,target,'1'),reserveRecovery(store,other,'1')]),['RESERVED','RESERVED']);
 });
 test('missing durable store fails closed',async()=>assert.equal(await reserveRecovery(null,target,'1'),'BLOCK_UNVERIFIED'));
+
+test('missing cross-head exclusion fails closed',async()=>assert.equal(await reserveRecovery({transact:async(key,fn)=>fn({readVerifiedHistory:async t=>({...t,complete:true,records:[]})})},target,'1'),'BLOCK_UNVERIFIED'));
