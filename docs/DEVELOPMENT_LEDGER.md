@@ -147,6 +147,47 @@
           "reason": "DB関数とバックエンド復旧。実機UI変更なし。Gmail APIで管理者INBOX受信を確認。"
         }
       }
+    },
+    {
+      "issue": 420,
+      "goal": "通常チャットのCI自己復旧・開発運用整理・常時引き継ぎの検証",
+      "status": "active",
+      "updated": "2026-12-02",
+      "blocked_by": [],
+      "next": "PR #421 / feat/ci-recovery-420 の最新HEADとCIを確認。復旧イベントの全履歴取得、部分再実行の証拠継承、排他・最大3回、独立監視を検証し、新規通常チャットで再開試験。#420のCI復旧のみ条件付きmain・本番承認済み。権限拡張・DB・通知・他案件変更禁止。完了後は親 #327 / PR #328 第56回へ戻る（親のmain・本番は未承認）。",
+      "completion": "最新照合・CI・実復旧経路・常時記録・新規通常チャット再開の証拠を確認し、許可範囲で統合・本番確認",
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/issues/420",
+        "https://github.com/miyazaki1016/emergencyalert/pull/421",
+        "https://github.com/miyazaki1016/emergencyalert/issues/420#issuecomment-7332941367",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/46795890141",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/46793821581",
+        "https://github.com/miyazaki1016/emergencyalert/commit/afb09bccda49e30f51271be4f45014786ec23467"
+      ],
+      "stages": {
+        "implementation": {
+          "status": "unconfirmed",
+          "evidence": []
+        },
+        "verification": {
+          "status": "unconfirmed",
+          "pr": 421,
+          "head_sha": "afb09bccda49e30f51271be4f45014786ec23467",
+          "evidence": []
+        },
+        "main": {
+          "status": "unconfirmed",
+          "evidence": []
+        },
+        "production": {
+          "status": "unconfirmed",
+          "evidence": []
+        },
+        "device": {
+          "status": "unconfirmed",
+          "evidence": []
+        }
+      }
     }
   ]
 }
