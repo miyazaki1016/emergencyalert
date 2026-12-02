@@ -1,0 +1,12 @@
+import {test} from 'vitest';
+import assert from 'node:assert/strict';
+import {observePullRequest} from './ci-recovery-github.mjs';
+const target={repository:'owner/repo',pr:421,sha:'a'.repeat(40)};
+const pull={state:'open',head:{sha:target.sha,repo:{full_name:target.repository}}};
+const run={id:1,head_sha:target.sha};
+const observe=(data,after=pull)=>{let n=0;return observePullRequest({...target,request:async p=>p.includes('/pulls/')?(n++?after:pull):data});};
+test('observes matching runs',async()=>assert.equal((await observe({total_count:1,workflow_runs:[run]})).status,'OBSERVED'));
+test('rejects incomplete listing',async()=>assert.equal((await observe({total_count:2,workflow_runs:[run]})).status,'UNOBSERVED'));
+test('rejects duplicate IDs',async()=>assert.equal((await observe({total_count:2,workflow_runs:[run,run]})).status,'UNOBSERVED'));
+test('rejects changed target',async()=>assert.equal((await observe({total_count:0,workflow_runs:[]},{...pull,state:'closed'})).status,'TARGET_CHANGED'));
+test('distinguishes request failure',async()=>assert.equal((await observePullRequest({...target,request:async()=>{throw Error('offline')}})).status,'CONNECTION_FAILED'));
