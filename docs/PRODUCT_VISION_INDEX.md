@@ -505,3 +505,14 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 - JASPIC preview：read-only認証・DBガード・県別診断・候補詳細は双方に存在。旧20件上限と現行countsComplete/blockersの差を確認。旧コードの丸ごと復活は禁止、現行仕様を優先して詳細照合。
 
 次：不足テスト名の全リポジトリ検索と実装対応、旧監査資料、LRPMデザイン/SNS、閉鎖理由、再現試験。CI未完了。main・本番変更なし。
+
+
+## 第61回：旧テストの後続設計一次照合（2026-12-02）
+
+基準main 45dab651b01d772a905f08c96ecc1c2b6f77b36f の非省略Git treeから関連テスト40ファイルを列挙し、重点8ファイルを取得。旧19名称の消失を回帰と断定しない。
+- tests/forecastEpisode.test.ts blob 1e45ca32c3e49521385568221a3482fd91584181：14桁JMA時刻、重複抑制、OFF、終了キー、3回の新鮮な予報による再開、UNKNOWNによる解除中断を検証。旧15名称の一部に後続証拠あり。ISO/不正時刻/30分境界、弱雨INFO・終了単独の厳密な対応は未確定。
+- watchNotificationDecision.test.ts blob 4c9b6b40f9f062e4c8d5abf656c9df9350d17898：終了ラッチ3観測、重複validtime・UNKNOWNを数えない、OFF、INFO、再送を検証。旧テストと同一条件かは別途確認。
+- NotificationFeedbackHistory.tsx blob 3a923411ae288721e17121a3774a7e6f7cbd4a17：現行200件上限、hash指定、対象カード展開あり。旧7日下限関連4名称は現行feedbackPhase1.test.tsにない。取得処理抜粋：const { data, error } = await client.from("notification_deliveries") .select("id,target_id,event_type,body,delivered_at") .gte("delivered_at", since) .gt("delivered_count", 0) .order("delivered_at", { ascending: false }) .limit(200);。200件外の直接取得保証は未確認。
+- feedbackPhase1Repository.test.ts blob 61dd5af10a13e34047c6ebc2bcd14cc58779ed81：所有者分離・回答保存の検証あり。旧7日テストの代替と断定しない。
+
+次：旧19項目の厳密な対応表、残り関連テスト検索、旧監査資料・LRPMデザイン/SNS、閉鎖理由、独立再現。CI未完了。main・本番変更なし。
