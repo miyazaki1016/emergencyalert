@@ -7,6 +7,7 @@ import {
 } from "../lib/weather/rain/nationalRainCaseObservations";
 import { forecastTime } from "../lib/weather/rain/nationalForecastSnapshot";
 
+const ANALYSIS_VERSION = "jma-n1-lrpm-20260101-v1";
 const MAX_LEAD_MS = 60 * 60_000;
 
 async function main() {
@@ -22,13 +23,22 @@ async function main() {
   const latestObservation = Math.max(...[...published].map(forecastTime));
   if (!Number.isFinite(latestObservation)) throw new Error("No valid JMA observation times");
   const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-  const { data: cases, error } = await db.from("national_rain_cases")
+  const { data: endedCases, error } = await db.from("national_rain_cases")
     .select("slug,municipality_code").eq("status", "ended").is("verification_summary", null)
     .lte("ended_at", new Date(latestObservation - MAX_LEAD_MS).toISOString())
     .or(`details_expire_at.is.null,details_expire_at.gt.${new Date().toISOString()}`)
     .order("ended_at").order("slug").limit(12).abortSignal(deadline);
   if (error) throw new Error("Could not read ended rain cases");
-  if (!cases?.length) return;
+  // Opt-in until the isolated migration and operational load are approved.
+  const cacheEnabled = process.env.NATIONAL_RAIN_OBSERVATION_CACHE_ENABLED === "true";
+  const { data: activeCases, error: activeError } = cacheEnabled
+    ? await db.from("national_rain_cases").select("slug,municipality_code").eq("status","forecast")
+      .order("last_base",{ascending:false}).order("slug").limit(12).abortSignal(deadline)
+    : {data: [],error:null};
+  if (activeError) throw new Error("Could not read active rain cases");
+  const cases = [...(activeCases ?? []).map(row=>({...row,active:true})),
+    ...(endedCases ?? []).map(row=>({...row,active:false}))];
+  if (!cases.length) return;
 
   const masks = openNationwidePixelMasks(JMA_Z10_PIXEL_MASK_DIR, "20260101");
   const byCode = new Map<string, ObservationMask[]>(cases.map(row => [row.municipality_code, []]));
@@ -75,10 +85,35 @@ async function main() {
         if (data.length < pageSize) break;
         after = data.at(-1)?.base_time;
       }
-      if (!times.size || [...times].some(time => forecastTime(time) > latestObservation)) continue;
-      const observations = await collectCaseObservations({
-        validTimes: times, published, masks: byCode.get(incident.municipality_code) ?? [], readTile, signal: deadline,
-      });
+      if (!times.size || (!incident.active && [...times].some(time => forecastTime(time) > latestObservation))) continue;
+      const eligible = [...times].filter(time => forecastTime(time) <= latestObservation);
+      const observations: Record<string, 0|30|50|80|null> = {};
+      if (!cacheEnabled) Object.assign(observations, await collectCaseObservations({validTimes:times,published,masks:byCode.get(incident.municipality_code) ?? [],readTile,signal:deadline}));
+      for (const time of cacheEnabled ? eligible : []) {
+        deadline.throwIfAborted();
+        if (cacheEnabled) {
+          const {data: stored,error: cacheError} = await db.from("national_rain_observation_cache")
+            .select("tier").eq("municipality_code",incident.municipality_code).eq("valid_time",time)
+            .eq("analysis_version",ANALYSIS_VERSION).maybeSingle().abortSignal(deadline);
+          if (cacheError) throw new Error("Observation cache read failed");
+          if (stored && stored.tier !== null) { observations[time] = stored.tier; continue; }
+        }
+        const result = await collectCaseObservations({validTimes:[time],published,
+          masks:byCode.get(incident.municipality_code) ?? [],readTile,signal:deadline});
+        observations[time] = result[time];
+        if (cacheEnabled) {
+          const {error: saveError} = await db.rpc("save_national_rain_observation",{
+            p_code:incident.municipality_code,p_time:time,p_version:ANALYSIS_VERSION,p_tier:result[time]
+          }).abortSignal(deadline);
+          if (saveError) throw new Error("Observation cache write failed");
+          const {data: saved,error: savedError} = await db.from("national_rain_observation_cache")
+            .select("tier").eq("municipality_code",incident.municipality_code).eq("valid_time",time)
+            .eq("analysis_version",ANALYSIS_VERSION).single().abortSignal(deadline);
+          if (savedError) throw new Error("Observation cache confirmation failed");
+          observations[time] = saved.tier;
+        }
+      }
+      if (incident.active) continue;
       const { error: writeError } = await db.rpc("verify_national_rain_case", {
         p_slug: incident.slug, p_method: CASE_OBSERVATION_METHOD, p_observations: observations,
       }).abortSignal(deadline);
