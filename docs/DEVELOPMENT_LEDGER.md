@@ -4,6 +4,12 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## 全国大雨実況先行保存（#426・2026-12-03）
+
+- [Issue #426](https://github.com/miyazaki1016/emergencyalert/issues/426)・[着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/47066057156)。本番DBのカタログSELECTで同等の自治体実況キャッシュなし、既存episode_stateあり。既存RPCは変更しない。
+- 作業ブランチ `feat/national-rain-observation-cache-426` に自治体・有効時刻・解析版のキャッシュ、null再取得、成功値固定、隔離SQL試験を追加。既存スクリプトに既定無効の先行取得を追加。
+- CI未確認。残件：公平な処理順・期限・負荷、終了後の欠測再集計、リードタイム別集計、実行経路テスト、Museレビュー。本番DB・設定・main変更なし。
+
 ## JASPIC分割継続の移設後認証修復（2026-11-29）
 
 - [Issue #338](https://github.com/miyazaki1016/emergencyalert/issues/338)、[着手前照合合格](https://github.com/miyazaki1016/emergencyalert/actions/runs/46164373856)。11/27は広島21件中20件SENT、1件PREPARED。11/28は古いキューを検出して安全停止。
