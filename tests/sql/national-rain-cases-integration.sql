@@ -240,7 +240,7 @@ begin
   end if;
 end $$;
 \ir ../../supabase/migrations/20261203083000_national_rain_observation_cache.sql
-do $
+do $$
 begin
  perform public.save_national_rain_observation('17384','2026-11-25 12:10Z','test',null);
  perform public.save_national_rain_observation('17384','2026-11-25 12:10Z','test',0::smallint);
@@ -253,6 +253,6 @@ begin
  if has_table_privilege('anon','public.national_rain_observation_cache','SELECT') or
  has_function_privilege('authenticated','public.save_national_rain_observation(text,timestamptz,text,smallint)','EXECUTE')
  then raise exception 'observation cache authorization failed'; end if;
-end $;
+end $$;
 
 rollback;
