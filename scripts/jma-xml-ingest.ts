@@ -1,0 +1,242 @@
+// Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention
+// XML PULL feeds, store new telegrams, and fold them into the "currently
+// in effect" state for heavy-rain special warnings and tsunami warnings.
+//
+// This is the only fetcher for these feeds (JMA asks heavy consumers to
+// stay well under its published access guidance). Two scale guards keep
+// it light:
+//  - Weather-warning telegrams (VPWW53) are issued by every office many
+//    times a day, but the current state only ever depends on each
+//    office's newest one — so per office and run, only the newest
+//    not-yet-logged telegram is downloaded. A per-office watermark from
+//    the ingest log guarantees a stale telegram is never applied over a
+//    newer state, even if it is downloaded later.
+//  - The raw XML is kept verbatim for state-relevant telegrams (tsunami
+//    telegrams, telegrams carrying a Phase 1 target kind, and telegrams
+//    from offices with live state rows). All other telegrams are logged
+//    as metadata only, which keeps the log's growth near zero while
+//    dedupe and watermarks keep working for every telegram seen.
+//
+// Feed XML and telegram content are never altered — the state is
+// derived from the telegrams' own kind names and area codes only.
+
+import { createClient } from "@supabase/supabase-js";
+import {
+  applyTelegram, parseTelegram, purgeExpired, targetAreas,
+  type EmergencyRow, type ParsedTelegram,
+} from "../lib/weather/jmaXml/jmaEmergency";
+
+const FEEDS: { name: string; url: string }[] = [
+  { name: "extra", url: "https://www.data.jma.go.jp/developer/xml/feed/extra.xml" },
+  { name: "eqvol", url: "https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml" },
+  { name: "extra_l", url: "https://www.data.jma.go.jp/developer/xml/feed/extra_l.xml" },
+];
+const ROW_FIELDS = "category,area_code,area_name,kind_name,publishing_office,event_id,headline_text,report_datetime,first_report_datetime,cancelled_at";
+const LOG_PAGE = 1000;
+const LOG_MAX_PAGES = 8;
+
+interface FeedEntry { title: string; url: string }
+
+function feedEntries(xml: string): FeedEntry[] {
+  const entries: FeedEntry[] = [];
+  for (const match of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const title = match[1].match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim() ?? "";
+    const url = match[1].match(/<link[^>]*href="([^"]+)"/)?.[1] ?? "";
+    if (title && url) entries.push({ title, url });
+  }
+  return entries;
+}
+
+// Phase 1 watches weather-warning telegrams (the VPWW53 series carries
+// special warnings) and every tsunami telegram. Other telegrams are not
+// downloaded at all.
+function isCandidate(entry: FeedEntry): boolean {
+  return entry.title.includes("気象特別警報・警報・注意報") || entry.title.includes("津波");
+}
+
+// Telegram URLs look like .../20261201041821_0_VPWW53_070000.xml — the
+// leading digits are the issue time (lexicographically sortable) and
+// the trailing six digits are the publishing office's code.
+function urlStamp(url: string): string {
+  return url.match(/\/(\d{14})_\d+_/)?.[1] ?? "";
+}
+function urlOffice(url: string): string | null {
+  return url.match(/_VPWW\d{2}_(\d{6})\.xml$/)?.[1] ?? null;
+}
+
+// The URL stamp is the telegram's issue time in JST — the same instant
+// as its report datetime — so it can be compared with the watermarks
+// (which are report times) before anything is downloaded.
+function stampToMs(stamp: string): number {
+  const m = stamp.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/);
+  if (!m) return 0;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - 9 * 3_600_000;
+}
+
+async function fetchText(url: string, timeoutMs: number): Promise<string> {
+  const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+  if (!response.ok) throw new Error(`FETCH_${response.status}:${url}`);
+  return response.text();
+}
+
+async function main() {
+  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error("INGEST_SECRETS_UNAVAILABLE");
+  const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  const deadline = AbortSignal.timeout(100_000);
+  const now = Date.now();
+
+  // 1. Collect candidate telegram URLs from every reachable feed.
+  const candidates = new Map<string, { entry: FeedEntry; feed: string }>();
+  const feedResults: Record<string, string> = {};
+  for (const feed of FEEDS) {
+    try {
+      const xml = await fetchText(feed.url, 30_000);
+      const entries = feedEntries(xml).filter(isCandidate);
+      feedResults[feed.name] = `ok:${entries.length}`;
+      for (const entry of entries) if (!candidates.has(entry.url)) candidates.set(entry.url, { entry, feed: feed.name });
+    } catch {
+      feedResults[feed.name] = "failed";
+    }
+  }
+  if (Object.values(feedResults).every(result => result === "failed")) throw new Error("ALL_FEEDS_UNAVAILABLE");
+
+  // 2. Load the ingest log (paginated, newest first): the known-URL set
+  // for dedupe plus per-office / per-event watermarks — the newest
+  // report time already reflected in the state, per scope.
+  const knownUrls = new Set<string>();
+  const officeWatermark = new Map<string, number>();
+  const eventWatermark = new Map<string, number>();
+  for (let page = 0; page < LOG_MAX_PAGES; page++) {
+    const { data, error } = await db.from("jma_emergency_telegrams")
+      .select("source_url,report_datetime,event_id,info_kind")
+      .order("fetched_at", { ascending: false })
+      .range(page * LOG_PAGE, page * LOG_PAGE + LOG_PAGE - 1)
+      .abortSignal(deadline);
+    if (error) throw new Error(`TELEGRAM_LOG_UNAVAILABLE:${error.message}`);
+    for (const row of data ?? []) {
+      const url = row.source_url as string;
+      knownUrls.add(url);
+      const reportMs = Date.parse(row.report_datetime as string);
+      const office = urlOffice(url);
+      if (office && reportMs > (officeWatermark.get(office) ?? 0)) officeWatermark.set(office, reportMs);
+      if (row.event_id && reportMs > (eventWatermark.get(row.event_id as string) ?? 0)) {
+        eventWatermark.set(row.event_id as string, reportMs);
+      }
+    }
+    if (!data || data.length < LOG_PAGE) break;
+  }
+
+  // 3. Fresh telegrams: all tsunami candidates, but only the newest per
+  // office for weather warnings (the state never needs the older ones).
+  const fresh = [...candidates.values()].filter(({ entry }) => !knownUrls.has(entry.url));
+  const weatherByOffice = new Map<string, { entry: FeedEntry; feed: string }>();
+  const toFetch: { entry: FeedEntry; feed: string }[] = [];
+  for (const item of fresh) {
+    const office = urlOffice(item.entry.url);
+    if (!item.entry.title.includes("津波") && office) {
+      const current = weatherByOffice.get(office);
+      if (!current || urlStamp(item.entry.url) > urlStamp(current.entry.url)) weatherByOffice.set(office, item);
+    } else {
+      toFetch.push(item);
+    }
+  }
+  // Groups whose newest telegram is not newer than the office's
+  // watermark can never change the state — skip them without
+  // downloading (they are re-checked cheaply on every run).
+  let skippedByWatermark = 0;
+  for (const [office, item] of weatherByOffice) {
+    if (stampToMs(urlStamp(item.entry.url)) > (officeWatermark.get(office) ?? 0)) toFetch.push(item);
+    else skippedByWatermark++;
+  }
+
+  // 4. Download and parse.
+  const parsedNew: { sourceUrl: string; feed: string; parsed: ParsedTelegram; raw: string }[] = [];
+  for (const { entry, feed } of toFetch) {
+    try {
+      const raw = await fetchText(entry.url, 30_000);
+      const parsed = parseTelegram(raw);
+      if (parsed && parsed.category !== "other") parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });
+    } catch {
+      // A telegram that cannot be fetched now stays unknown (never read
+      // as "no warning"); the long feed offers it again next run.
+    }
+  }
+  parsedNew.sort((a, b) => a.parsed.reportDateTime.localeCompare(b.parsed.reportDateTime));
+
+  // 5. Load the current state, then fold the new telegrams in report
+  // order behind the watermark guard.
+  const current = await db.from("jma_emergency_current").select(ROW_FIELDS).abortSignal(deadline);
+  if (current.error) throw new Error(`CURRENT_STATE_UNAVAILABLE:${current.error.message}`);
+  let rows = (current.data ?? []) as unknown as EmergencyRow[];
+  const liveOffices = new Set(rows.map(row => row.publishing_office));
+  const keepRaw = ({ parsed }: { parsed: ParsedTelegram }) =>
+    parsed.category === "tsunami" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice);
+
+  let applied = 0;
+  let skippedStale = 0;
+  for (const item of parsedNew) {
+    const { parsed, sourceUrl } = item;
+    const reportMs = Date.parse(parsed.reportDateTime);
+    const office = urlOffice(sourceUrl);
+    if (parsed.category === "weather_warning" && office && reportMs <= (officeWatermark.get(office) ?? 0)) {
+      skippedStale++;
+      item.raw = "";
+      continue;
+    }
+    if (parsed.category === "tsunami" && parsed.eventId && reportMs <= (eventWatermark.get(parsed.eventId) ?? 0)) {
+      skippedStale++;
+      item.raw = "";
+      continue;
+    }
+    rows = applyTelegram(rows, parsed);
+    applied++;
+    if (office) officeWatermark.set(office, reportMs);
+    if (parsed.eventId) eventWatermark.set(parsed.eventId, reportMs);
+    item.raw = keepRaw(item) ? item.raw : "";
+  }
+  rows = purgeExpired(rows, now);
+
+  // 6. Store the telegrams (verbatim where state-relevant), then write
+  // the state back: upsert the surviving rows, delete the rest.
+  if (parsedNew.length) {
+    const insert = await db.from("jma_emergency_telegrams").insert(parsedNew.map(({ sourceUrl, feed, parsed, raw }) => ({
+      source_url: sourceUrl,
+      feed,
+      control_title: parsed.controlTitle,
+      info_kind: parsed.infoKind,
+      event_id: parsed.eventId,
+      info_type: parsed.infoType,
+      report_datetime: parsed.reportDateTime,
+      headline_text: parsed.headlineText,
+      raw_xml: raw,
+    }))).abortSignal(deadline);
+    if (insert.error) throw new Error(`TELEGRAM_LOG_INSERT_FAILED:${insert.error.message}`);
+  }
+  if (rows.length) {
+    const upsert = await db.from("jma_emergency_current").upsert(rows, { onConflict: "category,area_code" }).abortSignal(deadline);
+    if (upsert.error) throw new Error(`CURRENT_STATE_UPSERT_FAILED:${upsert.error.message}`);
+  }
+  const keep = new Set(rows.map(row => `${row.category}:${row.area_code}`));
+  const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}`));
+  for (const row of stale) {
+    await db.from("jma_emergency_current").delete()
+      .eq("category", row.category as string).eq("area_code", row.area_code as string).abortSignal(deadline);
+  }
+
+  console.log(JSON.stringify({
+    feeds: feedResults,
+    candidates: candidates.size,
+    downloaded: parsedNew.length,
+    applied,
+    skippedStale,
+    skippedByWatermark,
+    activeItems: rows.filter(row => !row.cancelled_at).length,
+    heldItems: rows.filter(row => row.cancelled_at).length,
+  }));
+}
+
+main().catch(error => {
+  console.error(error instanceof Error ? error.message : "JMA_XML_INGEST_FAILED");
+  process.exitCode = 1;
+});

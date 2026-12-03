@@ -15,11 +15,11 @@ const candidates = cases.map((incident, i): ForecastPostCandidate => ({
 }));
 
 describe("case-linked Bluesky publications", () => {
-  it("uses active slug links, requires three 50mm cases to group, and closes the 30mm digest at the hour", () => {
+  it("uses active slug links, posts every 50mm case individually, and closes the 30mm digest at the hour", () => {
     const items = linkCasePostItems(candidates, cases.filter((_, i) => i !== 4), now);
     expect(items).toHaveLength(6);
     const urgent = planCasePosts(items, now);
-    expect(urgent.map(post => [post.kind, post.items.length])).toEqual([["individual", 1], ["prefecture", 3]]);
+    expect(urgent.map(post => [post.kind, post.items.length])).toEqual([["individual", 1], ["individual", 1], ["individual", 1], ["individual", 1]]);
     const digest = planCasePosts(items, Date.UTC(2026, 10, 28, 5));
     expect(digest.map(post => [post.kind, post.items.length])).toEqual([["digest", 2]]);
     expect(digest[0].text).toContain("14:00締め");
@@ -28,7 +28,25 @@ describe("case-linked Bluesky publications", () => {
       expect(blueskyPostRecord(post.text, iso(now)).facets).toHaveLength(post.items.length);
       expect(post.items.every(item => post.text.includes(`/cases/${item.slug}`))).toBe(true);
     }
-    expect(planCasePosts(items, now, new Set([urgent[0].items[0].item_key]))[0].kind).toBe("prefecture");
+    expect(planCasePosts(items, now, new Set([urgent[0].items[0].item_key]))[0].kind).toBe("individual");
+  });
+
+  it("keeps 50mm individual up to the burst limit and falls back to prefecture bundles above it", () => {
+    const item = (index: number, prefecture: string) => ({
+      item_key: `burst-${index}:50`, slug: `2000${index}-20261128-1300`, prefecture,
+      municipality: `バースト市${index}`, intensity: 50 as const,
+      forecast_time: iso(now + 15 * 60_000), due_at: iso(now),
+      expires_at: iso(now + 3_600_000), source_text: "テスト",
+    });
+    const ten = Array.from({ length: 10 }, (_, i) => item(i, i < 5 ? "甲県" : "乙県"));
+    const atLimit = planCasePosts(ten, now);
+    expect(atLimit).toHaveLength(10);
+    expect(atLimit.every(post => post.kind === "individual")).toBe(true);
+    const eleven = [...ten, item(10, "甲県")];
+    const aboveLimit = planCasePosts(eleven, now);
+    expect(aboveLimit.length).toBeGreaterThan(0);
+    expect(aboveLimit.every(post => post.kind === "prefecture")).toBe(true);
+    expect(aboveLimit.reduce((count, post) => count + post.items.length, 0)).toBe(11);
   });
 
   it("uses a stable record ID, recovers an acknowledged post and does not call create again", async () => {

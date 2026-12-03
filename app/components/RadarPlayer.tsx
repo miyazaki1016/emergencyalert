@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { firstPlayableRadarFrame, forecastRadarSources, type RadarPlaybackFrame } from "../../lib/weather/rain/nationalForecastRadar";
+import { firstPlayableRadarFrame, forecastRadarBackground, forecastRadarSources, RAIN_LAYER_OPACITY, type RadarPlaybackFrame } from "../../lib/weather/rain/nationalForecastRadar";
 import { forecastTime } from "../../lib/weather/rain/nationalForecastSnapshot";
 import styles from "./national-heavy-rain-forecast.module.css";
 
@@ -11,27 +11,34 @@ const formatTime = new Intl.DateTimeFormat("ja-JP", {
 
 const timeLabel = (value: string) => formatTime.format(forecastTime(value));
 
-export default function RadarPlayer({ frames, blocky }: { frames: RadarPlaybackFrame[]; blocky: boolean }) {
+export default function RadarPlayer({ frames, blocky, autoPlay = false }: { frames: RadarPlaybackFrame[]; blocky: boolean; autoPlay?: boolean }) {
   const [index, setIndex] = useState(() => Math.max(0, firstPlayableRadarFrame(frames)));
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(() => autoPlay && firstPlayableRadarFrame(frames) >= 0);
   const [loaded, setLoaded] = useState("");
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
   const [mapFailed, setMapFailed] = useState(false);
   const last = frames.length - 1;
   const frame = frames[Math.min(index, last)];
   const urls = frame?.basetime ? forecastRadarSources(frame.basetime, frame.validTime, frame.tile) : undefined;
+  // Case #353: the base map does not depend on the rain image — show it even
+  // for frames whose forecast image was never recorded.
+  const background = frame ? forecastRadarBackground(frame.tile) : undefined;
   const rainUrl = urls?.rain;
   const unavailable = !rainUrl || failed.has(rainUrl);
-  const canPlay = firstPlayableRadarFrame(frames, failed) >= 0;
+  const first = firstPlayableRadarFrame(frames, failed);
+  const canPlay = first >= 0;
   const isPlaying = playing && canPlay;
   useEffect(() => {
     if (!isPlaying || (!unavailable && loaded !== rainUrl)) return;
     const timer = window.setTimeout(() => {
-      if (last === 0) setPlaying(false);
+      if (last === 0 || (autoPlay && index >= last)) {
+        setPlaying(false);
+        if (autoPlay) setIndex(Math.max(0, first));
+      }
       else setIndex((index + 1) % (last + 1));
     }, 1100);
     return () => window.clearTimeout(timer);
-  }, [isPlaying, last, loaded, unavailable, rainUrl, index]);
+  }, [isPlaying, last, loaded, unavailable, rainUrl, index, autoPlay, first]);
 
   if (!frame) return <p>再生できる予報画像はありません。</p>;
   const label = timeLabel(frame.validTime);
@@ -41,9 +48,9 @@ export default function RadarPlayer({ frames, blocky }: { frames: RadarPlaybackF
       <div className={styles.map}>
         {/* Fixed matching z10 tiles. Ordinary images avoid browser-side CORS reads. */}
         {/* eslint-disable @next/next/no-img-element */}
-        {urls && <img key={urls.background} src={urls.background} alt="" width={256} height={256} onError={() => setMapFailed(true)} />}
+        {background && <img key={background} src={background} alt="" width={256} height={256} onError={() => setMapFailed(true)} />}
         {urls && !unavailable && <img key={urls.rain} src={urls.rain} alt="" width={256} height={256}
-          className={blocky ? styles.blocky : undefined} onLoad={() => setLoaded(urls.rain)}
+          className={blocky ? styles.blocky : undefined} style={{ opacity: RAIN_LAYER_OPACITY }} onLoad={() => setLoaded(urls.rain)}
           onError={() => setFailed(previous => new Set(previous).add(urls.rain))} />}
         {/* eslint-enable @next/next/no-img-element */}
         <time className={styles.mapTime}>{label} 予報（{!unavailable && frame.basetime ? `${timeLabel(frame.basetime)}基準` : "未取得"}）</time>

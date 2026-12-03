@@ -8,6 +8,14 @@ export function rainCaseHref(slug: string | undefined, code: string) {
   return typeof slug === "string" && rainCaseSlug.test(slug) && slug.startsWith(`${code}-`) ? `/cases/${slug}` : undefined;
 }
 
+export const RAIN_CASE_PREPARATION_WINDOW_MS = 10 * 60_000;
+
+export function rainCasePreparing(basetime: string | undefined, now: number) {
+  if (!basetime) return false;
+  const base = forecastTime(basetime);
+  return Number.isFinite(base) && now >= base && now - base < RAIN_CASE_PREPARATION_WINDOW_MS;
+}
+
 export type RainTier = 30 | 50 | 80;
 export type CaseBand = "detail" | "extended";
 type CaseState = "rain" | "below" | "unknown";
@@ -99,9 +107,11 @@ function radarStamp(value: string) {
   return new Date(forecastTime(value)).toISOString().slice(0, 19).replace(/[-:T]/g, "");
 }
 
-export function caseRadarFrames(incident: RainCase, version: RainCaseVersion, band: CaseBand, now = Date.now()) {
+export function caseRadarFrames(incident: RainCase, version: RainCaseVersion, band: CaseBand) {
+  // Case #353: the case page is a record — frames whose valid time has
+  // already passed stay playable instead of leaving a hole at the head.
   const frames: NationalForecastFrame[] = version.slots
-    .filter(slot => slot.band === band && forecastTime(slot.validTime) > now)
+    .filter(slot => slot.band === band)
     .map(slot => ({
       validTime: radarStamp(slot.validTime),
       tileCoverage: slot.state !== "unknown" ? slot.tileCoverage ?? undefined : undefined,

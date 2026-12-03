@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { firstPlayableRadarFrame, forecastRadarPlayback, forecastRadarSources } from "./nationalForecastRadar";
+import { firstPlayableRadarFrame, forecastRadarBackground, forecastRadarPlayback, forecastRadarSources } from "./nationalForecastRadar";
 import type { NationalForecastFrame } from "./nationalForecastSnapshot";
 
 const tile = { x: 860, y: 416 };
 const base = "20261124090000";
 const older = "20261124085500";
+
+describe("forecastRadarBackground", () => {
+  it("builds the base-map tile from the frame tile alone, without a basetime", () => {
+    expect(forecastRadarBackground(tile)).toBe("https://cyberjapandata.gsi.go.jp/xyz/pale/10/860/416.png");
+    expect(forecastRadarSources(base, "20261124090500", tile).background).toBe(forecastRadarBackground(tile));
+  });
+});
 
 describe("firstPlayableRadarFrame", () => {
   const slots = [5, 10, 15, 20, 25, 30].map(minutes => ({

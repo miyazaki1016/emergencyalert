@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { caseStamp, municipalityCaseTiles, planNationalRainCaseVersion } from "../lib/weather/rain/nationalRainCases";
+import { NATIONAL_FORECAST_RECORD_GRACE_MS } from "../lib/weather/rain/nationalForecastSnapshot";
 import { requireCompleteNationwideN03 } from "../lib/weather/rain/lightRainNationwideN03";
 import type { ForecastTileVersion } from "../lib/weather/rain/nationalForecastTiles";
 
@@ -26,7 +27,9 @@ async function main() {
   const now = Date.now();
   const { data, error } = await db.from("national_rain_forecast_tile_versions")
     .select("valid_time,base_time,extended,x,y,payload")
-    .gt("valid_time", caseStamp(now)).lte("base_time", caseStamp(now))
+    // Case #353: include frames whose valid time just passed so a delayed
+    // ingest still records the edition's first frames.
+    .gt("valid_time", caseStamp(now - NATIONAL_FORECAST_RECORD_GRACE_MS)).lte("base_time", caseStamp(now))
     .order("valid_time").order("base_time").order("extended").order("x").order("y")
     .limit(1000).abortSignal(deadline);
   if (error || !data || data.length === 1000) throw new Error("CASE_FORECAST_READ_INCOMPLETE");

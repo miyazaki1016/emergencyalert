@@ -18,7 +18,7 @@ const clock = new Intl.DateTimeFormat("ja-JP", { timeZone: zone, hour: "2-digit"
 const calendar = new Intl.DateTimeFormat("ja-JP", { timeZone: zone, year: "numeric", month: "long", day: "numeric" });
 const timedDay = new Intl.DateTimeFormat("ja-JP", { timeZone: zone, month: "numeric", day: "numeric",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const states = { forecast: "予報中", ended: "終了", verified: "答え合わせ済み" };
+const states = { forecast: "予報中", ended: "終了", verified: "リプレイ済み" };
 const bands: { key: CaseBand; label: string }[] = [
   { key: "detail", label: "詳細帯（5〜30分先）" },
   { key: "extended", label: "延長帯（35〜60分先）" },
@@ -71,18 +71,21 @@ function TimeBands({ slots }: { slots: CaseSlot[] }) {
   })}</div>;
 }
 
+function CaseRadar({ incident, version, band }: { incident: RainCase; version: RainCaseVersion; band: CaseBand }) {
+  const label = bands.find(item => item.key === band)!.label;
+  const frames = caseRadarFrames(incident, version, band);
+  return <section className={styles.radar} aria-label={`${label}の雨雲再生`}>
+    <h3>{label}の雨雲</h3>
+    {frames.length ? <RadarPlayer key={version.base_time} frames={frames} blocky={band === "extended"} autoPlay={band === "detail"} /> : <p>再生できる予報画像はありません。</p>}
+  </section>;
+}
+
 function ActiveForecast({ incident, version, now }: { incident: RainCase; version: RainCaseVersion; now: number }) {
   return <section className={styles.card} aria-labelledby="active-forecast">
     <h2 id="active-forecast">予報詳細</h2>
     <p><time dateTime={dateTime(version.base_time)}>{timedDay.format(forecastTime(version.base_time))}</time> 基準</p>
     <TimeBands slots={version.slots.filter(slot => forecastTime(slot.validTime) > now)} />
-    <div className={styles.bands}>{bands.map(({ key, label }) => {
-      const frames = caseRadarFrames(incident, version, key, now);
-      return <section className={styles.radar} key={key} aria-label={`${label}の雨雲再生`}>
-        <h3>{label}の雨雲</h3>
-        {frames.length ? <RadarPlayer key={version.base_time} frames={frames} blocky={key === "extended"} /> : <p>再生できる予報画像はありません。</p>}
-      </section>;
-    })}</div>
+    <div className={styles.bands}><CaseRadar incident={incident} version={version} band="extended" /></div>
   </section>;
 }
 
@@ -105,6 +108,7 @@ export default async function RainCasePage({ params }: Route) {
       </div>
       <h1>{incident.municipality}の大雨予報</h1>
       <p>{incident.prefecture} · 気象庁の予報をもとにした記録</p>
+      {!expired && incident.status === "forecast" && latest && <CaseRadar incident={incident} version={latest} band="detail" />}
       <div className={styles.numbers}>
         <div><span>最強の予報</span><strong>{incident.peak_tier} <small>mm/h以上</small></strong>
           <time dateTime={dateTime(incident.peak_valid_time)}>{timedDay.format(forecastTime(incident.peak_valid_time))}ごろ</time></div>
@@ -148,9 +152,9 @@ export default async function RainCasePage({ params }: Route) {
     </>}
 
     {incident.status !== "forecast" && <section className={styles.card} aria-labelledby="case-verification">
-      <h2 id="case-verification">答え合わせ</h2>
+      <h2 id="case-verification">リプレイ</h2>
       {summary ? <p>気象庁のレーダー実況を使用。照合方法は{summary.method}。一致{summary.match}件、不一致{summary.different}件、不明{summary.unknown}件。</p>
-        : <p>予報時刻の気象庁レーダー実況で照合します。答え合わせはまだ記録されていません。</p>}
+        : <p>予報時刻の気象庁レーダー実況で照合します。リプレイはまだ記録されていません。</p>}
       {!expired && verification.length > 0 && <ul className={styles.history}>
         {verification.map(row => <li key={row.validTime}>
           <time dateTime={dateTime(row.validTime)}>{timedDay.format(forecastTime(row.validTime))}</time>

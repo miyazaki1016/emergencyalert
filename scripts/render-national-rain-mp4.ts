@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { PNG } from "pngjs";
-import { forecastRadarSources } from "../lib/weather/rain/nationalForecastRadar";
+import { forecastRadarSources, RAIN_LAYER_OPACITY } from "../lib/weather/rain/nationalForecastRadar";
 import { forecastTime, readNationalForecastSnapshot } from "../lib/weather/rain/nationalForecastSnapshot";
 
 const jst = new Intl.DateTimeFormat("en-GB", {
@@ -39,7 +39,7 @@ async function main() {
       const rain = await loadTile(source.rain);
       const composite = new PNG({ width: 256, height: 256 });
       for (let i = 0; i < composite.data.length; i += 4) {
-        const alpha = rain.data[i + 3] / 255;
+        const alpha = (rain.data[i + 3] / 255) * RAIN_LAYER_OPACITY;
         for (let channel = 0; channel < 3; channel++) {
           composite.data[i + channel] = Math.round(rain.data[i + channel] * alpha + map.data[i + channel] * (1 - alpha));
         }
