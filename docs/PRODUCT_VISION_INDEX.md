@@ -578,3 +578,17 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler
 ## 第71回：箱根ガイド終了判断の継承（2026-12-02）
 
 所有者の明示指示により [Issue #424](https://github.com/miyazaki1016/emergencyalert/issues/424) completed、[PR #425](https://github.com/miyazaki1016/emergencyalert/pull/425) merged。main 655270cd2f5a4bf9c7488f92f6a5b79379448954、CI 46819816120、再照合 46819982152 成功。Vercel production dpl_CqzudenoHBee4YsugDci5PXD1Kor READY・対象SHA一致、所有者が /hakone-guide の404を確認（[記録](https://github.com/miyazaki1016/emergencyalert/issues/424#issuecomment-7341745135)）。AI直接HTTP確認・別URL形式は未取得。#272/#273は歴史資産として保全し、現行公開を復活させない。終了対象は専用ガイドのみで、暮らし・いいことのさきどりというVISION-021の上位思想は維持する。#327のmain統合は未承認。次は旧降雨境界テスト残差と独立引継ぎ検証、最新HEAD CI。
+
+
+## 第72回：旧MY降雨通知の30分境界と時刻解析（2026-12-04 JST）
+
+[旧降雨通知テスト](https://github.com/miyazaki1016/emergencyalert/blob/0e8ed4c4e61f228a404b3d97e93355c3229cfbfb/lib/weather/rain/watchNotificationDecision.test.ts) と固定main `4f1eb371cf1d3d49c35923e5da07d6994a3d9e78` の原本で、第63回に残った境界を照合した。
+
+| 旧テストの条件 | 現行mainで確認した根拠 |
+| --- | --- |
+| 接近判定の30分ちょうどを含む | [解釈エンジン](https://github.com/miyazaki1016/emergencyalert/blob/4f1eb371cf1d3d49c35923e5da07d6994a3d9e78/lib/weather/rain/RainInterpretationEngine.ts#L85) は `mins <= 30`。現行テストには25分と30分の連続フレームがあるが、開始が30分ちょうどの単独アサーションは今回確認したテストにない。 |
+| 30分超と期限切れの除外 | エンジンは31分先で通知なしを[テスト](https://github.com/miyazaki1016/emergencyalert/blob/4f1eb371cf1d3d49c35923e5da07d6994a3d9e78/lib/weather/rain/RainInterpretationEngine.test.ts#L83)。期限切れフレームは時刻差が負のため未来候補から除外。期限切れの降雨フレーム単独を使う旧テスト相当の後継は未確認。 |
+| JMA時刻の欠損・不正日付、ISO時刻 | エンジンは14桁JMA時刻を往復照合し、観測・予報の不正時刻を `INSUFFICIENT_DATA` にする。[共有時刻パーサー](https://github.com/miyazaki1016/emergencyalert/blob/4f1eb371cf1d3d49c35923e5da07d6994a3d9e78/supabase/functions/_shared/rainReplay.ts) は欠損・不正な14桁JMA時刻を拒否し、タイムゾーン付きISOも受理する。ISO対応は共有パーサーで確認した範囲。 |
+| 大雨候補の時間範囲 | 旧テストにも当時の大雨選択関数に30分上限がないと明記。[現行の大雨候補選択](https://github.com/miyazaki1016/emergencyalert/blob/4f1eb371cf1d3d49c35923e5da07d6994a3d9e78/supabase/functions/watch-rain/forecastEpisode.ts#L26) も有効時刻が現在以降の候補を対象にし、関数内に30分上限はない。 |
+
+静的照合。新規テスト・通知ルール変更・本番確認は実施していない。残る継承検証は、独立した通常チャットでの自発保存と別チャットでの復元、およびDraft PR #328の最新HEADのCI。
