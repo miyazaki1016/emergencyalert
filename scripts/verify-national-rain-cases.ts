@@ -23,6 +23,7 @@ async function main() {
   const latestObservation = Math.max(...[...published].map(forecastTime));
   if (!Number.isFinite(latestObservation)) throw new Error("No valid JMA observation times");
   const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  const cacheEnabled = process.env.NATIONAL_RAIN_OBSERVATION_CACHE_ENABLED === "true";
   const { data: endedCases, error } = await db.from("national_rain_cases")
     .select("slug,municipality_code").eq("status", "ended").is("verification_summary", null)
     .lte("ended_at", new Date(latestObservation - MAX_LEAD_MS).toISOString())
@@ -30,14 +31,17 @@ async function main() {
     .order("ended_at").order("slug").limit(12).abortSignal(deadline);
   if (error) throw new Error("Could not read ended rain cases");
   // Opt-in until the isolated migration and operational load are approved.
-  const cacheEnabled = process.env.NATIONAL_RAIN_OBSERVATION_CACHE_ENABLED === "true";
   const { data: activeCases, error: activeError } = cacheEnabled
     ? await db.from("national_rain_cases").select("slug,municipality_code").eq("status","forecast")
       .order("last_base",{ascending:false}).order("slug").limit(12).abortSignal(deadline)
     : {data: [],error:null};
   if (activeError) throw new Error("Could not read active rain cases");
-  const cases = [...(activeCases ?? []).map(row=>({...row,active:true})),
-    ...(endedCases ?? []).map(row=>({...row,active:false}))];
+  const active = (activeCases ?? []).map(row=>({...row,active:true}));
+  const ended = (endedCases ?? []).map(row=>({...row,active:false}));
+  // Alternate the first lane each five-minute cycle; legacy mode remains unchanged.
+  const lanes = Math.floor(latestObservation / 300_000) % 2 ? [active, ended] : [ended, active];
+  const cases = Array.from({length: Math.max(active.length, ended.length)}, (_, i) =>
+    lanes.flatMap(lane => lane[i] ? [lane[i]] : [])).flat();
   if (!cases.length) return;
 
   const masks = openNationwidePixelMasks(JMA_Z10_PIXEL_MASK_DIR, "20260101");
@@ -86,7 +90,8 @@ async function main() {
         after = data.at(-1)?.base_time;
       }
       if (!times.size || (!incident.active && [...times].some(time => forecastTime(time) > latestObservation))) continue;
-      const eligible = [...times].filter(time => forecastTime(time) <= latestObservation);
+      const eligible = [...times].filter(time => forecastTime(time) <= latestObservation)
+        .sort((a,b) => forecastTime(b)-forecastTime(a));
       const observations: Record<string, 0|30|50|80|null> = {};
       if (!cacheEnabled) Object.assign(observations, await collectCaseObservations({validTimes:times,published,masks:byCode.get(incident.municipality_code) ?? [],readTile,signal:deadline}));
       for (const time of cacheEnabled ? eligible : []) {
