@@ -8,9 +8,11 @@ export function createIsolatedRecoveryBackend({targetRepository,stateRepository,
  const valid=x=>typeof x==='string'&&/^[-\w.]+\/[-\w.]+$/.test(x)&&x.split('/').every(p=>p!=='.'&&p!=='..');
  if(!valid(targetRepository)||!valid(stateRepository)||targetRepository.toLowerCase()===stateRepository.toLowerCase()||typeof stateRequest!=='function'||typeof readVerifiedHistory!=='function')throw Error('separate state repository required');
  const prefix='ci-'+targetRepository.toLowerCase()+'-pr-';
+ // Capture configuration once; caller mutation must not redirect a pending reservation.
+ const statePath='/repos/'+stateRepository+'/contents/reservations/'+targetRepository.toLowerCase()+'/';
  const endpoint=key=>{
   if(typeof key!=='string'||!key.startsWith(prefix)||!/^[1-9][0-9]*$/.test(key.slice(prefix.length)))throw Error('invalid target key');
-  return '/repos/'+stateRepository+'/contents/reservations/'+targetRepository.toLowerCase()+'/'+key.slice(prefix.length)+'.json';
+  return statePath+key.slice(prefix.length)+'.json';
  };
  return {
   readVerifiedHistory:async target=>{
@@ -36,6 +38,7 @@ export async function launchIsolatedRecovery({target,configuration,trust,request
  try{
   if(target.repository!==configuration.targetRepository)return {status:'BLOCK_UNVERIFIED'};
   const store=createRecoveryStore(createIsolatedRecoveryBackend({...configuration,stateRequest,readVerifiedHistory}));
+  target=Object.freeze({...target});trust=Object.freeze({...trust});
   const plan=prepareRecoveryDispatch(target,trust,requestId);
   if(await resolveTrustedRef(target.repository,trust.ref)!==trust.commit)return {status:'BLOCK_UNVERIFIED'};
   const status=await reserveRecovery(store,target,plan.requestId);
@@ -52,6 +55,7 @@ export async function reconcileIsolatedRecovery({target,configuration,trust,requ
  try{
   if(target.repository!==configuration.targetRepository)return 'BLOCK_UNVERIFIED';
   const store=createRecoveryStore(createIsolatedRecoveryBackend({...configuration,stateRequest,readVerifiedHistory}));
+  target=Object.freeze({...target});trust=Object.freeze({...trust});
   return await store.transact(recoveryLockKey(target),async tx=>{
    const proof=await readVerifiedRecoveryCompletion({...target,trust,requestId,runId,workflowId,request:readApi,readLog});
    if(!proof||proof.repository!==target.repository||proof.pr!==target.pr)return 'BLOCK_UNVERIFIED';
