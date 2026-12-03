@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-02T22:42:42.650916+00:00
+更新 (UTC): 2026-12-03T07:35:54.908173+00:00
 
 ## 全案件
 
@@ -923,6 +923,8 @@
 - scripts/ci-recovery-github-store.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-github.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-github.test.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-isolated.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
+- scripts/ci-recovery-isolated.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-launch.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-launch.test.mjs：[branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
 - scripts/ci-recovery-ledger.mjs：[branch-0a958d4d3327ae11](cases/branch-0a958d4d3327ae11.md), [branch-52d848b75837efc5](cases/branch-52d848b75837efc5.md), [pr-421](cases/pr-421.md)
