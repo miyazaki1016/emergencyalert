@@ -51,21 +51,6 @@
 {
   "checkpoints": [
     {
-      "issue": 429,
-      "goal": "着手前照合と構想・思想継承の統合",
-      "status": "review",
-      "updated": "2026-12-04",
-      "pause_reason": "",
-      "blocked_by": [],
-      "next": "最新HEADの必要CIとMuse独立レビューを確認し、指摘対応後に同じHEADを再検証する。",
-      "completion": "両案件の必要CIとMuseレビュー合格、main統合後の棚卸し・着手前照合確認、窓口報告。",
-      "evidence": [
-        "https://github.com/miyazaki1016/emergencyalert/issues/429",
-        "https://github.com/miyazaki1016/emergencyalert/actions/runs/47177395370",
-        "https://github.com/miyazaki1016/emergencyalert/pull/328"
-      ]
-    },
-    {
       "issue": 205,
       "goal": "弱雨の通知文C案の検証と受入",
       "status": "active",
@@ -162,6 +147,22 @@
           "reason": "DB関数とバックエンド復旧。実機UI変更なし。Gmail APIで管理者INBOX受信を確認。"
         }
       }
+    },
+    {
+      "issue": 429,
+      "goal": "着手前照合と構想・思想継承の統合",
+      "status": "review",
+      "updated": "2026-12-04",
+      "pause_reason": "",
+      "blocked_by": [],
+      "next": "最新HEADの必要CIとMuse独立レビューを確認し、指摘対応後に同じHEADを再検証する。",
+      "completion": "両案件の必要CIとMuseレビュー合格、main統合後の棚卸し・着手前照合確認、窓口報告。",
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/issues/429",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/47177395370",
+        "https://github.com/miyazaki1016/emergencyalert/pull/328",
+        "https://github.com/miyazaki1016/emergencyalert/pull/430"
+      ]
     }
   ]
 }
