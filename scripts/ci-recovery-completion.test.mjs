@@ -42,3 +42,7 @@ test('completed reservations still count toward limit',async()=>{
  const f=fixture([1,2,3].map(i=>({sha:target.sha,id:String(i),state:'completed',runId:String(i),attempt:1})));
  assert.equal(await launchReservedRecovery({...f.opts,launch:async()=>{throw Error('must not launch')}}),'STOP_LIMIT');
 });
+
+test('different attempt of same run cannot complete another reservation',async()=>{const f=fixture([{sha:target.sha,id:'one',state:'pending'},{sha:'b'.repeat(40),id:'two',state:'completed',runId:'123',attempt:2}]);assert.equal(await reconcileReservedRecovery(f.opts),'BLOCK_UNVERIFIED');assert.equal(f.writes(),0);});
+test('request ID cannot be reused across HEADs',async()=>{const f=fixture([{sha:'b'.repeat(40),id:'one',state:'completed',runId:'123',attempt:1}]);assert.equal(await launchReservedRecovery({...f.opts,launch:async()=>{throw Error('must not launch')}}),'BLOCK_UNVERIFIED');assert.equal(f.writes(),0);});
+test('duplicate request IDs in persisted state fail closed',async()=>{const f=fixture([{sha:target.sha,id:'one',state:'pending'},{sha:'b'.repeat(40),id:'one',state:'completed',runId:'123',attempt:1}]);assert.equal(await reconcileReservedRecovery(f.opts),'BLOCK_UNVERIFIED');assert.equal(f.writes(),0);});
