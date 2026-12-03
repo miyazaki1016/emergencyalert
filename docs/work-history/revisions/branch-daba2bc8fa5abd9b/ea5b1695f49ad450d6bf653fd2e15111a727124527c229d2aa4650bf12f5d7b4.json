@@ -1,0 +1,28 @@
+{
+  "id": "branch-daba2bc8fa5abd9b",
+  "title": "fix/header-photo-334",
+  "head": "55b43d5d9ec3bd44feb94dccf9401598c2220395",
+  "head_ref": "fix/header-photo-334",
+  "linked_prs": [
+    335
+  ],
+  "files": [
+    {
+      "path": "app/forecast-home.module.css",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/55b43d5d9ec3bd44feb94dccf9401598c2220395/app/forecast-home.module.css"
+    }
+  ],
+  "commits": "55b43d5d9ec3bd44feb94dccf9401598c2220395 トップヘッダーの雨の街の写真を見やすくする (#334)",
+  "topics": [
+    "雨量・全国検知"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "061070c5fb24581e882c202ea4ddc26aa5e1d66d7db13b804b5ec1ee689dcb20",
+  "collected_at": "2026-12-03T15:15:07.670039+00:00"
+}
