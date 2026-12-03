@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-03T07:35:54.908173+00:00
+更新 (UTC): 2026-12-03T14:19:38.041863+00:00
 
 ## 全案件
 
@@ -284,6 +284,7 @@
 | [feat/radar-five-frames-296](cases/branch-d40033ba044f0dbc.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/sakidori-home-release-209](cases/branch-d47e9b0dcd4ebc9b.md) | 雨量・全国検知・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/standalone-forecast-home-209](cases/branch-d5162b95174defec.md) | 雨量・全国検知・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/national-rain-observation-cache-426](cases/branch-d55aa587d87ede0d.md) | 雨量・全国検知・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/inventory-delta-401-fallback-20261101](cases/branch-d5f02538fc12def5.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/rain-lab-hold-copy-20261105](cases/branch-d60839d7bd6952a6.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [diagnostics/auth-storage-key-inventory-20261024](cases/branch-d6fc6f60ebda9d5a.md) | 開発管理・認証・安全性：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -592,6 +593,7 @@
 | [CI復旧：通常チャットからの代替起動 (#420)](cases/pr-421.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [JMA XML取り込みの起動元をCloudflare Cronへ切り替える受け口（#407）](cases/pr-422.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [箱根ガイド公開終了 (#424)](cases/pr-425.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [Draft: 全国大雨実況先行保存の隔離実装 (#426)](cases/pr-427.md) | 雨量・全国検知・開発管理：雨量判定・予測・全国候補抽出に関する変更／開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [Lighten rain-blue visual theme](cases/pr-43.md) | 雨量・全国検知・画面・表示：雨を示す青色テーマを明るく調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten blue theme and move rain result above alerts](cases/pr-44.md) | 雨量・全国検知・画面・表示：青色テーマを明るくし、雨判定を通知一覧より上へ移動 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Restore visual hierarchy on light blue theme](cases/pr-45.md) | 画面・表示：明るいテーマで表示の優先順位を回復 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -1040,7 +1042,7 @@
 - scripts/vercel_release_request_policy.py：[branch-2b0a1b21c1150676](cases/branch-2b0a1b21c1150676.md), [pr-164](cases/pr-164.md)
 - scripts/vercel_release_request_simulation.py：[branch-2b0a1b21c1150676](cases/branch-2b0a1b21c1150676.md), [pr-164](cases/pr-164.md)
 - scripts/verify-n03-storage-data.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
-- scripts/verify-national-rain-cases.ts：[branch-dd33132f5c223464](cases/branch-dd33132f5c223464.md), [pr-319](cases/pr-319.md)
+- scripts/verify-national-rain-cases.ts：[branch-d55aa587d87ede0d](cases/branch-d55aa587d87ede0d.md), [branch-dd33132f5c223464](cases/branch-dd33132f5c223464.md), [pr-319](cases/pr-319.md), [pr-427](cases/pr-427.md)
 - scripts/verify_ledger_proposal.py：[branch-7b4c2cf2503a3179](cases/branch-7b4c2cf2503a3179.md), [pr-134](cases/pr-134.md)
 - scripts/z4-stride-parity-proof.ts：[branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [pr-62](cases/pr-62.md)
 - scripts/z4-stride-performance-proof.ts：[branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [pr-62](cases/pr-62.md)
@@ -1108,6 +1110,7 @@
 - supabase/migrations/20261127070000_national_rain_cases.sql：[branch-28ea85fa6e490e62](cases/branch-28ea85fa6e490e62.md), [pr-312](cases/pr-312.md)
 - supabase/migrations/20261127190000_national_bluesky_case_publication.sql：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md)
 - supabase/migrations/20261128040000_national_rain_case_local_coverage.sql：[branch-e590002e342be876](cases/branch-e590002e342be876.md), [pr-325](cases/pr-325.md)
+- supabase/migrations/20261203083000_national_rain_observation_cache.sql：[branch-d55aa587d87ede0d](cases/branch-d55aa587d87ede0d.md), [pr-427](cases/pr-427.md)
 
 ## 更新と制約
 

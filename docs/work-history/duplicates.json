@@ -2620,8 +2620,10 @@
     "pr-59"
   ],
   "scripts/verify-national-rain-cases.ts": [
+    "branch-d55aa587d87ede0d",
     "branch-dd33132f5c223464",
-    "pr-319"
+    "pr-319",
+    "pr-427"
   ],
   "scripts/verify_ledger_proposal.py": [
     "branch-7b4c2cf2503a3179",
@@ -2945,5 +2947,9 @@
   "supabase/migrations/20261128040000_national_rain_case_local_coverage.sql": [
     "branch-e590002e342be876",
     "pr-325"
+  ],
+  "supabase/migrations/20261203083000_national_rain_observation_cache.sql": [
+    "branch-d55aa587d87ede0d",
+    "pr-427"
   ]
 }
