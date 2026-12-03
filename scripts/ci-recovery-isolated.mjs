@@ -32,7 +32,7 @@ export function createIsolatedRecoveryBackend({targetRepository,stateRepository,
  };
 }
 export async function launchIsolatedRecovery({target,configuration,trust,requestId,stateRequest,readVerifiedHistory,resolveTrustedRef,dispatch,enabled=false}={}){
- if(enabled!==true||typeof dispatch!=='function'||typeof resolveTrustedRef!=='function'||stateRequest===dispatch)return {status:'BLOCK_UNVERIFIED'};
+ if(enabled!==true||typeof dispatch!=='function'||typeof resolveTrustedRef!=='function'||new Set([stateRequest,readVerifiedHistory,resolveTrustedRef,dispatch]).size!==4)return {status:'BLOCK_UNVERIFIED'};
  try{
   if(target.repository!==configuration.targetRepository)return {status:'BLOCK_UNVERIFIED'};
   const store=createRecoveryStore(createIsolatedRecoveryBackend({...configuration,stateRequest,readVerifiedHistory}));
@@ -48,7 +48,7 @@ export async function launchIsolatedRecovery({target,configuration,trust,request
  }catch{return {status:'BLOCK_UNVERIFIED'};}
 }
 export async function reconcileIsolatedRecovery({target,configuration,trust,requestId,runId,workflowId,stateRequest,readVerifiedHistory,readApi,readLog,enabled=false}={}){
- if(enabled!==true||stateRequest===readApi)return 'BLOCK_UNVERIFIED';
+ if(enabled!==true||typeof readApi!=='function'||typeof readLog!=='function'||new Set([stateRequest,readVerifiedHistory,readApi,readLog]).size!==4)return 'BLOCK_UNVERIFIED';
  try{
   if(target.repository!==configuration.targetRepository)return 'BLOCK_UNVERIFIED';
   const store=createRecoveryStore(createIsolatedRecoveryBackend({...configuration,stateRequest,readVerifiedHistory}));
