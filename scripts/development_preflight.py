@@ -214,6 +214,14 @@ def coverage_problems(state, now=None, max_age_hours=48):
 
 def inspect(state, task, paths=(), decisions=(), exclude=None, now=None, max_age_hours=48, revision=None):
     matches = match_cases(state, task, paths, exclude)
+    words = tokens(task)
+    vision_candidates = []
+    for vision in state.get('visions', []):
+        title = normal(vision['title'])
+        common = words & tokens(title)
+        if (normal(vision['id']) in normal(task) or title in normal(task)
+                or len(common) >= 3 and any(len(word) >= 3 for word in common)):
+            vision_candidates.append(vision)
     # At most the first three strong candidates must be read; the rest remain visible.
     required = [c for c in matches if c['review_required']][:3]
     supplied = {d.get('id'):d for d in decisions if isinstance(d, dict)}
@@ -230,7 +238,7 @@ def inspect(state, task, paths=(), decisions=(), exclude=None, now=None, max_age
             'checked_at':dt.datetime.now(dt.timezone.utc).isoformat(), 'coverage':state.get('coverage'),
             'status':status, 'problems':problems, 'required_ids':[c['id'] for c in required],
             'unresolved':unresolved, 'decisions':[{k:clean(v) for k,v in d.items() if k in ('id','decision','reason','evidence')} for d in decisions if isinstance(d,dict)],
-            'candidates':matches,
+            'candidates':matches, 'vision_candidates':vision_candidates,
             'notice':'類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。'}
 
 
@@ -260,6 +268,12 @@ def markdown(report):
             lines += ['- 検証実行：'+esc(r['name'])+'／'+esc(r['conclusion'])+'／SHA `'+esc(r['head_sha'])+'`（[実行元]('+str(r['url'])+')）']
     if not report['candidates']:
         lines += ['照合候補なし。コード検索・台帳・未収録資料も確認し、再実装の必要性を判断する。']
+    if report.get('vision_candidates'):
+        lines += ['', '## 関連する構想・思想', '']
+        for v in report['vision_candidates']:
+            lines += [f'- [{esc(v["id"]+" "+v["title"])}]({v["url"]}) ／ {esc(v["source"])} ／ {esc("・".join(v["labels"]))}']
+            lines += [f'  - [関連履歴 {esc(link["case"])}](https://github.com/{report["repository"]}/blob/development-history/docs/work-history/cases/{esc(link["case"])}.md) ／ {esc(link["kind"])}'
+                      for link in v.get('history', [])]
     if report['decisions']:
         lines += ['', '## 担当AIが確認した再利用判断', '']
         for d in report['decisions']:

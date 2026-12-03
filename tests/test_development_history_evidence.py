@@ -180,4 +180,49 @@ class HistoryTests(unittest.TestCase):
             state=history.build(report,FakeAPI(),temp,{'cases':{'pr-1':old}})
             self.assertEqual(state['cases']['pr-1']['title'],'既存成果')
 
+
+class VisionHistoryTests(unittest.TestCase):
+    def test_overview_keeps_stable_ids_and_scope(self):
+        text = """## 構想・思想の継承
+### ラウンジ
+- **AIの提案／保留** 短い演出
+### 記憶・想い出
+- **ユーザー確定の記録** 24時間
+## 別の章
+### 会話
+対象外
+"""
+        rows = list(history.vision_entries(text, 'docs/IMPLEMENTATION_OVERVIEW.md'))
+        self.assertEqual([r[0] for r in rows], ['MISAKI-VISION-LOUNGE', 'MISAKI-VISION-MEMORY'])
+        self.assertIn('AI提案', rows[0][3])
+        self.assertIn('保留', rows[0][3])
+        self.assertNotIn('ユーザー確定事項', rows[0][3])
+        self.assertIn('ユーザー確定事項', rows[1][3])
+
+    def test_draft_is_distinct_and_requires_matching_snapshot(self):
+        sources = ['100644 git entry', '| VISION-002 | 雨を見守る | 確定 | 根拠 |',
+                   '100644 git entry', '| VISION-002 | 雨を見守る | AI提案・保留 | 根拠 |']
+        draft = {'draft':True,'state':'open','base_ref':'main','head':'a'*40}
+        with patch.object(history, 'git', side_effect=sources):
+            rows = history.collect_visions('owner/emergencyalert', 'b'*40, {'pr-328':draft}, {'328':{'head':'a'*40}})
+        self.assertEqual([r['source'] for r in rows], ['main', 'Draft PR #328'])
+        self.assertEqual(rows[1]['labels'], ['検討中','AI提案','保留'])
+        with patch.object(history, 'git', side_effect=sources[:2]) as git:
+            rows = history.collect_visions('owner/emergencyalert', 'b'*40, {'pr-328':draft}, {'328':{'head':'c'*40}})
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(git.call_count, 2)
+
+    def test_links_distinguish_research_from_main_implementation(self):
+        visions = [{'id':'VISION-001'}, {'id':'VISION-002'}, {'id':'VISION-004'}]
+        cases = {
+            'pr-13':{'state':'merged','main_status':'mainに祖先あり',
+                     'curated':{'vision_links':{'VISION-001':'実装','VISION-002':'研究','VISION-003':'検証'}}},
+        }
+        audit = history.link_visions(visions, cases)
+        self.assertEqual(visions[0]['history'], [{'case':'pr-13','kind':'実装'}])
+        self.assertEqual(audit['without_history'], ['VISION-004'])
+        self.assertEqual(audit['implementation_unconfirmed'], ['VISION-002','VISION-004'])
+        self.assertEqual(audit['unknown_ids'], [{'id':'VISION-003','case':'pr-13'}])
+
+
 if __name__=='__main__':unittest.main()

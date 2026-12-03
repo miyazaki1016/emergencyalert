@@ -415,6 +415,116 @@ def branch_case(name,sha,base,repo,prs):
         return {'id':'branch-'+digest(name)[:16],'title':clean(name),'head':sha,'files':[], 'linked_prs':linked,
                 'state':'取得不能','topics':['未調査'],'production':'未確認','next':'リモート参照を取得して再解析'}
 
+VISION_DOCS = {
+    'misaki': ('docs/IMPLEMENTATION_OVERVIEW.md', 243),
+    'emergencyalert': ('docs/PRODUCT_VISION_INDEX.md', 328),
+}
+MISAKI_VISION_IDS = {
+    'ラウンジ': 'MISAKI-VISION-LOUNGE',
+    '会話': 'MISAKI-VISION-CONVERSATION',
+    '記憶・想い出': 'MISAKI-VISION-MEMORY',
+    '関係の成長': 'MISAKI-VISION-RELATIONSHIP',
+}
+VISION_ID = re.compile(r'(?:VISION-\d{3,}|MISAKI-VISION-[A-Z]+)\Z')
+
+
+def vision_entries(text, path):
+    """Read the existing ledger rows or the four existing overview sections."""
+    if path.endswith('PRODUCT_VISION_INDEX.md'):
+        for line, row in enumerate(text.splitlines(), 1):
+            match = re.fullmatch(r'\|\s*(VISION-\d{3,})\s*\|([^|]+)\|([^|]+)\|([^|]+)\|\s*', row)
+            if match:
+                key, title, status, evidence = (field.strip() for field in match.groups())
+                labels = []
+                if status in ('確定', '確定要求', '確定要求・詳細要照合') or 'ユーザー方針' in status:
+                    labels.append('ユーザー確定事項')
+                if '検討中' in status or not labels:
+                    labels.append('検討中')
+                if 'AI提案' in status:
+                    labels.append('AI提案')
+                if status == '未確定' or '保留' in status:
+                    labels.append('保留')
+                yield key, title, line, labels, status+' ／ '+evidence
+        return
+    heading = '## 構想・思想の継承'
+    in_vision = False
+    rows = text.splitlines()
+    for index, row in enumerate(rows):
+        if row.startswith('## '):
+            in_vision = row == heading
+        title = row.removeprefix('### ')
+        if in_vision and row.startswith('### ') and title in MISAKI_VISION_IDS:
+            end = next((n for n in range(index+1, len(rows)) if rows[n].startswith('#')), len(rows))
+            content = '\n'.join(rows[index+1:end]).strip()
+            labels = ['検討中']
+            if '**ユーザー確定の記録**' in content:
+                labels.append('ユーザー確定事項')
+            if '**AI' in content:
+                labels.append('AI提案')
+            if '保留' in content:
+                labels.append('保留')
+            yield MISAKI_VISION_IDS[title], title, index+1, labels, content
+
+
+def collect_visions(repo, base, cases, prs):
+    config = VISION_DOCS.get(repo.split('/')[-1])
+    if not config:
+        return []
+    path, number = config
+    sources = [(base, 'main')]
+    for key, case in sorted(cases.items()):
+        if not key.startswith('pr-'):
+            continue
+        pr_number = key.removeprefix('pr-')
+        if (case.get('draft') and case.get('state') == 'open' and case.get('base_ref') == 'main'
+                and not case.get('error') and case.get('head') == prs.get(pr_number, {}).get('head')
+                and (pr_number == str(number) or any(f['path'] == path for f in case.get('files', [])))):
+            sources.append((case['head'], f'Draft PR #{pr_number}'))
+    result = []
+    for sha, origin in sources:
+        if not git('ls-tree', sha, '--', path).strip():
+            continue
+        content = clean(git('show', sha+':'+path))
+        for key, title, line, labels, detail in vision_entries(content, path):
+            result.append({'id': key, 'title': title, 'source': origin, 'sha': sha,
+                           'url': f'https://github.com/{repo}/blob/{sha}/{path}#L{line}',
+                           'labels': labels, 'detail': detail})
+    return result
+
+
+def link_visions(visions, cases):
+    """The curated history records explicit, evidence-backed associations."""
+    by_id = {}
+    for vision in visions:
+        by_id.setdefault(vision['id'], []).append(vision)
+        vision['history'] = []
+    missing = []
+    for key, case in sorted(cases.items()):
+        links = case.get('curated', {}).get('vision_links', {})
+        for vision_id, kind in links.items():
+            if not VISION_ID.fullmatch(vision_id) or kind not in ('実装', '研究', '検証'):
+                raise ValueError('Invalid curated vision link')
+            for vision in by_id.get(vision_id, []):
+                vision['history'].append({'case': key, 'kind': kind})
+            if vision_id not in by_id:
+                missing.append({'id': vision_id, 'case': key})
+    return {'unknown_ids': missing,
+            'without_history': [v['id'] for v in visions if not v['history']],
+            'implementation_unconfirmed': [
+                v['id'] for v in visions if not any(
+                    link['kind'] == '実装' and cases[link['case']].get('state') == 'merged'
+                    and not cases[link['case']].get('error')
+                    and cases[link['case']].get('main_status', '').startswith('mainに祖先')
+                    for link in v['history'])]}
+
+
+def search_visions(visions, query):
+    terms = [term.casefold() for term in query.split()]
+    return [vision for vision in visions if terms and all(
+        term in ' '.join([vision['id'], vision['title'], vision['detail'], *vision['labels']]).casefold()
+        for term in terms)]
+
+
 def search(cases,query):
     tokens=[t.lower() for t in re.split(r'\s+',query.strip()) if t]
     if not tokens: return []
@@ -490,7 +600,13 @@ def render_output(state,out,repo):
            '', '実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。',
            '', '更新 (UTC): '+state['generated_at'], '', '## 全案件','', '| 案件 | 分野・日本語作業内容 | 統合状態 | 本番 |','| --- | --- | --- | --- |']
     for key,c in sorted(cases.items()):
-        write(out/'cases'/(key+'.md'),render_case(c,repo))
+        links = c.get('curated', {}).get('vision_links', {})
+        references = [f'- [{v["id"]}（{v["source"]}）]({v["url"]}) ／ {links[v["id"]]}'
+                      for v in state.get('visions', []) if v['id'] in links]
+        case_page = render_case(c,repo)
+        if references:
+            case_page += '\n## 関連する構想\n\n' + '\n'.join(references) + '\n'
+        write(out/'cases'/(key+'.md'),case_page)
         summary=c.get('curated',{}).get('summary') or c.get('purpose') or 'mainとのソース差分を収録・関連PRを照合'
         lines+=['| ['+md(c['title'])+'](cases/'+key+'.md) | '+md('・'.join(c.get('topics',[]))+'：'+summary)+' | '+md(c.get('main_status','未確認'))+' | 未確認 |']
     lines+=['','## 既存コードの重複候補','', '同じファイルを変更した案件です。同一機能と断定せず、結論と差分を先に照合してください。','']
@@ -502,6 +618,16 @@ def render_output(state,out,repo):
             '- CI結果はコミットSHA付き実行記録。テスト個別の意味・本番動作を保証しない。',
             '- 外部AI APIは呼び出さないため追加AI料金・APIキーは不要。英語原文の全文翻訳・自由な意味理解は行わない。',
             '- 総覧＝製品全体、台帳＝現在の判断、承認ボード＝採否、本履歴＝過去の根拠。']
+    visions = state.get('visions', [])
+    if visions or state.get('vision_audit', {}).get('unknown_ids'):
+        lines += ['', '## 構想・思想の照合', '',
+                  'リンクとmainの証拠を見直す候補です。収集時点の関連付けに基づきます。', '']
+        for v in visions:
+            history = ', '.join(f'[{r["case"]}](cases/{r["case"]}.md)（{r["kind"]}）' for r in v['history'])
+            lines.append(f'- [{v["id"]} {v["title"]}]({v["url"]}) ／ {v["source"]} ／ {history or "履歴未紐付け"}')
+        audit = state['vision_audit']
+        lines += ['', '- mainの実装証拠が未確認：'+', '.join(audit['implementation_unconfirmed']),
+                  '- 原本のIDが未確認：'+', '.join(f'{r["id"]}（{r["case"]}）' for r in audit['unknown_ids'])]
     write(out/'README.md','\n'.join(lines)+'\n')
     dump(out/'state.json',state); dump(out/'duplicates.json',duplicates)
     # No fetch, CDN, telemetry, application API or executable PR content in viewer.
@@ -513,9 +639,15 @@ def render_output(state,out,repo):
         index['search_text']=' '.join([c['title'],summary,hints[:7000],json.dumps(c.get('curated',{}),ensure_ascii=False),c.get('body',''), ' '.join(c.get('symbols',[])), json.dumps(c.get('code_facts',[]),ensure_ascii=False), ' '.join(f['path'] for f in c.get('files',[])), ' '.join(f.get('text','')[:5000] for f in c.get('related_sources',[]))])[:22000]
         search_index.append(index)
         cards.append('<article data-search="'+html.escape(index['search_text'],quote=True)+'"><h2>'+html.escape(c['title'])+'</h2><p>'+html.escape(c.get('curated',{}).get('summary') or c.get('purpose') or 'ブランチ差分を収録')+'</p><p>'+html.escape(str(c.get('state')))+' ／ 本番未確認</p><a href="https://github.com/'+repo+'/blob/development-history/docs/work-history/cases/'+key+'.md">コード・結論・検証根拠を読む</a></article>')
-    viewer='''<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日本語開発履歴</title><style>body{font:16px system-ui;background:#f3f6fa;color:#162c43;margin:auto;max-width:850px;padding:20px}input{box-sizing:border-box;width:100%;padding:15px;font-size:18px;position:sticky;top:8px}article{background:white;padding:18px;border-radius:14px;margin:14px 0;overflow-wrap:anywhere}h2{font-size:19px}a{color:#075daf}#count{padding:10px}</style><h1>日本語開発履歴</h1><p>着手前に機能名・作業内容・コード・検証結果を検索。空白区切りはAND検索。本番反映は別に確認。</p><input id="q" aria-label="検索キーワード" placeholder="例：z4 stride 47／記憶 会話"><div id="count"></div>'''+''.join(cards)+'''<script>const q=document.getElementById('q'),cards=[...document.querySelectorAll('article')];function run(){const terms=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);let n=0;for(const c of cards){c.hidden=!terms.every(t=>c.dataset.search.toLowerCase().includes(t));if(!c.hidden)n++}document.getElementById('count').textContent=n+'件'}q.addEventListener('input',run);run()</script></html>'''
+    for v in visions:
+        search_text = ' '.join([v['id'], v['title'], v['detail'], *v['labels']])
+        cards.append(f'<article data-search="{html.escape(search_text, quote=True)}">'
+                     f'<h2>{html.escape(v["id"]+" "+v["title"])}</h2>'
+                     f'<p>{html.escape(v["source"]+" ／ "+"・".join(v["labels"]))}</p>'
+                     f'<a href="{html.escape(v["url"], quote=True)}">構想の原本</a></article>')
+    viewer='''<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日本語開発履歴</title><style>body{font:16px system-ui;background:#f3f6fa;color:#162c43;margin:auto;max-width:850px;padding:20px}input{box-sizing:border-box;width:100%;padding:15px;font-size:18px;position:sticky;top:8px}article{background:white;padding:18px;border-radius:14px;margin:14px 0;overflow-wrap:anywhere}h2{font-size:19px}a{color:#075daf}#count{padding:10px}</style><h1>日本語開発履歴</h1><p>着手前に機能名・構想ID・作業内容・コード・検証結果を検索。空白区切りはAND検索。本番反映は別に確認。</p><input id="q" aria-label="検索キーワード" placeholder="例：z4 stride 47／記憶 会話"><div id="count"></div>'''+''.join(cards)+'''<script>const q=document.getElementById('q'),cards=[...document.querySelectorAll('article')];function run(){const terms=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);let n=0;for(const c of cards){c.hidden=!terms.every(t=>c.dataset.search.toLowerCase().includes(t));if(!c.hidden)n++}document.getElementById('count').textContent=n+'件'}q.addEventListener('input',run);run()</script></html>'''
     write(out/'search.html',viewer)
-    dump(out/'search-index.json',{'repository':repo,'generated_at':state['generated_at'],'coverage':state['coverage'],'cases':search_index})
+    dump(out/'search-index.json',{'repository':repo,'generated_at':state['generated_at'],'coverage':state['coverage'],'cases':search_index,'visions':visions})
 
 def build(report,api,out,previous=None,curated=None):
     curated=curated or {}; previous=previous or {}; old=previous.get('cases',{}); cases={}; errors=[]
@@ -568,6 +700,8 @@ def build(report,api,out,previous=None,curated=None):
     state={'schema_version':VERSION,'repository':repo,'generated_at':report['generated_at'], 'cases':cases,
            'coverage':{'prs':len(snapshot['prs']),'pr_cases':sum(k.startswith('pr-') for k in cases),
                        'branches':len([n for n in snapshot['branches'] if n not in (report['default_branch'],'development-history')]),'errors':errors,'api_calls':api.calls}}
+    state['visions'] = collect_visions(repo, base, cases, snapshot['prs'])
+    state['vision_audit'] = link_visions(state['visions'], cases)
     out=Path(out)
     changes=[]
     for key,c in cases.items():
@@ -590,6 +724,8 @@ def main():
             print(c['id']+' '+c['title']+'\n既存結論: '+c.get('curated',{}).get('conclusion','原本確認')+'\n残課題: '+c.get('remaining','原本確認')+'\n次の作業: '+c.get('next','原本確認')+'\nhttps://github.com/'+state['repository']+'/blob/development-history/docs/work-history/cases/'+c['id']+'.md\n')
             if c.get('decisions'):
                 print(f'案件ページの「実装判断の検索候補」に条件・動作・根拠 {len(c["decisions"])} 件。\n')
+        for v in search_visions(state.get('visions', []), args.query):
+            print(f'{v["id"]} {v["title"]} ／ {v["source"]} ／ {"・".join(v["labels"])}\n{v["url"]}\n')
         return
     report=json.loads(Path(args.report).read_text()); previous=json.loads(Path(args.previous).read_text()) if args.previous and Path(args.previous).exists() else None
     curated_path=Path('docs/work-history/curated.json'); curated=json.loads(curated_path.read_text()) if curated_path.exists() else {}

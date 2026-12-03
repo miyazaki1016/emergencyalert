@@ -38,3 +38,5 @@ python3 scripts/development_resume.py --live
 `resumed` は active の親に記録し、担当を `by`、日時を `at`、再開地点を `from`、作業記録URLを `evidence` に入れる。`review_when` には再確認する条件を書く。
 
 PRのCIを根拠に使うときは、`stages.verification` に `pr`（PR番号）と `head_sha`（検証対象の40桁SHA）を対で記録する。棚卸し時のPR HEADと異なる場合は「最新HEADのCIを再確認」、取得できない場合は「要確認」を表示する。SHAが一致した場合も、CIの結果・本番版・実機動作はそれぞれの原本で確認する。
+
+構想・思想継承との統合は [Issue #429](https://github.com/miyazaki1016/emergencyalert/issues/429) の台帳チェックポイントを使う。最新HEADのCI、Museレビュー、main反映後の既存棚卸しと照合結果を確認してから窓口へ報告する。
