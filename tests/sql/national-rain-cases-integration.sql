@@ -239,4 +239,20 @@ begin
     raise exception 'late extended arrival did not open exactly one case';
   end if;
 end $$;
+\ir ../../supabase/migrations/20261203083000_national_rain_observation_cache.sql
+do $$
+begin
+ perform public.save_national_rain_observation('17384','2026-11-25 12:10Z','test',null);
+ perform public.save_national_rain_observation('17384','2026-11-25 12:10Z','test',0::smallint);
+ perform public.save_national_rain_observation('17384','2026-11-25 12:10Z','test',null);
+ perform public.save_national_rain_observation('17384','2026-11-25 12:10Z','test',80::smallint);
+ perform public.save_national_rain_observation('17384','2026-11-25 12:10Z','other',30::smallint);
+ if (select count(*) from public.national_rain_observation_cache) <> 2 or
+ not exists(select 1 from public.national_rain_observation_cache where analysis_version='test' and tier=0)
+ then raise exception 'observation cache success protection failed'; end if;
+ if has_table_privilege('anon','public.national_rain_observation_cache','SELECT') or
+ has_function_privilege('authenticated','public.save_national_rain_observation(text,timestamptz,text,smallint)','EXECUTE')
+ then raise exception 'observation cache authorization failed'; end if;
+end $$;
+
 rollback;
