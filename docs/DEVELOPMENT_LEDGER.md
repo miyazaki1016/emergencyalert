@@ -8,7 +8,7 @@
 
 - [Issue #426](https://github.com/miyazaki1016/emergencyalert/issues/426)・[着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/47066057156)。本番DBのカタログSELECTで同等の自治体実況キャッシュなし、既存episode_stateあり。既存RPCは変更しない。
 - 作業ブランチ `feat/national-rain-observation-cache-426` に自治体・有効時刻・解析版のキャッシュ、null再取得、成功値固定、隔離SQL試験を追加。既存スクリプトに既定無効の先行取得を追加。
-- CI未確認。残件：公平な処理順・期限・負荷、終了後の欠測再集計、リードタイム別集計、実行経路テスト、Museレビュー。本番DB・設定・main変更なし。
+- 初回CI 47066466723でSQLドル引用符とPostgREST abortSignal順序の失敗を確認し修正。PR照合の追加候補#286/#252を原本確認・判断追記。修正後CI未確認。残件：公平な処理順・期限・負荷、終了後の欠測再集計、リードタイム別集計、実行経路テスト、Museレビュー。本番DB・設定・main変更なし。
 
 ## JASPIC分割継続の移設後認証修復（2026-11-29）
 
