@@ -41,3 +41,6 @@
 現行実装は createGitHubRecoveryBackend の repository が対象PRのrepoと状態保存先を兼ね、launch/reconcile が target.repository を渡す。隔離案では targetRepository と stateRepository を信頼済み設定で分離し、状態キーに対象repoとPRを含める。別repoの固定許可リスト、同一repoへの誤接続拒否、状態専用transportとActions専用transportの分離が必要。履歴照合は対象repoのread-only経路を維持する。新repo作成・資格情報発行・権限変更・状態移行は未承認なので実行しない。
 
 推奨候補は単一repo限定の状態書込資格情報とアプリrepo限定のActions起動資格情報を分離する方式。Actions write は特定workflow限定ではないため、それだけで安全性が証明されるわけではない。信頼済み実行主体、固定タグ保護、既存workflowの権限・副作用監査、任意ref起動の防止を別途確認する。状態repoの公開可否も別途決定する。現行方式の有効化は禁止のまま。隔離方式の採用決定も未実施。
+
+## 採用方針
+所有者は別repo隔離方式を採用。ci-recovery-isolated.mjs に既存CASと予約判定を再利用する未有効化アダプターを追加。対象repoと状態repoの分離、対象repo別名前空間、同一repo拒否、状態・起動通信分離を模擬APIで検証する。実資格情報の権限分離は未検証。新repo・タグ・権限変更は別途承認。旧経路は未有効化のまま。
