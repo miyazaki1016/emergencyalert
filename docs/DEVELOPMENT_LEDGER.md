@@ -147,6 +147,68 @@
           "reason": "DB関数とバックエンド復旧。実機UI変更なし。Gmail APIで管理者INBOX受信を確認。"
         }
       }
+    },
+    {
+      "issue": 327,
+      "goal": "構想・基本思想を復元し、継続保存と実装整合性照合を検証する",
+      "status": "paused",
+      "updated": "2026-12-04",
+      "blocked_by": [
+        420
+      ],
+      "next": "第72回で旧降雨境界を固定mainと静的照合済み。次は独立通常チャットでの自発保存と別チャット復元、およびDraft #328最新HEADのCI。CI未起動の調査は既存 #420/#421 を参照。main・本番・機能変更禁止。",
+      "completion": "旧総覧の個別移行確認、構想と実装の差異記録、通常チャット間の自発保存・再取得・再引継ぎ検証、最新CI成功、正式導入の承認。自動化は別案件で追跡。",
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/commit/1f09d8e3b2ad05a028f82334dad62929dd669956",
+        "https://github.com/miyazaki1016/emergencyalert/commit/ceb71e535bcf2634f5f16e0998a1e08aa971cf08",
+        "https://github.com/miyazaki1016/emergencyalert/issues/327",
+        "https://github.com/miyazaki1016/emergencyalert/pull/328",
+        "https://github.com/miyazaki1016/emergencyalert/commit/8995c91244a1cf3a8a691c4e9cfe142b42c3a433",
+        "https://github.com/miyazaki1016/emergencyalert/issues/327#issuecomment-7238805021",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/46120887723",
+        "https://github.com/miyazaki1016/emergencyalert/blob/docs/vision-continuity-327/docs/PRODUCT_VISION_INDEX.md",
+        "https://github.com/miyazaki1016/emergencyalert/commit/172716a415d7e378cebf19d670514ab697b2eb2e",
+        "https://github.com/miyazaki1016/emergencyalert/commit/20a58cefdf98bfed0fc18982b292f5998db95982",
+        "https://github.com/miyazaki1016/emergencyalert/blob/docs/vision-continuity-327/docs/VISION_MIGRATION_LEDGER.md",
+        "https://github.com/miyazaki1016/emergencyalert/commit/426163a2a3a4f32b92dcffa786e03ed46cdf8d58"
+      ],
+      "stages": {
+        "implementation": {
+          "status": "unconfirmed",
+          "evidence": [
+            "https://github.com/miyazaki1016/emergencyalert/pull/328"
+          ]
+        },
+        "verification": {
+          "status": "unconfirmed",
+          "pr": 328,
+          "head_sha": "20a58cefdf98bfed0fc18982b292f5998db95982",
+          "evidence": [
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46158653174",
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46158653150",
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46158653154",
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46158653212"
+          ]
+        },
+        "main": {
+          "status": "unconfirmed",
+          "evidence": []
+        },
+        "production": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/emergencyalert/issues/327"
+          ]
+        },
+        "device": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/emergencyalert/issues/327"
+          ]
+        }
+      },
+      "pause_reason": "Draft PR #328の競合解消後も最新コミットのCIが起動しておらず、独立した通常チャットでの引き継ぎ試験も未完了。",
+      "review_when": "PR #328の最新コミットでCI結果を取得し、独立した通常チャットの自発保存と復元の証拠を確認する。"
     }
   ]
 }
