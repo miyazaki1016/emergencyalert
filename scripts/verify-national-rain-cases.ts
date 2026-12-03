@@ -94,7 +94,7 @@ async function main() {
         if (cacheEnabled) {
           const {data: stored,error: cacheError} = await db.from("national_rain_observation_cache")
             .select("tier").eq("municipality_code",incident.municipality_code).eq("valid_time",time)
-            .eq("analysis_version",ANALYSIS_VERSION).maybeSingle().abortSignal(deadline);
+            .eq("analysis_version",ANALYSIS_VERSION).abortSignal(deadline).maybeSingle();
           if (cacheError) throw new Error("Observation cache read failed");
           if (stored && stored.tier !== null) { observations[time] = stored.tier; continue; }
         }
@@ -108,7 +108,7 @@ async function main() {
           if (saveError) throw new Error("Observation cache write failed");
           const {data: saved,error: savedError} = await db.from("national_rain_observation_cache")
             .select("tier").eq("municipality_code",incident.municipality_code).eq("valid_time",time)
-            .eq("analysis_version",ANALYSIS_VERSION).single().abortSignal(deadline);
+            .eq("analysis_version",ANALYSIS_VERSION).abortSignal(deadline).single();
           if (savedError) throw new Error("Observation cache confirmation failed");
           observations[time] = saved.tier;
         }
