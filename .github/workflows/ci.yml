@@ -4,20 +4,132 @@ on:
   push:
     branches: [main]
   pull_request:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      pull_request_number:
+        description: Same-repository open PR number
+        required: true
+        type: string
+      expected_sha:
+        description: Immutable commit SHA to verify (must equal dispatch ref SHA)
+        required: true
+        type: string
+
+      recovery_request_id:
+        description: Durable reservation identifier (optional for legacy runs)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
 
 jobs:
-  verify:
+  validate-target:
+    if: >-
+      github.event_name != 'issues' || (github.actor == github.repository_owner && github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'CI recovery: '))
+    outputs:
+      target: ${{ steps.target.outputs.sha }}
+      pr: ${{ steps.target.outputs.pr }}
+      head: ${{ steps.target.outputs.head }}
     runs-on: ubuntu-latest
     steps:
+      - name: Validate immutable dispatch target
+        id: target
+        env:
+          RECOVERY_REQUEST_ID: ${{ inputs.recovery_request_id }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SHA: ${{ github.sha }}
+          PR_NUMBER: ${{ inputs.pull_request_number }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = issues ]; then
+            [[ "$ISSUE_TITLE" =~ ^CI\ recovery:\ ([1-9][0-9]*)\ ([0-9a-f]{40})$ ]] || exit 1
+            RECOVERY_REQUEST_ID="issue-$ISSUE_NUMBER"
+            PR_NUMBER="${BASH_REMATCH[1]}"
+            EXPECTED_SHA="${BASH_REMATCH[2]}"
+            EVENT_SHA="$EXPECTED_SHA"
+            # Count matching request titles, including closed requests. Fail closed on API errors.
+            requests=$(gh api --paginate "repos/$GH_REPO/issues?state=all&creator=$REPO_OWNER&per_page=100" | jq -s --arg title "$ISSUE_TITLE" '[.[][] | select(.pull_request == null and .title == $title)] | sort_by(.number)')
+            test "$(jq length <<< "$requests")" -eq 1 || exit 1
+          fi
+          if [ "$EVENT_NAME" = workflow_dispatch ] || [ "$EVENT_NAME" = issues ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3 || exit 1
+            [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            if [ "$EVENT_NAME" = workflow_dispatch ] && [ -n "$RECOVERY_REQUEST_ID" ]; then
+              [[ "$GITHUB_REF" =~ ^refs/tags/ci-recovery-[A-Za-z0-9._-]+$ ]] || exit 1
+              EVENT_SHA="$EXPECTED_SHA"
+            else
+              [ "$EXPECTED_SHA" = "$EVENT_SHA" ] || exit 1
+            fi
+            [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
+            gh api "repos/$GH_REPO/pulls/$PR_NUMBER" | jq -e --arg sha "$EXPECTED_SHA" --arg repo "$GH_REPO" '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo'
+          fi
+          if [ "$EVENT_NAME" = issues ] || [ "$EVENT_NAME" = workflow_dispatch ]; then
+            [[ -z "$RECOVERY_REQUEST_ID" || "$RECOVERY_REQUEST_ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]] || exit 1
+            jq -cn --arg request "$RECOVERY_REQUEST_ID" --arg repo "$GH_REPO" --arg pr "$PR_NUMBER" --arg sha "$EXPECTED_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg event "$EVENT_NAME" '{schema:1,repository:$repo,pr:($pr|tonumber),sha:$sha,runId:$run,attempt:($attempt|tonumber),event:$event,requestId:$request}' | sed 's/^/CI_RECOVERY_TARGET /'
+          fi
+          printf 'CI target: %s\n' "$EVENT_SHA"
+          printf 'sha=%s\npr=%s\nhead=%s\n' "$EVENT_SHA" "${PR_NUMBER:-$EVENT_PR}" "${EXPECTED_SHA:-$EVENT_HEAD}" >> "$GITHUB_OUTPUT"
+  verify:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-verify
+      cancel-in-progress: false
+    needs: validate-target
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.validate-target.outputs.target }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
       - run: npm test
       - run: npm run build
+      - name: Read-only live GitHub observation
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {observePullRequest} from './scripts/ci-recovery-github.mjs';
+          const result=await observePullRequest({
+            repository:process.env.GH_REPO,
+            pr:Number(process.env.PR_NUMBER),
+            sha:process.env.PR_HEAD,
+            request:async path=>JSON.parse(execFileSync('gh',['api',path],{encoding:'utf8',timeout:30000}))
+          });
+          console.log(JSON.stringify({status:result.status,runCount:result.runs?.length}));
+          if(result.status!=='OBSERVED') process.exitCode=1;
+          JS
 
   phase1-feedback-rls:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-phase1-feedback-rls
+      cancel-in-progress: false
+    needs: validate-target
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -34,7 +146,15 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.validate-target.outputs.target }}
       - name: Test developer dashboard permissions and ground reports
         env:
           PGPASSWORD: local-test-only
@@ -69,6 +189,10 @@ jobs:
         run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/national-rain-cases-integration.sql
 
   phase1-feedback-http:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-phase1-feedback-http
+      cancel-in-progress: false
+    needs: validate-target
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -85,7 +209,15 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.validate-target.outputs.target }}
       - name: Initialize disposable feedback RLS fixture
         env:
           PGPASSWORD: local-test-only
@@ -118,6 +250,10 @@ jobs:
         run: docker rm -f phase1-postgrest || true
 
   rain-delivery-concurrency:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-rain-delivery-concurrency
+      cancel-in-progress: false
+    needs: validate-target
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -138,16 +274,63 @@ jobs:
       PGPASSWORD: local-test-only
       PGDATABASE: rain_delivery_test
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.validate-target.outputs.target }}
       - run: psql -v ON_ERROR_STOP=1 -f tests/sql/rain-delivery-setup.sql
       - run: python tests/rain-delivery-concurrency.py
 
   edge-deno-check:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-edge-deno-check
+      cancel-in-progress: false
+    needs: validate-target
     runs-on: ubuntu-latest
     steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.validate-target.outputs.target }}
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       - name: Type-check the actual watch-rain Edge Function (no DB or Push)
         run: deno check --node-modules-dir=auto supabase/functions/watch-rain/index.ts
+
+  verify-current-head:
+    concurrency:
+      group: ci-pr-${{ needs.validate-target.outputs.pr || github.ref }}-verify-current-head
+      cancel-in-progress: false
+    if: always() && needs.validate-target.result != 'skipped'
+    needs: [validate-target, verify, phase1-feedback-rls, phase1-feedback-http, rain-delivery-concurrency, edge-deno-check]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce recovery attempt limit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = issues ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_RUN_ATTEMPT" -le 3
+          fi
+      - name: Require all CI jobs to pass and PR head to remain current
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          PR_NUMBER: ${{ needs.validate-target.outputs.pr }}
+          PR_HEAD: ${{ needs.validate-target.outputs.head }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+          if [ -n "$PR_NUMBER" ]; then
+            current=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .head.sha)
+            test "$current" = "$PR_HEAD"
+          fi

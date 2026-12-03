@@ -1,0 +1,14 @@
+import {test} from 'vitest';
+import assert from 'node:assert/strict';
+import {recoveryBudget} from './ci-recovery-ledger.mjs';
+const target={repository:'owner/repo',pr:421,sha:'a'.repeat(40)};
+const row={...target,verified:true,runId:'1',attempt:1,state:'completed'};
+const check=records=>recoveryBudget({...target,complete:true,records});
+test('counts across runs and attempts',()=>assert.equal(check([row,{...row,attempt:2},{...row,runId:'2'}]).attempts,3));
+test('deduplicates identical observations',()=>assert.equal(check([row,row]).attempts,1));
+test('blocks conflicting observations',()=>assert.equal(check([row,{...row,state:'running'}]).verified,false));
+test('detects pending recovery',()=>assert.equal(check([{...row,state:'pending'}]).duplicatePending,true));
+test('rejects wrong target',()=>assert.equal(check([{...row,sha:'b'.repeat(40)}]).verified,false));
+test('rejects incomplete history',()=>assert.equal(recoveryBudget({...target,complete:false,records:[]}).verified,false));
+test('rejects unverified record',()=>assert.equal(check([{...row,verified:false}]).verified,false));
+test('complete empty history',()=>assert.deepEqual(check([]),{verified:true,attempts:0,duplicatePending:false}));
