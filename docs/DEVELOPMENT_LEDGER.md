@@ -169,7 +169,8 @@
         "https://github.com/miyazaki1016/emergencyalert/blob/docs/vision-continuity-327/docs/PRODUCT_VISION_INDEX.md",
         "https://github.com/miyazaki1016/emergencyalert/commit/172716a415d7e378cebf19d670514ab697b2eb2e",
         "https://github.com/miyazaki1016/emergencyalert/commit/20a58cefdf98bfed0fc18982b292f5998db95982",
-        "https://github.com/miyazaki1016/emergencyalert/blob/docs/vision-continuity-327/docs/VISION_MIGRATION_LEDGER.md"
+        "https://github.com/miyazaki1016/emergencyalert/blob/docs/vision-continuity-327/docs/VISION_MIGRATION_LEDGER.md",
+        "https://github.com/miyazaki1016/emergencyalert/commit/426163a2a3a4f32b92dcffa786e03ed46cdf8d58"
       ],
       "stages": {
         "implementation": {
@@ -206,12 +207,8 @@
           ]
         }
       },
-      "resumed": {
-        "by": "通常チャット担当",
-        "at": "2026-11-28T14:57:25.015Z",
-        "from": "前担当の第12回照合済み記録から第13〜29回を追記し、保存再取得を確認。",
-        "evidence": "https://github.com/miyazaki1016/emergencyalert/commit/172716a415d7e378cebf19d670514ab697b2eb2e"
-      }
+      "pause_reason": "Draft PR #328の競合解消後も最新コミットのCIが起動しておらず、独立した通常チャットでの引き継ぎ試験も未完了。",
+      "review_when": "PR #328の最新コミットでCI結果を取得し、独立した通常チャットの自発保存と復元の証拠を確認する。"
     }
   ]
 }
