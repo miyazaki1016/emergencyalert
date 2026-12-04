@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-03T15:15:07.670039+00:00
+更新 (UTC): 2026-12-04T01:59:03.471429+00:00
 
 ## 全案件
 
@@ -64,6 +64,7 @@
 | [chore-remove-push-test-ui](cases/branch-28cc10b2d6d01d4c.md) | 通知・配信・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/national-rain-cases-307](cases/branch-28ea85fa6e490e62.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/inventory-actions-read-permission-20261101](cases/branch-28fc3c410f8d2108.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/vision-preflight-429](cases/branch-2908b761430b96d7.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [docs/inventory-delta-review-rule-20261101](cases/branch-2998075cfb7f66d5.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/vercel-quota-monitor-20261105](cases/branch-2b0a1b21c1150676.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [docs/preflight-autonomous-wait-20261110](cases/branch-2bbd01068ad41bd0.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -595,6 +596,7 @@
 | [箱根ガイド公開終了 (#424)](cases/pr-425.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Draft: 全国大雨実況先行保存の隔離実装 (#426)](cases/pr-427.md) | 雨量・全国検知・開発管理：雨量判定・予測・全国候補抽出に関する変更／開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [Lighten rain-blue visual theme](cases/pr-43.md) | 雨量・全国検知・画面・表示：雨を示す青色テーマを明るく調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [着手前照合と構想・思想継承を統合](cases/pr-430.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [Lighten blue theme and move rain result above alerts](cases/pr-44.md) | 雨量・全国検知・画面・表示：青色テーマを明るくし、雨判定を通知一覧より上へ移動 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Restore visual hierarchy on light blue theme](cases/pr-45.md) | 画面・表示：明るいテーマで表示の優先順位を回復 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Brighten secondary text for clearer hierarchy](cases/pr-46.md) | 画面・表示：補助テキストの明るさを調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -944,13 +946,13 @@
 - scripts/development_branch_case_handoff.py：[branch-f4a34127c79a783d](cases/branch-f4a34127c79a783d.md), [pr-149](cases/pr-149.md)
 - scripts/development_branch_compare.py：[branch-35677a391b35c95c](cases/branch-35677a391b35c95c.md), [branch-b23be022a75304ba](cases/branch-b23be022a75304ba.md), [branch-ed894c05ef854553](cases/branch-ed894c05ef854553.md), [pr-142](cases/pr-142.md), [pr-148](cases/pr-148.md), [pr-150](cases/pr-150.md)
 - scripts/development_branch_review_queue.py：[branch-2f842ea0ac1d18a4](cases/branch-2f842ea0ac1d18a4.md), [pr-151](cases/pr-151.md)
-- scripts/development_history_evidence.py：[branch-02f9f023f7c9991c](cases/branch-02f9f023f7c9991c.md), [branch-0c5bdefb1e721367](cases/branch-0c5bdefb1e721367.md), [branch-3299e830fba85cfb](cases/branch-3299e830fba85cfb.md), [branch-412ffa2ddbe80074](cases/branch-412ffa2ddbe80074.md), [branch-bbf5a2c293af40b5](cases/branch-bbf5a2c293af40b5.md), [pr-183](cases/pr-183.md), [pr-184](cases/pr-184.md), [pr-185](cases/pr-185.md), [pr-218](cases/pr-218.md), [pr-298](cases/pr-298.md)
+- scripts/development_history_evidence.py：[branch-02f9f023f7c9991c](cases/branch-02f9f023f7c9991c.md), [branch-0c5bdefb1e721367](cases/branch-0c5bdefb1e721367.md), [branch-2908b761430b96d7](cases/branch-2908b761430b96d7.md), [branch-3299e830fba85cfb](cases/branch-3299e830fba85cfb.md), [branch-412ffa2ddbe80074](cases/branch-412ffa2ddbe80074.md), [branch-bbf5a2c293af40b5](cases/branch-bbf5a2c293af40b5.md), [pr-183](cases/pr-183.md), [pr-184](cases/pr-184.md), [pr-185](cases/pr-185.md), [pr-218](cases/pr-218.md), [pr-298](cases/pr-298.md), [pr-430](cases/pr-430.md)
 - scripts/development_index_proposal.py：[branch-436bd6babf91e34f](cases/branch-436bd6babf91e34f.md), [pr-143](cases/pr-143.md)
 - scripts/development_index_review.py：[branch-35677a391b35c95c](cases/branch-35677a391b35c95c.md), [pr-142](cases/pr-142.md)
 - scripts/development_inventory.py：[branch-b5b1d46a6468bd59](cases/branch-b5b1d46a6468bd59.md), [branch-d92ca54cbab20357](cases/branch-d92ca54cbab20357.md), [branch-f54fba9240a4e12b](cases/branch-f54fba9240a4e12b.md), [pr-107](cases/pr-107.md), [pr-122](cases/pr-122.md), [pr-128](cases/pr-128.md)
 - scripts/development_inventory_delta.py：[branch-1601ee37d65ba186](cases/branch-1601ee37d65ba186.md), [branch-4fd3d1bdc2b892c1](cases/branch-4fd3d1bdc2b892c1.md), [branch-7ea3560ec516692d](cases/branch-7ea3560ec516692d.md), [branch-b30df8ff98a54148](cases/branch-b30df8ff98a54148.md), [branch-b34c306bc7fd0b72](cases/branch-b34c306bc7fd0b72.md), [branch-b5b1d46a6468bd59](cases/branch-b5b1d46a6468bd59.md), [branch-d5f02538fc12def5](cases/branch-d5f02538fc12def5.md), [branch-f54fba9240a4e12b](cases/branch-f54fba9240a4e12b.md), [pr-122](cases/pr-122.md), [pr-124](cases/pr-124.md), [pr-125](cases/pr-125.md), [pr-126](cases/pr-126.md), [pr-127](cases/pr-127.md), [pr-128](cases/pr-128.md), [pr-129](cases/pr-129.md), [pr-136](cases/pr-136.md)
 - scripts/development_ledger_proposal.py：[branch-08e76fdd73cd4686](cases/branch-08e76fdd73cd4686.md), [branch-3ab6bf48d6ece55f](cases/branch-3ab6bf48d6ece55f.md), [branch-7b4c2cf2503a3179](cases/branch-7b4c2cf2503a3179.md), [branch-ac4d9f4766a37ec1](cases/branch-ac4d9f4766a37ec1.md), [pr-130](cases/pr-130.md), [pr-131](cases/pr-131.md), [pr-132](cases/pr-132.md), [pr-134](cases/pr-134.md)
-- scripts/development_preflight.py：[branch-01116240ec96678b](cases/branch-01116240ec96678b.md), [branch-3299e830fba85cfb](cases/branch-3299e830fba85cfb.md), [pr-188](cases/pr-188.md), [pr-298](cases/pr-298.md), [pr-305](cases/pr-305.md)
+- scripts/development_preflight.py：[branch-01116240ec96678b](cases/branch-01116240ec96678b.md), [branch-2908b761430b96d7](cases/branch-2908b761430b96d7.md), [branch-3299e830fba85cfb](cases/branch-3299e830fba85cfb.md), [pr-188](cases/pr-188.md), [pr-298](cases/pr-298.md), [pr-305](cases/pr-305.md), [pr-430](cases/pr-430.md)
 - scripts/development_resume.py：[branch-da4ff3297fb6648a](cases/branch-da4ff3297fb6648a.md), [pr-208](cases/pr-208.md)
 - scripts/development_work_history.py：[branch-a05fbbad807e392f](cases/branch-a05fbbad807e392f.md), [pr-182](cases/pr-182.md)
 - scripts/jaspic-dry-run.ts：[branch-c32f0f97af1ba1b5](cases/branch-c32f0f97af1ba1b5.md), [pr-155](cases/pr-155.md)
