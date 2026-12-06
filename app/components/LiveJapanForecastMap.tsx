@@ -122,9 +122,13 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
           radius: 11, color: "#FF2D20", weight: 2, fillColor: "#FF2D20", fillOpacity: 0.75,
         }).addTo(group).bindTooltip(`${item.kindName}：${item.areaName}`, { direction: "top" });
       }
-      if (!emergencyFramed.current) {
+      // Framing is reserved for the special tier (特別警報・津波): plain
+      // 警報 markers show, but they never yank the map across the country.
+      const facePoints = points.filter(item => item.tier === "special");
+      if (!emergency.faceActive) emergencyFramed.current = false;
+      if (emergency.faceActive && facePoints.length && !emergencyFramed.current) {
         emergencyFramed.current = true;
-        map.fitBounds(L.latLngBounds(points.map(item => [item.point![0], item.point![1]] as [number, number])),
+        map.fitBounds(L.latLngBounds(facePoints.map(item => [item.point![0], item.point![1]] as [number, number])),
           { padding: [36, 36], maxZoom: 9 });
       }
     });

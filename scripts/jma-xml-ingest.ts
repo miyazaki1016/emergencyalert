@@ -1,6 +1,8 @@
-// Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention
-// XML PULL feeds, store new telegrams, and fold them into the "currently
-// in effect" state for heavy-rain special warnings and tsunami warnings.
+// Emergency Mode (Phase 1: case #407; capture expansion: case #431):
+// poll the JMA disaster-prevention XML PULL feeds, store new telegrams,
+// and fold them into the "currently in effect" state for every
+// disaster-level warning — all 警報 kinds, sediment-disaster alerts,
+// tsunami warnings and river-flood warnings at 氾濫警戒情報 and above.
 //
 // This is the only fetcher for these feeds (JMA asks heavy consumers to
 // stay well under its published access guidance). Two scale guards keep
@@ -47,11 +49,14 @@ function feedEntries(xml: string): FeedEntry[] {
   return entries;
 }
 
-// Phase 1 watches weather-warning telegrams (the VPWW53 series carries
-// special warnings) and every tsunami telegram. Other telegrams are not
-// downloaded at all.
+// The watched families: weather-warning telegrams (VPWW53), tsunami
+// telegrams, sediment-disaster alerts (VXWW50) and designated-river
+// flood forecasts (VXKO53/54). Other telegrams are not downloaded.
 function isCandidate(entry: FeedEntry): boolean {
-  return entry.title.includes("気象特別警報・警報・注意報") || entry.title.includes("津波");
+  return entry.title.includes("気象特別警報・警報・注意報")
+    || entry.title.includes("津波")
+    || entry.title.includes("土砂災害警戒情報")
+    || entry.title.includes("指定河川洪水予報");
 }
 
 // Telegram URLs look like .../20261201041821_0_VPWW53_070000.xml — the
@@ -171,7 +176,7 @@ async function main() {
   let rows = (current.data ?? []) as unknown as EmergencyRow[];
   const liveOffices = new Set(rows.map(row => row.publishing_office));
   const keepRaw = ({ parsed }: { parsed: ParsedTelegram }) =>
-    parsed.category === "tsunami" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice);
+    parsed.category !== "weather_warning" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice);
 
   let applied = 0;
   let skippedStale = 0;
@@ -184,7 +189,7 @@ async function main() {
       item.raw = "";
       continue;
     }
-    if (parsed.category === "tsunami" && parsed.eventId && reportMs <= (eventWatermark.get(parsed.eventId) ?? 0)) {
+    if (parsed.category !== "weather_warning" && parsed.eventId && reportMs <= (eventWatermark.get(parsed.eventId) ?? 0)) {
       skippedStale++;
       item.raw = "";
       continue;
@@ -214,14 +219,15 @@ async function main() {
     if (insert.error) throw new Error(`TELEGRAM_LOG_INSERT_FAILED:${insert.error.message}`);
   }
   if (rows.length) {
-    const upsert = await db.from("jma_emergency_current").upsert(rows, { onConflict: "category,area_code" }).abortSignal(deadline);
+    const upsert = await db.from("jma_emergency_current").upsert(rows, { onConflict: "category,area_code,kind_name" }).abortSignal(deadline);
     if (upsert.error) throw new Error(`CURRENT_STATE_UPSERT_FAILED:${upsert.error.message}`);
   }
-  const keep = new Set(rows.map(row => `${row.category}:${row.area_code}`));
-  const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}`));
+  const keep = new Set(rows.map(row => `${row.category}:${row.area_code}:${row.kind_name}`));
+  const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}:${row.kind_name}`));
   for (const row of stale) {
     await db.from("jma_emergency_current").delete()
-      .eq("category", row.category as string).eq("area_code", row.area_code as string).abortSignal(deadline);
+      .eq("category", row.category as string).eq("area_code", row.area_code as string)
+      .eq("kind_name", row.kind_name as string).abortSignal(deadline);
   }
 
   console.log(JSON.stringify({

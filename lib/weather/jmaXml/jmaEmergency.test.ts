@@ -187,7 +187,7 @@ describe("applyTelegram", () => {
     let rows: EmergencyRow[] = [];
     rows = applyTelegram(rows, mustParse(weatherSpecial));
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ category: "heavy_rain_special", area_code: "0720100", cancelled_at: null });
+    expect(rows[0]).toMatchObject({ category: "weather", area_code: "0720100", cancelled_at: null });
     // The next issue lists the municipality without the special kind.
     rows = applyTelegram(rows, mustParse(weatherSpecialLifted));
     expect(rows).toHaveLength(1);
@@ -242,10 +242,425 @@ describe("hold and view", () => {
     const view = toEmergencyView(rows, Date.parse("2026-12-01T14:05:00+09:00"),
       code => (code === "07201" ? [37.75, 140.47] : null));
     expect(view.active).toBe(true);
-    const rain = view.items.find(item => item.category === "heavy_rain_special");
+    const rain = view.items.find(item => item.category === "weather");
     const wave = view.items.find(item => item.category === "tsunami");
     expect(rain?.point).toEqual([37.75, 140.47]);
     expect(wave?.point).toBeNull();
     expect(rain?.headline).toContain("大雨特別警報を発表しました");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Case #431: capture expansion fixtures.
+// The sediment fixtures are trimmed from real VXWW50 telegrams Saga
+// issued on 2026-12-06 (issue, partial lift, full lift); the river
+// release is a trimmed real VXKO54 (Fukuoka / Chikugo river, 2026-12-06).
+// ---------------------------------------------------------------------------
+
+const sedimentIssued = `<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://xml.kishou.go.jp/jmaxml1/">
+<Control>
+    <Title>土砂災害警戒情報</Title>
+    <DateTime>2026-12-06T08:02:57Z</DateTime>
+    <Status>通常</Status>
+    <EditorialOffice>佐賀地方気象台</EditorialOffice>
+    <PublishingOffice>佐賀地方気象台</PublishingOffice>
+  </Control>
+<Head xmlns="http://xml.kishou.go.jp/jmaxml1/informationBasis1/">
+    <Title>佐賀県レベル４土砂災害危険警報</Title>
+    <ReportDateTime>2026-12-06T17:02:00+09:00</ReportDateTime>
+    <TargetDateTime>2026-12-06T17:02:00+09:00</TargetDateTime>
+    <EventID>佐賀県土砂災害警戒情報</EventID>
+    <InfoType>発表</InfoType>
+    <Serial>4</Serial>
+    <InfoKind>土砂災害警戒情報</InfoKind>
+    <InfoKindVersion>1.0_0</InfoKindVersion>
+    <Headline>
+      <Text>＜レベル４土砂災害危険警報の補足情報＞
+レベル４土砂災害危険警報が発表されている地域では、崖の近くや谷の出口など土砂災害警戒区域等にお住まいの方は、市町から発令される避難指示などの情報に留意し、少しでも安全な場所への速やかな避難を心がけてください。</Text>
+      <Information type="土砂災害警戒情報">
+        <Item>
+          <Kind>
+            <Name>警戒</Name>
+            <Code>3</Code>
+            <Condition>発表</Condition>
+          </Kind>
+          <Areas codeType="気象・地震・火山情報／市町村等">
+            <Area>
+              <Name>武雄市</Name>
+              <Code>4120600</Code>
+            </Area>
+          </Areas>
+        </Item>
+        <Item>
+          <Kind>
+            <Name>警戒</Name>
+            <Code>3</Code>
+            <Condition>継続</Condition>
+          </Kind>
+          <Areas codeType="気象・地震・火山情報／市町村等">
+            <Area>
+              <Name>佐賀市</Name>
+              <Code>4120100</Code>
+            </Area>
+            <Area>
+              <Name>唐津市</Name>
+              <Code>4120200</Code>
+            </Area>
+            <Area>
+              <Name>鹿島市</Name>
+              <Code>4120700</Code>
+            </Area>
+            <Area>
+              <Name>嬉野市</Name>
+              <Code>4120900</Code>
+            </Area>
+          </Areas>
+        </Item>
+      </Information>
+    </Headline>
+  </Head>
+</Report>`;
+
+const sedimentPartialLift = `<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://xml.kishou.go.jp/jmaxml1/">
+<Control>
+    <Title>土砂災害警戒情報</Title>
+    <DateTime>2026-12-06T09:56:48Z</DateTime>
+    <Status>通常</Status>
+    <EditorialOffice>佐賀地方気象台</EditorialOffice>
+    <PublishingOffice>佐賀地方気象台</PublishingOffice>
+  </Control>
+<Head xmlns="http://xml.kishou.go.jp/jmaxml1/informationBasis1/">
+    <Title>佐賀県レベル４土砂災害危険警報</Title>
+    <ReportDateTime>2026-12-06T18:56:00+09:00</ReportDateTime>
+    <TargetDateTime>2026-12-06T18:56:00+09:00</TargetDateTime>
+    <EventID>佐賀県土砂災害警戒情報</EventID>
+    <InfoType>発表</InfoType>
+    <Serial>6</Serial>
+    <InfoKind>土砂災害警戒情報</InfoKind>
+    <InfoKindVersion>1.0_0</InfoKindVersion>
+    <Headline>
+      <Text>＜レベル４土砂災害危険警報の補足情報＞
+レベル４土砂災害危険警報が発表されている地域では、崖の近くや谷の出口など土砂災害警戒区域等にお住まいの方は、市町から発令される避難指示などの情報に留意し、少しでも安全な場所への速やかな避難を心がけてください。</Text>
+      <Information type="土砂災害警戒情報">
+        <Item>
+          <Kind>
+            <Name>警戒</Name>
+            <Code>3</Code>
+            <Condition>継続</Condition>
+          </Kind>
+          <Areas codeType="気象・地震・火山情報／市町村等">
+            <Area>
+              <Name>佐賀市</Name>
+              <Code>4120100</Code>
+            </Area>
+            <Area>
+              <Name>武雄市</Name>
+              <Code>4120600</Code>
+            </Area>
+            <Area>
+              <Name>鹿島市</Name>
+              <Code>4120700</Code>
+            </Area>
+            <Area>
+              <Name>嬉野市</Name>
+              <Code>4120900</Code>
+            </Area>
+          </Areas>
+        </Item>
+        <Item>
+          <Kind>
+            <Name>解除</Name>
+            <Code>1</Code>
+            <Condition>解除</Condition>
+          </Kind>
+          <Areas codeType="気象・地震・火山情報／市町村等">
+            <Area>
+              <Name>唐津市</Name>
+              <Code>4120200</Code>
+            </Area>
+            <Area>
+              <Name>有田町</Name>
+              <Code>4140100</Code>
+            </Area>
+          </Areas>
+        </Item>
+      </Information>
+    </Headline>
+  </Head>
+</Report>`;
+
+const sedimentLiftedAll = `<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://xml.kishou.go.jp/jmaxml1/">
+<Control>
+    <Title>土砂災害警戒情報</Title>
+    <DateTime>2026-12-06T11:24:09Z</DateTime>
+    <Status>通常</Status>
+    <EditorialOffice>佐賀地方気象台</EditorialOffice>
+    <PublishingOffice>佐賀地方気象台</PublishingOffice>
+  </Control>
+<Head xmlns="http://xml.kishou.go.jp/jmaxml1/informationBasis1/">
+    <Title>佐賀県レベル４土砂災害危険警報</Title>
+    <ReportDateTime>2026-12-06T20:23:00+09:00</ReportDateTime>
+    <TargetDateTime>2026-12-06T20:23:00+09:00</TargetDateTime>
+    <EventID>佐賀県土砂災害警戒情報</EventID>
+    <InfoType>発表</InfoType>
+    <Serial>7</Serial>
+    <InfoKind>土砂災害警戒情報</InfoKind>
+    <InfoKindVersion>1.0_0</InfoKindVersion>
+    <Headline>
+      <Text>＜全警戒解除＞
+レベル４土砂災害危険警報を発表している地域はありません。</Text>
+      <Information type="土砂災害警戒情報">
+        <Item>
+          <Kind>
+            <Name>解除</Name>
+            <Code>1</Code>
+            <Condition>解除</Condition>
+          </Kind>
+          <Areas codeType="気象・地震・火山情報／市町村等">
+            <Area>
+              <Name>佐賀市</Name>
+              <Code>4120100</Code>
+            </Area>
+            <Area>
+              <Name>武雄市</Name>
+              <Code>4120600</Code>
+            </Area>
+            <Area>
+              <Name>鹿島市</Name>
+              <Code>4120700</Code>
+            </Area>
+            <Area>
+              <Name>嬉野市</Name>
+              <Code>4120900</Code>
+            </Area>
+          </Areas>
+        </Item>
+      </Information>
+    </Headline>
+  </Head>
+</Report>`;
+
+const riverReleased = `<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://xml.kishou.go.jp/jmaxml1/">
+<Control>
+    <Title>指定河川洪水予報</Title>
+    <DateTime>2026-12-06T15:32:33Z</DateTime>
+    <Status>通常</Status>
+    <EditorialOffice>福岡管区気象台</EditorialOffice>
+    <PublishingOffice>筑後川河川事務所 福岡管区気象台</PublishingOffice>
+  </Control>
+<Head xmlns="http://xml.kishou.go.jp/jmaxml1/informationBasis1/">
+    <Title>筑後川上中流部レベル２氾濫注意報解除</Title>
+    <ReportDateTime>2026-12-07T00:20:20+09:00</ReportDateTime>
+    <TargetDateTime>2026-12-07T00:20:20+09:00</TargetDateTime>
+    <EventID>890906000104</EventID>
+    <InfoType>発表</InfoType>
+    <Serial>4</Serial>
+    <InfoKind>指定河川洪水予報</InfoKind>
+    <InfoKindVersion>1.1_1</InfoKindVersion>
+    <Headline>
+      <Text>筑後川上中流部では、氾濫注意水位を下回る</Text>
+      <Information type="指定河川洪水予報（予報区域）">
+        <Item>
+          <Kind>
+            <Name>レベル２氾濫注意報解除</Name>
+            <Code>10</Code>
+            <Condition>レベル２氾濫注意報解除</Condition>
+          </Kind>
+          <Areas codeType="指定河川洪水予報（予報区域）">
+            <Area>
+              <Name>筑後川上中流部</Name>
+              <Code>890906000104</Code>
+            </Area>
+          </Areas>
+        </Item>
+      </Information>
+      <Information type="指定河川洪水予報（河川）">
+        <Item>
+          <Kind>
+            <Name>レベル２氾濫注意報解除</Name>
+            <Code>10</Code>
+            <Condition>レベル２氾濫注意報解除</Condition>
+          </Kind>
+          <Areas codeType="河川">
+            <Area>
+              <Name>筑後川</Name>
+              <Code>8909060001</Code>
+            </Area>
+            <Area>
+              <Name>庄手川</Name>
+              <Code>8909060220</Code>
+            </Area>
+            <Area>
+              <Name>玖珠川</Name>
+              <Code>8909060223</Code>
+            </Area>
+          </Areas>
+        </Item>
+      </Information>
+      <Information type="指定河川洪水予報（府県予報区等）">
+        <Item>
+          <Kind>
+            <Name>レベル２氾濫注意報解除</Name>
+            <Code>10</Code>
+            <Condition>レベル２氾濫注意報解除</Condition>
+          </Kind>
+          <Areas codeType="気象情報／府県予報区・細分区域等">
+            <Area>
+              <Name>福岡県</Name>
+              <Code>400000</Code>
+            </Area>
+            <Area>
+              <Name>大分県</Name>
+              <Code>440000</Code>
+            </Area>
+            <Area>
+              <Name>佐賀県</Name>
+              <Code>410000</Code>
+            </Area>
+          </Areas>
+        </Item>
+      </Information>
+    </Headline>
+  </Head>
+</Report>`;
+
+// The same Chikugo-river zone at warning level, in the real telegram's
+// shape: only the kind name, the headline and the time differ.
+const riverAlert = riverReleased
+  .replaceAll("レベル２氾濫注意報解除", "レベル３氾濫警戒情報")
+  .replace("筑後川上中流部では、氾濫注意水位を下回る", "筑後川上中流部では、氾濫のおそれがあります");
+
+// A weather telegram carrying warning kinds next to advisories, in the
+// same shape as the real VPWW53 fixtures above.
+const weatherWarnings = `<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://xml.kishou.go.jp/jmaxml1/">
+<Control>
+<Title>気象特別警報・警報・注意報</Title>
+<DateTime>2026-12-01T04:18:19Z</DateTime>
+<Status>通常</Status>
+<EditorialOffice>福島地方気象台</EditorialOffice>
+<PublishingOffice>福島地方気象台</PublishingOffice>
+</Control>
+<Head xmlns="http://xml.kishou.go.jp/jmaxml1/informationBasis1/">
+<Title>福島県気象警報・注意報</Title>
+<ReportDateTime>2026-12-01T13:18:00+09:00</ReportDateTime>
+<TargetDateTime>2026-12-01T13:18:00+09:00</TargetDateTime>
+<EventID/>
+<InfoType>発表</InfoType>
+<Serial/>
+<InfoKind>気象警報・注意報</InfoKind>
+<InfoKindVersion>1.1_2</InfoKindVersion>
+<Headline>
+<Text>福島市に大雨警報・洪水警報を発表しました。</Text>
+<Information type="気象警報・注意報（市町村等）">
+<Item>
+<Kind>
+<Name>大雨警報</Name>
+<Code>03</Code>
+</Kind>
+<Areas codeType="気象・地震・火山情報／市町村等">
+<Area>
+<Name>福島市</Name>
+<Code>0720100</Code>
+</Area>
+</Areas>
+</Item>
+<Item>
+<Kind>
+<Name>洪水警報</Name>
+<Code>04</Code>
+</Kind>
+<Areas codeType="気象・地震・火山情報／市町村等">
+<Area>
+<Name>福島市</Name>
+<Code>0720100</Code>
+</Area>
+</Areas>
+</Item>
+<Item>
+<Kind>
+<Name>大雨注意報</Name>
+<Code>10</Code>
+</Kind>
+<Areas codeType="気象・地震・火山情報／市町村等">
+<Area>
+<Name>郡山市</Name>
+<Code>0720300</Code>
+</Area>
+</Areas>
+</Item>
+</Information>
+</Headline>
+</Head>
+</Report>`;
+
+const weatherWarningsDowngrade = weatherWarnings
+  .replace("<Name>大雨警報</Name>", "<Name>大雨注意報</Name>")
+  .replace("福島市に大雨警報・洪水警報を発表しました。", "福島市の大雨警報は解除されました。")
+  .replace("2026-12-01T13:18:00+09:00", "2026-12-01T15:30:00+09:00");
+
+describe("case #431: every warning kind", () => {
+  it("takes every 警報 kind of a municipality as its own row and leaves 注意報 out", () => {
+    const parsed = mustParse(weatherWarnings);
+    expect(targetAreas(parsed)).toEqual([
+      { areaCode: "0720100", areaName: "福島市", kindName: "大雨警報" },
+      { areaCode: "0720100", areaName: "福島市", kindName: "洪水警報" },
+    ]);
+    let rows = applyTelegram([], parsed);
+    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(2);
+    rows = applyTelegram(rows, mustParse(weatherWarningsDowngrade));
+    const rain = rows.find(row => row.kind_name === "大雨警報");
+    const flood = rows.find(row => row.kind_name === "洪水警報");
+    expect(rain?.cancelled_at).toBe("2026-12-01T15:30:00+09:00");
+    expect(flood?.cancelled_at).toBeNull();
+  });
+
+  it("follows a sediment alert through issue, partial lift and full lift (real Saga telegrams)", () => {
+    const issued = mustParse(sedimentIssued);
+    expect(issued.category).toBe("sediment");
+    expect(issued.eventId).toBe("佐賀県土砂災害警戒情報");
+    expect(targetAreas(issued).filter(target => !target.remove)).toHaveLength(5);
+    let rows = applyTelegram([], issued);
+    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(5);
+    rows = applyTelegram(rows, mustParse(sedimentPartialLift));
+    const karatsu = rows.find(row => row.area_name === "唐津市");
+    expect(karatsu?.cancelled_at).not.toBeNull();
+    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(4);
+    rows = applyTelegram(rows, mustParse(sedimentLiftedAll));
+    expect(rows.every(row => row.cancelled_at)).toBe(true);
+  });
+
+  it("raises a river-flood warning for its zone and clears it on the release telegram", () => {
+    const alert = mustParse(riverAlert);
+    expect(alert.category).toBe("river_flood");
+    expect(targetAreas(alert)).toEqual([
+      { areaCode: "890906000104", areaName: "筑後川上中流部", kindName: "レベル３氾濫警戒情報" },
+    ]);
+    let rows = applyTelegram([], alert);
+    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(1);
+    rows = applyTelegram(rows, mustParse(riverReleased));
+    expect(rows.every(row => row.cancelled_at)).toBe(true);
+  });
+
+  it("keeps the face tier for special kinds only, with points for weather and sediment", () => {
+    let rows = applyTelegram([], mustParse(weatherWarnings));
+    rows = applyTelegram(rows, mustParse(sedimentIssued));
+    rows = applyTelegram(rows, mustParse(riverAlert));
+    const pointFor = (code: string) => [33.3, 130.4] as [number, number];
+    const view = toEmergencyView(rows, Date.parse("2026-12-06T21:00:00+09:00"), pointFor);
+    expect(view.active).toBe(true);
+    expect(view.faceActive).toBe(false);
+    expect(view.items.find(item => item.category === "weather")?.tier).toBe("warning");
+    expect(view.items.find(item => item.category === "weather")?.point).toEqual([33.3, 130.4]);
+    expect(view.items.find(item => item.category === "sediment")?.point).toEqual([33.3, 130.4]);
+    expect(view.items.find(item => item.category === "river_flood")?.point).toBeNull();
+    const special = applyTelegram([], mustParse(weatherSpecial));
+    const faceView = toEmergencyView(special, Date.parse("2026-12-01T14:05:00+09:00"), pointFor);
+    expect(faceView.faceActive).toBe(true);
+    expect(faceView.items[0].tier).toBe("special");
   });
 });
