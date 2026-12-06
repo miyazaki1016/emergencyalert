@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-06T08:51:28.264167+00:00
+更新 (UTC): 2026-12-06T14:31:02.823046+00:00
 
 ## 全案件
 
@@ -26,6 +26,7 @@
 | [ci-recovery-state](cases/branch-0a958d4d3327ae11.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/national-rain-production-env-267](cases/branch-0af77e8d873bbe46.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/inventory-decision-evidence-20261112](cases/branch-0c5bdefb1e721367.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/emergency-phase2-432](cases/branch-0db71d88f9a8bb1d.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/internal-rain-confirmation-state](cases/branch-0e3b28be9309bc80.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/national-rain-case-page-307](cases/branch-100952441fa6a692.md) | 雨量・全国検知・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [chore-source-control-watch-rain](cases/branch-1171601f37b8e19d.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -597,6 +598,7 @@
 | [Draft: 全国大雨実況先行保存の隔離実装 (#426)](cases/pr-427.md) | 雨量・全国検知・開発管理：雨量判定・予測・全国候補抽出に関する変更／開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [Lighten rain-blue visual theme](cases/pr-43.md) | 雨量・全国検知・画面・表示：雨を示す青色テーマを明るく調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [着手前照合と構想・思想継承を統合](cases/pr-430.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
+| [エマージェンシーモード Phase 2：指定緊急避難場所＋給水ポイント（GPS連動・近い順） (#432)](cases/pr-433.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten blue theme and move rain result above alerts](cases/pr-44.md) | 雨量・全国検知・画面・表示：青色テーマを明るくし、雨判定を通知一覧より上へ移動 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Restore visual hierarchy on light blue theme](cases/pr-45.md) | 画面・表示：明るいテーマで表示の優先順位を回復 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Brighten secondary text for clearer hierarchy](cases/pr-46.md) | 画面・表示：補助テキストの明るさを調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -694,6 +696,7 @@
 - app/dev/rain-lab/RainLab.tsx：[branch-22f64fc517bd98c8](cases/branch-22f64fc517bd98c8.md), [branch-62efc69d0291dcce](cases/branch-62efc69d0291dcce.md), [branch-80c56aa91b391a23](cases/branch-80c56aa91b391a23.md), [branch-98720101eac846e9](cases/branch-98720101eac846e9.md), [branch-adfd5936a62983f3](cases/branch-adfd5936a62983f3.md), [branch-d25ed7ecfeb9cfe5](cases/branch-d25ed7ecfeb9cfe5.md), [branch-d60839d7bd6952a6](cases/branch-d60839d7bd6952a6.md), [branch-dbcfae267568d52d](cases/branch-dbcfae267568d52d.md), [branch-dfd42da398610013](cases/branch-dfd42da398610013.md), [pr-102](cases/pr-102.md), [pr-103](cases/pr-103.md), [pr-104](cases/pr-104.md), [pr-159](cases/pr-159.md), [pr-160](cases/pr-160.md), [pr-175](cases/pr-175.md), [pr-176](cases/pr-176.md), [pr-177](cases/pr-177.md), [pr-178](cases/pr-178.md)
 - app/dev/rain-lab/lab.module.css：[branch-22f64fc517bd98c8](cases/branch-22f64fc517bd98c8.md), [branch-62efc69d0291dcce](cases/branch-62efc69d0291dcce.md), [branch-dbcfae267568d52d](cases/branch-dbcfae267568d52d.md), [branch-dfd42da398610013](cases/branch-dfd42da398610013.md), [pr-102](cases/pr-102.md), [pr-103](cases/pr-103.md), [pr-175](cases/pr-175.md), [pr-176](cases/pr-176.md)
 - app/dev/rain-lab/page.tsx：[branch-dbcfae267568d52d](cases/branch-dbcfae267568d52d.md), [pr-102](cases/pr-102.md)
+- app/emergency/page.tsx：[pr-410](cases/pr-410.md), [pr-433](cases/pr-433.md)
 - app/external-ai-review/page.tsx：[branch-31d6803113173639](cases/branch-31d6803113173639.md), [pr-97](cases/pr-97.md)
 - app/forecast-home.module.css：[branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [branch-d5162b95174defec](cases/branch-d5162b95174defec.md), [branch-daba2bc8fa5abd9b](cases/branch-daba2bc8fa5abd9b.md), [branch-fd5202c6b3114feb](cases/branch-fd5202c6b3114feb.md), [pr-253](cases/pr-253.md), [pr-282](cases/pr-282.md), [pr-313](cases/pr-313.md), [pr-335](cases/pr-335.md), [pr-355](cases/pr-355.md), [pr-394](cases/pr-394.md), [pr-398](cases/pr-398.md)
 - app/icon.tsx：[branch-d8037f3cde5d4713](cases/branch-d8037f3cde5d4713.md), [pr-3](cases/pr-3.md)
