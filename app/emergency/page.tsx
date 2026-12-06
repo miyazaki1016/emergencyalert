@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { readEmergencyView } from "./loadEmergency";
+import NearbySupport from "./NearbySupport";
+import { layersForEmergency } from "../../lib/emergency/shelters";
 import type { EmergencyView, EmergencyViewItem } from "../../lib/weather/jmaXml/jmaEmergency";
 
 // Emergency layer top (case #407): the list of Phase 1 warnings currently
@@ -55,6 +57,11 @@ export default async function EmergencyPage() {
     // Storage not ready yet (migration pending) — show the quiet state.
   }
   const events = groupEvents(view.items);
+  // Phase 2 (case #432): shelter filtering follows the hazards currently
+  // in effect. Cancelled (held) items no longer filter.
+  const activeItems = view.items.filter(item => !item.cancelled);
+  const activeLayers = layersForEmergency(activeItems);
+  const activeKindNames = [...new Set(activeItems.map(item => item.kindName))];
 
   return (
     <main
@@ -119,6 +126,8 @@ export default async function EmergencyPage() {
             </section>
           ))
         )}
+
+        <NearbySupport activeLayers={activeLayers} activeKindNames={activeKindNames} />
 
         <p style={{ marginTop: 32, fontSize: 13 }}>
           <Link href="/" style={{ color: "#fda4a4" }}>トップ（LIVE JAPAN）に戻る</Link>
