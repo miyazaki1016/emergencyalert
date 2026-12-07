@@ -1,4 +1,7 @@
 .band { margin-top: 28px; }
+/* The map view starts right under the shared header now that its
+   page-title heading is gone (owner direction 2026-12-07). */
+.bandFlush { margin-top: 0; }
 .bandHeading { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
 .bandHeading h2 { margin: 0; font-size: clamp(1.08rem, 4.5vw, 1.35rem); }
 .bandHeading span { background: #1a3b55; color: #b4e5ff; border-radius: 6px; padding: 1px 8px; font-size: .8rem; white-space: nowrap; }
