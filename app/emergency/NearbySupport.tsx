@@ -81,7 +81,17 @@ type Phase =
   | { name: "idle" }
   | { name: "locating" }
   | { name: "loading" }
-  | { name: "ready"; shelters: ShelterWithDistance[]; water: WaterWithDistance[]; waterCovered: boolean }
+  | {
+      name: "ready";
+      shelters: ShelterWithDistance[];
+      water: WaterWithDistance[];
+      waterCovered: boolean;
+      // Provenance when the points came from the collected database
+      // (case #442); null while the bundled Tokyo dataset served them.
+      waterSource: { label: string; retrievedAt: string } | null;
+      // Honest state for an area whose points are not collected yet.
+      waterNotice: string | null;
+    }
   | { name: "error"; message: string };
 
 const cardStyle: React.CSSProperties = {
@@ -136,15 +146,50 @@ export default function NearbySupport({
         nearest = nearestShelters(shelters, origin, { layers: activeLayers, limit: RESULT_LIMIT });
       }
       if (run !== runRef.current) return;
-      const water = (waterDataset.points as WaterPoint[])
+      const bundled = (waterDataset.points as WaterPoint[])
         .map(point => ({ ...point, distanceKm: distanceKm(origin, point) }))
         .sort((a, b) => a.distanceKm - b.distanceKm)
         .slice(0, 5);
+      let water = bundled;
+      let waterCovered = bundled.length > 0 && bundled[0].distanceKm <= WATER_COVERAGE_KM;
+      let waterSource: { label: string; retrievedAt: string } | null = null;
+      let waterNotice: string | null = null;
+      // On-demand coverage (case #442): ask the database for this area's
+      // points. Any failure keeps the bundled behaviour untouched.
+      try {
+        const res = await fetch(`/api/emergency/water-points?lat=${origin.lat}&lng=${origin.lon}`, {
+          signal: AbortSignal.timeout(8000),
+        });
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload?.status === "ready" && Array.isArray(payload.points)) {
+            const apiWater = (payload.points as WaterPoint[])
+              .map(point => ({ ...point, distanceKm: distanceKm(origin, point) }))
+              .sort((a, b) => a.distanceKm - b.distanceKm)
+              .slice(0, 5);
+            if (apiWater.length > 0) {
+              water = apiWater;
+              waterCovered = true;
+              waterSource = payload.source ?? null;
+            } else if (!waterCovered) {
+              waterNotice = "この地域の給水拠点は、出典の一覧に掲載されていませんでした。";
+              waterSource = payload.source ?? null;
+            }
+          } else if (payload?.status === "collecting" && !waterCovered) {
+            waterNotice = "この地域の給水拠点は確認中です。収録が終わると、ここに表示されます。";
+          }
+        }
+      } catch {
+        // keep the bundled behaviour
+      }
+      if (run !== runRef.current) return;
       setPhase({
         name: "ready",
         shelters: nearest,
         water,
-        waterCovered: water.length > 0 && water[0].distanceKm <= WATER_COVERAGE_KM,
+        waterCovered,
+        waterSource,
+        waterNotice,
       });
     } catch {
       if (run !== runRef.current) return;
@@ -221,7 +266,7 @@ export default function NearbySupport({
             実際の避難は自治体の指示と現地の状況に従ってください。データは市町村の登録に基づくため、最新でない場合や未掲載の場合があります。
           </p>
 
-          <h3 style={{ fontSize: 15, margin: "24px 0 10px" }}>給水拠点（災害時給水ステーション・東京都分）</h3>
+          <h3 style={{ fontSize: 15, margin: "24px 0 10px" }}>給水拠点{phase.waterSource ? "" : "（災害時給水ステーション・東京都分）"}</h3>
           {phase.waterCovered ? (
             phase.water.map(point => (
               <article key={`${point.name}|${point.lon},${point.lat}`} style={cardStyle}>
@@ -240,11 +285,20 @@ export default function NearbySupport({
                 </p>
               </article>
             ))
+          ) : phase.waterNotice ? (
+            <p style={{ fontSize: 14 }}>{phase.waterNotice}</p>
           ) : (
             <p style={{ fontSize: 14 }}>給水拠点のデータは、現在は東京都分のみ掲載しています。</p>
           )}
+          {phase.waterCovered && phase.waterSource && (
+            <p style={{ fontSize: 12, opacity: 0.7, margin: "4px 0 0" }}>
+              出典：{phase.waterSource.label}（{phase.waterSource.retrievedAt}取得）
+            </p>
+          )}
           <p style={{ fontSize: 12, opacity: 0.7, margin: "4px 0 0" }}>
-            給水拠点は断水の際に水を受け取る場所です。開設状況は東京都水道局アプリなどでご確認ください。
+            {phase.waterSource
+              ? "給水拠点は断水の際に水を受け取る場所です。開設状況は自治体・水道事業者の案内をご確認ください。"
+              : "給水拠点は断水の際に水を受け取る場所です。開設状況は東京都水道局アプリなどでご確認ください。"}
           </p>
         </>
       )}
