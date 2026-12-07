@@ -50,13 +50,27 @@ function feedEntries(xml: string): FeedEntry[] {
 }
 
 // The watched families: weather-warning telegrams (VPWW53), tsunami
-// telegrams, sediment-disaster alerts (VXWW50) and designated-river
-// flood forecasts (VXKO53/54). Other telegrams are not downloaded.
+// telegrams, sediment-disaster alerts (VXWW50), designated-river
+// flood forecasts (VXKO53/54) and 線状降水帯直前予測 telegrams
+// (VPBS50 府県気象防災速報, case #447). Weather-information
+// telegrams (VPFJ50/VPCJ50) are also downloaded, capped per run:
+// they carry the 線状降水帯 occurrence information, and until that
+// is captured and folded (a follow-up to #447) any telegram whose
+// headline mentions 線状降水帯 is logged with its raw XML kept, so
+// the next real occurrence is never missed. Other telegrams are
+// not downloaded.
+const TRAP_TITLES = new Set(["府県気象情報", "地方気象情報"]);
+const TRAP_PER_RUN = 40;
 function isCandidate(entry: FeedEntry): boolean {
   return entry.title.includes("気象特別警報・警報・注意報")
     || entry.title.includes("津波")
     || entry.title.includes("土砂災害警戒情報")
-    || entry.title.includes("指定河川洪水予報");
+    || entry.title.includes("指定河川洪水予報")
+    || entry.title.includes("府県気象防災速報")
+    || TRAP_TITLES.has(entry.title);
+}
+function isTrap(entry: FeedEntry): boolean {
+  return TRAP_TITLES.has(entry.title);
 }
 
 // Telegram URLs look like .../20261201041821_0_VPWW53_070000.xml — the
@@ -137,15 +151,25 @@ async function main() {
   const fresh = [...candidates.values()].filter(({ entry }) => !knownUrls.has(entry.url));
   const weatherByOffice = new Map<string, { entry: FeedEntry; feed: string }>();
   const toFetch: { entry: FeedEntry; feed: string }[] = [];
+  const trapPool: { entry: FeedEntry; feed: string }[] = [];
   for (const item of fresh) {
     const office = urlOffice(item.entry.url);
     if (!item.entry.title.includes("津波") && office) {
       const current = weatherByOffice.get(office);
       if (!current || urlStamp(item.entry.url) > urlStamp(current.entry.url)) weatherByOffice.set(office, item);
+    } else if (isTrap(item.entry)) {
+      trapPool.push(item);
     } else {
       toFetch.push(item);
     }
   }
+  // Weather-information telegrams are a sample trap (see isCandidate):
+  // newest first, capped per run — the rest stay unknown and the
+  // long feed offers them again on later runs.
+  trapPool.sort((a, b) => urlStamp(b.entry.url).localeCompare(urlStamp(a.entry.url)));
+  const trapItems = trapPool.slice(0, TRAP_PER_RUN);
+  const trapUrls = new Set(trapItems.map(item => item.entry.url));
+  toFetch.push(...trapItems);
   // Groups whose newest telegram is not newer than the office's
   // watermark can never change the state — skip them without
   // downloading (they are re-checked cheaply on every run).
@@ -161,7 +185,12 @@ async function main() {
     try {
       const raw = await fetchText(entry.url, 30_000);
       const parsed = parseTelegram(raw);
-      if (parsed && parsed.category !== "other") parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });
+      // Trap telegrams are logged even when they parse to "other", so
+      // their URLs dedupe like every other telegram; the raw XML is
+      // kept only when the headline mentions 線状降水帯 (see keepRaw).
+      if (parsed && (parsed.category !== "other" || trapUrls.has(entry.url))) {
+        parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });
+      }
     } catch {
       // A telegram that cannot be fetched now stays unknown (never read
       // as "no warning"); the long feed offers it again next run.
@@ -176,7 +205,8 @@ async function main() {
   let rows = (current.data ?? []) as unknown as EmergencyRow[];
   const liveOffices = new Set(rows.map(row => row.publishing_office));
   const keepRaw = ({ parsed }: { parsed: ParsedTelegram }) =>
-    parsed.category !== "weather_warning" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice);
+    parsed.category !== "weather_warning" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice)
+    || parsed.headlineText.includes("線状降水帯");
 
   let applied = 0;
   let skippedStale = 0;

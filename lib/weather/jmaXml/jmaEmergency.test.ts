@@ -682,3 +682,143 @@ describe("case #431: every warning kind", () => {
     expect(specialView.items[0].tier).toBe("face");
   });
 });
+
+// ---------------------------------------------------------------------------
+// Case #447: 線状降水帯直前予測 fixtures — trimmed (Control + Head) from
+// the real VPBS50 telegrams issued on 2026-12-06 for Fukuoka (07:19)
+// and Kumamoto (17:28).
+// ---------------------------------------------------------------------------
+
+const senjoFukuoka = `<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://xml.kishou.go.jp/jmaxml1/">
+<Control>
+<Title>府県気象防災速報</Title>
+<DateTime>2026-12-05T22:19:06Z</DateTime>
+<Status>通常</Status>
+<EditorialOffice>福岡管区気象台</EditorialOffice>
+<PublishingOffice>気象庁</PublishingOffice>
+</Control>
+<Head xmlns="http://xml.kishou.go.jp/jmaxml1/informationBasis1/">
+<Title>福岡県気象防災速報（線状降水帯直前予測）</Title>
+<ReportDateTime>2026-12-06T07:19:00+09:00</ReportDateTime>
+<EventID>YJPFK202612060719_202612060719</EventID>
+<InfoType>発表</InfoType>
+<InfoKind>気象解説情報</InfoKind>
+<Headline>
+<Text>福岡県福岡地方、北九州地方、筑豊地方、筑後地方では、今後３時間以内に線状降水帯が発生し、非常に激しい雨が同じ場所で降り続く可能性が高まっています。命に危険が及ぶ災害発生の危険度が急激に高まるおそれがあります。</Text>
+<Information type="情報タグ">
+<Item>
+<Kind>
+<Name>情報タグ</Name>
+<Condition>線状降水帯直前</Condition>
+</Kind>
+<Areas codeType="気象情報／府県予報区・細分区域等">
+<Area>
+<Name>福岡地方</Name>
+<Code>400010</Code>
+</Area>
+<Area>
+<Name>北九州地方</Name>
+<Code>400020</Code>
+</Area>
+<Area>
+<Name>筑豊地方</Name>
+<Code>400030</Code>
+</Area>
+<Area>
+<Name>筑後地方</Name>
+<Code>400040</Code>
+</Area>
+</Areas>
+</Item>
+</Information>
+</Headline>
+</Head>
+</Report>`;
+
+const senjoKumamoto = `<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://xml.kishou.go.jp/jmaxml1/">
+<Control>
+<Title>府県気象防災速報</Title>
+<DateTime>2026-12-06T08:28:42Z</DateTime>
+<Status>通常</Status>
+<EditorialOffice>熊本地方気象台</EditorialOffice>
+<PublishingOffice>気象庁</PublishingOffice>
+</Control>
+<Head xmlns="http://xml.kishou.go.jp/jmaxml1/informationBasis1/">
+<Title>熊本県気象防災速報（線状降水帯直前予測）</Title>
+<ReportDateTime>2026-12-06T17:28:00+09:00</ReportDateTime>
+<EventID>YJPFD202612061728_202612061728</EventID>
+<InfoType>発表</InfoType>
+<InfoKind>気象解説情報</InfoKind>
+<Headline>
+<Text>熊本県阿蘇地方では、今後３時間以内に線状降水帯が発生し、非常に激しい雨が同じ場所で降り続く可能性が高まっています。命に危険が及ぶ災害発生の危険度が急激に高まるおそれがあります。</Text>
+<Information type="情報タグ">
+<Item>
+<Kind>
+<Name>情報タグ</Name>
+<Condition>線状降水帯直前</Condition>
+</Kind>
+<Areas codeType="気象情報／府県予報区・細分区域等">
+<Area>
+<Name>阿蘇地方</Name>
+<Code>430020</Code>
+</Area>
+</Areas>
+</Item>
+</Information>
+</Headline>
+</Head>
+</Report>`;
+
+describe("case #447: 線状降水帯直前予測", () => {
+  it("parses a real VPBS50 telegram by its structured tag", () => {
+    const parsed = mustParse(senjoFukuoka);
+    expect(parsed.category).toBe("senjo_forecast");
+    expect(parsed.items.map(item => item.areaCode)).toEqual(["400010", "400020", "400030", "400040"]);
+    expect(parsed.items[0].areaName).toBe("福岡地方");
+    const targets = targetAreas(parsed);
+    expect(targets).toHaveLength(4);
+    expect(targets[0].kindName).toBe("線状降水帯直前予測");
+  });
+
+  it("does not treat a 防災速報 without the senjo tag as a senjo forecast", () => {
+    const other = senjoFukuoka
+      .replaceAll("線状降水帯直前", "強風直前")
+      .replace(/今後３時間以内に線状降水帯が発生し[^<]*/, "今後３時間以内に強い風が吹く可能性があります");
+    const parsed = mustParse(other);
+    expect(parsed.category).toBe("other");
+    expect(applyTelegram([], parsed)).toEqual([]);
+  });
+
+  it("rides the band tier and lapses three hours after the latest telegram", () => {
+    let rows = applyTelegram([], mustParse(senjoFukuoka));
+    rows = applyTelegram(rows, mustParse(senjoKumamoto));
+    expect(rows).toHaveLength(5);
+    expect(rows.every(row => row.category === "senjo_forecast")).toBe(true);
+    const issuedMs = Date.parse("2026-12-06T07:19:00+09:00");
+    const view = toEmergencyView(rows, issuedMs + 60_000, () => null);
+    expect(view.bandActive).toBe(true);
+    expect(view.faceActive).toBe(false);
+    const fukuoka = view.items.find(item => item.areaCode === "400010");
+    expect(fukuoka?.tier).toBe("band");
+    expect(fukuoka?.kindName).toBe("線状降水帯直前予測");
+    expect(fukuoka?.point).toBeNull();
+    // Fukuoka's forecast lapses 3h after its telegram; Kumamoto's
+    // (issued 17:28) is still live then.
+    const laterMs = Date.parse("2026-12-06T10:20:00+09:00");
+    const remaining = purgeExpired(rows, laterMs);
+    expect(remaining.map(row => row.area_code)).toEqual(["430020"]);
+  });
+
+  it("a re-issue refreshes the lapse deadline", () => {
+    let rows = applyTelegram([], mustParse(senjoKumamoto));
+    const reissue = senjoKumamoto.replaceAll("2026-12-06T17:28:00+09:00", "2026-12-06T18:28:00+09:00");
+    rows = applyTelegram(rows, mustParse(reissue));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].report_datetime).toBe("2026-12-06T18:28:00+09:00");
+    expect(rows[0].first_report_datetime).toBe("2026-12-06T17:28:00+09:00");
+    expect(purgeExpired(rows, Date.parse("2026-12-06T21:27:00+09:00"))).toHaveLength(1);
+    expect(purgeExpired(rows, Date.parse("2026-12-06T21:29:00+09:00"))).toEqual([]);
+  });
+});

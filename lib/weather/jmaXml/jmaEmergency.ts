@@ -6,6 +6,9 @@
 //   sediment:  土砂災害警戒情報 (VXWW50)
 //   tsunami:   津波警報・大津波警報
 //   river:     指定河川洪水予報 at 氾濫警戒情報 and above (VXKO53/54)
+//   senjo:     線状降水帯直前予測 (VPBS50, case #447) — a timed
+//              forecast that lapses three hours after its latest
+//              telegram instead of being cancelled.
 // 注意報 never enter the state.
 //
 // Data principle: this code never decides what counts as a disaster. It
@@ -15,6 +18,12 @@
 
 export const HEAVY_RAIN_SPECIAL_KIND = "大雨特別警報";
 export const SEDIMENT_KIND = "土砂災害警戒情報";
+export const SENJO_FORECAST_KIND = "線状降水帯直前予測";
+// A 直前予測 telegram speaks about the next three hours ("今後3時間
+// 以内"), so a senjo_forecast row lives for three hours after its
+// latest telegram and then lapses — the product has no cancellation
+// telegram, and a lapsed forecast is not a cancellation.
+export const SENJO_FORECAST_HOLD_MS = 3 * 3_600_000;
 export const TSUNAMI_MAJOR_KIND = "大津波警報";
 export const TSUNAMI_WARNING_KIND = "津波警報";
 export const EMERGENCY_HOLD_MS = 10 * 60_000; // D3: hold the face 10 min after full cancellation.
@@ -49,11 +58,17 @@ export function tierFor(category: EmergencyCategory, kindName: string): Emergenc
   if (category === "river_flood" && kindName.includes("氾濫発生情報")) return "face";
   if (category === "sediment") return "band";
   if (category === "river_flood" && kindName.includes("氾濫危険情報")) return "band";
+  // 線状降水帯直前予測 (case #447): a linear rain band is predicted
+  // within three hours — the last stage at which people can still
+  // act, so it rides the band like the other level-4 items. The
+  // occurrence information (顕著な大雨に関する情報) will take the
+  // face tier when it is captured.
+  if (category === "senjo_forecast") return "band";
   return "layer";
 }
 
-export type TelegramCategory = "weather_warning" | "tsunami" | "sediment" | "river_flood" | "other";
-export type EmergencyCategory = "weather" | "tsunami" | "sediment" | "river_flood";
+export type TelegramCategory = "weather_warning" | "tsunami" | "sediment" | "river_flood" | "senjo_forecast" | "other";
+export type EmergencyCategory = "weather" | "tsunami" | "sediment" | "river_flood" | "senjo_forecast";
 
 export interface TelegramItem {
   areaCode: string;
@@ -119,24 +134,32 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
   const headlineText = text(headline, "Text");
   const eventId = text(head, "EventID") || null;
 
+  // A 線状降水帯直前予測 rides the 府県気象防災速報 (VPBS50) family
+  // and identifies itself with a structured tag in the headline:
+  // an 情報タグ item whose condition is 線状降水帯直前.
+  const isSenjoForecast = headline.includes("線状降水帯直前");
   const category: TelegramCategory =
-    controlTitle.includes("津波") || infoKind.includes("津波")
-      ? "tsunami"
-      : infoKind === SEDIMENT_KIND || controlTitle === SEDIMENT_KIND
-        ? "sediment"
-        : infoKind.includes("指定河川洪水予報") || controlTitle.includes("指定河川洪水予報")
-          ? "river_flood"
-          : infoKind === "気象警報・注意報" || controlTitle.includes("気象特別警報・警報・注意報")
-            ? "weather_warning"
-            : "other";
+    isSenjoForecast
+      ? "senjo_forecast"
+      : controlTitle.includes("津波") || infoKind.includes("津波")
+        ? "tsunami"
+        : infoKind === SEDIMENT_KIND || controlTitle === SEDIMENT_KIND
+          ? "sediment"
+          : infoKind.includes("指定河川洪水予報") || controlTitle.includes("指定河川洪水予報")
+            ? "river_flood"
+            : infoKind === "気象警報・注意報" || controlTitle.includes("気象特別警報・警報・注意報")
+              ? "weather_warning"
+              : "other";
 
   // Pick the finest-granularity headline information: municipality
   // items for weather warnings and sediment alerts, forecast-zone
-  // items for tsunami and river-flood telegrams.
+  // items for tsunami and river-flood telegrams, sub-prefecture areas
+  // for senjo forecasts.
   const marker =
     category === "tsunami" ? "津波予報区"
     : category === "sediment" ? SEDIMENT_KIND
     : category === "river_flood" ? "予報区域"
+    : category === "senjo_forecast" ? "情報タグ"
     : "市町村等";
   let items: TelegramItem[] = [];
   for (const infoMatch of headline.matchAll(/<Information type="([^"]*)">([\s\S]*?)<\/Information>/g)) {
@@ -150,6 +173,7 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
     items =
       category === "tsunami" ? all.filter(item => item.areaCode.length <= 4)
       : category === "river_flood" ? all.filter(item => item.areaCode === eventId)
+      : category === "senjo_forecast" ? all.filter(item => item.areaCode.length === 6)
       : all.filter(item => item.areaCode.length === 7);
   }
 
@@ -201,6 +225,10 @@ export function targetAreas(parsed: ParsedTelegram): TelegramTarget[] {
       } else if (item.kindNames.includes("警戒")) {
         targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SEDIMENT_KIND });
       }
+    } else if (parsed.category === "senjo_forecast") {
+      // The tag item's kind name is just 情報タグ; the warning kind is
+      // the product name itself.
+      targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SENJO_FORECAST_KIND });
     } else if (parsed.category === "river_flood") {
       const rawKind = item.kindNames[0] ?? "";
       if (rawKind.includes("解除")) {
@@ -309,6 +337,21 @@ export function applyTelegram(rows: EmergencyRow[], parsed: ParsedTelegram): Eme
     return [...next.values()];
   }
 
+  if (parsed.category === "senjo_forecast") {
+    // A 直前予測 is a timed forecast, not a state the agency later
+    // lifts: each telegram upserts its areas, and purgeExpired lapses
+    // a row three hours after its latest telegram. A 取消 (not part
+    // of the product today) would lift the event's rows.
+    const eventRows = rows.filter(row => row.category === "senjo_forecast"
+      && (parsed.eventId ? row.event_id === parsed.eventId : row.publishing_office === parsed.publishingOffice));
+    if (parsed.infoType === "取消") {
+      for (const row of eventRows) cancel(row);
+      return [...next.values()];
+    }
+    for (const target of targetAreas(parsed)) upsert("senjo_forecast", target);
+    return [...next.values()];
+  }
+
   // Tsunami telegrams are event-scoped: each new telegram for an event
   // carries that event's complete current zone set.
   const eventRows = rows.filter(row => row.category === "tsunami"
@@ -325,8 +368,16 @@ export function applyTelegram(rows: EmergencyRow[], parsed: ParsedTelegram): Eme
 }
 
 // Drop cancelled rows whose hold window (D3) has passed by `nowMs`.
+// Senjo-forecast rows are never cancelled by telegram; they lapse
+// three hours after their latest telegram instead (see
+// SENJO_FORECAST_HOLD_MS).
 export function purgeExpired(rows: EmergencyRow[], nowMs: number): EmergencyRow[] {
-  return rows.filter(row => !row.cancelled_at || nowMs - Date.parse(row.cancelled_at) < EMERGENCY_HOLD_MS);
+  return rows.filter(row => {
+    if (row.category === "senjo_forecast" && !row.cancelled_at) {
+      return nowMs - Date.parse(row.report_datetime) < SENJO_FORECAST_HOLD_MS;
+    }
+    return !row.cancelled_at || nowMs - Date.parse(row.cancelled_at) < EMERGENCY_HOLD_MS;
+  });
 }
 
 // The face is in emergency mode while any row is active or still inside
