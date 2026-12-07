@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import DeveloperLabLink from "@/app/components/DeveloperLabLink";
+import SiteHeader from "@/app/components/SiteHeader";
 import NotificationFeedbackHistory from "@/app/components/NotificationFeedbackHistory";
 import ResumeDiagnosticsPanel from "@/app/components/ResumeDiagnosticsPanel";
 import PwaDiagnosticsToggle from "@/app/components/PwaDiagnosticsToggle";
@@ -617,10 +618,9 @@ export default function Home() {
   };
 
   return (
-    <main style={{ maxWidth: 680, margin: "0 auto", minHeight: "100vh", padding: "36px 20px 72px", fontFamily: "system-ui", lineHeight: 1.7, color: "#eaf2ff" }}>
-      <nav aria-label="ページ切替" style={{ marginBottom: 20 }}>
-        <Link href="/?view=forecast" style={{ color: "inherit" }}>← 全国大雨予報</Link>
-      </nav>
+    <>
+      <SiteHeader current="my" />
+      <main style={{ maxWidth: 680, margin: "0 auto", minHeight: "100vh", padding: "24px 20px 72px", fontFamily: "system-ui", lineHeight: 1.7, color: "#eaf2ff" }}>
       <h1 id="my-amefuru" style={{ margin: "0 0 16px", fontSize: "clamp(32px, 9vw, 48px)" }}>MYアメふる</h1>
       <p style={{ marginTop: 0, color: "#e3edf8", fontSize: 18 }}>{status}</p>
 
@@ -793,6 +793,7 @@ export default function Home() {
       <PwaDiagnosticsToggle />
       <ResumeDiagnosticsPanel />
     <DeveloperLabLink />
-    </main>
+      </main>
+    </>
   );
 }
