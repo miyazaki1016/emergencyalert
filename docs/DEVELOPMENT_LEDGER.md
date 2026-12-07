@@ -4,6 +4,23 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## MYアメふる本体の棚卸し・本番受入（2026-12-07）
+
+[Issue #452](https://github.com/miyazaki1016/emergencyalert/issues/452) · [着手前照合合格](https://github.com/miyazaki1016/emergencyalert/actions/runs/47768953918) · [窓口報告](https://github.com/miyazaki1016/emergencyalert/issues/428#issuecomment-7474576379)  
+確認時の main は `4e29af4125b825c0b3b0d40395b38e28788e2052`。本番の稼働・配信記録・端末表示はそれぞれの証拠で判断する。
+
+| 機能・エンジン | 確認した仕様・状態 | 残りの受入・精査 |
+| --- | --- | --- |
+| 登録地点・監視設定 | 有効地点16/16が観測時点の直近10分以内に更新。 | 地点登録・編集・無効化・通知切替・位置検索の現行UIと端末動作を確認。 |
+| 5分監視 | [#256](https://github.com/miyazaki1016/emergencyalert/issues/256#issuecomment-7474581739)。Cloudflare経由へ移行した運用を再利用。15:05:55〜16:00:55 JSTの12枠が5分間隔でActions成功。最新の関数呼出し成功、最新地点更新16:02:07 JST。 | Cloudflare側の起動ログとの直接突合、長期欠落率と復旧手順の確認。 |
+| 実況・予報と行動判定 | [#205](https://github.com/miyazaki1016/emergencyalert/issues/205) のC案は実況の鮮度と直前の確定天気を再利用し、対象の弱雨・洗濯物通知の本文を分岐する。 | 現行の観測欠損、予報更新、雨量境界と通知可否を各入口の実装・試験へ対応づける。 |
+| 雨通知C案 | [#206](https://github.com/miyazaki1016/emergencyalert/pull/206) は統合・配備済み。本番 `watch-rain` v50 ACTIVE にC案あり。成功配信記録はDRY文言17件、RAINING文言3件、最新12/07 07:21:31 JST。 | 実機の表示と、旧版との件数・時刻の同等性は未確認。 |
+| エピソード・終了通知・強雨格上げ | 既存の予測エピソードは [#104](https://github.com/miyazaki1016/emergencyalert/pull/104) を再利用。[#449](https://github.com/miyazaki1016/emergencyalert/issues/449) が終了通知の順序不整合を追跡。タイトルはMuseの [#450](https://github.com/miyazaki1016/emergencyalert/pull/450) が統合済み。本番v50は旧タイトル。 | 項目1のEdge配備は別承認。項目2はデータ・通知担当の進捗と分担を窓口で確認後、既存のガードを再利用して受入条件を検証。 |
+| Web Push・重複抑止 | [#104](https://github.com/miyazaki1016/emergencyalert/pull/104) の地点単位リースと購読別送信権。過去24時間に同一地点・イベントキー・購読の重複記録0件。 | 別イベントキー間の意味上の重複と購読先端末の受信は別途確認。 |
+| 通知履歴・実天気フィードバック・判定根拠 | [#65](https://github.com/miyazaki1016/emergencyalert/pull/65) は7日間の配信履歴と回答の第1段階を統合。固有の通知履歴への遷移や判定根拠には [#63](https://github.com/miyazaki1016/emergencyalert/pull/63) の未統合成果がある。 | 現行の本番API・保存・再表示・実機遷移を照合し、#63の要素が後続PRで取り込まれたかを確認。旧WIPをそのまま統合しない。 |
+
+棚卸しは初回の記録。MY画面・認証と購読、雨の予測／実況入力、履歴／評価の各入口を現行mainでたどり、機能ごとに仕様とテストの対応、既存PR、未完了の受入を埋める。新規変更と配備は案件ごとの担当・承認に従う。
+
 ## JASPIC分割継続の移設後認証修復（2026-11-29）
 
 - [Issue #338](https://github.com/miyazaki1016/emergencyalert/issues/338)、[着手前照合合格](https://github.com/miyazaki1016/emergencyalert/actions/runs/46164373856)。11/27は広島21件中20件SENT、1件PREPARED。11/28は古いキューを検出して安全停止。
@@ -513,5 +530,5 @@
 | #446 | MY背景の包み漏れ是正と緊急ページの位置情報説明を実態に合わせる | merged | `521f7a4ddea89a01f9cb88117edc80fed5726bd4` | 2026-12-07T05:59:54Z |
 | #450 | 雨通知タイトル「🚨 大雨警戒」→「☔️ 大雨警戒」（#449 項目1） | merged | `9cd9314422e0ce7ff4b66494ad13d02e19cf09a3` | 2026-12-07T06:42:04Z |
 | #451 | 線状降水帯直前予測の取り込み（#447 第1段） | merged | `7bbbff4dbd010150d73a6364e0a938fcdaca8811` | 2026-12-07T07:08:44Z |
-| #453 | MYアメふる本体の棚卸しと本番受入記録 (#452) | open | `d38d282c797476fa28c9a5441fcc5c2b3d4ecb7a` | 2026-12-07T07:07:35Z |
+| #453 | MYアメふる本体の棚卸しと本番受入記録 (#452) | merged | `d38d282c797476fa28c9a5441fcc5c2b3d4ecb7a` | 2026-12-07T07:21:58Z |
 <!-- INVENTORY_FACTS_END -->
