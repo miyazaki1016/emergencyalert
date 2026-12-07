@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/emergencyalert",
-  "generated_at": "2026-12-07T09:28:54.507296+00:00",
+  "generated_at": "2026-12-07T09:49:19.280758+00:00",
   "cases": {
     "pr-459": {
       "id": "pr-459",
@@ -130267,7 +130267,7 @@
       "draft": false,
       "merged_at": null,
       "merge_commit_sha": null,
-      "updated_at": "2026-12-07T09:28:53Z",
+      "updated_at": "2026-12-07T09:30:01Z",
       "code_facts": [
         {
           "file": "docs/DEVELOPMENT_LEDGER.md",
@@ -131257,9 +131257,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "19cc5e3f866c23a4445486fb3783ebc2618d8c6c069ac2c5b150f9b34da26cb7",
+      "fingerprint": "ad6d5013974715e9b6d9bfaed4ac4ab4bd65d5acfb5302e98edcb322ebd6c04b",
       "ci_digest": "f0d150b8ef45d65d3d5a1f5ea92e96f0f14e59ad9422551c8155bc150761e7f9",
-      "collected_at": "2026-12-07T09:28:54.507296+00:00",
+      "collected_at": "2026-12-07T09:49:19.280758+00:00",
       "decisions": []
     },
     "pr-146": {
@@ -209310,6 +209310,6 @@
     "pr_cases": 332,
     "branches": 130,
     "errors": [],
-    "api_calls": 19
+    "api_calls": 15
   }
 }
