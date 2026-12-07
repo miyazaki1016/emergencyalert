@@ -123,5 +123,5 @@
 
 .radarSlider { flex: 1 1 120px; min-width: 90px; max-width: 256px; accent-color: #8bdeff; }
 
-.glowTheater { position: relative; height: 100dvh; }
+.glowTheater { position: relative; height: 100%; }
 .glowStatus { position: absolute; z-index: 2; top: 12px; right: 12px; padding: 6px 10px; border-radius: 8px; background: #10243be8; color: white; font-size: .8rem; }
