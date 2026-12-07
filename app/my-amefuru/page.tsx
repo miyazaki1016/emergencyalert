@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import DeveloperLabLink from "@/app/components/DeveloperLabLink";
 import SiteHeader from "@/app/components/SiteHeader";
+import siteStyles from "@/app/forecast-home.module.css";
 import NotificationFeedbackHistory from "@/app/components/NotificationFeedbackHistory";
 import ResumeDiagnosticsPanel from "@/app/components/ResumeDiagnosticsPanel";
 import PwaDiagnosticsToggle from "@/app/components/PwaDiagnosticsToggle";
@@ -618,7 +619,7 @@ export default function Home() {
   };
 
   return (
-    <>
+    <div className={siteStyles.site}>
       <SiteHeader current="my" />
       <main style={{ maxWidth: 680, margin: "0 auto", minHeight: "100vh", padding: "24px 20px 72px", fontFamily: "system-ui", lineHeight: 1.7, color: "#eaf2ff" }}>
       <p style={{ marginTop: 0, color: "#e3edf8", fontSize: 18 }}>{status}</p>
@@ -793,6 +794,6 @@ export default function Home() {
       <ResumeDiagnosticsPanel />
     <DeveloperLabLink />
       </main>
-    </>
+    </div>
   );
 }
