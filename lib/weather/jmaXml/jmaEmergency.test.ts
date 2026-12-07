@@ -646,21 +646,33 @@ describe("case #431: every warning kind", () => {
     expect(rows.every(row => row.cancelled_at)).toBe(true);
   });
 
-  it("keeps the face tier for special kinds only, with points for weather and sediment", () => {
-    let rows = applyTelegram([], mustParse(weatherWarnings));
-    rows = applyTelegram(rows, mustParse(sedimentIssued));
-    rows = applyTelegram(rows, mustParse(riverAlert));
+  it("takes the face at alert level 4 and above, with points for weather and sediment", () => {
     const pointFor = (code: string) => [33.3, 130.4] as [number, number];
-    const view = toEmergencyView(rows, Date.parse("2026-12-06T21:00:00+09:00"), pointFor);
-    expect(view.active).toBe(true);
-    expect(view.faceActive).toBe(false);
-    expect(view.items.find(item => item.category === "weather")?.tier).toBe("warning");
-    expect(view.items.find(item => item.category === "weather")?.point).toEqual([33.3, 130.4]);
-    expect(view.items.find(item => item.category === "sediment")?.point).toEqual([33.3, 130.4]);
-    expect(view.items.find(item => item.category === "river_flood")?.point).toBeNull();
-    const special = applyTelegram([], mustParse(weatherSpecial));
-    const faceView = toEmergencyView(special, Date.parse("2026-12-01T14:05:00+09:00"), pointFor);
+    // Level 3 only (plain 警報 kinds + a 氾濫警戒情報 zone): the layer
+    // is active, but the face stays calm.
+    let rows = applyTelegram([], mustParse(weatherWarnings));
+    rows = applyTelegram(rows, mustParse(riverAlert));
+    const layerView = toEmergencyView(rows, Date.parse("2026-12-06T21:00:00+09:00"), pointFor);
+    expect(layerView.active).toBe(true);
+    expect(layerView.faceActive).toBe(false);
+    expect(layerView.items.find(item => item.category === "weather")?.tier).toBe("layer");
+    expect(layerView.items.find(item => item.category === "weather")?.point).toEqual([33.3, 130.4]);
+    expect(layerView.items.find(item => item.category === "river_flood")?.point).toBeNull();
+    // A sediment alert is level 4: the face takes over.
+    rows = applyTelegram(rows, mustParse(sedimentIssued));
+    const faceView = toEmergencyView(rows, Date.parse("2026-12-06T21:00:00+09:00"), pointFor);
     expect(faceView.faceActive).toBe(true);
-    expect(faceView.items[0].tier).toBe("special");
+    expect(faceView.items.find(item => item.category === "sediment")?.tier).toBe("face");
+    expect(faceView.items.find(item => item.category === "sediment")?.point).toEqual([33.3, 130.4]);
+    // A river zone at 氾濫危険情報 (level 4) also takes the face.
+    const riverDanger = riverAlert.replace("レベル３氾濫警戒情報", "レベル４氾濫危険情報");
+    const dangerView = toEmergencyView(applyTelegram([], mustParse(riverDanger)),
+      Date.parse("2026-12-06T21:00:00+09:00"), pointFor);
+    expect(dangerView.faceActive).toBe(true);
+    // And a 特別警報 (level 5), as before.
+    const special = applyTelegram([], mustParse(weatherSpecial));
+    const specialView = toEmergencyView(special, Date.parse("2026-12-01T14:05:00+09:00"), pointFor);
+    expect(specialView.faceActive).toBe(true);
+    expect(specialView.items[0].tier).toBe("face");
   });
 });

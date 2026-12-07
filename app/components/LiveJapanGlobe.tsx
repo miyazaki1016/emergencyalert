@@ -815,20 +815,20 @@ export default function LiveJapanGlobe({
       ctx.restore();
     }
 
-    // Emergency Mode (case #407; tiers: case #431): while a special-tier
-    // warning (a 特別警報 kind or a tsunami warning) is in effect, its
+    // Emergency Mode (case #407; tiers: case #431): while a face-tier
+    // warning (alert level 4 and above) is in effect, its
     // municipalities glow in a sustained warning red — the strongest
     // steady light in the face's grammar, never blinking — and the
-    // satellite / sky layers step aside below. Plain 警報 kinds,
-    // sediment alerts and river-flood warnings are layer items only:
-    // they never take over the face. Tsunami forecast zones have no
-    // representative point; they ride on the headline band alone.
+    // satellite / sky layers step aside below. Level-3 items (plain
+    // 警報 kinds, 氾濫警戒情報) are layer items only: they never take
+    // over the face. Tsunami forecast zones have no representative
+    // point; they ride on the headline band alone.
     const emergencyView = emergencyRef.current;
     if (emergencyView?.faceActive) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (const item of emergencyView.items) {
-        if (!item.point || item.cancelled || item.tier !== "special") continue;
+        if (!item.point || item.cancelled || item.tier !== "face") continue;
         const p = projectPoint(item.point[0], item.point[1], view.lat, view.lon, R, cx, cy);
         if (!p.visible) continue;
         const core = 5.6;
@@ -1258,7 +1258,7 @@ export default function LiveJapanGlobe({
         setEmergency(view);
         if (view.faceActive && !wasActive && !emergencyFramedRef.current) {
           const areas = [...new Map(view.items
-            .filter(item => item.point && item.tier === "special")
+            .filter(item => item.point && item.tier === "face")
             .map(item => [item.areaCode.slice(0, 5), { code: item.areaCode.slice(0, 5), minimumMmPerHour: 80 as const }]))
             .values()];
           const { w, h } = sizeRef.current;
@@ -1563,11 +1563,11 @@ export default function LiveJapanGlobe({
       {emergency?.faceActive && (
         <a href="/emergency" className={styles.globeEmergencyBand}>
           <span className={styles.globeEmergencyKind}>
-            緊急 {[...new Set(emergency.items.filter(item => item.tier === "special").map(item => item.kindName))].join("・")}
+            緊急 {[...new Set(emergency.items.filter(item => item.tier === "face").map(item => item.kindName))].join("・")}
           </span>
           <span className={styles.globeEmergencyHeadline}>
-            {emergency.items.filter(item => item.tier === "special").find(item => !item.cancelled)?.headline
-              ?? emergency.items.find(item => item.tier === "special")?.headline}
+            {emergency.items.filter(item => item.tier === "face").find(item => !item.cancelled)?.headline
+              ?? emergency.items.find(item => item.tier === "face")?.headline}
           </span>
         </a>
       )}

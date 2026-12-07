@@ -122,9 +122,10 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
           radius: 11, color: "#FF2D20", weight: 2, fillColor: "#FF2D20", fillOpacity: 0.75,
         }).addTo(group).bindTooltip(`${item.kindName}：${item.areaName}`, { direction: "top" });
       }
-      // Framing is reserved for the special tier (特別警報・津波): plain
-      // 警報 markers show, but they never yank the map across the country.
-      const facePoints = points.filter(item => item.tier === "special");
+      // Framing is reserved for the face tier (alert level 4 and
+      // above): plain 警報 markers show, but they never yank the map
+      // across the country.
+      const facePoints = points.filter(item => item.tier === "face");
       if (!emergency.faceActive) emergencyFramed.current = false;
       if (emergency.faceActive && facePoints.length && !emergencyFramed.current) {
         emergencyFramed.current = true;

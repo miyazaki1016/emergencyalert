@@ -29,11 +29,19 @@ export function isWarningKind(kindName: string): boolean {
   return kindName.endsWith("警報");
 }
 
-// The face takes over only for the special tier: 特別警報 kinds and
-// tsunami warnings. Plain 警報 kinds, sediment alerts and river-flood
-// warnings ride as layer items (their points still show on the maps).
-export function isSpecialTier(category: EmergencyCategory, kindName: string): boolean {
-  return category === "tsunami" || kindName.endsWith("特別警報");
+// The face takes over at alert level 4 and above — the last stage at
+// which people can still act (level 5, the 特別警報 tier, already
+// means lives are in danger): sediment-disaster alerts and river-flood
+// 氾濫危険情報 / 氾濫発生情報 (levels 4 / 5), every 特別警報 kind, and
+// tsunami warnings. Plain 警報 kinds (level 3) and 氾濫警戒情報 ride
+// as layer items instead: they are issued somewhere in the country
+// almost every day, and the face is reserved for "act now".
+export function isFaceTier(category: EmergencyCategory, kindName: string): boolean {
+  return category === "tsunami"
+    || category === "sediment"
+    || kindName.endsWith("特別警報")
+    || (category === "river_flood"
+      && (kindName.includes("氾濫危険情報") || kindName.includes("氾濫発生情報")));
 }
 
 export type TelegramCategory = "weather_warning" | "tsunami" | "sediment" | "river_flood" | "other";
@@ -322,7 +330,7 @@ export function isEmergencyActive(rows: EmergencyRow[], nowMs: number): boolean 
 export interface EmergencyViewItem {
   category: EmergencyCategory;
   kindName: string;
-  tier: "special" | "warning";
+  tier: "face" | "layer";
   areaCode: string;
   areaName: string;
   headline: string;
@@ -336,7 +344,7 @@ export interface EmergencyViewItem {
 export interface EmergencyView {
   // Any warning item at all (including rows inside the hold window).
   active: boolean;
-  // The face-takeover tier only: 特別警報 kinds and tsunami warnings.
+  // The face-takeover tier only: alert level 4 and above (see isFaceTier).
   faceActive: boolean;
   items: EmergencyViewItem[];
   generatedAt: string;
@@ -354,7 +362,7 @@ export function toEmergencyView(
   const items = live.map(row => ({
     category: row.category,
     kindName: row.kind_name,
-    tier: (isSpecialTier(row.category, row.kind_name) ? "special" : "warning") as "special" | "warning",
+    tier: (isFaceTier(row.category, row.kind_name) ? "face" : "layer") as "face" | "layer",
     areaCode: row.area_code,
     areaName: row.area_name,
     headline: row.headline_text,
@@ -367,12 +375,12 @@ export function toEmergencyView(
       : null,
   }));
   items.sort((a, b) =>
-    (a.tier === b.tier ? 0 : a.tier === "special" ? -1 : 1)
+    (a.tier === b.tier ? 0 : a.tier === "face" ? -1 : 1)
     || a.category.localeCompare(b.category)
     || a.areaName.localeCompare(b.areaName, "ja"));
   return {
     active: items.length > 0,
-    faceActive: items.some(item => item.tier === "special"),
+    faceActive: items.some(item => item.tier === "face"),
     items,
     generatedAt: new Date(nowMs).toISOString(),
   };
