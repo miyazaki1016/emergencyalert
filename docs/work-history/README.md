@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-07T05:25:21.490403+00:00
+更新 (UTC): 2026-12-07T05:37:58.397179+00:00
 
 ## 全案件
 
@@ -610,6 +610,7 @@
 | [大きなページ見出し2つを削除（全国地図・MYアメふる）](cases/pr-440.md) | 雨量・全国検知・画面・表示：雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [全国地図の見出し跡の隙間を詰める](cases/pr-441.md) | 雨量・全国検知・画面・表示：雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [給水拠点のオンデマンド収録（#442）](cases/pr-443.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [給水APIのパラメータ名不一致を修正（lng）(#442)](cases/pr-444.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Restore visual hierarchy on light blue theme](cases/pr-45.md) | 画面・表示：明るいテーマで表示の優先順位を回復 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Brighten secondary text for clearer hierarchy](cases/pr-46.md) | 画面・表示：補助テキストの明るさを調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Recognize verified JMA 20–30 mm/h PNG color](cases/pr-47.md) | 雨量・全国検知・画面・表示：検証済みJMA PNGの20〜30mm/hの色を認識 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -673,6 +674,7 @@
 同じファイルを変更した案件です。同一機能と断定せず、結論と差分を先に照合してください。
 
 - .gitattributes：[branch-c32f0f97af1ba1b5](cases/branch-c32f0f97af1ba1b5.md), [pr-155](cases/pr-155.md)
+- app/api/emergency/water-points/route.ts：[pr-443](cases/pr-443.md), [pr-444](cases/pr-444.md)
 - app/api/jaspic-isolated-238/health/route.ts：[branch-7886dfcc563cb30d](cases/branch-7886dfcc563cb30d.md), [pr-239](cases/pr-239.md)
 - app/api/jaspic-isolated-238/readiness/route.ts：[branch-7886dfcc563cb30d](cases/branch-7886dfcc563cb30d.md), [pr-239](cases/pr-239.md)
 - app/api/jaspic-isolated-238/send/route.ts：[branch-7886dfcc563cb30d](cases/branch-7886dfcc563cb30d.md), [pr-239](cases/pr-239.md)

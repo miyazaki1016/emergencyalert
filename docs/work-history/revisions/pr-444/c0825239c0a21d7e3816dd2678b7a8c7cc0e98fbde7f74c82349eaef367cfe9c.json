@@ -1,0 +1,179 @@
+{
+  "id": "pr-444",
+  "number": 444,
+  "title": "給水APIのパラメータ名不一致を修正（lng）(#442)",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要（Issue #442 の本番確認で発見した不具合の修正）\n\n`GET /api/emergency/water-points` が常に `unavailable` を返していた。原因はパラメータ名の不一致：ルートは `lon` を読んでいたが、クライアント（NearbySupport）と API の想定呼び出しは `lng`。`lng` を正とし、`lon` も別名として受けるようにした。\n\n移行適用済みの本番で再現確認済み（テーブルは存在し、到達だけが失敗していた）。この修正後に「登録（collecting）→ 収集 → ready」の通し確認を行う。\n\n## テスト\n\n- vitest 545 件パス / tsc クリーン / next build 成功\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-443\", \"decision\": \"extend\", \"reason\": \"本PRはPR #443で入れた給水APIの本番確認で見つけたパラメータ名不一致の修正で、同変更の直接の続き\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-443.md\"}]} -->\n",
+  "snapshot_head": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+  "snapshot_consistent": true,
+  "head": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+  "base": "3001f76a1d36813cc5ecb01ba93dc21dbf275372",
+  "base_ref": "main",
+  "head_ref": "fix/water-points-param",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-07T05:37:35Z",
+  "merge_commit_sha": "d53d4c1221e5525c05d14116c51c01200c1716a5",
+  "updated_at": "2026-12-07T05:37:38Z",
+  "code_facts": [],
+  "files": [
+    {
+      "path": "app/api/emergency/water-points/route.ts",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "patch": "diff --git a/app/api/emergency/water-points/route.ts b/app/api/emergency/water-points/route.ts\nindex 30c58b15d..90dad9925 100644\n--- a/app/api/emergency/water-points/route.ts\n+++ b/app/api/emergency/water-points/route.ts\n@@ -13,7 +13,7 @@ export async function GET(request: Request) {\n   try {\n     const params = new URL(request.url).searchParams;\n     const lat = Number(params.get(\"lat\"));\n-    const lon = Number(params.get(\"lon\"));\n+    const lon = Number(params.get(\"lng\") ?? params.get(\"lon\"));\n     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 20 || lat > 46 || lon < 122 || lon > 154) {\n       return NextResponse.json({ status: \"unavailable\" }, { headers });\n     }\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/35184e05ccca179544d3bd43c1f87d1a424c4b69/app/api/emergency/water-points/route.ts",
+      "source": {
+        "path": "app/api/emergency/water-points/route.ts",
+        "coverage": "全文",
+        "text": "import { NextResponse } from \"next/server\";\nimport { fetchWaterPointsForLocation } from \"@/app/emergency/loadWaterPoints\";\n\nexport const dynamic = \"force-dynamic\";\n\n// Water-supply points for the caller's area (case #442). Fail-safe by\n// design, like /api/emergency/current: any problem answers\n// { status: \"unavailable\" } and the client keeps its bundled-dataset\n// behaviour. Only the municipality code derived from the coordinates\n// is ever stored — never the location itself.\nexport async function GET(request: Request) {\n  const headers = { \"Cache-Control\": \"no-store\" };\n  try {\n    const params = new URL(request.url).searchParams;\n    const lat = Number(params.get(\"lat\"));\n    const lon = Number(params.get(\"lng\") ?? params.get(\"lon\"));\n    if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 20 || lat > 46 || lon < 122 || lon > 154) {\n      return NextResponse.json({ status: \"unavailable\" }, { headers });\n    }\n    return NextResponse.json(await fetchWaterPointsForLocation(lat, lon), { headers });\n  } catch {\n    return NextResponse.json({ status: \"unavailable\" }, { headers });\n  }\n}\n",
+        "sha256": "7153ce2d20dc0d34391439442afb33b3a73248a8a70bd1271cbdedbfe6c18e90"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+      "message": "Fix the water-points API reading lon while callers send lng (#442)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/35184e05ccca179544d3bd43c1f87d1a424c4b69"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757673253",
+      "id": 47757673253,
+      "updated_at": "2026-12-07T05:37:44Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757673267",
+      "id": 47757673267,
+      "updated_at": "2026-12-07T05:37:56Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757484549",
+      "id": 47757484549,
+      "updated_at": "2026-12-07T05:36:25Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757303219",
+      "id": 47757303219,
+      "updated_at": "2026-12-07T05:34:43Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757303352",
+      "id": 47757303352,
+      "updated_at": "2026-12-07T05:34:57Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757303319",
+      "id": 47757303319,
+      "updated_at": "2026-12-07T05:35:40Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "35184e05ccca179544d3bd43c1f87d1a424c4b69",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757298444",
+      "id": 47757298444,
+      "updated_at": "2026-12-07T05:36:22Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "d53d4c1221e5525c05d14116c51c01200c1716a5",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757682108",
+      "id": 47757682108,
+      "updated_at": "2026-12-07T05:37:41Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "d53d4c1221e5525c05d14116c51c01200c1716a5",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757682085",
+      "id": 47757682085,
+      "updated_at": "2026-12-07T05:37:50Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "d53d4c1221e5525c05d14116c51c01200c1716a5",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47757682142",
+      "id": 47757682142,
+      "updated_at": "2026-12-07T05:38:01Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "GET",
+    "dynamic",
+    "headers",
+    "lat",
+    "lon",
+    "params"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-443.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/35184e05ccca179544d3bd43c1f87d1a424c4b69/docs/work-history/cases/pr-443.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "803be1b13f3f9b4401b55d79f75739d132db2684ba01fa34200bcda9b03eac0f",
+  "ci_digest": "f74f8fea1a087dccfc34ca98de72d25d71217da120c0a37a767619469c9b8e69",
+  "collected_at": "2026-12-07T05:37:58.397179+00:00",
+  "decisions": []
+}
