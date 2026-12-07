@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import DeveloperLabLink from "@/app/components/DeveloperLabLink";
 import SiteHeader from "@/app/components/SiteHeader";
-import siteStyles from "@/app/forecast-home.module.css";
 import NotificationFeedbackHistory from "@/app/components/NotificationFeedbackHistory";
 import ResumeDiagnosticsPanel from "@/app/components/ResumeDiagnosticsPanel";
 import PwaDiagnosticsToggle from "@/app/components/PwaDiagnosticsToggle";
@@ -619,10 +618,9 @@ export default function Home() {
   };
 
   return (
-    <div className={siteStyles.site}>
+    <>
       <SiteHeader current="my" />
       <main style={{ maxWidth: 680, margin: "0 auto", minHeight: "100vh", padding: "24px 20px 72px", fontFamily: "system-ui", lineHeight: 1.7, color: "#eaf2ff" }}>
-      <h1 id="my-amefuru" style={{ margin: "0 0 16px", fontSize: "clamp(32px, 9vw, 48px)" }}>MYアメふる</h1>
       <p style={{ marginTop: 0, color: "#e3edf8", fontSize: 18 }}>{status}</p>
 
       <button onClick={check} disabled={busy} style={{ width: "100%", padding: "15px 20px", fontSize: 16, cursor: busy ? "default" : "pointer", border: 0, borderRadius: 14, background: "linear-gradient(135deg,#5eb9ff,#6d7cff)", color: "white", fontWeight: 800, boxShadow: "0 12px 30px rgba(56,130,246,.25)" }}>
@@ -795,6 +793,6 @@ export default function Home() {
       <ResumeDiagnosticsPanel />
     <DeveloperLabLink />
       </main>
-    </div>
+    </>
   );
 }
