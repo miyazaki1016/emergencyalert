@@ -1,0 +1,266 @@
+{
+  "id": "pr-450",
+  "number": 450,
+  "title": "雨通知タイトル「🚨 大雨警戒」→「☔️ 大雨警戒」（#449 項目1）",
+  "topics": [
+    "雨量・全国検知",
+    "通知・配信"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更／通知・メール配信とその運用に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\n雨通知のタイトル規則（せいちゃん決定 2026-12-07）の実装。案件 #449 の項目1。\n\n通知のテンションは緊急の階層だけが持つ：🚨 はレベル5（面）、⚠️ はレベル4（帯）だけ。雨の通知は予測なので 🚨 を使わない。\n\n- 変更：`supabase/functions/watch-rain/index.ts` の格上げ通知タイトル「🚨 大雨警戒」→「☔️ 大雨警戒」（payload と配信記録の2か所）\n- 対象外：「🌧️ 雨が降りそう」「🌤️ 雨がやみそう」は現行のまま\n\n関数のデプロイ後に、次回の格上げ通知から新しいタイトルになる。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-39\", \"decision\": \"distinct\", \"reason\": \"雨通知を前後の状況に合わせる作業であり、タイトルの印だけを替える今回の変更とは対象が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-39.md\"}, {\"id\": \"pr-12\", \"decision\": \"distinct\", \"reason\": \"雨通知の行動判断境界のテストであり、タイトルの文言変更とは別作業にあたる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-12.md\"}, {\"id\": \"pr-28\", \"decision\": \"distinct\", \"reason\": \"持続する弱い雨の通知境界の調整であり、格上げ通知のタイトルの印とは無関係である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-28.md\"}, {\"id\": \"pr-99\", \"decision\": \"distinct\", \"reason\": \"通知予測の本番記録と実況の自動照合であり、タイトルの文言変更とは目的が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-99.md\"}, {\"id\": \"pr-179\", \"decision\": \"distinct\", \"reason\": \"通知失敗事例で降り始めと強まりを区別する研究であり、タイトルの印の変更とは別物である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-179.md\"}, {\"id\": \"pr-38\", \"decision\": \"extend\", \"reason\": \"強い雨の予測通知層を追加した作業であり、その格上げ通知のタイトルの印を替える今回の変更は、その層の見せ方を引き継ぐ拡張にあたる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-38.md\"}, {\"id\": \"pr-57\", \"decision\": \"distinct\", \"reason\": \"一時的な降雨後の雨終了通知の重複抑制であり、格上げ通知のタイトル変更とは対象が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-57.md\"}, {\"id\": \"pr-58\", \"decision\": \"distinct\", \"reason\": \"雨終了通知の繰返しを減らす作業であり、格上げ通知のタイトルの印とは無関係である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-58.md\"}, {\"id\": \"pr-52\", \"decision\": \"distinct\", \"reason\": \"雨の確認とPush送信状態の独立管理であり、タイトルの文言変更とは別作業にあたる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-52.md\"}, {\"id\": \"pr-50\", \"decision\": \"distinct\", \"reason\": \"降雨確認を内部記録にとどめPushしないという送信範囲の話であり、タイトル変更とは目的が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-50.md\"}]} -->\n",
+  "snapshot_head": "9cd9314422e0ce7ff4b66494ad13d02e19cf09a3",
+  "snapshot_consistent": true,
+  "head": "9cd9314422e0ce7ff4b66494ad13d02e19cf09a3",
+  "base": "bfe24d513bb323b45aea2c0230b6df3bd24e281b",
+  "base_ref": "main",
+  "head_ref": "fix/rain-title-umbrella",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-07T06:42:02Z",
+  "merge_commit_sha": "4e29af4125b825c0b3b0d40395b38e28788e2052",
+  "updated_at": "2026-12-07T06:42:04Z",
+  "code_facts": [
+    {
+      "file": "supabase/functions/watch-rain/index.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "if(delivered>0){const deliveryResult=await db.from(\"notification_deliveries\").insert({owner_id:target.owner_id,target_id:target.id,event_type:notificationEventType,urgency:notificationUrgency,title:severeEscalation?\"☔️ 大雨警戒\":(notificationEventType===\"RAIN_ENDING\"?\"🌤️ 雨がやみそう\":\"🌧️ 雨が降りそう\"),body,delivered_at:now,delivered_count:delivered}).select(\"id\"",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/supabase/functions/watch-rain/index.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "supabase/functions/watch-rain/index.ts",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 2,
+      "patch": "diff --git a/supabase/functions/watch-rain/index.ts b/supabase/functions/watch-rain/index.ts\nindex 42b2dddff..a1c471303 100644\n--- a/supabase/functions/watch-rain/index.ts\n+++ b/supabase/functions/watch-rain/index.ts\n@@ -86,7 +86,7 @@ Deno.serve(async(req:Request)=>{\n   }\n   if(shouldNotify){const {data:subscriptions,error:subscriptionError}=await db.from(\"push_subscriptions\").select(\"id,endpoint,p256dh,auth\").eq(\"owner_id\",target.owner_id);\n    subscriptionCount=subscriptions?.length??0;subscriptionQueryFailed=Boolean(subscriptionError);\n-   const payload=JSON.stringify({title:severeEscalation?\"🚨 大雨警戒\":(notificationEventType===\"RAIN_ENDING\"?\"🌤️ 雨がやみそう\":\"🌧️ 雨が降りそう\"),body,url:\"/\",data:{targetId:target.id,eventType:notificationEventType}});\n+   const payload=JSON.stringify({title:severeEscalation?\"☔️ 大雨警戒\":(notificationEventType===\"RAIN_ENDING\"?\"🌤️ 雨がやみそう\":\"🌧️ 雨が降りそう\"),body,url:\"/\",data:{targetId:target.id,eventType:notificationEventType}});\n    if(subscriptionError)throw Error('SUBSCRIPTION_QUERY_FAILED');\n    for(const sub of subscriptions??[]){\n     const outcome=await guardedPush({\n@@ -105,7 +105,7 @@ Deno.serve(async(req:Request)=>{\n   }\n   const now=new Date().toISOString();\n   let replayNotificationId:number|null=null,replayHistoryFailed=false;\n-  if(delivered>0){const deliveryResult=await db.from(\"notification_deliveries\").insert({owner_id:target.owner_id,target_id:target.id,event_type:notificationEventType,urgency:notificationUrgency,title:severeEscalation?\"🚨 大雨警戒\":(notificationEventType===\"RAIN_ENDING\"?\"🌤️ 雨がやみそう\":\"🌧️ 雨が降りそう\"),body,delivered_at:now,delivered_count:delivered}).select(\"id\").single();replayNotificationId=deliveryResult.data?.id??null;replayHistoryFailed=Boolean(deliveryResult.error);}\n+  if(delivered>0){const deliveryResult=await db.from(\"notification_deliveries\").insert({owner_id:target.owner_id,target_id:target.id,event_type:notificationEventType,urgency:notificationUrgency,title:severeEscalation?\"☔️ 大雨警戒\":(notificationEventType===\"RAIN_ENDING\"?\"🌤️ 雨がやみそう\":\"🌧️ 雨が降りそう\"),body,delivered_at:now,delivered_count:delivered}).select(\"id\").single();replayNotificationId=deliveryResult.data?.id??null;replayHistoryFailed=Boolean(deliveryResult.error);}\n   const notifiedAt=nextLastNotifiedAt({delivered,actionable,previousLastNotifiedAt:previous?.last_notified_at,now});\n   const endingNotified=episodeClosed?false:nextRainEndingNotified({previousRainEndingNotified:Boolean(previous?.rain_ending_notified),rainStreak,endingDelivered:!severeEscalation&&(rainEnding||confirmedAndEnding)&&delivered>0});\n   const rainConfirmedNotified=clearStreak>=3?false:(Boolean(previous?.rain_confirmed_notified)||rainConfirmed);\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/supabase/functions/watch-rain/index.ts",
+      "source": {
+        "path": "supabase/functions/watch-rain/index.ts",
+        "coverage": "全文",
+        "text": "import { createClient } from \"jsr:@supabase/supabase-js@2\";\nimport webpush from \"npm:web-push@3.6.7\";\nimport { advanceObservationStreak, formatLaundryNotificationBody, nextLastNotifiedAt, nextRainEndingNotified } from \"./notificationDecision.ts\";\n\nimport { makeSnapshot, timestamp, type Frame } from \"../_shared/rainReplay.ts\";\nimport { bestEffort } from \"../_shared/replayRecording.ts\";\n\ntype RainEvent = { schemaVersion:1; eventType:string; urgency:\"INFO\"|\"LIFESTYLE_ACTION\"; suggestedAction:string; startsAt:string|null; actionableAt:string|null; endingAt:string|null; source:string; checkedAt:string; sourceValidAt:string|null; };\nimport {advanceForecastEpisode,forecastEpisodeDecision,forecastSignal,bootstrapForecastEpisode,severeForecast,type ForecastEpisode} from './forecastEpisode.ts';\nimport {guardedPush} from './deliveryGuard.ts';\ntype Rgba = { r:number; g:number; b:number; a:number };\ntype RainResponse = { checkedAt?:string; sourceValidAt?:string|null; event?:RainEvent|null; interpretationEnabled?:boolean; interpretation?:unknown; diagnostic?:unknown; observation?:Frame[]; forecast?:Array<{baseTime?:string;validTime?:string;status?:string;intensityClass?:string|null;rgba?:Rgba|null}>; };\nconst VAPID_PUBLIC_KEY=\"BBOurfjBkBMea0Hx90WiF83hmif8qv8LI1hFOx6AthWJQhkIWnhnUUZ0LYm7tyYg_3q1Aq3YP6mbJOtKjWA-Nec\";\n\nDeno.serve(async(req:Request)=>{\n const expected=Deno.env.get(\"WATCH_CRON_TOKEN\"); if(!expected||req.headers.get(\"x-watch-token\")!==expected)return Response.json({error:\"unauthorized\"},{status:401});\n const url=Deno.env.get(\"SUPABASE_URL\"), serviceKey=Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\"), vapidPrivateKey=Deno.env.get(\"VAPID_PRIVATE_KEY\");\n if(!url||!serviceKey||!vapidPrivateKey)return Response.json({error:\"server_config\"},{status:500});\n webpush.setVapidDetails(\"mailto:emergencyalert@example.com\",VAPID_PUBLIC_KEY,vapidPrivateKey);\n const db=createClient(url,serviceKey,{auth:{persistSession:false}});\n const {data:targets,error}=await db.from(\"watch_targets\").select(\"id,owner_id,label,display_name,latitude,longitude,notifications_enabled\").eq(\"enabled\",true).limit(100);\n if(error)return Response.json({error:\"target_query_failed\"},{status:500});\n const labelCounts=new Map<string,number>();\n for(const target of targets??[]){if(target.label)labelCounts.set(target.label,(labelCounts.get(target.label)??0)+1);}\n const results=[];\n for(const target of targets??[]){let lease:string|null=null;try{\n  const claimed=await db.rpc('claim_rain_watch_target',{p_target:target.id});if(claimed.error)throw Error('WATCH_CLAIM_FAILED');lease=claimed.data;\n  if(!lease){results.push({id:target.id,status:'BUSY'});continue;}\n  const runtime=await db.from('rain_watch_runtime').select('episode').eq('target_id',target.id).single();if(runtime.error)throw Error('RUNTIME_READ_FAILED');\n  const persist=async(episode:ForecastEpisode,watch:Record<string,unknown>|null=null)=>{const r=await db.rpc('save_rain_watch_runtime',{p_target:target.id,p_lease:lease,p_episode:episode,p_watch_state:watch});if(r.error||r.data!==true)throw Error('WATCH_FENCE_OR_WRITE_FAILED');};\n  const notificationLabel=target.label&&(labelCounts.get(target.label)??0)>1&&target.display_name?`${target.label}（${target.display_name}）`:target.label;\n  const rainUrl=new URL(\"https://emergencyalert-gilt.vercel.app/api/rain\"); rainUrl.searchParams.set(\"lat\",String(target.latitude)); rainUrl.searchParams.set(\"lon\",String(target.longitude));\n  const response=await fetch(rainUrl,{headers:{accept:\"application/json\"}}); if(!response.ok)throw new Error(\"rain_unavailable\");\n  const rain=await response.json() as RainResponse; const checkedAt=rain.checkedAt??new Date().toISOString(); const diagnostic=rain.diagnostic&&typeof rain.diagnostic===\"object\"?{...(rain.diagnostic as Record<string,unknown>),forecastDetails:rain.forecast?.map(frame=>({baseTime:frame.baseTime??null,validTime:frame.validTime??null,status:frame.status??null,intensityClass:frame.intensityClass??null,rgba:frame.rgba??null}))??[]}:rain.diagnostic??null;\n  await db.from(\"rain_diagnostic_history\").insert({target_id:target.id,checked_at:checkedAt,source_valid_at:rain.sourceValidAt??rain.event?.sourceValidAt??null,interpretation_enabled:Boolean(rain.interpretationEnabled),event_type:rain.event?.eventType??null,urgency:rain.event?.urgency??null,current_status:rain.observation?.[0]?.status??null,current_rgba:rain.observation?.[0]?.rgba??null,diagnostic});\n\n  const {data:previous,error:previousError}=await db.from(\"watch_states\").select(\"last_event,last_notified_at,rain_ending_notified,clear_streak,rain_streak,rain_confirmed_notified,confirmed_weather,severe_rain_level\").eq(\"target_id\",target.id).maybeSingle();\n  if(previousError)throw Error('WATCH_STATE_READ_FAILED');\n  const signal=forecastSignal(rain,Date.now());\n  let episode=runtime.data.episode as ForecastEpisode;\n  if(!episode.id){\n   const recent=await db.from('rain_diagnostic_history').select('source_valid_at,event_type,checked_at').eq('target_id',target.id).order('checked_at',{ascending:false}).limit(20);\n   if(recent.error)throw Error('EPISODE_BOOTSTRAP_FAILED');\n   episode=bootstrapForecastEpisode(crypto.randomUUID(),previous,recent.data??[],signal.validAt??rain.sourceValidAt??null);\n  }\n  episode=advanceForecastEpisode(episode,signal.signal,signal.validAt,crypto.randomUUID());\n  await persist(episode);\n  if(!rain.interpretationEnabled||!rain.event){results.push({id:target.id,status:'UNKNOWN'});continue;}\n  const previousEvent=previous?.last_event as RainEvent|null|undefined; const actionable=rain.event.urgency===\"LIFESTYLE_ACTION\";\n  const currentStatus=rain.observation?.[0]?.status??null;\n  const observation=advanceObservationStreak({status:currentStatus,validAt:rain.sourceValidAt??null,previousValidAt:(previousEvent as RainEvent & {observationValidAt?:string|null}|null)?.observationValidAt??previousEvent?.sourceValidAt??null,previousRainStreak:Number(previous?.rain_streak??0),previousClearStreak:Number(previous?.clear_streak??0)});\n  const {rainStreak,clearStreak}=observation;\n  const episodeClosed=clearStreak>=3;\n  const rainConfirmed=rainStreak>=3&&!previous?.rain_confirmed_notified;\n  const severeRank=(v?:string|null)=>v===\"GTE_80\"?3:v===\"50_TO_80\"?2:v===\"30_TO_50\"?1:0;\n  const severeFrame=severeForecast(rain.forecast??[],Date.now());\n  const severeLevel=severeRank(severeFrame?.intensityClass);const previousSevere=episode.peakSevere;\n  const severeEscalation=Boolean(target.notifications_enabled)&&severeLevel>0&&previousSevere===0;\n  const initialRaining=false;\n  const rainEnding=!episodeClosed&&rain.event.eventType===\"RAIN_ENDING\"&&previousEvent?.eventType!==\"RAIN_ENDING\"&&!previous?.rain_ending_notified&&previous?.confirmed_weather===\"RAINING\";\n  const confirmedAndEnding=!episodeClosed&&rainConfirmed&&rain.event.eventType===\"RAIN_ENDING\"&&!previous?.rain_ending_notified;\n  const decision=forecastEpisodeDecision(episode,Boolean(target.notifications_enabled),actionable,severeLevel,rainEnding||confirmedAndEnding);\n  const shouldNotify=decision.notify;let intentRecorded=false;\n\n  let delivered=0,failed=0;\n  const severeMinutes=severeFrame?.validTime?Math.max(0,Math.round((timestamp(severeFrame.validTime)!-Date.now())/60000)):null;\n  const severeName=severeLevel===3?\"猛烈な雨\":severeLevel===2?\"非常に激しい雨\":\"激しい雨\";\n  const severeBody=notificationLabel?`${notificationLabel}：${severeMinutes===0?\"まもなく\":`約${severeMinutes}分後`}に${severeName}（${severeLevel===3?\"80mm/h以上\":severeLevel===2?\"50〜80mm/h\":\"30〜50mm/h\"}）の予測です。周囲の状況に注意してね`:`${severeMinutes===0?\"まもなく\":`約${severeMinutes}分後`}に${severeName}の予測です。周囲の状況に注意してね`;\n  const returningRain=false;\n  const upcomingClasses=(rain.forecast??[]).filter(f=>f.status===\"RAIN\"&&f.validTime&&(f.intensityClass===\"1_TO_5\"||f.intensityClass===\"5_TO_10\"));\n  const actionableAt=rain.event.actionableAt;\n  const selectedClass=upcomingClasses.find(f=>f.validTime===actionableAt)?.intensityClass;\n  const laundryBody=formatLaundryNotificationBody({notificationLabel,selectedClass,eventType:rain.event.eventType,currentStatus,previousConfirmedWeather:previous?.confirmed_weather});\n  const body=severeEscalation?severeBody:confirmedAndEnding?(notificationLabel?`${notificationLabel}の雨、もうすぐ止みそうだよ🌥️`:\"雨、もうすぐ止みそうだよ🌥️\"):initialRaining?(notificationLabel?`${notificationLabel}はいま雨が降ってるよ☔️`:\"いま雨が降ってるよ☔️\"):rainEnding?(notificationLabel?`${notificationLabel}の雨、もうすぐ止みそうだよ🌥️`:\"雨、もうすぐ止みそうだよ🌥️\"):returningRain?(notificationLabel?`${notificationLabel}：いったん弱まってるけど、また降りそうだよ☔️`:\"いったん弱まってるけど、また降りそうだよ☔️\"):(rain.event.suggestedAction===\"BRING_LAUNDRY_INSIDE\"?laundryBody:(notificationLabel?`${notificationLabel}：${rain.event.suggestedAction}`:rain.event.suggestedAction));\n  const notificationEventType=severeEscalation?\"SEVERE_RAIN\":confirmedAndEnding?\"RAIN_ENDING\":rainEnding?\"RAIN_ENDING\":returningRain?\"RAIN_RETURNING\":rain.event.eventType;\n  const notificationUrgency=severeEscalation?\"DISASTER\":rain.event.urgency;\n  const replayId=crypto.randomUUID();\n  const replaySnapshot=shouldNotify?makeSnapshot({eventType:notificationEventType,decidedAt:new Date().toISOString(),latitude:target.latitude,longitude:target.longitude,title:notificationEventType===\"RAIN_ENDING\"?\"🌤️ 雨がやみそう\":\"🌧️ 雨が降りそう\",body,rain,previousState:previous??null,severeTargetTime:notificationEventType==='SEVERE_RAIN'?severeFrame?.validTime:null}):null;\n  const replayFailure=()=>console.warn(\"[rain-replay] recording_failed\");\n  let replayRecorded=false, subscriptionCount=0, subscriptionQueryFailed=false, replayFailed=0, replayUnknown=0;\n  const sendStartedAt=new Date().toISOString();\n  if(replaySnapshot){\n   const targetMs=timestamp(replaySnapshot.targetTime);\n   const inserted=await bestEffort(()=>db.from(\"rain_notification_evaluations\").insert({id:replayId,owner_id:target.owner_id,target_id:target.id,event_type:notificationEventType,target_time:targetMs===null?null:new Date(targetMs).toISOString(),snapshot:replaySnapshot,send_started_at:sendStartedAt,deadline_at:new Date((targetMs??Date.now())+50*60000).toISOString()}).select(\"id\").abortSignal(AbortSignal.timeout(1000)).single(),replayFailure);\n   replayRecorded=Boolean(inserted);\n  }\n  if(shouldNotify){const {data:subscriptions,error:subscriptionError}=await db.from(\"push_subscriptions\").select(\"id,endpoint,p256dh,auth\").eq(\"owner_id\",target.owner_id);\n   subscriptionCount=subscriptions?.length??0;subscriptionQueryFailed=Boolean(subscriptionError);\n   const payload=JSON.stringify({title:severeEscalation?\"☔️ 大雨警戒\":(notificationEventType===\"RAIN_ENDING\"?\"🌤️ 雨がやみそう\":\"🌧️ 雨が降りそう\"),body,url:\"/\",data:{targetId:target.id,eventType:notificationEventType}});\n   if(subscriptionError)throw Error('SUBSCRIPTION_QUERY_FAILED');\n   for(const sub of subscriptions??[]){\n    const outcome=await guardedPush({\n     claim:async()=>{const r=await db.rpc('claim_rain_push_attempt',{p_target:target.id,p_lease:lease,p_event:decision.key,p_subscription:sub.id});if(r.error)throw Error('PUSH_CLAIM_FAILED');return r.data;},\n     send:async()=>{await webpush.sendNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth}},payload,{timeout:5000});},\n     finish:async(id,state)=>{const r=await db.rpc('finish_rain_push_attempt',{p_attempt:id,p_status:state});if(r.error)throw Error('PUSH_OUTCOME_WRITE_FAILED');},\n    });\n    if(outcome==='SKIPPED')continue;\n    if(outcome.state==='ACCEPTED')delivered++;else{const code=Number((outcome.error as {statusCode?:number})?.statusCode??0);if(outcome.state==='FAILED_TERMINAL')replayFailed++;else replayUnknown++;if(code===404||code===410)await db.from('push_subscriptions').delete().eq('id',sub.id);else failed++;}\n   }\n   if(subscriptions?.length){\n    // All subscriptions have durable intents/results. A crash before this point\n    // resumes remaining subscriptions; unique attempts skip those already sent.\n    episode={...episode,approachNotified:episode.approachNotified||actionable||severeEscalation,peakSevere:Math.max(episode.peakSevere,severeLevel)};await persist(episode);intentRecorded=true;\n   }\n  }\n  const now=new Date().toISOString();\n  let replayNotificationId:number|null=null,replayHistoryFailed=false;\n  if(delivered>0){const deliveryResult=await db.from(\"notification_deliveries\").insert({owner_id:target.owner_id,target_id:target.id,event_type:notificationEventType,urgency:notificationUrgency,title:severeEscalation?\"☔️ 大雨警戒\":(notificationEventType===\"RAIN_ENDING\"?\"🌤️ 雨がやみそう\":\"🌧️ 雨が降りそう\"),body,delivered_at:now,delivered_count:delivered}).select(\"id\").single();replayNotificationId=deliveryResult.data?.id??null;replayHistoryFailed=Boolean(deliveryResult.error);}\n  const notifiedAt=nextLastNotifiedAt({delivered,actionable,previousLastNotifiedAt:previous?.last_notified_at,now});\n  const endingNotified=episodeClosed?false:nextRainEndingNotified({previousRainEndingNotified:Boolean(previous?.rain_ending_notified),rainStreak,endingDelivered:!severeEscalation&&(rainEnding||confirmedAndEnding)&&delivered>0});\n  const rainConfirmedNotified=clearStreak>=3?false:(Boolean(previous?.rain_confirmed_notified)||rainConfirmed);\n  const confirmedWeather=rainStreak>=3?\"RAINING\":clearStreak>=3?\"DRY\":(previous?.confirmed_weather??\"UNKNOWN\");\n  const persistedSevere=episode.peakSevere;\n  await persist(episode,{last_event:{...rain.event,observationValidAt:observation.observationValidAt},last_checked_at:checkedAt,last_notified_at:notifiedAt,rain_ending_notified:endingNotified,clear_streak:clearStreak,rain_streak:rainStreak,rain_confirmed_notified:rainConfirmedNotified,confirmed_weather:confirmedWeather,severe_rain_level:persistedSevere,updated_at:now});\n  if(replayRecorded){\n   await bestEffort(()=>db.from(\"rain_notification_evaluations\").update({notification_id:replayNotificationId,accepted_count:delivered,failed_count:replayFailed,unknown_count:replayUnknown,delivery_status:delivered>0?\"ACCEPTED\":subscriptionQueryFailed||replayUnknown>0?\"UNKNOWN\":subscriptionCount===0?\"NO_SUBSCRIPTIONS\":\"FAILED\",delivery_record_status:replayHistoryFailed?\"WRITE_FAILED\":replayNotificationId!==null?\"LINKED\":\"NOT_APPLICABLE\",send_settled_at:now}).eq(\"id\",replayId).abortSignal(AbortSignal.timeout(1000)),replayFailure);\n  }\n  results.push({id:target.id,status:rain.event.eventType,initialRaining,rainEnding,shouldNotify,delivered,failed,forecastEpisode:episode.id,forecastClearStreak:episode.clearForecasts,intentRecorded,forecastSignal:signal.signal,forecastApproachLatched:episode.approachNotified,suppressionReason:actionable&&!shouldNotify?'FORECAST_EPISODE_ALREADY_NOTIFIED':null});\n }catch(err){results.push({id:target.id,status:\"CHECK_FAILED\",error:String((err as Error)?.message??err)});}finally{if(lease){const released=await db.rpc('release_rain_watch_target',{p_target:target.id,p_lease:lease});if(released.error)console.warn('[rain-watch] lease_release_failed');}}}\n return Response.json({ok:true,checked:results.length,results});\n});",
+        "sha256": "bfe8f0dae6fbc3eac662f033d3fe168efa2eb5c148dfa0e8a5c0cafe8870537b"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "9cd9314422e0ce7ff4b66494ad13d02e19cf09a3",
+      "message": "Rain alert title: use umbrella mark instead of siren (refs #449)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "9cd9314422e0ce7ff4b66494ad13d02e19cf09a3",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47765562978",
+      "id": 47765562978,
+      "updated_at": "2026-12-07T06:40:19Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "9cd9314422e0ce7ff4b66494ad13d02e19cf09a3",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47765154928",
+      "id": 47765154928,
+      "updated_at": "2026-12-07T06:37:12Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "9cd9314422e0ce7ff4b66494ad13d02e19cf09a3",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47765154937",
+      "id": 47765154937,
+      "updated_at": "2026-12-07T06:37:18Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "9cd9314422e0ce7ff4b66494ad13d02e19cf09a3",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47765154978",
+      "id": 47765154978,
+      "updated_at": "2026-12-07T06:37:58Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "9cd9314422e0ce7ff4b66494ad13d02e19cf09a3",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47765151076",
+      "id": 47765151076,
+      "updated_at": "2026-12-07T06:39:04Z",
+      "event": "create"
+    },
+    {
+      "name": "CI",
+      "head_sha": "4e29af4125b825c0b3b0d40395b38e28788e2052",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47765851214",
+      "id": 47765851214,
+      "updated_at": "2026-12-07T06:42:08Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "4e29af4125b825c0b3b0d40395b38e28788e2052",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47765851208",
+      "id": 47765851208,
+      "updated_at": "2026-12-07T06:42:22Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "4e29af4125b825c0b3b0d40395b38e28788e2052",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47765851181",
+      "id": 47765851181,
+      "updated_at": "2026-12-07T06:42:08Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "VAPID_PUBLIC_KEY",
+    "actionable",
+    "actionableAt",
+    "body",
+    "checkedAt",
+    "claimed",
+    "code",
+    "confirmedAndEnding",
+    "confirmedWeather",
+    "currentStatus",
+    "db",
+    "decision",
+    "delivered",
+    "deliveryResult",
+    "diagnostic",
+    "endingNotified",
+    "episode",
+    "episodeClosed",
+    "expected",
+    "initialRaining",
+    "inserted",
+    "intentRecorded",
+    "labelCounts",
+    "laundryBody",
+    "lease",
+    "notificationEventType",
+    "notificationLabel",
+    "notificationUrgency",
+    "notifiedAt",
+    "now",
+    "observation",
+    "outcome",
+    "payload",
+    "persist",
+    "persistedSevere",
+    "previousEvent",
+    "previousSevere",
+    "r",
+    "rain",
+    "rainConfirmed",
+    "rainConfirmedNotified",
+    "rainEnding",
+    "rainUrl",
+    "recent",
+    "released",
+    "replayFailure",
+    "replayId",
+    "replayNotificationId",
+    "replayRecorded",
+    "replaySnapshot",
+    "response",
+    "results",
+    "returningRain",
+    "runtime",
+    "selectedClass",
+    "sendStartedAt",
+    "severeBody",
+    "severeEscalation",
+    "severeFrame",
+    "severeLevel"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-12.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-12.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-179.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-179.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-28.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-28.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-38.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-38.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-39.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-39.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-50.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-50.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-52.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-52.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-57.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-57.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-58.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-58.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-99.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9cd9314422e0ce7ff4b66494ad13d02e19cf09a3/docs/work-history/cases/pr-99.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "cdd5605d13339a43afc67ee291af99815968ec7b9b9f139946717c870543b527",
+  "ci_digest": "da8b303338b2850f03cd2cce1be0d709457c9c314f6470c818df0e9fcc6601c1",
+  "collected_at": "2026-12-07T06:42:25.885780+00:00",
+  "decisions": []
+}
