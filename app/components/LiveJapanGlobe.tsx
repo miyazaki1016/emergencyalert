@@ -774,9 +774,12 @@ export default function LiveJapanGlobe({
     }
 
     // Rain dots from the live forecast frame. Drawn additively with a
-    // wide, dense halo (case #369) so they pop against the dark disc the
-    // way the flat map's box-shadow glow does. No blinking: rain stays a
-    // sustained glow in the face's light grammar.
+    // halo (case #369), calmed toward the flat map's rendering on
+    // 2026-12-07 (owner's field check: the wide dense halo and the
+    // white-hot centre read neon against the dark disc, and stacked
+    // halos washed dense areas out): the halo is tighter and weaker,
+    // and the centre is a whisper, not a lamp. No blinking: rain stays
+    // a sustained glow in the face's light grammar.
     const frame = frameRef.current;
     if (frame && layersRef.current.rain) {
       ctx.save();
@@ -794,10 +797,10 @@ export default function LiveJapanGlobe({
             : area.minimumMmPerHour === 50
               ? 3.8
               : 3.0;
-        const haloR = core * 5;
+        const haloR = core * 3.5;
         const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
-        halo.addColorStop(0, `${color}B3`);
-        halo.addColorStop(0.35, `${color}59`);
+        halo.addColorStop(0, `${color}80`);
+        halo.addColorStop(0.35, `${color}40`);
         halo.addColorStop(1, `${color}00`);
         ctx.fillStyle = halo;
         ctx.beginPath();
@@ -807,9 +810,9 @@ export default function LiveJapanGlobe({
         ctx.beginPath();
         ctx.arc(p.x, p.y, core, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, core * 0.45, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, core * 0.32, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
