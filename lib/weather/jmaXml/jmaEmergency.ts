@@ -1,7 +1,12 @@
-// Emergency Mode Phase 1 (case #407): parse JMA disaster-prevention XML
-// telegrams (PULL feeds) and build the "currently in effect" state for the
-// two Phase 1 targets — heavy-rain special warnings (大雨特別警報) and
-// tsunami warnings (津波警報・大津波警報).
+// Emergency Mode (Phase 1: case #407; capture expansion: case #431):
+// parse JMA disaster-prevention XML telegrams (PULL feeds) and build the
+// "currently in effect" state for every disaster-level warning —
+//   weather:   every 警報 kind in the VPWW53 telegrams (大雨・洪水・
+//              大雪・暴風・暴風雪・波浪・高潮, plus every 特別警報 kind)
+//   sediment:  土砂災害警戒情報 (VXWW50)
+//   tsunami:   津波警報・大津波警報
+//   river:     指定河川洪水予報 at 氾濫警戒情報 and above (VXKO53/54)
+// 注意報 never enter the state.
 //
 // Data principle: this code never decides what counts as a disaster. It
 // follows the Japan Meteorological Agency's own issue / correction /
@@ -9,12 +14,46 @@
 // telegrams themselves carry, and keeps the headline text verbatim.
 
 export const HEAVY_RAIN_SPECIAL_KIND = "大雨特別警報";
+export const SEDIMENT_KIND = "土砂災害警戒情報";
 export const TSUNAMI_MAJOR_KIND = "大津波警報";
 export const TSUNAMI_WARNING_KIND = "津波警報";
 export const EMERGENCY_HOLD_MS = 10 * 60_000; // D3: hold the face 10 min after full cancellation.
 
-export type TelegramCategory = "weather_warning" | "tsunami" | "other";
-export type EmergencyCategory = "heavy_rain_special" | "tsunami";
+// River-flood kinds at warning level and above, as the telegrams print
+// them (with or without a レベルN prefix). 氾濫注意情報 stays out.
+const RIVER_ALERT_MARKERS = ["氾濫警戒情報", "氾濫危険情報", "氾濫発生情報"];
+
+// A weather kind is warning-level when its name ends with 警報 — which
+// covers both 警報 and 特別警報 names and never matches 注意報.
+export function isWarningKind(kindName: string): boolean {
+  return kindName.endsWith("警報");
+}
+
+// Display tiers, by alert level (owner decision 2026-12-07):
+//   face  — level 5: every 特別警報 kind, tsunami warnings and
+//           氾濫発生情報. The globe takes over completely (glow,
+//           framing, band, other layers step aside): lives are
+//           already in danger at this level.
+//   band  — level 4: sediment-disaster alerts and 氾濫危険情報. The
+//           last stage at which people can still act, so the globe
+//           shows the emergency band — but no takeover: level 4 is
+//           issued somewhere in the country too often for the full
+//           treatment, which would cheapen the level-5 moment.
+//   layer — level 3: plain 警報 kinds and 氾濫警戒情報. Map markers
+//           and the /emergency list only.
+export type EmergencyTier = "face" | "band" | "layer";
+
+export function tierFor(category: EmergencyCategory, kindName: string): EmergencyTier {
+  if (category === "tsunami") return "face";
+  if (kindName.endsWith("特別警報")) return "face";
+  if (category === "river_flood" && kindName.includes("氾濫発生情報")) return "face";
+  if (category === "sediment") return "band";
+  if (category === "river_flood" && kindName.includes("氾濫危険情報")) return "band";
+  return "layer";
+}
+
+export type TelegramCategory = "weather_warning" | "tsunami" | "sediment" | "river_flood" | "other";
+export type EmergencyCategory = "weather" | "tsunami" | "sediment" | "river_flood";
 
 export interface TelegramItem {
   areaCode: string;
@@ -31,9 +70,10 @@ export interface ParsedTelegram {
   reportDateTime: string; // ISO 8601, as printed in the telegram head.
   headlineText: string;
   category: TelegramCategory;
-  // Municipality-level items for weather warnings, forecast-zone items
-  // for tsunami telegrams — the finest area granularity the headline
-  // carries, which is the level the current state is built from.
+  // Municipality-level items for weather warnings and sediment alerts,
+  // forecast-zone items for tsunami and river-flood telegrams — the
+  // finest area granularity the headline carries, which is the level
+  // the current state is built from.
   items: TelegramItem[];
 }
 
@@ -53,10 +93,6 @@ export interface EmergencyRow {
 function text(block: string, tag: string): string {
   const match = block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
   return match ? match[1].trim() : "";
-}
-
-function allTexts(block: string, tag: string): string[] {
-  return [...block.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map(m => m[1].trim());
 }
 
 function parseItems(informationBlock: string): TelegramItem[] {
@@ -81,17 +117,27 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
   const infoKind = text(head, "InfoKind");
   const headline = head.match(/<Headline>([\s\S]*?)<\/Headline>/)?.[1] ?? "";
   const headlineText = text(headline, "Text");
+  const eventId = text(head, "EventID") || null;
 
   const category: TelegramCategory =
     controlTitle.includes("津波") || infoKind.includes("津波")
       ? "tsunami"
-      : infoKind === "気象警報・注意報" || controlTitle.includes("気象特別警報・警報・注意報")
-        ? "weather_warning"
-        : "other";
+      : infoKind === SEDIMENT_KIND || controlTitle === SEDIMENT_KIND
+        ? "sediment"
+        : infoKind.includes("指定河川洪水予報") || controlTitle.includes("指定河川洪水予報")
+          ? "river_flood"
+          : infoKind === "気象警報・注意報" || controlTitle.includes("気象特別警報・警報・注意報")
+            ? "weather_warning"
+            : "other";
 
-  // Pick the finest-granularity headline information: municipality items
-  // for weather warnings, forecast-zone items for tsunami telegrams.
-  const marker = category === "tsunami" ? "津波予報区" : "市町村等";
+  // Pick the finest-granularity headline information: municipality
+  // items for weather warnings and sediment alerts, forecast-zone
+  // items for tsunami and river-flood telegrams.
+  const marker =
+    category === "tsunami" ? "津波予報区"
+    : category === "sediment" ? SEDIMENT_KIND
+    : category === "river_flood" ? "予報区域"
+    : "市町村等";
   let items: TelegramItem[] = [];
   for (const infoMatch of headline.matchAll(/<Information type="([^"]*)">([\s\S]*?)<\/Information>/g)) {
     if (infoMatch[1].includes(marker)) items = parseItems(infoMatch[2]);
@@ -101,8 +147,9 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
     // item whose areas carry a code of the expected shape.
     const all = [...headline.matchAll(/<Information type="[^"]*">([\s\S]*?)<\/Information>/g)]
       .flatMap(m => parseItems(m[1]));
-    items = category === "tsunami"
-      ? all.filter(item => item.areaCode.length <= 4)
+    items =
+      category === "tsunami" ? all.filter(item => item.areaCode.length <= 4)
+      : category === "river_flood" ? all.filter(item => item.areaCode === eventId)
       : all.filter(item => item.areaCode.length === 7);
   }
 
@@ -111,7 +158,7 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
     publishingOffice: text(control, "PublishingOffice"),
     infoType: text(head, "InfoType"),
     infoKind,
-    eventId: text(head, "EventID") || null,
+    eventId,
     reportDateTime: text(head, "ReportDateTime"),
     headlineText,
     category,
@@ -119,12 +166,26 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
   };
 }
 
-// The areas a telegram puts into (or keeps in) the Phase 1 target state.
-export function targetAreas(parsed: ParsedTelegram): { areaCode: string; areaName: string; kindName: string }[] {
-  const targets: { areaCode: string; areaName: string; kindName: string }[] = [];
+export interface TelegramTarget {
+  areaCode: string;
+  areaName: string;
+  kindName: string;
+  // A removal entry: the telegram lifts this area (sediment 解除 items,
+  // river-flood downgrades and releases). Fold semantics differ per
+  // category, so removals travel with the targets.
+  remove?: boolean;
+}
+
+// The areas a telegram puts into (or lifts out of) the warning state.
+export function targetAreas(parsed: ParsedTelegram): TelegramTarget[] {
+  const targets: TelegramTarget[] = [];
   for (const item of parsed.items) {
-    if (parsed.category === "weather_warning" && item.kindNames.includes(HEAVY_RAIN_SPECIAL_KIND)) {
-      targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: HEAVY_RAIN_SPECIAL_KIND });
+    if (parsed.category === "weather_warning") {
+      for (const kindName of item.kindNames) {
+        if (isWarningKind(kindName)) {
+          targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName });
+        }
+      }
     } else if (parsed.category === "tsunami") {
       const kindName = item.kindNames.includes(TSUNAMI_MAJOR_KIND)
         ? TSUNAMI_MAJOR_KIND
@@ -132,12 +193,38 @@ export function targetAreas(parsed: ParsedTelegram): { areaCode: string; areaNam
           ? TSUNAMI_WARNING_KIND
           : null;
       if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName });
+    } else if (parsed.category === "sediment") {
+      // A sediment item's kind name is its status: 警戒 keeps the area
+      // in the state, 解除 lifts it. One telegram can carry both.
+      if (item.kindNames.includes("解除")) {
+        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SEDIMENT_KIND, remove: true });
+      } else if (item.kindNames.includes("警戒")) {
+        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SEDIMENT_KIND });
+      }
+    } else if (parsed.category === "river_flood") {
+      const rawKind = item.kindNames[0] ?? "";
+      if (rawKind.includes("解除")) {
+        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind, remove: true });
+      } else if (RIVER_ALERT_MARKERS.some(marker => rawKind.includes(marker))) {
+        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind });
+      } else if (rawKind) {
+        // A downgrade to 氾濫注意情報 clears the zone's warning rows.
+        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind, remove: true });
+      }
     }
   }
   return targets;
 }
 
-const keyOf = (row: Pick<EmergencyRow, "category" | "area_code">) => `${row.category}:${row.area_code}`;
+// Row identity: weather kinds coexist per municipality (大雨警報 and
+// 洪水警報 side by side), so kind is part of a weather row's identity.
+// The other families carry one warning per area — a tsunami zone's
+// 大津波警報 downgraded to 津波警報, or a river zone's level rising,
+// is the same warning continuing, so the kind updates in place.
+const keyOf = (row: Pick<EmergencyRow, "category" | "area_code" | "kind_name">) =>
+  row.category === "weather"
+    ? `${row.category}:${row.area_code}:${row.kind_name}`
+    : `${row.category}:${row.area_code}`;
 
 // Apply one telegram to the current-state rows and return the next rows.
 // Pure: the ingest script loads rows from the database, folds every new
@@ -149,8 +236,8 @@ export function applyTelegram(rows: EmergencyRow[], parsed: ParsedTelegram): Eme
   const cancel = (row: EmergencyRow) => {
     if (!row.cancelled_at) next.set(keyOf(row), { ...row, cancelled_at: at });
   };
-  const upsert = (category: EmergencyCategory, target: { areaCode: string; areaName: string; kindName: string }) => {
-    const key = `${category}:${target.areaCode}`;
+  const upsert = (category: EmergencyCategory, target: TelegramTarget) => {
+    const key = keyOf({ category, area_code: target.areaCode, kind_name: target.kindName });
     const existing = next.get(key);
     next.set(key, {
       category,
@@ -167,24 +254,58 @@ export function applyTelegram(rows: EmergencyRow[], parsed: ParsedTelegram): Eme
   };
 
   if (parsed.category === "weather_warning") {
-    const officeRows = rows.filter(row => row.category === "heavy_rain_special" && row.publishing_office === parsed.publishingOffice);
+    const officeRows = rows.filter(row => row.category === "weather" && row.publishing_office === parsed.publishingOffice);
     if (parsed.infoType === "取消") {
       const mentioned = new Set(parsed.items.map(item => item.areaCode));
       for (const row of officeRows) if (!mentioned.size || mentioned.has(row.area_code)) cancel(row);
       return [...next.values()];
     }
-    const targets = targetAreas(parsed);
-    const targetCodes = new Set(targets.map(target => target.areaCode));
-    for (const target of targets) upsert("heavy_rain_special", target);
+    const targets = targetAreas(parsed).filter(target => !target.remove);
+    const targetKeys = new Set(targets.map(target => `${target.areaCode}:${target.kindName}`));
+    for (const target of targets) upsert("weather", target);
     // A weather-warning telegram is the complete current set for its
-    // office: a municipality it lists without the special-warning kind,
-    // and — when it lists municipalities but no target at all — every
-    // municipality of that office, has left the target state.
+    // office: a municipality it lists without a given warning kind has
+    // left that kind's state, and — when it lists municipalities but no
+    // warning kind at all — every municipality of that office has.
+    const mentioned = new Set(parsed.items.map(item => item.areaCode));
     for (const row of officeRows) {
-      if (targetCodes.has(row.area_code)) continue;
+      if (targetKeys.has(`${row.area_code}:${row.kind_name}`)) continue;
       if (!targets.length && parsed.items.length) cancel(row);
-      else if (parsed.items.some(item => item.areaCode === row.area_code)) cancel(row);
+      else if (mentioned.has(row.area_code)) cancel(row);
     }
+    return [...next.values()];
+  }
+
+  if (parsed.category === "sediment") {
+    // Sediment telegrams are deltas for a prefecture-scoped event: each
+    // one restates the areas it keeps on alert and lifts the areas it
+    // names with 解除 — areas it does not mention keep their state.
+    const eventRows = rows.filter(row => row.category === "sediment"
+      && (parsed.eventId ? row.event_id === parsed.eventId : row.publishing_office === parsed.publishingOffice));
+    for (const target of targetAreas(parsed)) {
+      if (target.remove) {
+        for (const row of eventRows) if (row.area_code === target.areaCode) cancel(row);
+      } else {
+        upsert("sediment", target);
+      }
+    }
+    return [...next.values()];
+  }
+
+  if (parsed.category === "river_flood") {
+    // River-flood telegrams are event-scoped (one forecast zone): each
+    // new telegram states the zone's current level, so its upserts are
+    // the complete set and everything else for the event is lifted.
+    const eventRows = rows.filter(row => row.category === "river_flood"
+      && (parsed.eventId ? row.event_id === parsed.eventId : row.publishing_office === parsed.publishingOffice));
+    const targets = targetAreas(parsed).filter(target => !target.remove);
+    if (parsed.infoType === "取消" || !targets.length) {
+      for (const row of eventRows) cancel(row);
+      return [...next.values()];
+    }
+    const targetCodes = new Set(targets.map(target => target.areaCode));
+    for (const target of targets) upsert("river_flood", target);
+    for (const row of eventRows) if (!targetCodes.has(row.area_code)) cancel(row);
     return [...next.values()];
   }
 
@@ -217,6 +338,7 @@ export function isEmergencyActive(rows: EmergencyRow[], nowMs: number): boolean 
 export interface EmergencyViewItem {
   category: EmergencyCategory;
   kindName: string;
+  tier: EmergencyTier;
   areaCode: string;
   areaName: string;
   headline: string;
@@ -228,14 +350,19 @@ export interface EmergencyViewItem {
 }
 
 export interface EmergencyView {
+  // Any warning item at all (including rows inside the hold window).
   active: boolean;
+  // The face-takeover tier only: alert level 5 (see tierFor).
+  faceActive: boolean;
+  // The band shows for the face and band tiers (levels 5 and 4).
+  bandActive: boolean;
   items: EmergencyViewItem[];
   generatedAt: string;
 }
 
 // Shape database rows into the view the face and the layer top consume.
 // `pointFor` resolves a municipality code (first five digits) to its
-// representative point; tsunami forecast zones have no point in Phase 1.
+// representative point; tsunami zones and river reaches have none.
 export function toEmergencyView(
   rows: EmergencyRow[],
   nowMs: number,
@@ -245,6 +372,7 @@ export function toEmergencyView(
   const items = live.map(row => ({
     category: row.category,
     kindName: row.kind_name,
+    tier: tierFor(row.category, row.kind_name),
     areaCode: row.area_code,
     areaName: row.area_name,
     headline: row.headline_text,
@@ -252,8 +380,20 @@ export function toEmergencyView(
     reportDateTime: row.report_datetime,
     firstReportDateTime: row.first_report_datetime,
     cancelled: Boolean(row.cancelled_at),
-    point: row.category === "heavy_rain_special" ? pointFor(row.area_code.slice(0, 5)) : null,
+    point: row.category === "weather" || row.category === "sediment"
+      ? pointFor(row.area_code.slice(0, 5))
+      : null,
   }));
-  items.sort((a, b) => a.category.localeCompare(b.category) || a.areaName.localeCompare(b.areaName, "ja"));
-  return { active: items.length > 0, items, generatedAt: new Date(nowMs).toISOString() };
+  const tierRank = { face: 0, band: 1, layer: 2 } as const;
+  items.sort((a, b) =>
+    tierRank[a.tier] - tierRank[b.tier]
+    || a.category.localeCompare(b.category)
+    || a.areaName.localeCompare(b.areaName, "ja"));
+  return {
+    active: items.length > 0,
+    faceActive: items.some(item => item.tier === "face"),
+    bandActive: items.some(item => item.tier !== "layer"),
+    items,
+    generatedAt: new Date(nowMs).toISOString(),
+  };
 }
