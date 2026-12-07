@@ -536,4 +536,5 @@
 | #456 | Edge FunctionsのGitHub経由の配備経路（#448） | merged | `b5475c3fca5c6022612965a71511a0b640b83e4a` | 2026-12-07T08:06:00Z |
 | #457 | 配備ワークフローの確認フラグ修正 | merged | `98346f67b51857f80e2a80a843e24daf982d8ee9` | 2026-12-07T08:30:19Z |
 | #458 | 配備ワークフローの確認フラグ修正（実際の変更） | merged | `c461a6924e9327da0b9ba2b1df40bc63d6413036` | 2026-12-07T08:34:51Z |
+| #459 | Bluesky事案動画を10fps化（2枚目落ち対策） | merged | `d5ed562ee22fc0edc940290d8a9bdb01b33be5bd` | 2026-12-07T09:28:37Z |
 <!-- INVENTORY_FACTS_END -->
