@@ -21,13 +21,20 @@ function composite(base: Buffer, overlay: Buffer) {
   return output;
 }
 
+// Players tuned for ordinary video frame rates can drop a frame of a
+// 1 fps stream while settling into playback (observed: the second image
+// of the flip-book often never appears on phone browsers). Repeat each
+// image so the stream runs at 10 fps; a dropped frame then costs a
+// duplicate, not an image. Each image still shows for exactly 1 second.
+const FRAMES_PER_IMAGE = 10;
+
 async function encode(frames: Buffer[], labels: string[], signal: AbortSignal) {
   const filters = ["scale=512:512:flags=neighbor", ...labels.map((label, index) =>
-    `drawtext=text='${label}':enable='eq(n,${index})':fontcolor=white:fontsize=24:box=1:boxcolor=black@0.8:boxborderw=10:x=16:y=16`),
+    `drawtext=text='${label}':enable='between(n,${index * FRAMES_PER_IMAGE},${(index + 1) * FRAMES_PER_IMAGE - 1})':fontcolor=white:fontsize=24:box=1:boxcolor=black@0.8:boxborderw=10:x=16:y=16`),
   "drawtext=text='JMA / GSI':fontcolor=white:fontsize=17:box=1:boxcolor=black@0.7:boxborderw=7:x=16:y=h-th-16"];
   return new Promise<Buffer>((resolve, reject) => {
     const child = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "rgb24",
-      "-video_size", "256x256", "-framerate", "1", "-i", "pipe:0", "-vf", filters.join(","),
+      "-video_size", "256x256", "-framerate", String(FRAMES_PER_IMAGE), "-i", "pipe:0", "-vf", filters.join(","),
       "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", "-an", "-movflags", "frag_keyframe+empty_moov", "-f", "mp4", "pipe:1"],
     { stdio: ["pipe", "pipe", "ignore"], signal });
     const chunks: Buffer[] = [];
@@ -43,7 +50,8 @@ async function encode(frames: Buffer[], labels: string[], signal: AbortSignal) {
       if (status === 0 && bytes > 0 && bytes <= MAX_BYTES) resolve(Buffer.concat(chunks));
       else reject(new Error("VIDEO_ENCODER_FAILED"));
     });
-    child.stdin.end(Buffer.concat(frames));
+    const repeated = frames.flatMap(frame => Array.from({ length: FRAMES_PER_IMAGE }, () => frame));
+    child.stdin.end(Buffer.concat(repeated));
   });
 }
 
