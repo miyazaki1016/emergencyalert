@@ -211,7 +211,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
 
   return (
     <section className={styles.forecast} aria-label={view === "map" ? "全国の大雨を地図で見る" : undefined} aria-labelledby={view === "map" ? undefined : "national-rain-heading"}>
-      {view === "map" ? <section aria-label="全国の大雨を地図で見る" className={styles.band}>
+      {view === "map" ? <section aria-label="全国の大雨を地図で見る" className={`${styles.band} ${styles.bandFlush}`}>
         <ForecastMapTimeline key={band} slots={slots} activeTime={activeTime}
           expired={expired || timeExpired} setTime={chooseTime} formatTime={time => formatTime.format(time)}
           label={selectedTimeLabel} />
