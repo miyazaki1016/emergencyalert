@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams;
     const lat = Number(params.get("lat"));
-    const lon = Number(params.get("lon"));
+    const lon = Number(params.get("lng") ?? params.get("lon"));
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 20 || lat > 46 || lon < 122 || lon > 154) {
       return NextResponse.json({ status: "unavailable" }, { headers });
     }
