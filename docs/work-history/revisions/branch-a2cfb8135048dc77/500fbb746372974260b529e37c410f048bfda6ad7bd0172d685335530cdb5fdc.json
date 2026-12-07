@@ -1,0 +1,28 @@
+{
+  "id": "branch-a2cfb8135048dc77",
+  "title": "research/contextual-rain-alerts-20261028",
+  "head": "1e39976d58c78f287020956c800b356774209752",
+  "head_ref": "research/contextual-rain-alerts-20261028",
+  "linked_prs": [
+    95
+  ],
+  "files": [
+    {
+      "path": "docs/research/CONTEXTUAL_RAIN_ALERTS_20261028.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/1e39976d58c78f287020956c800b356774209752/docs/research/CONTEXTUAL_RAIN_ALERTS_20261028.md"
+    }
+  ],
+  "commits": "1e39976d58c78f287020956c800b356774209752 docs: design context-aware rain alert copy and test scenarios",
+  "topics": [
+    "雨量・全国検知"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "7688c2cb6a6f831b1790da5f21fa7628a59f82f28b6188a9bd4b4ac5d30c40b1",
+  "collected_at": "2026-12-07T05:25:21.490403+00:00"
+}

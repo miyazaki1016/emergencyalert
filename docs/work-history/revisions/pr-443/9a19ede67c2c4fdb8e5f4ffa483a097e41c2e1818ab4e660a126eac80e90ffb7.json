@@ -1,0 +1,781 @@
+{
+  "id": "pr-443",
+  "number": 443,
+  "title": "給水拠点のオンデマンド収録（#442）",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要（Issue #442、オーナー決定 2026-12-07）\n\n給水拠点を「現在地から探す」のタイミングで収録していく仕組み。全国一斉収集はせず、人が探した地域から DB が育つ。\n\n## 変更内容\n\n- **移行 SQL** `supabase/migrations/20261207150000_water_supply_ondemand.sql`：`water_supply_points`（出典・取得日つきで値をそのまま保存）と `water_supply_coverage`（市区町村ごとの収録状態）。※適用はオーナー手順。未適用の間は API が unavailable を返し、表示は従来動作のまま。\n- **表示 API** `GET /api/emergency/water-points?lat&lng`：地理院の逆ジオコーダで市区町村コードを引き、ready なら DB の拠点を出典つきで返却。未収録なら coverage に `collecting` で登録（＝収録リクエスト）してその旨を返す。位置そのものは保存しない。失敗時は常に `unavailable`（200）で、クライアントは同梱の東京都データにフォールバックする。\n- **画面（NearbySupport）**：DB 由来の拠点＋出典表示／収録済みで掲載なしの正直な表示／確認中表示を追加。避難場所の表示には一切干渉しない。\n- **収録ジョブ** `scripts/water-points-collect.mjs`＋Actions（30 分間隔＋手動）：collecting の地域について、出典レジストリ（`lib/emergency/waterPointSources.json`）に公式出典があれば CSV を取得し、地理院逆ジオコーダで市区町村別に振り分けて upsert、ready にする。出典未登録の地域は `needs_source`（推測で埋めない）。ready は 30 日で再取得。\n- 種は東京都水道局「給水拠点一覧データ」（既存 213 件と同じ出典）。取得→CSV→市区町村振り分けの実地確認済み（千代田区 13101 等）。\n\n## 設計メモ\n\n- Issue 本文の coverage には municipality_name を置く案だったが、地理院の逆ジオコーダはコードのみ返すため v1 では持たず、画面文言は「この地域」で統一した（必要になれば後付け可能）。\n\n## テスト\n\n- vitest 545 件パス（新規 6 件：コード解釈と payload 整形）/ tsc クリーン / next build 成功（新ルート `/api/emergency/water-points` を確認）\n\nCloses #442（移行適用と本番確認をもって完了）\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-433\", \"decision\": \"extend\", \"reason\": \"本PRはPR #433で入れた給水拠点表示（東京都分の同梱データ）を土台に、オンデマンド収録とDB表示へ拡張するもので、同じNearbySupportと出典を引き継ぐ\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-433.md\"}]} -->\n",
+  "snapshot_head": "a58fe0630d016b1bf184711a3b1448825e907c60",
+  "snapshot_consistent": true,
+  "head": "a58fe0630d016b1bf184711a3b1448825e907c60",
+  "base": "c525c6e288928043375db97f2b15fcd67213ce35",
+  "base_ref": "main",
+  "head_ref": "feat/water-points-ondemand-442",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-07T05:25:01Z",
+  "merge_commit_sha": "3001f76a1d36813cc5ecb01ba93dc21dbf275372",
+  "updated_at": "2026-12-07T05:25:03Z",
+  "code_facts": [
+    {
+      "file": ".github/workflows/water-points-collect.yml",
+      "kind": "実行する検証コマンド",
+      "expression": "run: node scripts/water-points-collect.mjs",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/.github/workflows/water-points-collect.yml"
+    },
+    {
+      "file": "app/api/emergency/water-points/route.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export async function GET(request: Request) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/api/emergency/water-points/route.ts"
+    },
+    {
+      "file": "app/api/emergency/water-points/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 20 || lat > 46 || lon < 122 || lon > 154) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/api/emergency/water-points/route.ts"
+    },
+    {
+      "file": "app/emergency/NearbySupport.tsx",
+      "kind": "HTTP要求",
+      "expression": "const res = await fetch(`/api/emergency/water-points?lat=${origin.lat}&lng=${origin.lon}`, {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/NearbySupport.tsx"
+    },
+    {
+      "file": "app/emergency/NearbySupport.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (res.ok) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/NearbySupport.tsx"
+    },
+    {
+      "file": "app/emergency/NearbySupport.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (payload?.status === \"ready\" && Array.isArray(payload.points)) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/NearbySupport.tsx"
+    },
+    {
+      "file": "app/emergency/NearbySupport.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (apiWater.length > 0) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/NearbySupport.tsx"
+    },
+    {
+      "file": "app/emergency/NearbySupport.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "} else if (!waterCovered) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/NearbySupport.tsx"
+    },
+    {
+      "file": "app/emergency/NearbySupport.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "} else if (payload?.status === \"collecting\" && !waterCovered) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/NearbySupport.tsx"
+    },
+    {
+      "file": "app/emergency/NearbySupport.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (run !== runRef.current) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/NearbySupport.tsx"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "// uncollected municipality registers it as 'collecting' — that row IS",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export async function fetchWaterPointsForLocation(lat: number, lon: number): Promise<WaterPointsPayload> {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "HTTP要求",
+      "expression": "const geo = await fetch(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (geo.ok) municipalityCode = parseMunicipalityCode(await geo.json());",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!municipalityCode) return { status: \"unavailable\" };",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!url || !key) return { status: \"unavailable\" };",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": ".from(\"water_supply_coverage\")",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (coverageResult.error) return { status: \"unavailable\" };",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!coverage) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "await db.from(\"water_supply_coverage\").insert({ municipality_code: municipalityCode, status: \"collecting\" });",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (coverage.status !== \"ready\") return buildWaterPointsPayload(coverage, []);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "app/emergency/loadWaterPoints.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": ".from(\"water_supply_points\")",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import { describe, expect, it } from \"vitest\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"parseMunicipalityCode\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"reads the GSI reverse-geocoder municipality code\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(parseMunicipalityCode({ results: { muniCd: \"13108\", lv01Nm: \"木場五丁目\" } })).toBe(\"13108\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(parseMunicipalityCode({ results: { muniCd: \"14113\" } })).toBe(\"14113\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"rejects anything that is not a 5-digit code\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(parseMunicipalityCode(null)).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(parseMunicipalityCode({})).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(parseMunicipalityCode({ results: {} })).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(parseMunicipalityCode({ results: { muniCd: \"131\" } })).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(parseMunicipalityCode({ results: { muniCd: 13108 } })).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(parseMunicipalityCode(\"13108\")).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.ts",
+      "kind": "関数・クラス定義",
+      "expression": "// provenance; \"not collected yet\" is a first-class state and is never",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function parseMunicipalityCode(json: unknown): string | null {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (typeof json !== \"object\" || json === null) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (typeof results !== \"object\" || results === null) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "if (typeof code !== \"string\" || !/^\\d{5}$/.test(code)) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function buildWaterPointsPayload(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!coverage) return { status: \"unavailable\" };",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts"
+    },
+    {
+      "file": "lib/emergency/waterPoints.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (coverage.status === \"ready\") {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "テストの期待値・条件",
+      "expression": "// them: for areas with a registered official source it fetches the",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!SUPABASE_URL || !SERVICE_KEY) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "const REST = `${SUPABASE_URL.replace(/\\/$/, \"\")}/rest/v1`;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "const REFRESH_AFTER_MS = 30 * 24 * 3600 * 1000;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "関数・クラス定義",
+      "expression": "async function rest(path, options = {}) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "HTTP要求",
+      "expression": "const res = await fetch(`${REST}${path}`, {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!res.ok) throw new Error(`Supabase ${options.method || \"GET\"} ${path}: ${res.status} ${await res.text()}`);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "関数・クラス定義",
+      "expression": "function parseCsv(text) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (quoted) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "scripts/water-points-collect.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (ch === '\"') {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs"
+    },
+    {
+      "file": "supabase/migrations/20261207150000_water_supply_ondemand.sql",
+      "kind": "SQL定義・権限",
+      "expression": "create table public.water_supply_points (",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/supabase/migrations/20261207150000_water_supply_ondemand.sql"
+    },
+    {
+      "file": "supabase/migrations/20261207150000_water_supply_ondemand.sql",
+      "kind": "SQL定義・権限",
+      "expression": "create index water_supply_points_municipality_idx",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/supabase/migrations/20261207150000_water_supply_ondemand.sql"
+    },
+    {
+      "file": "supabase/migrations/20261207150000_water_supply_ondemand.sql",
+      "kind": "SQL定義・権限",
+      "expression": "create table public.water_supply_coverage (",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/supabase/migrations/20261207150000_water_supply_ondemand.sql"
+    },
+    {
+      "file": "supabase/migrations/20261207150000_water_supply_ondemand.sql",
+      "kind": "SQL定義・権限",
+      "expression": "alter table public.water_supply_points enable row level security;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/supabase/migrations/20261207150000_water_supply_ondemand.sql"
+    },
+    {
+      "file": "supabase/migrations/20261207150000_water_supply_ondemand.sql",
+      "kind": "SQL定義・権限",
+      "expression": "alter table public.water_supply_coverage enable row level security;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/supabase/migrations/20261207150000_water_supply_ondemand.sql"
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/water-points-collect.yml",
+      "status": "modified",
+      "additions": 25,
+      "deletions": 0,
+      "patch": "diff --git a/.github/workflows/water-points-collect.yml b/.github/workflows/water-points-collect.yml\nnew file mode 100644\nindex 000000000..eb8319670\n--- /dev/null\n+++ b/.github/workflows/water-points-collect.yml\n@@ -0,0 +1,25 @@\n+name: water-points-collect\n+\n+# Fill water-supply coverage for municipalities visitors searched from\n+# (case #442). Runs the collector every 30 minutes; areas whose official\n+# source is registered get their points filed, others wait as\n+# needs_source. Manual dispatch works too.\n+on:\n+  schedule:\n+    - cron: '13,43 * * * *'\n+  workflow_dispatch:\n+\n+jobs:\n+  collect:\n+    runs-on: ubuntu-latest\n+    timeout-minutes: 15\n+    steps:\n+      - uses: actions/checkout@v4\n+      - uses: actions/setup-node@v4\n+        with:\n+          node-version: 22\n+      - name: Collect water-supply points for requested municipalities\n+        env:\n+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}\n+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}\n+        run: node scripts/water-points-collect.mjs\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/.github/workflows/water-points-collect.yml",
+      "source": {
+        "path": ".github/workflows/water-points-collect.yml",
+        "coverage": "全文",
+        "text": "name: water-points-collect\n\n# Fill water-supply coverage for municipalities visitors searched from\n# (case #442). Runs the collector every 30 minutes; areas whose official\n# source is registered get their points filed, others wait as\n# needs_source. Manual dispatch works too.\non:\n  schedule:\n    - cron: '13,43 * * * *'\n  workflow_dispatch:\n\njobs:\n  collect:\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - name: Collect water-supply points for requested municipalities\n        env:\n          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}\n          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}\n        run: node scripts/water-points-collect.mjs\n",
+        "sha256": "649679e4523e3f611d3af2755b1655473d13fd7e207f8f88ac58d87debb48d5b"
+      }
+    },
+    {
+      "path": "app/api/emergency/water-points/route.ts",
+      "status": "modified",
+      "additions": 24,
+      "deletions": 0,
+      "patch": "diff --git a/app/api/emergency/water-points/route.ts b/app/api/emergency/water-points/route.ts\nnew file mode 100644\nindex 000000000..30c58b15d\n--- /dev/null\n+++ b/app/api/emergency/water-points/route.ts\n@@ -0,0 +1,24 @@\n+import { NextResponse } from \"next/server\";\n+import { fetchWaterPointsForLocation } from \"@/app/emergency/loadWaterPoints\";\n+\n+export const dynamic = \"force-dynamic\";\n+\n+// Water-supply points for the caller's area (case #442). Fail-safe by\n+// design, like /api/emergency/current: any problem answers\n+// { status: \"unavailable\" } and the client keeps its bundled-dataset\n+// behaviour. Only the municipality code derived from the coordinates\n+// is ever stored — never the location itself.\n+export async function GET(request: Request) {\n+  const headers = { \"Cache-Control\": \"no-store\" };\n+  try {\n+    const params = new URL(request.url).searchParams;\n+    const lat = Number(params.get(\"lat\"));\n+    const lon = Number(params.get(\"lon\"));\n+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 20 || lat > 46 || lon < 122 || lon > 154) {\n+      return NextResponse.json({ status: \"unavailable\" }, { headers });\n+    }\n+    return NextResponse.json(await fetchWaterPointsForLocation(lat, lon), { headers });\n+  } catch {\n+    return NextResponse.json({ status: \"unavailable\" }, { headers });\n+  }\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/api/emergency/water-points/route.ts",
+      "source": {
+        "path": "app/api/emergency/water-points/route.ts",
+        "coverage": "全文",
+        "text": "import { NextResponse } from \"next/server\";\nimport { fetchWaterPointsForLocation } from \"@/app/emergency/loadWaterPoints\";\n\nexport const dynamic = \"force-dynamic\";\n\n// Water-supply points for the caller's area (case #442). Fail-safe by\n// design, like /api/emergency/current: any problem answers\n// { status: \"unavailable\" } and the client keeps its bundled-dataset\n// behaviour. Only the municipality code derived from the coordinates\n// is ever stored — never the location itself.\nexport async function GET(request: Request) {\n  const headers = { \"Cache-Control\": \"no-store\" };\n  try {\n    const params = new URL(request.url).searchParams;\n    const lat = Number(params.get(\"lat\"));\n    const lon = Number(params.get(\"lon\"));\n    if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 20 || lat > 46 || lon < 122 || lon > 154) {\n      return NextResponse.json({ status: \"unavailable\" }, { headers });\n    }\n    return NextResponse.json(await fetchWaterPointsForLocation(lat, lon), { headers });\n  } catch {\n    return NextResponse.json({ status: \"unavailable\" }, { headers });\n  }\n}\n",
+        "sha256": "74e15e0d63324508752d12dc37458730e824ea975731c585b747f997cb632fc1"
+      }
+    },
+    {
+      "path": "app/emergency/NearbySupport.tsx",
+      "status": "modified",
+      "additions": 59,
+      "deletions": 5,
+      "patch": "diff --git a/app/emergency/NearbySupport.tsx b/app/emergency/NearbySupport.tsx\nindex c5002f95f..bb6a99884 100644\n--- a/app/emergency/NearbySupport.tsx\n+++ b/app/emergency/NearbySupport.tsx\n@@ -81,7 +81,17 @@ type Phase =\n   | { name: \"idle\" }\n   | { name: \"locating\" }\n   | { name: \"loading\" }\n-  | { name: \"ready\"; shelters: ShelterWithDistance[]; water: WaterWithDistance[]; waterCovered: boolean }\n+  | {\n+      name: \"ready\";\n+      shelters: ShelterWithDistance[];\n+      water: WaterWithDistance[];\n+      waterCovered: boolean;\n+      // Provenance when the points came from the collected database\n+      // (case #442); null while the bundled Tokyo dataset served them.\n+      waterSource: { label: string; retrievedAt: string } | null;\n+      // Honest state for an area whose points are not collected yet.\n+      waterNotice: string | null;\n+    }\n   | { name: \"error\"; message: string };\n \n const cardStyle: React.CSSProperties = {\n@@ -136,15 +146,50 @@ export default function NearbySupport({\n         nearest = nearestShelters(shelters, origin, { layers: activeLayers, limit: RESULT_LIMIT });\n       }\n       if (run !== runRef.current) return;\n-      const water = (waterDataset.points as WaterPoint[])\n+      const bundled = (waterDataset.points as WaterPoint[])\n         .map(point => ({ ...point, distanceKm: distanceKm(origin, point) }))\n         .sort((a, b) => a.distanceKm - b.distanceKm)\n         .slice(0, 5);\n+      let water = bundled;\n+      let waterCovered = bundled.length > 0 && bundled[0].distanceKm <= WATER_COVERAGE_KM;\n+      let waterSource: { label: string; retrievedAt: string } | null = null;\n+      let waterNotice: string | null = null;\n+      // On-demand coverage (case #442): ask the database for this area's\n+      // points. Any failure keeps the bundled behaviour untouched.\n+      try {\n+        const res = await fetch(`/api/emergency/water-points?lat=${origin.lat}&lng=${origin.lon}`, {\n+          signal: AbortSignal.timeout(8000),\n+        });\n+        if (res.ok) {\n+          const payload = await res.json();\n+          if (payload?.status === \"ready\" && Array.isArray(payload.points)) {\n+            const apiWater = (payload.points as WaterPoint[])\n+              .map(point => ({ ...point, distanceKm: distanceKm(origin, point) }))\n+              .sort((a, b) => a.distanceKm - b.distanceKm)\n+              .slice(0, 5);\n+            if (apiWater.length > 0) {\n+              water = apiWater;\n+              waterCovered = true;\n+              waterSource = payload.source ?? null;\n+            } else if (!waterCovered) {\n+              waterNotice = \"この地域の給水拠点は、出典の一覧に掲載されていませんでした。\";\n+              waterSource = payload.source ?? null;\n+            }\n+          } else if (payload?.status === \"collecting\" && !waterCovered) {\n+            waterNotice = \"この地域の給水拠点は確認中です。収録が終わると、ここに表示されます。\";\n+          }\n+        }\n+      } catch {\n+        // keep the bundled behaviour\n+      }\n+      if (run !== runRef.current) return;\n       setPhase({\n         name: \"ready\",\n         shelters: nearest,\n         water,\n-        waterCovered: water.length > 0 && water[0].distanceKm <= WATER_COVERAGE_KM,\n+        waterCovered,\n+        waterSource,\n+        waterNotice,\n       });\n     } catch {\n       if (run !== runRef.current) return;\n@@ -221,7 +266,7 @@ export default function NearbySupport({\n             実際の避難は自治体の指示と現地の状況に従ってください。データは市町村の登録に基づくため、最新でない場合や未掲載の場合があります。\n           </p>\n \n-          <h3 style={{ fontSize: 15, margin: \"24px 0 10px\" }}>給水拠点（災害時給水ステーション・東京都分）</h3>\n+          <h3 style={{ fontSize: 15, margin: \"24px 0 10px\" }}>給水拠点{phase.waterSource ? \"\" : \"（災害時給水ステーション・東京都分）\"}</h3>\n           {phase.waterCovered ? (\n             phase.water.map(point => (\n               <article key={`${point.name}|${point.lon},${point.lat}`} style={cardStyle}>\n@@ -240,11 +285,20 @@ export default function NearbySupport({\n                 </p>\n               </article>\n             ))\n+          ) : phase.waterNotice ? (\n+            <p style={{ fontSize: 14 }}>{phase.waterNotice}</p>\n           ) : (\n             <p style={{ fontSize: 14 }}>給水拠点のデータは、現在は東京都分のみ掲載しています。</p>\n           )}\n+          {phase.waterCovered && phase.waterSource && (\n+            <p style={{ fontSize: 12, opacity: 0.7, margin: \"4px 0 0\" }}>\n+              出典：{phase.waterSource.label}（{phase.waterSource.retrievedAt}取得）\n+            </p>\n+          )}\n           <p style={{ fontSize: 12, opacity: 0.7, margin: \"4px 0 0\" }}>\n-            給水拠点は断水の際に水を受け取る場所です。開設状況は東京都水道局アプリなどでご確認ください。\n+            {phase.waterSource\n+              ? \"給水拠点は断水の際に水を受け取る場所です。開設状況は自治体・水道事業者の案内をご確認ください。\"\n+              : \"給水拠点は断水の際に水を受け取る場所です。開設状況は東京都水道局アプリなどでご確認ください。\"}\n           </p>\n         </>\n       )}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/NearbySupport.tsx",
+      "source": {
+        "path": "app/emergency/NearbySupport.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\n// Nearby support information (case #432, Emergency Mode Phase 2):\n// designated emergency shelters filtered by the hazard kinds currently\n// in effect, plus Tokyo water-supply points — both nearest-first from\n// the reader's own position.\n//\n// Privacy by construction: shelter tiles are fetched by the browser\n// directly from the Geospatial Information Authority of Japan, and all\n// distance maths happens on the device. The reader's location is never\n// sent to this site's servers. Shelter names/addresses/remarks and\n// water-point data are the source data verbatim.\n\nimport { useCallback, useRef, useState } from \"react\";\nimport {\n  ALL_SHELTER_LAYERS,\n  DISASTER_LABELS,\n  distanceKm,\n  distanceToTileEdgeKm,\n  mergeShelters,\n  nearestShelters,\n  parseShelterTile,\n  shelterTileUrl,\n  tileFor,\n  tilesAround,\n  type LatLon,\n  type Shelter,\n  type ShelterWithDistance,\n} from \"../../lib/emergency/shelters\";\nimport waterDataset from \"../../lib/emergency/waterPointsTokyo.json\";\n\ninterface WaterPoint {\n  name: string;\n  type: string;\n  address: string;\n  lat: number;\n  lon: number;\n}\n\ninterface WaterWithDistance extends WaterPoint {\n  distanceKm: number;\n}\n\nconst WATER_COVERAGE_KM = 25;\nconst RESULT_LIMIT = 10;\n\nconst tileCache = new Map<string, Promise<Shelter[]>>();\n\nfunction fetchTile(layer: number, x: number, y: number): Promise<Shelter[]> {\n  const key = `${layer}/${x}/${y}`;\n  const cached = tileCache.get(key);\n  if (cached) return cached;\n  const promise = (async () => {\n    const res = await fetch(shelterTileUrl(layer, x, y));\n    if (res.status === 404) return [];\n    if (!res.ok) throw new Error(`shelter tile ${res.status}`);\n    return parseShelterTile(await res.json());\n  })();\n  tileCache.set(key, promise);\n  promise.catch(() => tileCache.delete(key));\n  return promise;\n}\n\nasync function fetchTiles(origin: LatLon, layers: number[], tiles: { x: number; y: number }[]): Promise<Shelter[]> {\n  const lists = await Promise.all(\n    tiles.flatMap(tile => layers.map(layer => fetchTile(layer, tile.x, tile.y))),\n  );\n  return mergeShelters(lists);\n}\n\nfunction formatDistance(km: number): string {\n  if (km < 1) return `約${Math.max(10, Math.round(km * 100) * 10)}m`;\n  return `約${km.toFixed(1)}km`;\n}\n\nfunction mapsUrl(lat: number, lon: number): string {\n  return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;\n}\n\ntype Phase =\n  | { name: \"idle\" }\n  | { name: \"locating\" }\n  | { name: \"loading\" }\n  | {\n      name: \"ready\";\n      shelters: ShelterWithDistance[];\n      water: WaterWithDistance[];\n      waterCovered: boolean;\n      // Provenance when the points came from the collected database\n      // (case #442); null while the bundled Tokyo dataset served them.\n      waterSource: { label: string; retrievedAt: string } | null;\n      // Honest state for an area whose points are not collected yet.\n      waterNotice: string | null;\n    }\n  | { name: \"error\"; message: string };\n\nconst cardStyle: React.CSSProperties = {\n  padding: \"12px 14px\",\n  marginBottom: 10,\n  border: \"1px solid rgba(255,255,255,0.22)\",\n  borderRadius: 10,\n  background: \"rgba(255,255,255,0.04)\",\n};\n\nexport default function NearbySupport({\n  activeLayers,\n  activeKindNames,\n}: {\n  activeLayers: number[] | null;\n  activeKindNames: string[];\n}) {\n  const [phase, setPhase] = useState<Phase>({ name: \"idle\" });\n  const runRef = useRef(0);\n\n  const search = useCallback(async () => {\n    const run = ++runRef.current;\n    if (!(\"geolocation\" in navigator)) {\n      setPhase({ name: \"error\", message: \"このブラウザでは位置情報を取得できませんでした。\" });\n      return;\n    }\n    setPhase({ name: \"locating\" });\n    const position = await new Promise<GeolocationPosition | null>(resolve => {\n      navigator.geolocation.getCurrentPosition(resolve, () => resolve(null), {\n        enableHighAccuracy: false,\n        timeout: 15000,\n        maximumAge: 300000,\n      });\n    });\n    if (run !== runRef.current) return;\n    if (!position) {\n      setPhase({ name: \"error\", message: \"位置情報を取得できませんでした。ブラウザの位置情報の許可をご確認ください。\" });\n      return;\n    }\n    const origin: LatLon = { lat: position.coords.latitude, lon: position.coords.longitude };\n    setPhase({ name: \"loading\" });\n    try {\n      const layers = activeLayers ?? [...ALL_SHELTER_LAYERS];\n      const centre = tileFor(origin.lat, origin.lon);\n      let shelters = await fetchTiles(origin, layers, [centre]);\n      let nearest = nearestShelters(shelters, origin, { layers: activeLayers, limit: RESULT_LIMIT });\n      const needsNeighbours =\n        nearest.length < RESULT_LIMIT ||\n        (nearest.length > 0 && nearest[nearest.length - 1].distanceKm > distanceToTileEdgeKm(origin, centre.x, centre.y));\n      if (needsNeighbours) {\n        shelters = await fetchTiles(origin, layers, tilesAround(origin.lat, origin.lon));\n        nearest = nearestShelters(shelters, origin, { layers: activeLayers, limit: RESULT_LIMIT });\n      }\n      if (run !== runRef.current) return;\n      const bundled = (waterDataset.points as WaterPoint[])\n        .map(point => ({ ...point, distanceKm: distanceKm(origin, point) }))\n        .sort((a, b) => a.distanceKm - b.distanceKm)\n        .slice(0, 5);\n      let water = bundled;\n      let waterCovered = bundled.length > 0 && bundled[0].distanceKm <= WATER_COVERAGE_KM;\n      let waterSource: { label: string; retrievedAt: string } | null = null;\n      let waterNotice: string | null = null;\n      // On-demand coverage (case #442): ask the database for this area's\n      // points. Any failure keeps the bundled behaviour untouched.\n      try {\n        const res = await fetch(`/api/emergency/water-points?lat=${origin.lat}&lng=${origin.lon}`, {\n          signal: AbortSignal.timeout(8000),\n        });\n        if (res.ok) {\n          const payload = await res.json();\n          if (payload?.status === \"ready\" && Array.isArray(payload.points)) {\n            const apiWater = (payload.points as WaterPoint[])\n              .map(point => ({ ...point, distanceKm: distanceKm(origin, point) }))\n              .sort((a, b) => a.distanceKm - b.distanceKm)\n              .slice(0, 5);\n            if (apiWater.length > 0) {\n              water = apiWater;\n              waterCovered = true;\n              waterSource = payload.source ?? null;\n            } else if (!waterCovered) {\n              waterNotice = \"この地域の給水拠点は、出典の一覧に掲載されていませんでした。\";\n              waterSource = payload.source ?? null;\n            }\n          } else if (payload?.status === \"collecting\" && !waterCovered) {\n            waterNotice = \"この地域の給水拠点は確認中です。収録が終わると、ここに表示されます。\";\n          }\n        }\n      } catch {\n        // keep the bundled behaviour\n      }\n      if (run !== runRef.current) return;\n      setPhase({\n        name: \"ready\",\n        shelters: nearest,\n        water,\n        waterCovered,\n        waterSource,\n        waterNotice,\n      });\n    } catch {\n      if (run !== runRef.current) return;\n      setPhase({ name: \"error\", message: \"避難場所のデータを取得できませんでした。通信状態をご確認のうえ、もう一度お試しください。\" });\n    }\n  }, [activeLayers]);\n\n  const busy = phase.name === \"locating\" || phase.name === \"loading\";\n\n  return (\n    <section style={{ marginTop: 36 }}>\n      <h2 style={{ fontSize: 18, margin: \"0 0 8px\" }}>近くの避難場所・給水拠点</h2>\n      <p style={{ fontSize: 14, opacity: 0.85, margin: \"0 0 14px\" }}>\n        {activeLayers\n          ? `発令中の${activeKindNames.join(\"・\")}に対応する指定緊急避難場所を、現在地から近い順に表示します。`\n          : \"現在地から近い指定緊急避難場所と、給水拠点（東京都分）を表示します。\"}\n        位置情報はあなたの端末の中だけで使われ、このサイトのサーバーには送られません。\n      </p>\n\n      <button\n        type=\"button\"\n        onClick={search}\n        disabled={busy}\n        style={{\n          padding: \"10px 18px\",\n          fontSize: 15,\n          borderRadius: 999,\n          border: \"1px solid rgba(255,255,255,0.4)\",\n          background: busy ? \"rgba(255,255,255,0.12)\" : \"#c81e1e\",\n          color: \"#fff\",\n          cursor: busy ? \"wait\" : \"pointer\",\n        }}\n      >\n        {phase.name === \"locating\" ? \"位置情報を取得しています…\" : phase.name === \"loading\" ? \"避難場所を調べています…\" : \"現在地から探す\"}\n      </button>\n\n      {phase.name === \"error\" && (\n        <p style={{ fontSize: 14, marginTop: 14, padding: \"12px 14px\", border: \"1px solid rgba(255,200,80,0.5)\", borderRadius: 10 }}>\n          {phase.message}\n        </p>\n      )}\n\n      {phase.name === \"ready\" && (\n        <>\n          <h3 style={{ fontSize: 15, margin: \"22px 0 10px\" }}>指定緊急避難場所（近い順）</h3>\n          {phase.shelters.length === 0 ? (\n            <p style={{ fontSize: 14 }}>周辺のタイル範囲に、条件に合う指定緊急避難場所が見つかりませんでした。</p>\n          ) : (\n            phase.shelters.map(shelter => (\n              <article key={`${shelter.name}|${shelter.lon},${shelter.lat}`} style={cardStyle}>\n                <p style={{ margin: \"0 0 4px\", fontSize: 15 }}>\n                  <strong>{shelter.name}</strong>\n                  <span style={{ marginLeft: 10, fontSize: 13, opacity: 0.85 }}>{formatDistance(shelter.distanceKm)}</span>\n                </p>\n                <p style={{ margin: \"0 0 4px\", fontSize: 13, opacity: 0.9 }}>\n                  {shelter.address}\n                  {shelter.disasters.length > 0 && (\n                    <span> ・ 対応：{shelter.disasters.map(kind => DISASTER_LABELS[kind]).join(\"、\")}</span>\n                  )}\n                </p>\n                {shelter.remarks && (\n                  <p style={{ margin: \"0 0 4px\", fontSize: 13, opacity: 0.9 }}>{shelter.remarks}</p>\n                )}\n                <p style={{ margin: 0, fontSize: 13 }}>\n                  <a href={mapsUrl(shelter.lat, shelter.lon)} target=\"_blank\" rel=\"noreferrer\" style={{ color: \"#fda4a4\" }}>\n                    Googleマップで開く\n                  </a>\n                </p>\n              </article>\n            ))\n          )}\n          <p style={{ fontSize: 12, opacity: 0.7, margin: \"4px 0 0\" }}>\n            指定緊急避難場所は災害の危険から命を守るために緊急的に避難する場所です。指定されていることは、開設されていることを意味しません。\n            実際の避難は自治体の指示と現地の状況に従ってください。データは市町村の登録に基づくため、最新でない場合や未掲載の場合があります。\n          </p>\n\n          <h3 style={{ fontSize: 15, margin: \"24px 0 10px\" }}>給水拠点{phase.waterSource ? \"\" : \"（災害時給水ステーション・東京都分）\"}</h3>\n          {phase.waterCovered ? (\n            phase.water.map(point => (\n              <article key={`${point.name}|${point.lon},${point.lat}`} style={cardStyle}>\n                <p style={{ margin: \"0 0 4px\", fontSize: 15 }}>\n                  <strong>{point.name}</strong>\n                  <span style={{ marginLeft: 10, fontSize: 13, opacity: 0.85 }}>{formatDistance(point.distanceKm)}</span>\n                </p>\n                <p style={{ margin: \"0 0 4px\", fontSize: 13, opacity: 0.9 }}>\n                  {point.address}\n                  {point.type && <span> ・ {point.type}</span>}\n                </p>\n                <p style={{ margin: 0, fontSize: 13 }}>\n                  <a href={mapsUrl(point.lat, point.lon)} target=\"_blank\" rel=\"noreferrer\" style={{ color: \"#fda4a4\" }}>\n                    Googleマップで開く\n                  </a>\n                </p>\n              </article>\n            ))\n          ) : phase.waterNotice ? (\n            <p style={{ fontSize: 14 }}>{phase.waterNotice}</p>\n          ) : (\n            <p style={{ fontSize: 14 }}>給水拠点のデータは、現在は東京都分のみ掲載しています。</p>\n          )}\n          {phase.waterCovered && phase.waterSource && (\n            <p style={{ fontSize: 12, opacity: 0.7, margin: \"4px 0 0\" }}>\n              出典：{phase.waterSource.label}（{phase.waterSource.retrievedAt}取得）\n            </p>\n          )}\n          <p style={{ fontSize: 12, opacity: 0.7, margin: \"4px 0 0\" }}>\n            {phase.waterSource\n              ? \"給水拠点は断水の際に水を受け取る場所です。開設状況は自治体・水道事業者の案内をご確認ください。\"\n              : \"給水拠点は断水の際に水を受け取る場所です。開設状況は東京都水道局アプリなどでご確認ください。\"}\n          </p>\n        </>\n      )}\n\n      <p style={{ fontSize: 12, opacity: 0.6, marginTop: 20 }}>\n        出典：国土地理院「指定緊急避難場所・指定避難所データ」（地理院タイル）、東京都水道局「給水拠点一覧データ」（東京都オープンデータカタログ、{waterDataset.retrievedAt}取得）。\n      </p>\n    </section>\n  );\n}\n",
+        "sha256": "fc7812e187fefc65535471a57659fb1c99ed331d3d34e0add0802ecc9f7f4c79"
+      }
+    },
+    {
+      "path": "app/emergency/loadWaterPoints.ts",
+      "status": "modified",
+      "additions": 63,
+      "deletions": 0,
+      "patch": "diff --git a/app/emergency/loadWaterPoints.ts b/app/emergency/loadWaterPoints.ts\nnew file mode 100644\nindex 000000000..8e22b5c70\n--- /dev/null\n+++ b/app/emergency/loadWaterPoints.ts\n@@ -0,0 +1,63 @@\n+import \"server-only\";\n+\n+import { createClient } from \"@supabase/supabase-js\";\n+import {\n+  buildWaterPointsPayload,\n+  parseMunicipalityCode,\n+  type WaterCoverageRow,\n+  type WaterPointRow,\n+  type WaterPointsPayload,\n+} from \"../../lib/emergency/waterPoints\";\n+\n+// Serve water-supply points for the caller's municipality (case #442).\n+// Ready coverage answers from the database; a first visit to an\n+// uncollected municipality registers it as 'collecting' — that row IS\n+// the collection request the collector script works from. Any failure\n+// (geocoder, storage, the migration not applied yet) answers\n+// \"unavailable\" and the client falls back to the bundled Tokyo dataset,\n+// so this can never make the emergency page worse than before.\n+export async function fetchWaterPointsForLocation(lat: number, lon: number): Promise<WaterPointsPayload> {\n+  let municipalityCode: string | null = null;\n+  try {\n+    const geo = await fetch(\n+      `https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`,\n+      { signal: AbortSignal.timeout(4000) },\n+    );\n+    if (geo.ok) municipalityCode = parseMunicipalityCode(await geo.json());\n+  } catch {\n+    municipalityCode = null;\n+  }\n+  if (!municipalityCode) return { status: \"unavailable\" };\n+\n+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;\n+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;\n+  if (!url || !key) return { status: \"unavailable\" };\n+  const db = createClient(url, key, { auth: { persistSession: false } });\n+\n+  const coverageResult = await db\n+    .from(\"water_supply_coverage\")\n+    .select(\"municipality_code,status,source_url,source_label,last_fetched_at\")\n+    .eq(\"municipality_code\", municipalityCode)\n+    .abortSignal(AbortSignal.timeout(5000))\n+    .maybeSingle();\n+  if (coverageResult.error) return { status: \"unavailable\" };\n+\n+  const coverage = coverageResult.data as WaterCoverageRow | null;\n+  if (!coverage) {\n+    // First search from this municipality: leave the collection request.\n+    // A lost race just errors on the primary key and is ignored — the\n+    // answer is 'collecting' either way.\n+    await db.from(\"water_supply_coverage\").insert({ municipality_code: municipalityCode, status: \"collecting\" });\n+    return { status: \"collecting\", municipalityCode };\n+  }\n+  if (coverage.status !== \"ready\") return buildWaterPointsPayload(coverage, []);\n+\n+  const pointsResult = await db\n+    .from(\"water_supply_points\")\n+    .select(\"name,type,address,lat,lon\")\n+    .eq(\"municipality_code\", municipalityCode)\n+    .limit(300)\n+    .abortSignal(AbortSignal.timeout(5000));\n+  if (pointsResult.error) return { status: \"unavailable\" };\n+  return buildWaterPointsPayload(coverage, (pointsResult.data ?? []) as WaterPointRow[]);\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/app/emergency/loadWaterPoints.ts",
+      "source": {
+        "path": "app/emergency/loadWaterPoints.ts",
+        "coverage": "全文",
+        "text": "import \"server-only\";\n\nimport { createClient } from \"@supabase/supabase-js\";\nimport {\n  buildWaterPointsPayload,\n  parseMunicipalityCode,\n  type WaterCoverageRow,\n  type WaterPointRow,\n  type WaterPointsPayload,\n} from \"../../lib/emergency/waterPoints\";\n\n// Serve water-supply points for the caller's municipality (case #442).\n// Ready coverage answers from the database; a first visit to an\n// uncollected municipality registers it as 'collecting' — that row IS\n// the collection request the collector script works from. Any failure\n// (geocoder, storage, the migration not applied yet) answers\n// \"unavailable\" and the client falls back to the bundled Tokyo dataset,\n// so this can never make the emergency page worse than before.\nexport async function fetchWaterPointsForLocation(lat: number, lon: number): Promise<WaterPointsPayload> {\n  let municipalityCode: string | null = null;\n  try {\n    const geo = await fetch(\n      `https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`,\n      { signal: AbortSignal.timeout(4000) },\n    );\n    if (geo.ok) municipalityCode = parseMunicipalityCode(await geo.json());\n  } catch {\n    municipalityCode = null;\n  }\n  if (!municipalityCode) return { status: \"unavailable\" };\n\n  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;\n  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;\n  if (!url || !key) return { status: \"unavailable\" };\n  const db = createClient(url, key, { auth: { persistSession: false } });\n\n  const coverageResult = await db\n    .from(\"water_supply_coverage\")\n    .select(\"municipality_code,status,source_url,source_label,last_fetched_at\")\n    .eq(\"municipality_code\", municipalityCode)\n    .abortSignal(AbortSignal.timeout(5000))\n    .maybeSingle();\n  if (coverageResult.error) return { status: \"unavailable\" };\n\n  const coverage = coverageResult.data as WaterCoverageRow | null;\n  if (!coverage) {\n    // First search from this municipality: leave the collection request.\n    // A lost race just errors on the primary key and is ignored — the\n    // answer is 'collecting' either way.\n    await db.from(\"water_supply_coverage\").insert({ municipality_code: municipalityCode, status: \"collecting\" });\n    return { status: \"collecting\", municipalityCode };\n  }\n  if (coverage.status !== \"ready\") return buildWaterPointsPayload(coverage, []);\n\n  const pointsResult = await db\n    .from(\"water_supply_points\")\n    .select(\"name,type,address,lat,lon\")\n    .eq(\"municipality_code\", municipalityCode)\n    .limit(300)\n    .abortSignal(AbortSignal.timeout(5000));\n  if (pointsResult.error) return { status: \"unavailable\" };\n  return buildWaterPointsPayload(coverage, (pointsResult.data ?? []) as WaterPointRow[]);\n}\n",
+        "sha256": "d4e502359602d996630905b6568a943879ea62dfac23e04cec389e5923182fc6"
+      }
+    },
+    {
+      "path": "lib/emergency/waterPointSources.json",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 0,
+      "patch": "diff --git a/lib/emergency/waterPointSources.json b/lib/emergency/waterPointSources.json\nnew file mode 100644\nindex 000000000..f5f38b9e3\n--- /dev/null\n+++ b/lib/emergency/waterPointSources.json\n@@ -0,0 +1 @@\n+{\"comment\":\"Registered official sources for the water-supply collector (case #442). A source is used only for the prefectures/municipalities listed; areas without a registered source stay 'needs_source' until an official list is confirmed and added here. Values from a source are stored verbatim — the collector only reshapes.\",\"sources\":[{\"catalogApi\":\"https://catalog.data.metro.tokyo.lg.jp/api/3/action/package_show?id=t000019d0000000001\",\"columns\":{\"address\":\"所在地\",\"lat\":\"緯度\",\"lon\":\"経度\",\"name\":\"施設名\",\"type\":\"種別\"},\"datasetPage\":\"https://catalog.data.metro.tokyo.lg.jp/dataset/t000019d0000000001\",\"fallbackCsvUrl\":\"https://www.opendata.metro.tokyo.lg.jp/suidou/R7/kyoten_20251211.csv\",\"format\":\"csv\",\"minPoints\":100,\"id\":\"tokyo-waterworks\",\"label\":\"東京都水道局「給水拠点一覧データ」（東京都オープンデータカタログ）\",\"municipalityCodes\":[],\"prefectureCodes\":[\"13\"]}]}\n\\ No newline at end of file\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPointSources.json",
+      "source": {
+        "path": "lib/emergency/waterPointSources.json",
+        "coverage": "全文",
+        "text": "{\"comment\":\"Registered official sources for the water-supply collector (case #442). A source is used only for the prefectures/municipalities listed; areas without a registered source stay 'needs_source' until an official list is confirmed and added here. Values from a source are stored verbatim — the collector only reshapes.\",\"sources\":[{\"catalogApi\":\"https://catalog.data.metro.tokyo.lg.jp/api/3/action/package_show?id=t000019d0000000001\",\"columns\":{\"address\":\"所在地\",\"lat\":\"緯度\",\"lon\":\"経度\",\"name\":\"施設名\",\"type\":\"種別\"},\"datasetPage\":\"https://catalog.data.metro.tokyo.lg.jp/dataset/t000019d0000000001\",\"fallbackCsvUrl\":\"https://www.opendata.metro.tokyo.lg.jp/suidou/R7/kyoten_20251211.csv\",\"format\":\"csv\",\"minPoints\":100,\"id\":\"tokyo-waterworks\",\"label\":\"東京都水道局「給水拠点一覧データ」（東京都オープンデータカタログ）\",\"municipalityCodes\":[],\"prefectureCodes\":[\"13\"]}]}",
+        "sha256": "6553ecdafed7be3181e12a14c586bdca43da4dee19132a93350c236337d4211d"
+      }
+    },
+    {
+      "path": "lib/emergency/waterPoints.test.ts",
+      "status": "modified",
+      "additions": 65,
+      "deletions": 0,
+      "patch": "diff --git a/lib/emergency/waterPoints.test.ts b/lib/emergency/waterPoints.test.ts\nnew file mode 100644\nindex 000000000..6831323a0\n--- /dev/null\n+++ b/lib/emergency/waterPoints.test.ts\n@@ -0,0 +1,65 @@\n+import { describe, expect, it } from \"vitest\";\n+import { buildWaterPointsPayload, parseMunicipalityCode } from \"./waterPoints\";\n+\n+describe(\"parseMunicipalityCode\", () => {\n+  it(\"reads the GSI reverse-geocoder municipality code\", () => {\n+    expect(parseMunicipalityCode({ results: { muniCd: \"13108\", lv01Nm: \"木場五丁目\" } })).toBe(\"13108\");\n+    expect(parseMunicipalityCode({ results: { muniCd: \"14113\" } })).toBe(\"14113\");\n+  });\n+\n+  it(\"rejects anything that is not a 5-digit code\", () => {\n+    expect(parseMunicipalityCode(null)).toBeNull();\n+    expect(parseMunicipalityCode({})).toBeNull();\n+    expect(parseMunicipalityCode({ results: {} })).toBeNull();\n+    expect(parseMunicipalityCode({ results: { muniCd: \"131\" } })).toBeNull();\n+    expect(parseMunicipalityCode({ results: { muniCd: 13108 } })).toBeNull();\n+    expect(parseMunicipalityCode(\"13108\")).toBeNull();\n+  });\n+});\n+\n+describe(\"buildWaterPointsPayload\", () => {\n+  const point = { name: \"都立日比谷公園\", type: \"給水拠点\", address: \"東京都千代田区日比谷公園1\", lat: 35.67, lon: 139.75 };\n+\n+  it(\"shapes a ready coverage with points and provenance\", () => {\n+    const payload = buildWaterPointsPayload(\n+      {\n+        municipality_code: \"13101\",\n+        status: \"ready\",\n+        source_url: \"https://example.jp/dataset\",\n+        source_label: \"東京都水道局「給水拠点一覧データ」\",\n+        last_fetched_at: \"2026-12-07T05:00:00.000Z\",\n+      },\n+      [point],\n+    );\n+    expect(payload).toEqual({\n+      status: \"ready\",\n+      municipalityCode: \"13101\",\n+      points: [point],\n+      source: { label: \"東京都水道局「給水拠点一覧データ」\", url: \"https://example.jp/dataset\", retrievedAt: \"2026-12-07\" },\n+    });\n+  });\n+\n+  it(\"keeps a ready-but-empty list ready (the source lists none here)\", () => {\n+    const payload = buildWaterPointsPayload(\n+      { municipality_code: \"13101\", status: \"ready\", source_url: null, source_label: null, last_fetched_at: null },\n+      [],\n+    );\n+    expect(payload.status).toBe(\"ready\");\n+    if (payload.status === \"ready\") expect(payload.points).toEqual([]);\n+  });\n+\n+  it(\"reports collecting and needs_source alike as collecting\", () => {\n+    for (const status of [\"collecting\", \"needs_source\"]) {\n+      expect(\n+        buildWaterPointsPayload(\n+          { municipality_code: \"14113\", status, source_url: null, source_label: null, last_fetched_at: null },\n+          [],\n+        ),\n+      ).toEqual({ status: \"collecting\", municipalityCode: \"14113\" });\n+    }\n+  });\n+\n+  it(\"reports a missing coverage row as unavailable\", () => {\n+    expect(buildWaterPointsPayload(null, [])).toEqual({ status: \"unavailable\" });\n+  });\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts",
+      "source": {
+        "path": "lib/emergency/waterPoints.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport { buildWaterPointsPayload, parseMunicipalityCode } from \"./waterPoints\";\n\ndescribe(\"parseMunicipalityCode\", () => {\n  it(\"reads the GSI reverse-geocoder municipality code\", () => {\n    expect(parseMunicipalityCode({ results: { muniCd: \"13108\", lv01Nm: \"木場五丁目\" } })).toBe(\"13108\");\n    expect(parseMunicipalityCode({ results: { muniCd: \"14113\" } })).toBe(\"14113\");\n  });\n\n  it(\"rejects anything that is not a 5-digit code\", () => {\n    expect(parseMunicipalityCode(null)).toBeNull();\n    expect(parseMunicipalityCode({})).toBeNull();\n    expect(parseMunicipalityCode({ results: {} })).toBeNull();\n    expect(parseMunicipalityCode({ results: { muniCd: \"131\" } })).toBeNull();\n    expect(parseMunicipalityCode({ results: { muniCd: 13108 } })).toBeNull();\n    expect(parseMunicipalityCode(\"13108\")).toBeNull();\n  });\n});\n\ndescribe(\"buildWaterPointsPayload\", () => {\n  const point = { name: \"都立日比谷公園\", type: \"給水拠点\", address: \"東京都千代田区日比谷公園1\", lat: 35.67, lon: 139.75 };\n\n  it(\"shapes a ready coverage with points and provenance\", () => {\n    const payload = buildWaterPointsPayload(\n      {\n        municipality_code: \"13101\",\n        status: \"ready\",\n        source_url: \"https://example.jp/dataset\",\n        source_label: \"東京都水道局「給水拠点一覧データ」\",\n        last_fetched_at: \"2026-12-07T05:00:00.000Z\",\n      },\n      [point],\n    );\n    expect(payload).toEqual({\n      status: \"ready\",\n      municipalityCode: \"13101\",\n      points: [point],\n      source: { label: \"東京都水道局「給水拠点一覧データ」\", url: \"https://example.jp/dataset\", retrievedAt: \"2026-12-07\" },\n    });\n  });\n\n  it(\"keeps a ready-but-empty list ready (the source lists none here)\", () => {\n    const payload = buildWaterPointsPayload(\n      { municipality_code: \"13101\", status: \"ready\", source_url: null, source_label: null, last_fetched_at: null },\n      [],\n    );\n    expect(payload.status).toBe(\"ready\");\n    if (payload.status === \"ready\") expect(payload.points).toEqual([]);\n  });\n\n  it(\"reports collecting and needs_source alike as collecting\", () => {\n    for (const status of [\"collecting\", \"needs_source\"]) {\n      expect(\n        buildWaterPointsPayload(\n          { municipality_code: \"14113\", status, source_url: null, source_label: null, last_fetched_at: null },\n          [],\n        ),\n      ).toEqual({ status: \"collecting\", municipalityCode: \"14113\" });\n    }\n  });\n\n  it(\"reports a missing coverage row as unavailable\", () => {\n    expect(buildWaterPointsPayload(null, [])).toEqual({ status: \"unavailable\" });\n  });\n});\n",
+        "sha256": "f383473d36e6b6bd06d7b53aabe7634dd2c5372edb04abd2f27b0d53078f74f1"
+      }
+    },
+    {
+      "path": "lib/emergency/waterPoints.ts",
+      "status": "modified",
+      "additions": 79,
+      "deletions": 0,
+      "patch": "diff --git a/lib/emergency/waterPoints.ts b/lib/emergency/waterPoints.ts\nnew file mode 100644\nindex 000000000..ff0364989\n--- /dev/null\n+++ b/lib/emergency/waterPoints.ts\n@@ -0,0 +1,79 @@\n+// Water-supply points, on-demand coverage (case #442): the pure shaping\n+// behind GET /api/emergency/water-points. Points are the publishing\n+// municipality / water utility's values verbatim, carried with their\n+// provenance; \"not collected yet\" is a first-class state and is never\n+// presented as \"there are no water points\".\n+\n+export type WaterPointRecord = {\n+  name: string;\n+  type: string;\n+  address: string;\n+  lat: number;\n+  lon: number;\n+};\n+\n+export type WaterPointsPayload =\n+  | {\n+      status: \"ready\";\n+      municipalityCode: string;\n+      points: WaterPointRecord[];\n+      source: { label: string; url: string; retrievedAt: string };\n+    }\n+  | { status: \"collecting\"; municipalityCode: string }\n+  | { status: \"unavailable\" };\n+\n+export type WaterCoverageRow = {\n+  municipality_code: string;\n+  status: string;\n+  source_url: string | null;\n+  source_label: string | null;\n+  last_fetched_at: string | null;\n+};\n+\n+export type WaterPointRow = {\n+  name: string;\n+  type: string;\n+  address: string;\n+  lat: number;\n+  lon: number;\n+};\n+\n+// The GSI reverse geocoder (LonLatToAddress) answers { results:\n+// { muniCd: \"13108\", lv01Nm: \"…\" } }. Anything else is not a location we\n+// can serve.\n+export function parseMunicipalityCode(json: unknown): string | null {\n+  if (typeof json !== \"object\" || json === null) return null;\n+  const results = (json as { results?: unknown }).results;\n+  if (typeof results !== \"object\" || results === null) return null;\n+  const code = (results as { muniCd?: unknown }).muniCd;\n+  if (typeof code !== \"string\" || !/^\\d{5}$/.test(code)) return null;\n+  return code;\n+}\n+\n+export function buildWaterPointsPayload(\n+  coverage: WaterCoverageRow | null,\n+  points: WaterPointRow[],\n+): WaterPointsPayload {\n+  if (!coverage) return { status: \"unavailable\" };\n+  if (coverage.status === \"ready\") {\n+    return {\n+      status: \"ready\",\n+      municipalityCode: coverage.municipality_code,\n+      points: points.map(point => ({\n+        name: point.name,\n+        type: point.type,\n+        address: point.address,\n+        lat: point.lat,\n+        lon: point.lon,\n+      })),\n+      source: {\n+        label: coverage.source_label ?? \"\",\n+        url: coverage.source_url ?? \"\",\n+        retrievedAt: (coverage.last_fetched_at ?? \"\").slice(0, 10),\n+      },\n+    };\n+  }\n+  // 'collecting' and 'needs_source' are the same to the reader: the area\n+  // is known and being worked on, just not collected yet.\n+  return { status: \"collecting\", municipalityCode: coverage.municipality_code };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts",
+      "source": {
+        "path": "lib/emergency/waterPoints.ts",
+        "coverage": "全文",
+        "text": "// Water-supply points, on-demand coverage (case #442): the pure shaping\n// behind GET /api/emergency/water-points. Points are the publishing\n// municipality / water utility's values verbatim, carried with their\n// provenance; \"not collected yet\" is a first-class state and is never\n// presented as \"there are no water points\".\n\nexport type WaterPointRecord = {\n  name: string;\n  type: string;\n  address: string;\n  lat: number;\n  lon: number;\n};\n\nexport type WaterPointsPayload =\n  | {\n      status: \"ready\";\n      municipalityCode: string;\n      points: WaterPointRecord[];\n      source: { label: string; url: string; retrievedAt: string };\n    }\n  | { status: \"collecting\"; municipalityCode: string }\n  | { status: \"unavailable\" };\n\nexport type WaterCoverageRow = {\n  municipality_code: string;\n  status: string;\n  source_url: string | null;\n  source_label: string | null;\n  last_fetched_at: string | null;\n};\n\nexport type WaterPointRow = {\n  name: string;\n  type: string;\n  address: string;\n  lat: number;\n  lon: number;\n};\n\n// The GSI reverse geocoder (LonLatToAddress) answers { results:\n// { muniCd: \"13108\", lv01Nm: \"…\" } }. Anything else is not a location we\n// can serve.\nexport function parseMunicipalityCode(json: unknown): string | null {\n  if (typeof json !== \"object\" || json === null) return null;\n  const results = (json as { results?: unknown }).results;\n  if (typeof results !== \"object\" || results === null) return null;\n  const code = (results as { muniCd?: unknown }).muniCd;\n  if (typeof code !== \"string\" || !/^\\d{5}$/.test(code)) return null;\n  return code;\n}\n\nexport function buildWaterPointsPayload(\n  coverage: WaterCoverageRow | null,\n  points: WaterPointRow[],\n): WaterPointsPayload {\n  if (!coverage) return { status: \"unavailable\" };\n  if (coverage.status === \"ready\") {\n    return {\n      status: \"ready\",\n      municipalityCode: coverage.municipality_code,\n      points: points.map(point => ({\n        name: point.name,\n        type: point.type,\n        address: point.address,\n        lat: point.lat,\n        lon: point.lon,\n      })),\n      source: {\n        label: coverage.source_label ?? \"\",\n        url: coverage.source_url ?? \"\",\n        retrievedAt: (coverage.last_fetched_at ?? \"\").slice(0, 10),\n      },\n    };\n  }\n  // 'collecting' and 'needs_source' are the same to the reader: the area\n  // is known and being worked on, just not collected yet.\n  return { status: \"collecting\", municipalityCode: coverage.municipality_code };\n}\n",
+        "sha256": "b4421b275f334e39ccadf0acd2612a8dab9a9fce7e75c74a9879371ebcec788b"
+      }
+    },
+    {
+      "path": "scripts/water-points-collect.mjs",
+      "status": "modified",
+      "additions": 196,
+      "deletions": 0,
+      "patch": "diff --git a/scripts/water-points-collect.mjs b/scripts/water-points-collect.mjs\nnew file mode 100644\nindex 000000000..ef092f8cf\n--- /dev/null\n+++ b/scripts/water-points-collect.mjs\n@@ -0,0 +1,196 @@\n+// Collect water-supply points for municipalities that asked for them\n+// (case #442). Coverage rows appear in water_supply_coverage when a\n+// visitor searches from an uncollected area; this job works through\n+// them: for areas with a registered official source it fetches the\n+// source CSV, files every point under its municipality (via the GSI\n+// reverse geocoder) and marks the area ready. Areas without a\n+// registered source are marked needs_source — never guessed at.\n+// Source values are stored verbatim, with provenance.\n+//\n+// Usage: SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node scripts/water-points-collect.mjs\n+import { readFile } from \"node:fs/promises\";\n+\n+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;\n+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;\n+if (!SUPABASE_URL || !SERVICE_KEY) {\n+  console.error(\"SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are required\");\n+  process.exit(1);\n+}\n+const REST = `${SUPABASE_URL.replace(/\\/$/, \"\")}/rest/v1`;\n+const REFRESH_AFTER_MS = 30 * 24 * 3600 * 1000;\n+\n+async function rest(path, options = {}) {\n+  const res = await fetch(`${REST}${path}`, {\n+    ...options,\n+    headers: {\n+      apikey: SERVICE_KEY,\n+      Authorization: `Bearer ${SERVICE_KEY}`,\n+      \"Content-Type\": \"application/json\",\n+      ...(options.headers || {}),\n+    },\n+  });\n+  if (!res.ok) throw new Error(`Supabase ${options.method || \"GET\"} ${path}: ${res.status} ${await res.text()}`);\n+  const text = await res.text();\n+  return text ? JSON.parse(text) : null;\n+}\n+\n+function parseCsv(text) {\n+  const rows = [];\n+  let row = [];\n+  let field = \"\";\n+  let quoted = false;\n+  for (let i = 0; i < text.length; i++) {\n+    const ch = text[i];\n+    if (quoted) {\n+      if (ch === '\"') {\n+        if (text[i + 1] === '\"') { field += '\"'; i++; } else quoted = false;\n+      } else field += ch;\n+    } else if (ch === '\"') quoted = true;\n+    else if (ch === \",\") { row.push(field); field = \"\"; }\n+    else if (ch === \"\\n\") { row.push(field); rows.push(row); row = []; field = \"\"; }\n+    else if (ch !== \"\\r\") field += ch;\n+  }\n+  if (field || row.length) { row.push(field); rows.push(row); }\n+  return rows;\n+}\n+\n+async function fetchSourcePoints(source) {\n+  let csvUrl = source.fallbackCsvUrl;\n+  if (source.catalogApi) {\n+    try {\n+      const res = await fetch(source.catalogApi);\n+      if (res.ok) {\n+        const pkg = await res.json();\n+        const csv = pkg?.result?.resources?.find(r => (r.format || \"\").toUpperCase() === \"CSV\");\n+        if (csv?.url) csvUrl = csv.url;\n+      }\n+    } catch {\n+      // fall through to the last known URL\n+    }\n+  }\n+  const res = await fetch(csvUrl);\n+  if (!res.ok) throw new Error(`CSV download failed: ${res.status}`);\n+  const buffer = await res.arrayBuffer();\n+  let text;\n+  try {\n+    text = new TextDecoder(\"utf-8\", { fatal: true }).decode(buffer);\n+  } catch {\n+    text = new TextDecoder(\"shift_jis\").decode(buffer);\n+  }\n+  const rows = parseCsv(text.replace(/^﻿/, \"\"));\n+  const header = rows[0];\n+  const col = name => header.indexOf(name);\n+  const iLat = col(source.columns.lat), iLon = col(source.columns.lon);\n+  const iName = col(source.columns.name), iType = col(source.columns.type), iAddress = col(source.columns.address);\n+  if ([iLat, iLon, iName, iAddress].some(i => i < 0)) throw new Error(`Unexpected CSV header: ${header.join(\",\")}`);\n+  const points = [];\n+  for (const row of rows.slice(1)) {\n+    const lat = Number(row[iLat]);\n+    const lon = Number(row[iLon]);\n+    const name = (row[iName] || \"\").trim();\n+    if (!name || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;\n+    points.push({ name, type: (row[iType] || \"\").trim(), address: (row[iAddress] || \"\").trim(), lat, lon });\n+  }\n+  return points;\n+}\n+\n+const geocodeCache = new Map();\n+async function municipalityOf(lat, lon) {\n+  const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)}`;\n+  if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey);\n+  let code = null;\n+  try {\n+    const res = await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`);\n+    if (res.ok) {\n+      const json = await res.json();\n+      const candidate = json?.results?.muniCd;\n+      if (typeof candidate === \"string\" && /^\\d{5}$/.test(candidate)) code = candidate;\n+    }\n+  } catch {\n+    code = null;\n+  }\n+  geocodeCache.set(cacheKey, code);\n+  return code;\n+}\n+\n+async function replaceMunicipalityPoints(code, points, source, retrievedAt) {\n+  await rest(`/water_supply_points?municipality_code=eq.${code}`, { method: \"DELETE\" });\n+  for (let i = 0; i < points.length; i += 200) {\n+    const chunk = points.slice(i, i + 200).map(point => ({\n+      municipality_code: code,\n+      name: point.name,\n+      type: point.type,\n+      address: point.address,\n+      lat: point.lat,\n+      lon: point.lon,\n+      source_url: source.datasetPage,\n+      source_label: source.label,\n+      retrieved_at: retrievedAt,\n+    }));\n+    await rest(`/water_supply_points`, { method: \"POST\", headers: { Prefer: \"return=minimal\" }, body: JSON.stringify(chunk) });\n+  }\n+  await rest(`/water_supply_coverage?municipality_code=eq.${code}`, {\n+    method: \"PATCH\",\n+    headers: { Prefer: \"return=minimal\" },\n+    body: JSON.stringify({\n+      status: \"ready\",\n+      source_url: source.datasetPage,\n+      source_label: source.label,\n+      last_fetched_at: new Date().toISOString(),\n+      updated_at: new Date().toISOString(),\n+    }),\n+  });\n+}\n+\n+const registry = JSON.parse(await readFile(new URL(\"../lib/emergency/waterPointSources.json\", import.meta.url), \"utf-8\"));\n+const sources = registry.sources || [];\n+const sourceFor = code =>\n+  sources.find(source =>\n+    (source.municipalityCodes || []).includes(code) || (source.prefectureCodes || []).includes(code.slice(0, 2)));\n+\n+const staleBefore = new Date(Date.now() - REFRESH_AFTER_MS).toISOString();\n+const collecting = await rest(`/water_supply_coverage?status=eq.collecting&select=*`);\n+const staleReady = await rest(`/water_supply_coverage?status=eq.ready&last_fetched_at=lt.${encodeURIComponent(staleBefore)}&select=*`);\n+const targets = [...(collecting || []), ...(staleReady || [])];\n+console.log(`targets: ${targets.length} (collecting ${(collecting || []).length}, stale ready ${(staleReady || []).length})`);\n+\n+const bySource = new Map();\n+for (const target of targets) {\n+  const source = sourceFor(target.municipality_code);\n+  if (!source) {\n+    if (target.status === \"collecting\") {\n+      await rest(`/water_supply_coverage?municipality_code=eq.${target.municipality_code}`, {\n+        method: \"PATCH\",\n+        headers: { Prefer: \"return=minimal\" },\n+        body: JSON.stringify({ status: \"needs_source\", updated_at: new Date().toISOString() }),\n+      });\n+      console.log(`${target.municipality_code}: no registered source -> needs_source`);\n+    }\n+    continue;\n+  }\n+  if (!bySource.has(source.id)) bySource.set(source.id, { source, codes: [] });\n+  bySource.get(source.id).codes.push(target.municipality_code);\n+}\n+\n+for (const { source, codes } of bySource.values()) {\n+  const points = await fetchSourcePoints(source);\n+  const minPoints = source.minPoints ?? 1;\n+  if (points.length < minPoints) {\n+    console.error(`${source.id}: suspiciously few points parsed (${points.length} < ${minPoints}); leaving coverage untouched`);\n+    continue;\n+  }\n+  const retrievedAt = new Date().toISOString().slice(0, 10);\n+  const grouped = new Map();\n+  for (const point of points) {\n+    const code = await municipalityOf(point.lat, point.lon);\n+    if (!code || !codes.includes(code)) continue;\n+    if (!grouped.has(code)) grouped.set(code, []);\n+    grouped.get(code).push(point);\n+  }\n+  for (const code of codes) {\n+    const mine = grouped.get(code) || [];\n+    await replaceMunicipalityPoints(code, mine, source, retrievedAt);\n+    console.log(`${code}: ready with ${mine.length} points from ${source.id}`);\n+  }\n+}\n+console.log(\"done\");\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/scripts/water-points-collect.mjs",
+      "source": {
+        "path": "scripts/water-points-collect.mjs",
+        "coverage": "全文",
+        "text": "// Collect water-supply points for municipalities that asked for them\n// (case #442). Coverage rows appear in water_supply_coverage when a\n// visitor searches from an uncollected area; this job works through\n// them: for areas with a registered official source it fetches the\n// source CSV, files every point under its municipality (via the GSI\n// reverse geocoder) and marks the area ready. Areas without a\n// registered source are marked needs_source — never guessed at.\n// Source values are stored verbatim, with provenance.\n//\n// Usage: SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node scripts/water-points-collect.mjs\nimport { readFile } from \"node:fs/promises\";\n\nconst SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;\nconst SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;\nif (!SUPABASE_URL || !SERVICE_KEY) {\n  console.error(\"SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are required\");\n  process.exit(1);\n}\nconst REST = `${SUPABASE_URL.replace(/\\/$/, \"\")}/rest/v1`;\nconst REFRESH_AFTER_MS = 30 * 24 * 3600 * 1000;\n\nasync function rest(path, options = {}) {\n  const res = await fetch(`${REST}${path}`, {\n    ...options,\n    headers: {\n      apikey: SERVICE_KEY,\n      Authorization: `Bearer ${SERVICE_KEY}`,\n      \"Content-Type\": \"application/json\",\n      ...(options.headers || {}),\n    },\n  });\n  if (!res.ok) throw new Error(`Supabase ${options.method || \"GET\"} ${path}: ${res.status} ${await res.text()}`);\n  const text = await res.text();\n  return text ? JSON.parse(text) : null;\n}\n\nfunction parseCsv(text) {\n  const rows = [];\n  let row = [];\n  let field = \"\";\n  let quoted = false;\n  for (let i = 0; i < text.length; i++) {\n    const ch = text[i];\n    if (quoted) {\n      if (ch === '\"') {\n        if (text[i + 1] === '\"') { field += '\"'; i++; } else quoted = false;\n      } else field += ch;\n    } else if (ch === '\"') quoted = true;\n    else if (ch === \",\") { row.push(field); field = \"\"; }\n    else if (ch === \"\\n\") { row.push(field); rows.push(row); row = []; field = \"\"; }\n    else if (ch !== \"\\r\") field += ch;\n  }\n  if (field || row.length) { row.push(field); rows.push(row); }\n  return rows;\n}\n\nasync function fetchSourcePoints(source) {\n  let csvUrl = source.fallbackCsvUrl;\n  if (source.catalogApi) {\n    try {\n      const res = await fetch(source.catalogApi);\n      if (res.ok) {\n        const pkg = await res.json();\n        const csv = pkg?.result?.resources?.find(r => (r.format || \"\").toUpperCase() === \"CSV\");\n        if (csv?.url) csvUrl = csv.url;\n      }\n    } catch {\n      // fall through to the last known URL\n    }\n  }\n  const res = await fetch(csvUrl);\n  if (!res.ok) throw new Error(`CSV download failed: ${res.status}`);\n  const buffer = await res.arrayBuffer();\n  let text;\n  try {\n    text = new TextDecoder(\"utf-8\", { fatal: true }).decode(buffer);\n  } catch {\n    text = new TextDecoder(\"shift_jis\").decode(buffer);\n  }\n  const rows = parseCsv(text.replace(/^﻿/, \"\"));\n  const header = rows[0];\n  const col = name => header.indexOf(name);\n  const iLat = col(source.columns.lat), iLon = col(source.columns.lon);\n  const iName = col(source.columns.name), iType = col(source.columns.type), iAddress = col(source.columns.address);\n  if ([iLat, iLon, iName, iAddress].some(i => i < 0)) throw new Error(`Unexpected CSV header: ${header.join(\",\")}`);\n  const points = [];\n  for (const row of rows.slice(1)) {\n    const lat = Number(row[iLat]);\n    const lon = Number(row[iLon]);\n    const name = (row[iName] || \"\").trim();\n    if (!name || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;\n    points.push({ name, type: (row[iType] || \"\").trim(), address: (row[iAddress] || \"\").trim(), lat, lon });\n  }\n  return points;\n}\n\nconst geocodeCache = new Map();\nasync function municipalityOf(lat, lon) {\n  const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)}`;\n  if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey);\n  let code = null;\n  try {\n    const res = await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`);\n    if (res.ok) {\n      const json = await res.json();\n      const candidate = json?.results?.muniCd;\n      if (typeof candidate === \"string\" && /^\\d{5}$/.test(candidate)) code = candidate;\n    }\n  } catch {\n    code = null;\n  }\n  geocodeCache.set(cacheKey, code);\n  return code;\n}\n\nasync function replaceMunicipalityPoints(code, points, source, retrievedAt) {\n  await rest(`/water_supply_points?municipality_code=eq.${code}`, { method: \"DELETE\" });\n  for (let i = 0; i < points.length; i += 200) {\n    const chunk = points.slice(i, i + 200).map(point => ({\n      municipality_code: code,\n      name: point.name,\n      type: point.type,\n      address: point.address,\n      lat: point.lat,\n      lon: point.lon,\n      source_url: source.datasetPage,\n      source_label: source.label,\n      retrieved_at: retrievedAt,\n    }));\n    await rest(`/water_supply_points`, { method: \"POST\", headers: { Prefer: \"return=minimal\" }, body: JSON.stringify(chunk) });\n  }\n  await rest(`/water_supply_coverage?municipality_code=eq.${code}`, {\n    method: \"PATCH\",\n    headers: { Prefer: \"return=minimal\" },\n    body: JSON.stringify({\n      status: \"ready\",\n      source_url: source.datasetPage,\n      source_label: source.label,\n      last_fetched_at: new Date().toISOString(),\n      updated_at: new Date().toISOString(),\n    }),\n  });\n}\n\nconst registry = JSON.parse(await readFile(new URL(\"../lib/emergency/waterPointSources.json\", import.meta.url), \"utf-8\"));\nconst sources = registry.sources || [];\nconst sourceFor = code =>\n  sources.find(source =>\n    (source.municipalityCodes || []).includes(code) || (source.prefectureCodes || []).includes(code.slice(0, 2)));\n\nconst staleBefore = new Date(Date.now() - REFRESH_AFTER_MS).toISOString();\nconst collecting = await rest(`/water_supply_coverage?status=eq.collecting&select=*`);\nconst staleReady = await rest(`/water_supply_coverage?status=eq.ready&last_fetched_at=lt.${encodeURIComponent(staleBefore)}&select=*`);\nconst targets = [...(collecting || []), ...(staleReady || [])];\nconsole.log(`targets: ${targets.length} (collecting ${(collecting || []).length}, stale ready ${(staleReady || []).length})`);\n\nconst bySource = new Map();\nfor (const target of targets) {\n  const source = sourceFor(target.municipality_code);\n  if (!source) {\n    if (target.status === \"collecting\") {\n      await rest(`/water_supply_coverage?municipality_code=eq.${target.municipality_code}`, {\n        method: \"PATCH\",\n        headers: { Prefer: \"return=minimal\" },\n        body: JSON.stringify({ status: \"needs_source\", updated_at: new Date().toISOString() }),\n      });\n      console.log(`${target.municipality_code}: no registered source -> needs_source`);\n    }\n    continue;\n  }\n  if (!bySource.has(source.id)) bySource.set(source.id, { source, codes: [] });\n  bySource.get(source.id).codes.push(target.municipality_code);\n}\n\nfor (const { source, codes } of bySource.values()) {\n  const points = await fetchSourcePoints(source);\n  const minPoints = source.minPoints ?? 1;\n  if (points.length < minPoints) {\n    console.error(`${source.id}: suspiciously few points parsed (${points.length} < ${minPoints}); leaving coverage untouched`);\n    continue;\n  }\n  const retrievedAt = new Date().toISOString().slice(0, 10);\n  const grouped = new Map();\n  for (const point of points) {\n    const code = await municipalityOf(point.lat, point.lon);\n    if (!code || !codes.includes(code)) continue;\n    if (!grouped.has(code)) grouped.set(code, []);\n    grouped.get(code).push(point);\n  }\n  for (const code of codes) {\n    const mine = grouped.get(code) || [];\n    await replaceMunicipalityPoints(code, mine, source, retrievedAt);\n    console.log(`${code}: ready with ${mine.length} points from ${source.id}`);\n  }\n}\nconsole.log(\"done\");\n",
+        "sha256": "df1afc5fb945e0d857564369477dc1f64b33278601a6d5e8a6fe84626074583e"
+      }
+    },
+    {
+      "path": "supabase/migrations/20261207150000_water_supply_ondemand.sql",
+      "status": "modified",
+      "additions": 39,
+      "deletions": 0,
+      "patch": "diff --git a/supabase/migrations/20261207150000_water_supply_ondemand.sql b/supabase/migrations/20261207150000_water_supply_ondemand.sql\nnew file mode 100644\nindex 000000000..3db81499c\n--- /dev/null\n+++ b/supabase/migrations/20261207150000_water_supply_ondemand.sql\n@@ -0,0 +1,39 @@\n+-- Water-supply points, on-demand coverage (case #442): unlike shelters\n+-- there is no nationwide published dataset for 給水拠点, so coverage\n+-- grows from use. A municipality row appears in water_supply_coverage\n+-- the first time someone searches from that area (status 'collecting');\n+-- the collector script fills water_supply_points from the official\n+-- source registered for the area and flips the row to 'ready'.\n+-- Source values are stored verbatim with their provenance; a location\n+-- itself is never stored, only the municipality code.\n+\n+create table public.water_supply_points (\n+  id bigint generated always as identity primary key,\n+  municipality_code text not null,\n+  name text not null,\n+  type text not null default '',\n+  address text not null default '',\n+  lat double precision not null,\n+  lon double precision not null,\n+  source_url text not null,\n+  source_label text not null,\n+  retrieved_at date not null,\n+  created_at timestamptz not null default now(),\n+  unique (municipality_code, name, address)\n+);\n+\n+create index water_supply_points_municipality_idx\n+  on public.water_supply_points (municipality_code);\n+\n+create table public.water_supply_coverage (\n+  municipality_code text primary key,\n+  status text not null check (status in ('collecting', 'ready', 'needs_source')),\n+  source_url text,\n+  source_label text,\n+  last_fetched_at timestamptz,\n+  requested_at timestamptz not null default now(),\n+  updated_at timestamptz not null default now()\n+);\n+\n+alter table public.water_supply_points enable row level security;\n+alter table public.water_supply_coverage enable row level security;\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/supabase/migrations/20261207150000_water_supply_ondemand.sql",
+      "source": {
+        "path": "supabase/migrations/20261207150000_water_supply_ondemand.sql",
+        "coverage": "全文",
+        "text": "-- Water-supply points, on-demand coverage (case #442): unlike shelters\n-- there is no nationwide published dataset for 給水拠点, so coverage\n-- grows from use. A municipality row appears in water_supply_coverage\n-- the first time someone searches from that area (status 'collecting');\n-- the collector script fills water_supply_points from the official\n-- source registered for the area and flips the row to 'ready'.\n-- Source values are stored verbatim with their provenance; a location\n-- itself is never stored, only the municipality code.\n\ncreate table public.water_supply_points (\n  id bigint generated always as identity primary key,\n  municipality_code text not null,\n  name text not null,\n  type text not null default '',\n  address text not null default '',\n  lat double precision not null,\n  lon double precision not null,\n  source_url text not null,\n  source_label text not null,\n  retrieved_at date not null,\n  created_at timestamptz not null default now(),\n  unique (municipality_code, name, address)\n);\n\ncreate index water_supply_points_municipality_idx\n  on public.water_supply_points (municipality_code);\n\ncreate table public.water_supply_coverage (\n  municipality_code text primary key,\n  status text not null check (status in ('collecting', 'ready', 'needs_source')),\n  source_url text,\n  source_label text,\n  last_fetched_at timestamptz,\n  requested_at timestamptz not null default now(),\n  updated_at timestamptz not null default now()\n);\n\nalter table public.water_supply_points enable row level security;\nalter table public.water_supply_coverage enable row level security;\n",
+        "sha256": "2cc9bd58c05f83a6451aba055f3cab68e46f14c28566b3eb59ec55aa5e464e26"
+      }
+    }
+  ],
+  "file_count": 9,
+  "reported_file_count": 9,
+  "commits": [
+    {
+      "sha": "a58fe0630d016b1bf184711a3b1448825e907c60",
+      "message": "On-demand water-supply points: collect municipalities as visitors search from them (#442)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/a58fe0630d016b1bf184711a3b1448825e907c60"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "a58fe0630d016b1bf184711a3b1448825e907c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47756109903",
+      "id": 47756109903,
+      "updated_at": "2026-12-07T05:25:08Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "a58fe0630d016b1bf184711a3b1448825e907c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47756109838",
+      "id": 47756109838,
+      "updated_at": "2026-12-07T05:25:22Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "a58fe0630d016b1bf184711a3b1448825e907c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47755921193",
+      "id": 47755921193,
+      "updated_at": "2026-12-07T05:24:00Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "a58fe0630d016b1bf184711a3b1448825e907c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47755725609",
+      "id": 47755725609,
+      "updated_at": "2026-12-07T05:22:02Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "a58fe0630d016b1bf184711a3b1448825e907c60",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47755725608",
+      "id": 47755725608,
+      "updated_at": "2026-12-07T05:22:18Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "a58fe0630d016b1bf184711a3b1448825e907c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47755725614",
+      "id": 47755725614,
+      "updated_at": "2026-12-07T05:22:51Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "a58fe0630d016b1bf184711a3b1448825e907c60",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47755721820",
+      "id": 47755721820,
+      "updated_at": "2026-12-07T05:24:01Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "3001f76a1d36813cc5ecb01ba93dc21dbf275372",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47756120576",
+      "id": 47756120576,
+      "updated_at": "2026-12-07T05:25:07Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "3001f76a1d36813cc5ecb01ba93dc21dbf275372",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47756120586",
+      "id": 47756120586,
+      "updated_at": "2026-12-07T05:25:08Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "3001f76a1d36813cc5ecb01ba93dc21dbf275372",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47756120540",
+      "id": 47756120540,
+      "updated_at": "2026-12-07T05:25:22Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "GET",
+    "NearbySupport",
+    "REFRESH_AFTER_MS",
+    "REST",
+    "RESULT_LIMIT",
+    "SERVICE_KEY",
+    "SUPABASE_URL",
+    "WATER_COVERAGE_KM",
+    "apiWater",
+    "buffer",
+    "buildWaterPointsPayload",
+    "bundled",
+    "busy",
+    "bySource",
+    "cacheKey",
+    "cached",
+    "candidate",
+    "cardStyle",
+    "centre",
+    "ch",
+    "chunk",
+    "code",
+    "col",
+    "collecting",
+    "coverage",
+    "coverageResult",
+    "csv",
+    "csvUrl",
+    "db",
+    "dynamic",
+    "fetchSourcePoints",
+    "fetchTile",
+    "fetchTiles",
+    "fetchWaterPointsForLocation",
+    "field",
+    "formatDistance",
+    "geo",
+    "geocodeCache",
+    "grouped",
+    "header",
+    "headers",
+    "i",
+    "iLat",
+    "iName",
+    "json",
+    "key",
+    "lat",
+    "layers",
+    "lists",
+    "lon",
+    "mapsUrl",
+    "minPoints",
+    "mine",
+    "municipalityCode",
+    "municipalityOf",
+    "name",
+    "nearest",
+    "needsNeighbours",
+    "origin",
+    "params"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-433.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/docs/work-history/cases/pr-433.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "5f9e732d08a9ad5b62928b3cd67362269ad1dc4e449deda72359222c6cc8b89b",
+  "ci_digest": "6a50e4dd891f4f92ba43690a128fa4980baa1cdc5d636e97843c67593513b11e",
+  "collected_at": "2026-12-07T05:25:21.490403+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "reads the GSI reverse-geocoder municipality code",
+      "condition": "reads the GSI reverse-geocoder municipality code",
+      "behavior": "if (typeof json !== \"object\" || json === null) return null; ／ if (typeof results !== \"object\" || results === null) return null; ／ if (typeof code !== \"string\" || !/^\\d{5}$/.test(code)) return null; ／ return code;",
+      "verification": "テストの期待値: expect(parseMunicipalityCode({ results: { muniCd: \"13108\", lv01Nm: \"木場五丁目\" } })).toBe(\"13108\"); ／ expect(parseMunicipalityCode({ results: { muniCd: \"14113\" } })).toBe(\"14113\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts#L44",
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts#L5"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "rejects anything that is not a 5-digit code",
+      "condition": "rejects anything that is not a 5-digit code",
+      "behavior": "if (typeof json !== \"object\" || json === null) return null; ／ if (typeof results !== \"object\" || results === null) return null; ／ if (typeof code !== \"string\" || !/^\\d{5}$/.test(code)) return null; ／ return code;",
+      "verification": "テストの期待値: expect(parseMunicipalityCode(null)).toBeNull(); ／ expect(parseMunicipalityCode({})).toBeNull(); ／ expect(parseMunicipalityCode({ results: {} })).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts#L44",
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts#L10"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "shapes a ready coverage with points and provenance",
+      "condition": "shapes a ready coverage with points and provenance",
+      "behavior": "if (!coverage) return { status: \"unavailable\" }; ／ if (coverage.status === \"ready\") { ／ return { ／ return { status: \"collecting\", municipalityCode: coverage.municipality_code };",
+      "verification": "テストの期待値: expect(payload).toEqual({ status: \"ready\", municipalityCode: \"13101\", points: [point], source: { label: \"東京都水道局「給水拠点一覧データ」\", url: \"https://example.jp/dataset\", retrievedAt: \"2026-12-07\" }, ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts#L53",
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts#L23"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "keeps a ready-but-empty list ready (the source lists none here)",
+      "condition": "keeps a ready-but-empty list ready (the source lists none here)",
+      "behavior": "if (!coverage) return { status: \"unavailable\" }; ／ if (coverage.status === \"ready\") { ／ return { ／ return { status: \"collecting\", municipalityCode: coverage.municipality_code };",
+      "verification": "テストの期待値: expect(payload.status).toBe(\"ready\"); ／ expect(payload.points).toEqual([]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts#L53",
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts#L42"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "reports collecting and needs_source alike as collecting",
+      "condition": "reports collecting and needs_source alike as collecting",
+      "behavior": "if (!coverage) return { status: \"unavailable\" }; ／ if (coverage.status === \"ready\") { ／ return { ／ return { status: \"collecting\", municipalityCode: coverage.municipality_code };",
+      "verification": "テストの期待値: expect( buildWaterPointsPayload( { municipality_code: \"14113\", status, source_url: null, source_label: null, last_fetched_at: null }, [], ), ).toEqual({ status: \"collecting\", municipalityCode: \"14113\" }); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts#L53",
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts#L51"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "reports a missing coverage row as unavailable",
+      "condition": "reports a missing coverage row as unavailable",
+      "behavior": "if (!coverage) return { status: \"unavailable\" }; ／ if (coverage.status === \"ready\") { ／ return { ／ return { status: \"collecting\", municipalityCode: coverage.municipality_code };",
+      "verification": "テストの期待値: expect(buildWaterPointsPayload(null, [])).toEqual({ status: \"unavailable\" }); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.ts#L53",
+        "https://github.com/miyazaki1016/emergencyalert/blob/a58fe0630d016b1bf184711a3b1448825e907c60/lib/emergency/waterPoints.test.ts#L62"
+      ]
+    }
+  ]
+}
