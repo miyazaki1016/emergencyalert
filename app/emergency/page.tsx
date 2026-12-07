@@ -52,7 +52,7 @@ function groupEvents(items: EmergencyViewItem[]): EmergencyEvent[] {
 }
 
 export default async function EmergencyPage() {
-  let view: EmergencyView = { active: false, faceActive: false, items: [], generatedAt: new Date().toISOString() };
+  let view: EmergencyView = { active: false, faceActive: false, bandActive: false, items: [], generatedAt: new Date().toISOString() };
   try {
     view = await readEmergencyView();
   } catch {

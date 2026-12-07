@@ -816,7 +816,7 @@ export default function LiveJapanGlobe({
     }
 
     // Emergency Mode (case #407; tiers: case #431): while a face-tier
-    // warning (alert level 4 and above) is in effect, its
+    // warning (alert level 5) is in effect, its
     // municipalities glow in a sustained warning red — the strongest
     // steady light in the face's grammar, never blinking — and the
     // satellite / sky layers step aside below. Level-3 items (plain
@@ -1547,6 +1547,13 @@ export default function LiveJapanGlobe({
         timeZone: "Asia/Tokyo",
       }).format(nextPass.start)}ごろ`
     : "48時間以内に日本付近の通過はありません";
+  // Emergency band (levels 5 and 4): when a face-tier item exists the
+  // band speaks for it alone; a band-tier item (level 4) gets the band
+  // without the takeover.
+  const bandItems = (emergency?.items ?? []).filter(item => item.tier !== "layer");
+  const bandShown = bandItems.some(item => item.tier === "face")
+    ? bandItems.filter(item => item.tier === "face")
+    : bandItems;
 
   return (
     <div ref={wrapRef} className={styles.globeWrap}>
@@ -1560,14 +1567,13 @@ export default function LiveJapanGlobe({
         className={styles.globeCanvas}
         aria-label="LIVE JAPAN 地球儀"
       />
-      {emergency?.faceActive && (
+      {emergency?.bandActive && (
         <a href="/emergency" className={styles.globeEmergencyBand}>
           <span className={styles.globeEmergencyKind}>
-            緊急 {[...new Set(emergency.items.filter(item => item.tier === "face").map(item => item.kindName))].join("・")}
+            緊急 {[...new Set(bandShown.map(item => item.kindName))].join("・")}
           </span>
           <span className={styles.globeEmergencyHeadline}>
-            {emergency.items.filter(item => item.tier === "face").find(item => !item.cancelled)?.headline
-              ?? emergency.items.find(item => item.tier === "face")?.headline}
+            {bandShown.find(item => !item.cancelled)?.headline ?? bandShown[0]?.headline}
           </span>
         </a>
       )}

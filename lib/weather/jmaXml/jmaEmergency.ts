@@ -29,19 +29,27 @@ export function isWarningKind(kindName: string): boolean {
   return kindName.endsWith("警報");
 }
 
-// The face takes over at alert level 4 and above — the last stage at
-// which people can still act (level 5, the 特別警報 tier, already
-// means lives are in danger): sediment-disaster alerts and river-flood
-// 氾濫危険情報 / 氾濫発生情報 (levels 4 / 5), every 特別警報 kind, and
-// tsunami warnings. Plain 警報 kinds (level 3) and 氾濫警戒情報 ride
-// as layer items instead: they are issued somewhere in the country
-// almost every day, and the face is reserved for "act now".
-export function isFaceTier(category: EmergencyCategory, kindName: string): boolean {
-  return category === "tsunami"
-    || category === "sediment"
-    || kindName.endsWith("特別警報")
-    || (category === "river_flood"
-      && (kindName.includes("氾濫危険情報") || kindName.includes("氾濫発生情報")));
+// Display tiers, by alert level (owner decision 2026-12-07):
+//   face  — level 5: every 特別警報 kind, tsunami warnings and
+//           氾濫発生情報. The globe takes over completely (glow,
+//           framing, band, other layers step aside): lives are
+//           already in danger at this level.
+//   band  — level 4: sediment-disaster alerts and 氾濫危険情報. The
+//           last stage at which people can still act, so the globe
+//           shows the emergency band — but no takeover: level 4 is
+//           issued somewhere in the country too often for the full
+//           treatment, which would cheapen the level-5 moment.
+//   layer — level 3: plain 警報 kinds and 氾濫警戒情報. Map markers
+//           and the /emergency list only.
+export type EmergencyTier = "face" | "band" | "layer";
+
+export function tierFor(category: EmergencyCategory, kindName: string): EmergencyTier {
+  if (category === "tsunami") return "face";
+  if (kindName.endsWith("特別警報")) return "face";
+  if (category === "river_flood" && kindName.includes("氾濫発生情報")) return "face";
+  if (category === "sediment") return "band";
+  if (category === "river_flood" && kindName.includes("氾濫危険情報")) return "band";
+  return "layer";
 }
 
 export type TelegramCategory = "weather_warning" | "tsunami" | "sediment" | "river_flood" | "other";
@@ -330,7 +338,7 @@ export function isEmergencyActive(rows: EmergencyRow[], nowMs: number): boolean 
 export interface EmergencyViewItem {
   category: EmergencyCategory;
   kindName: string;
-  tier: "face" | "layer";
+  tier: EmergencyTier;
   areaCode: string;
   areaName: string;
   headline: string;
@@ -344,8 +352,10 @@ export interface EmergencyViewItem {
 export interface EmergencyView {
   // Any warning item at all (including rows inside the hold window).
   active: boolean;
-  // The face-takeover tier only: alert level 4 and above (see isFaceTier).
+  // The face-takeover tier only: alert level 5 (see tierFor).
   faceActive: boolean;
+  // The band shows for the face and band tiers (levels 5 and 4).
+  bandActive: boolean;
   items: EmergencyViewItem[];
   generatedAt: string;
 }
@@ -362,7 +372,7 @@ export function toEmergencyView(
   const items = live.map(row => ({
     category: row.category,
     kindName: row.kind_name,
-    tier: (isFaceTier(row.category, row.kind_name) ? "face" : "layer") as "face" | "layer",
+    tier: tierFor(row.category, row.kind_name),
     areaCode: row.area_code,
     areaName: row.area_name,
     headline: row.headline_text,
@@ -374,13 +384,15 @@ export function toEmergencyView(
       ? pointFor(row.area_code.slice(0, 5))
       : null,
   }));
+  const tierRank = { face: 0, band: 1, layer: 2 } as const;
   items.sort((a, b) =>
-    (a.tier === b.tier ? 0 : a.tier === "face" ? -1 : 1)
+    tierRank[a.tier] - tierRank[b.tier]
     || a.category.localeCompare(b.category)
     || a.areaName.localeCompare(b.areaName, "ja"));
   return {
     active: items.length > 0,
     faceActive: items.some(item => item.tier === "face"),
+    bandActive: items.some(item => item.tier !== "layer"),
     items,
     generatedAt: new Date(nowMs).toISOString(),
   };
