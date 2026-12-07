@@ -1,0 +1,54 @@
+name: Deploy Supabase Edge Functions
+
+# Manual deploy path for this repo's Supabase Edge Functions
+# (case #448 follow-up, owner decision 2026-12-07): the functions
+# have no automatic deployment, so updates are shipped by running
+# this workflow. Requires the SUPABASE_ACCESS_TOKEN repository
+# secret (a Supabase personal access token registered by the
+# owner). Both functions authenticate with the custom
+# WATCH_CRON_TOKEN header, so they deploy with --no-verify-jwt,
+# matching the current production configuration of watch-rain.
+on:
+  workflow_dispatch:
+    inputs:
+      function:
+        description: Function to deploy
+        type: choice
+        options:
+          - emergency-notify
+          - watch-rain
+        default: emergency-notify
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-edge-functions
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: Production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy the function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy ${{ inputs.function }} --project-ref yqyevipvkdwmhcaxywes --no-verify-jwt
+      - name: Smoke-test the deployed function
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          WATCH_CRON_TOKEN: ${{ secrets.WATCH_CRON_TOKEN }}
+        run: |
+          if [ "${{ inputs.function }}" = "emergency-notify" ]; then
+            node scripts/run-emergency-notify.mjs
+          else
+            node scripts/run-watch-rain.mjs
+          fi
