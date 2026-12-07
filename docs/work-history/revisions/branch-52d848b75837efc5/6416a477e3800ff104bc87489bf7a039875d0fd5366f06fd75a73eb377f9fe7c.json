@@ -1,0 +1,252 @@
+{
+  "id": "branch-52d848b75837efc5",
+  "title": "feat/ci-recovery-420",
+  "head": "ac5d5369bfc184abc447e987198c571795ecc148",
+  "head_ref": "feat/ci-recovery-420",
+  "linked_prs": [
+    421
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/.github/workflows/ci.yml"
+    },
+    {
+      "path": "AGENTS.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/AGENTS.md"
+    },
+    {
+      "path": "docs/CI_RECOVERY_STATE_SETUP.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/docs/CI_RECOVERY_STATE_SETUP.md"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/WORK_HISTORY_PREFLIGHT.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/docs/WORK_HISTORY_PREFLIGHT.md"
+    },
+    {
+      "path": "docs/WORK_RESUME.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/docs/WORK_RESUME.md"
+    },
+    {
+      "path": "scripts/ci-recovery-admission.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-admission.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-binding.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-binding.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-completion.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-completion.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-cross-head.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-cross-head.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-decision.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-decision.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-decision.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-decision.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-evidence.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-evidence.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-evidence.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-evidence.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-execution.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-execution.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-execution.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-execution.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-github-store.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-github-store.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-github.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-github.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-github.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-github.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-isolated.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-isolated.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-isolated.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-isolated.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-launch.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-launch.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-launch.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-launch.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-ledger.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-ledger.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-ledger.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-ledger.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-observation.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-observation.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-observation.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-observation.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-store.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-store.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-store.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-store.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-trust.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-trust.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-trust.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-trust.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-workflow-config.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-workflow-config.test.mjs"
+    },
+    {
+      "path": "scripts/ci-recovery-workflow-key.test.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/ac5d5369bfc184abc447e987198c571795ecc148/scripts/ci-recovery-workflow-key.test.mjs"
+    }
+  ],
+  "commits": "ac5d5369bfc184abc447e987198c571795ecc148 開発台帳: 予約証拠の重複防止を記録\nd5f3e74b2a86ca66cb14e79f31298ae867f6c641 CI復旧: HEAD横断ID重複の回帰試験\na326bad8f2c2c2b2ff140b8aad1470dec9488e4a CI復旧: HEAD横断の予約IDとrun ID再利用を拒否\n1e53ab7d0ea7bbe6b46837e3fb67d87b4556cb07 開発台帳: 隔離安全性回帰試験を記録\nd651221e6213d75f692e73ee60344669c9b80e40 CI復旧: 設定変異・403・書込応答消失の回帰試験\n7aa9e51b8eb7bdaef32eb102bfce5d285ea82da7 CI復旧: 非同期処理中の対象・信頼設定変更を防止\nbbafbe59f04d77f76559fc9f68c723e996030806 Record isolated recovery hardening and pending verification\n2eaf7ad459be70a2e6a6b7fa70c913b5b72ed898 Test isolated recovery transport alias and uncertain launch\n1b673b6f796f89aa8c2a7a53c3074cca60902b0b Harden isolated recovery transport separation\n1c7a48467d218457f0f4a535c5da7895119c0f6c 開発台帳: 隔離アダプター実装を記録\na1e911ac5d48fc161b0ffe864394f7c5711bca2f CI復旧: 隔離方式採用と未有効化条件を記録\n5292bae05fb96254bd50101ec12794ec12837f7b CI復旧: 隔離・競合・誤接続の模擬APIテスト\n38483aff9e0ece65d53e14cbc377f339c298f9ad CI復旧: 別repo隔離アダプターを追加（未有効化）\n0aa8e0adac349bf17da838c18e79e882d659ebeb 開発台帳: 状態ストア隔離比較を記録\n16cdfbb77bfc8924e527d4d217837eeaec3e320e CI復旧: 別リポジトリ隔離方式の比較審査\n124bac63b6e763ec001d430001755717809341be 開発台帳: 固定タグ・権限審査の結果を記録\n5572fee84d013020af52d5e9ca5c3334f604c530 CI復旧: 固定タグ保護と書込権限の読み取り審査記録\n0e600628c0e852b611ea2b574e13bb04426c100f 開発台帳: 固定版と予約ID伝達実装を記録\nd1ba8a51e09ea705302e8f76946cda001d4fa53a CI復旧: 固定版と予約ID伝達の回帰テスト\n1b111e051019362da93be12e0b0143b43afb1624 CI復旧: 信頼版不一致の証拠拒否テスト\nba4ebe2831da63e040fb17289c3119dd684fd4cb CI復旧: 予約IDを確定し固定版dispatchへ伝達\nd56b5d6ce252ab3262673e6fabd9a252098aacef CI復旧: 固定タグの実行版と検証対象SHAを分離\n4dc7fa768417ec22012de05bc6c3438fc388c997 CI復旧: 完了証拠に固定workflowコミットを要求\nf6aed3c7abbeb7aa2ed59ead60233feff2498b02 CI復旧: 信頼済み版固定と起動前予約ID確定\n86ede3c8f10f3fdb0d592b60fe83aacbec9b31c7 開発台帳: 不正な38桁検証SHAを修正\n262261a2cd1cd320f2560cfe17e02a6272e86050 開発台帳: 予約ID証拠取得経路と残検証を記録\n65b92447af1bc4400e5539b8945f491871a781dd CI復旧: 証拠取得と予約解除アダプターを接続\nabe2d77c0e2dee8124af6baffaf1a99e1d722850 CI復旧: 予約IDと実行証拠の一致・競合回帰テスト\ne9da5a9e5934c7107149306f73375a0b71f23647 CI復旧: 実行原本と試行別ログから完了証拠を取得\nd2d3dfa3217857b0c0f0a3e3297de1243f8c61cb CI復旧: 対象ログへ予約識別子を追加\n822df87e530b734e6fa07a30e2e2e9f9d3b87983 開発台帳: 予約解除実装と残る実証条件を記録\nbf3182bf41fc4fe742932530d319ff7eea0b189a CI復旧: 予約解除の証拠不一致・競合・上限回帰テスト\na27c5d273bb40a30e23b8fd67530baff64d16793 CI復旧: 認証済み完了証拠による予約解除経路\nf49f79662a9df8d198a35ffefd667fa2f429327d CI復旧: 完了予約をCASで解除し試行記録を保持\n33fc68a5437e35ee5f57e468973e96173638f364 docs: record verified CI and mandatory exclusion checkpoint\ndd836a278188b364e27ecbe6d898d80c2ede63b1 test: require cross-head exclusion contract\n57418e67e49e23805ce1d0bea0d220d169ce08df fix: require cross-head exclusion in recovery admission\n138febb78b41357631db8cc61b6bd0c793fd2ab7 fix: restore valid checkpoint JSON after CAS evidence recording\n094050ce9b4c7f81e8ab40e9a5422097253674cd docs: checkpoint disabled recovery launch adapter\nf095aec15be7d1988219fdbee3b6693641e204cd test: launch admission and uncertain outcome fail closed\nf6d85a2a2286ae747a5ad5082153bb1278f4ecb4 feat: connect durable admission to disabled trusted launch adapter\n712deee03892e9f54516acec217263be92ef6b39 docs: record isolated state branch CAS probe evidence\n8eb66ebebcaf3c023f7aed6adfbc1f040d8c927e docs: link recovery state activation prerequisites in ledger\n7ce83987c1d35e8c4962a6129ca134946f47350a docs: specify isolated recovery state activation and permission boundaries\nc13c5c76f6276e7cbe337fb051a84a20f2d5d49f docs: record permission boundary and cross-head exclusion\n1fed84261427ea4eca315913a98bd4fd11b8467c test: cross-head exclusion and read-only backend denial\n9de2f33b4b0ea2c9db40a160a203e7f707588bd5 fix: block recovery while prior PR head remains reserved\nec89edc20ba30adae8fdc7f8d5714f3cffd5141c fix: expose pending reservations across PR heads\na9facffc4b0346b5f183f02b91a3eb1111f850ec docs: record GitHub CAS backend implementation and deployment prerequisites\n02d292110a3e789d8799411f31299aa0a99da83b test: conditional GitHub state writes and fail-closed missing state\n9ecb25d9dcd2b6ed614e39a2360e614e7e8335d8 feat: implement isolated GitHub Contents CAS recovery backend\nc2179448e73eb9c23cb8977d7615a898524a474e docs: record CAS adapter and outstanding backend integration\n4f8f51fac6da5606c009150d69eb95bc9f82a665 test: competing independent recovery store adapters\n682d01d764a8565b0d4da81aa90236c8263c6ea7 feat: connect recovery admission contract to durable CAS backend interface\nd39a8021912d115de4a82ff75e0d863e3fe93a3d docs: record per-job concurrency and remaining durable admission gap\ndcbe192620396c69fded55592fdc7395eaeac2b4 test: preserve CI check names and validated PR job keys\nde0aa5088d980daa0715ccffcceceec892fdc45e fix: serialize matching CI jobs across validated PR entry routes\na58be049ff9a75e86f481be90e24a29c392c98dc docs: record recovery admission progress and remaining integration\n50ba82474b6c6c37e8d4bc373b406783cf2d062f test: cover shared recovery key and unavailable transaction store\n843dc9bd61ba43557e3d7d11309b0318eecbb9e0 test: concurrent recovery admission and final budget slot\nf9df76552523306094e162a918ffd766732b9191 feat: add fail-closed transactional recovery admission contract\n4ddc0af28a7baebaa727cdba1e7c9409025bbf9b docs: checkpoint verified CI and ordinary chat acceptance gap\nf89fddc3dc49014b447b5e3dfec5c411e96ae48a #420 test concurrent and ambiguous recovery exclusion\n929f795faa0808db4809cef02276bd54a089e678 #420 isolate concurrent recovery attempts within executor\n187f9ffbac2974c70c9a4038fcebd1d7ac12cbe6 docs: preserve two chat acceptance results and next action (#420)\nf88d8ee6c3f848b5b6177f6fe61befa65c1a3d7c docs: checkpoint verified recovery work and independent chat acceptance (#420)\nb88970d1176941d1cc55ef2380f7cabf74a66c6b test: period fallback boundaries and incomplete history (#420)\n9ddb62263d16957d3d31077530bb2c1b85385574 feat: bounded period fallback for repository run discovery (#420)\n811dc616d5b943feeabbcf14fe73c52180fc093c test: verify per-attempt authenticated job reads (#420)\n435f69f54aa13608edc5e581b3328e785743d26f feat: read authenticated jobs per recovery attempt (#420)\n0d5a7f1d3a06090a646f0f8cedb2d3961ed15867 test: verify authenticated recovery candidate filtering (#420)\nf3833d52dc3afd9faef31e1a63dbad4523c467f6 fix: exclude only authenticated unrelated recovery runs (#420)\neb6c75c723f3daa2893571d37b381e3c2384cb0e feat: bind recovery candidates to verified attempt evidence (#420)\nfcdb75fb57c7ef6fedac6bc4fcaa8002d1f68ca8 test: verify recovery event enumeration boundaries (#420)\nc9e7a7230a5c31fee9cd3f04e4dac2b80921e25c fix: enumerate recovery events independently of target HEAD (#420)\nc40de0256675145f9a9aa9a3e12d5b4c9b8268e6 test: exercise actual injected recovery executor (#420)\n6247d4166f17ca1d7bf5b616ad1efa66f738ab06 feat: add fail-closed injected recovery executor (#420)\n5bafc36c573b8bf0e94695f17ac69715babde4ec test: isolate recovery operation contract (#420)\n0855bf4ce182ec8ce011f6fe2aa6507aa71ce8dd docs: clarify recovery execution and chat resumption boundaries (#420)\n2282d62e1037bc55260050ecac609dd39ecca82c docs: require continuation through recoverable blockers (#420)\n182a7af26a9e53c078023886dd7d0b25ac4410e0 docs: persist active recovery handoff checkpoint #420\nafb09bccda49e30f51271be4f45014786ec23467 docs: require continuous handoff in AGENTS #420\n5347002407fa9c584f619ca32e3d63c83da62ae6 docs: continuous handoff procedure #420\nd9e83b0dfa927e48ab2fbeb26ea178ff930fd195 test: recovery attempt evidence completeness #420\n721f60d68517768dfd46d8a203984814babf0edb feat: fail closed when recovery attempt evidence is incomplete #420\ne6a2600c2e0663c23977adf190f2b7743ac714f2 test: recovery evidence identity and rejection #420\n71a3d3c484cf0a8f39910a00c7fbd5ce4b8f21d0 feat: validate recovery run evidence #420\n6b18a04158ddd048e793c85476ebf66dd922a6a6 feat: emit recovery target and run identity evidence #420\nf3d4afb97736f9b5f51ccb8bb81b69dfba3d081e test: live read-only observation using existing CI token #420\n0bdb6a4212ae1333d1e9aba3908101b509b31f0a test: GitHub observation fail-closed fixtures #420\nb1065c8311a38e05857b551274d9c33c9b4c7b1f feat: read-only paginated GitHub PR observation #420\nbd6dc8d6e0a138af64015a40ca9ed63e4035f284 test: heartbeat observation states #420\nff7cde48914ed4084dbc4914968380490bc8fc04 feat: distinguish stale monitoring from connection failure #420\n1df472ff592ce620d06767bd4932980e3049bc2b test: verified history integration #420\n84a9de8192a56d9274f2e63722b4c0b6611b7e09 feat: connect verified cross-run budget to recovery decisions #420\nee6dff17bc08625e60d8dffcaf3f1135caaa39ae test: cross-run recovery accounting #420\ne27292c984367feceafaccefbe323b065925b0a3 feat: account for verified recovery attempts across runs #420\neb2c9aecbbb6733f7fa137a7d392cb914663a327 fix: enforce recovery attempt limit on partial reruns #420\nb7519b3bf09bacab2cec13dced6d9fa7ac224d01 docs: continue independent authorized work during waits #420\n702b54e4a458db4e9e893df2ab2ca3507d68aa1a test: cover stale success and invalid evidence #420\n826e71fb17fac5294ceec36dba093745af8b57ce fix: reject stale healthy recovery observations #420\naeeb8dd7211a8e445c82d4f3e89344a4f6d316e1 docs: clarify preflight recovery boundaries and stale publication #420\n6f9fcbe4e607512db95bd4091a857d3e362cc191 docs: consolidate development execution order for #420\nc90805aa1be343e2000202c98dc089599dabc808 ci: run recovery tests once through existing npm test (#420)\ne2287a9c2f3071f6eadcb2617c45bdf390f2cbeb fix: use existing Vitest runner for recovery tests (#420)\nead664a83cedeeff51e8096e5fa1cd6452eb92c7 ci: execute recovery decision regression tests (#420)\n8309f55f338bf6f53cb3cfde64b343754bceeafe test: cover recovery decisions and fail-closed boundaries (#420)\n15bfc0fe79cea1b6cbb0f426bb287dd7d0e34215 feat: add fail-closed recovery decision core (#420)\nd9a47c7340f1cd4c4216c02e1c8ba22183103ab2 fix(ci): quote recovery condition with YAML block scalar and fail closed (#420)\n310b4f2398dfda2774c7657353ff8d9bf85f489d docs: require fresh external connection checks on every resume (#420)\n0488b47e1043c7adaf67fd27c723e084a30d6398 ci: serialize recovery requests and cap issue reruns (#420)\nc3426e952bfbb0cbe36f491c563a65c5a9f82a05 ci: add owner-only issue recovery entry and pin all test jobs to validated target (#420)\n2f74fe9e7ee0ea063bb2383a3e093069251116ec ci: bind manual CI to same-repository open PR and current SHA (#420)\neb2b6d7159a876ef48b7f32c21acbb24399bdf90 ci: reject stale pull request results and require all CI jobs (#420)\n77ee2c5df679047400b5a566931745ba588441aa ci: validate immutable dispatch SHA before all existing CI jobs (#420)\nfe390590e4b42d8b637d79a0a31c586c08de1ade ci: add manual CI entry and disable persisted checkout credentials (#420)",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "f3fe43f7ef9bd378f6d46cb99a0e3a485cfbfabf538fb693a95fd56512580eda",
+  "collected_at": "2026-12-07T06:00:15.711693+00:00"
+}
