@@ -1,0 +1,173 @@
+{
+  "id": "pr-435",
+  "number": 435,
+  "title": "緊急帯がヘッダーに隠れる不具合の修正（#431 フォローアップ）",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\n#431 の本番受入（2026-12-07、鹿児島の土砂災害警戒情報）で見つけた表示不具合の修正。\n\n地球儀の緊急帯（`.globeEmergencyBand`）が `top: 10px` で画面最上部に張り付いていて、左上のブランドメニューと右上の地球儀／平面トグルの下に隠れ、帯の文字が読めなかった（オーナーの実機スクリーンショットで確認）。帯を `top: 64px` に下げて、ヘッダーの下に全文が出るようにする。CSS 1ファイルのみの変更。全539テスト・tsc 合格。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-251\", \"decision\": \"distinct\", \"reason\": \"PR #251 is the development-history index foundation; this case adds no history mechanism and only consumes its preflight record.\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/251\"}, {\"id\": \"pr-59\", \"decision\": \"distinct\", \"reason\": \"PR #59 built a JMA XML stock-chart prototype; it parses a different feed for a different purpose and shares no emergency-state code.\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/59\"}, {\"id\": \"pr-181\", \"decision\": \"distinct\", \"reason\": \"PR #181 is the Amefuru public statistics page; it reads rain case data and never touches the emergency telegram pipeline.\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/181\"}, {\"id\": \"pr-410\", \"decision\": \"extend\", \"reason\": \"PR #410 is Emergency Mode Phase 1 (case #407): this case extends its parser, ingest and current-state table to every disaster-level warning kind.\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/410\"}, {\"id\": \"pr-412\", \"decision\": \"distinct\", \"reason\": \"PR #412 changed the rain detection and nationwide scan side of the ingest pipeline; this PR changes only the emergency telegram fold and state write-back in the same script and reuses none of its scan logic.\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/412\"}, {\"id\": \"pr-413\", \"decision\": \"distinct\", \"reason\": \"PR #413 adjusted rain judgement and watermark handling for the nationwide scan; the emergency event watermarks here follow the Phase 1 design and do not build on its scan changes.\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/413\"}, {\"id\": \"pr-411\", \"decision\": \"distinct\", \"reason\": \"PR #411 worked on rain prediction and candidate extraction for the nationwide scan; it shares only the ingest file with this case, not the emergency parser, state table or display.\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/411\"}, {\"id\": \"pr-394\", \"decision\": \"distinct\", \"reason\": \"pr-394 は雨量判定・予測と画面表示の変更で、緊急帯の表示位置（top オフセット）だけを直す本PRとは対象が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/394\"}, {\"id\": \"pr-390\", \"decision\": \"distinct\", \"reason\": \"pr-390 は対象ファイルに触れた別目的の変更で、緊急帯とヘッダーの重なりを直す本PRの CSS 位置調整とは無関係\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/390\"}]} -->\n",
+  "snapshot_head": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+  "snapshot_consistent": true,
+  "head": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+  "base": "9028c8843769895e4028ecb343d25c88c627c2ae",
+  "base_ref": "main",
+  "head_ref": "fix/emergency-band-overlap",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-07T02:29:47Z",
+  "merge_commit_sha": "7782bb3cd1dc291acf0f97491e3a6eddd7c86922",
+  "updated_at": "2026-12-07T02:29:50Z",
+  "code_facts": [
+    {
+      "file": "app/components/live-japan-globe.module.css",
+      "kind": "テストの期待値・条件",
+      "expression": "ran underneath them when it sat at the very top — field check",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e/app/components/live-japan-globe.module.css"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/components/live-japan-globe.module.css",
+      "status": "modified",
+      "additions": 7,
+      "deletions": 3,
+      "patch": "diff --git a/app/components/live-japan-globe.module.css b/app/components/live-japan-globe.module.css\nindex 988dab142..28dc71b7b 100644\n--- a/app/components/live-japan-globe.module.css\n+++ b/app/components/live-japan-globe.module.css\n@@ -369,11 +369,15 @@\n   color: #7cc4ff;\n }\n \n-/* Emergency Mode headline band (case #407): JMA's headline, verbatim,\n-   over the top of the globe while a Phase 1 warning is in effect. */\n+/* Emergency Mode headline band (cases #407 / #431): JMA's headline,\n+   verbatim, over the top of the globe while a face- or band-tier\n+   warning is in effect. It hangs below the brand menu and the view\n+   toggle (both occupy the top corners at phone widths, and the band\n+   ran underneath them when it sat at the very top — field check\n+   2026-12-07). */\n .globeEmergencyBand {\n   position: absolute;\n-  top: 10px;\n+  top: 64px;\n   left: 50%;\n   transform: translateX(-50%);\n   z-index: 900;\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e/app/components/live-japan-globe.module.css",
+      "source": {
+        "path": "app/components/live-japan-globe.module.css",
+        "coverage": "全文",
+        "text": ".globeWrap {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n}\n\n.globeGlCanvas {\n  position: absolute;\n  inset: 0;\n  display: block;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n}\n\n.globeCanvas {\n  position: absolute;\n  inset: 0;\n  display: block;\n  width: 100%;\n  height: 100%;\n  touch-action: none;\n  cursor: grab;\n}\n\n.globeSide {\n  position: absolute;\n  z-index: 1000;\n  top: 84px;\n  left: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  width: 52px;\n}\n\n.globeLayers {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.globeLayerBtn {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 2px;\n  width: 52px;\n  height: 52px;\n  padding: 0;\n  border: 1px solid rgba(255, 255, 255, 0.06);\n  border-radius: 10px;\n  background: rgba(20, 28, 44, 0.78);\n  color: #c7d2e2;\n  cursor: pointer;\n}\n\n.globeLayerLabel {\n  color: #93a3b8;\n  font-size: 8.5px;\n  line-height: 1;\n  letter-spacing: 0.06em;\n}\n\n.globeLayerBtn[data-on=\"true\"] {\n  color: #fff;\n}\n\n.globeLayerBtn svg {\n  width: 23px;\n  height: 23px;\n}\n\n.globeLayerBtn[data-selected=\"true\"] {\n  background: rgba(38, 54, 84, 0.92);\n  border-color: rgba(125, 211, 252, 0.55);\n  box-shadow:\n    0 0 0 1px rgba(125, 211, 252, 0.25),\n    0 8px 24px rgba(0, 0, 0, 0.45);\n}\n\n.globeLayerBtn[data-on=\"false\"] {\n  opacity: 0.48;\n}\n\n.globeLayerDot {\n  position: absolute;\n  top: 6px;\n  right: 6px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: #334155;\n}\n\n.globeLayerDot[data-on=\"true\"] {\n  background: #4ade80;\n  box-shadow: 0 0 8px #4ade80;\n}\n\n.globeResetBtn {\n  width: 52px;\n  height: 40px;\n  padding: 0 4px;\n  border: 1px solid rgba(255, 255, 255, 0.06);\n  border-radius: 10px;\n  background: rgba(20, 28, 44, 0.78);\n  color: #93a3b8;\n  font-size: 9px;\n  line-height: 1.25;\n  letter-spacing: 0.04em;\n  cursor: pointer;\n}\n\n.globeZoomBtn {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 52px;\n  height: 44px;\n  padding: 0;\n  border: 1px solid rgba(255, 255, 255, 0.09);\n  border-radius: 10px;\n  background: rgba(20, 28, 44, 0.85);\n  color: #e8eef7;\n  font-size: 21px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.globeFullBtn {\n  width: 52px;\n  height: 34px;\n  padding: 0;\n  border: 1px solid rgba(255, 255, 255, 0.09);\n  border-radius: 10px;\n  background: rgba(20, 28, 44, 0.85);\n  color: #93a3b8;\n  font-size: 10px;\n  letter-spacing: 0.08em;\n  cursor: pointer;\n}\n\n@media (max-width: 640px) {\n  .globeSide {\n    width: 48px;\n  }\n\n  .globeLayerBtn {\n    width: 48px;\n    height: 48px;\n  }\n\n  .globeResetBtn,\n  .globeZoomBtn,\n  .globeFullBtn {\n    width: 48px;\n  }\n}\n\n.globeSideDivider {\n  height: 1px;\n  margin: 2px 4px;\n  background: rgba(160, 200, 255, 0.25);\n}\n\n.globePanel {\n  position: absolute;\n  z-index: 1000;\n  top: 50%;\n  right: 12px;\n  transform: translateY(-50%);\n  width: min(302px, 68vw);\n  padding: 18px 18px 14px;\n  border: 1px solid rgba(160, 200, 255, 0.22);\n  border-radius: 16px;\n  background: rgba(5, 13, 24, 0.88);\n  color: #eaf2ff;\n}\n\n.globePanel h3 {\n  margin: 0 0 6px;\n  font-size: 17px;\n  text-align: center;\n  letter-spacing: 0.08em;\n}\n\n.globePanelSub {\n  margin: 0 0 10px;\n  color: #a9c3e2;\n  font-size: 12px;\n  line-height: 1.7;\n  text-align: center;\n}\n\n.globePanelRow {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 7px 0;\n  border-top: 1px solid rgba(160, 200, 255, 0.12);\n  font-size: 14px;\n}\n\n.globePanelDot {\n  flex: none;\n  width: 14px;\n  height: 14px;\n  border-radius: 4px;\n}\n\n.globePanelHalf {\n  flex: none;\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n  background: linear-gradient(90deg, #ffd9a0 50%, #33567f 50%);\n}\n\n.globePanelNote {\n  margin: 10px 0 0;\n  padding-top: 10px;\n  border-top: 1px solid rgba(160, 200, 255, 0.12);\n  color: #a9c3e2;\n  font-size: 12px;\n  line-height: 1.8;\n}\n\n.globePanelCredit {\n  margin: 8px 0 0;\n  color: rgba(169, 195, 226, 0.6);\n  font-size: 10px;\n  line-height: 1.6;\n}\n\n.globePanelNav {\n  display: flex;\n  justify-content: space-between;\n  margin-top: 14px;\n}\n\n.globePanelNav button {\n  width: 44px;\n  height: 44px;\n  padding: 0;\n  border: 1px solid rgba(160, 200, 255, 0.25);\n  border-radius: 50%;\n  background: rgba(16, 36, 58, 0.9);\n  color: #eaf2ff;\n  font-size: 16px;\n  cursor: pointer;\n}\n\n.globePanelOpen {\n  position: absolute;\n  z-index: 1000;\n  top: 50%;\n  right: 12px;\n  transform: translateY(-50%);\n  width: 44px;\n  height: 44px;\n  padding: 0;\n  border: 1px solid rgba(160, 200, 255, 0.25);\n  border-radius: 50%;\n  background: rgba(7, 20, 35, 0.82);\n  color: #eaf2ff;\n  font-size: 16px;\n  cursor: pointer;\n}\n\n.globeClock {\n  position: absolute;\n  z-index: 1000;\n  bottom: 14px;\n  left: 50%;\n  transform: translateX(-50%);\n  color: #eaf2ff;\n  text-align: center;\n  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);\n  pointer-events: none;\n}\n\n.globeClockDate {\n  margin-bottom: 2px;\n  color: #c7d2e2;\n  font-family: ui-monospace, Menlo, monospace;\n  font-size: 13px;\n  letter-spacing: 0.28em;\n}\n\n.globeClockTimes {\n  display: flex;\n  gap: 16px;\n  align-items: baseline;\n  justify-content: center;\n  font-family: ui-monospace, Menlo, monospace;\n}\n\n.globeClockTimes b {\n  color: #e8eef7;\n  font-size: 15px;\n  font-weight: 400;\n  letter-spacing: 0.08em;\n}\n\n.globeClockTimes small {\n  display: block;\n  color: #5b6b82;\n  font-size: 9px;\n  letter-spacing: 0.15em;\n  text-align: center;\n}\n\n.globeClockUtc b {\n  color: #f87171;\n}\n\n.globeSatNotice {\n  position: absolute;\n  z-index: 1001;\n  top: 60px;\n  right: 12px;\n  padding: 8px 14px;\n  border: 1px solid rgba(160, 220, 255, 0.45);\n  border-radius: 999px;\n  background: rgba(7, 30, 50, 0.88);\n  color: #dff2ff;\n  font-family: inherit;\n  font-size: 12.5px;\n  text-decoration: none;\n  cursor: pointer;\n}\n\n.viewSwitch {\n  position: absolute;\n  z-index: 1001;\n  top: 12px;\n  right: 12px;\n  display: flex;\n  gap: 6px;\n}\n\n.viewSwitch button {\n  padding: 8px 14px;\n  border: 1px solid rgba(160, 200, 255, 0.25);\n  border-radius: 999px;\n  background: rgba(7, 20, 35, 0.82);\n  color: #eaf2ff;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.viewSwitch button.viewSwitchActive {\n  background: rgba(43, 108, 176, 0.85);\n  border-color: rgba(160, 200, 255, 0.6);\n}\n\n.globeMoonImg {\n  display: block;\n  width: 120px;\n  height: 120px;\n  margin: 2px auto 10px;\n  border-radius: 50%;\n}\n\n.globePanelLink {\n  color: #7cc4ff;\n}\n\n/* Emergency Mode headline band (cases #407 / #431): JMA's headline,\n   verbatim, over the top of the globe while a face- or band-tier\n   warning is in effect. It hangs below the brand menu and the view\n   toggle (both occupy the top corners at phone widths, and the band\n   ran underneath them when it sat at the very top — field check\n   2026-12-07). */\n.globeEmergencyBand {\n  position: absolute;\n  top: 64px;\n  left: 50%;\n  transform: translateX(-50%);\n  z-index: 900;\n  display: flex;\n  gap: 10px;\n  align-items: center;\n  max-width: min(92%, 760px);\n  padding: 8px 14px;\n  border-radius: 10px;\n  background: rgba(165, 12, 12, 0.94);\n  color: #fff;\n  text-decoration: none;\n  box-shadow: 0 4px 24px rgba(255, 45, 32, 0.35);\n}\n.globeEmergencyKind {\n  font-weight: 800;\n  font-size: 13px;\n  letter-spacing: 0.06em;\n  white-space: nowrap;\n}\n.globeEmergencyHeadline {\n  font-size: 13px;\n  line-height: 1.5;\n  overflow: hidden;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n}\n",
+        "sha256": "1ad44392a186bcf07b498deddbcc285a07f75a2f283dee3d21c2341cb6995cb3"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+      "message": "Keep the emergency band clear of the header chrome (#431 follow-up)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47735972500",
+      "id": 47735972500,
+      "updated_at": "2026-12-07T02:29:55Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47735972580",
+      "id": 47735972580,
+      "updated_at": "2026-12-07T02:30:04Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47735041544",
+      "id": 47735041544,
+      "updated_at": "2026-12-07T02:21:49Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47734821250",
+      "id": 47734821250,
+      "updated_at": "2026-12-07T02:19:58Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47734821242",
+      "id": 47734821242,
+      "updated_at": "2026-12-07T02:19:40Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47734821244",
+      "id": 47734821244,
+      "updated_at": "2026-12-07T02:20:44Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47734816359",
+      "id": 47734816359,
+      "updated_at": "2026-12-07T02:21:58Z",
+      "event": "create"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "7782bb3cd1dc291acf0f97491e3a6eddd7c86922",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47735983462",
+      "id": 47735983462,
+      "updated_at": "2026-12-07T02:30:13Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "7782bb3cd1dc291acf0f97491e3a6eddd7c86922",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47735983538",
+      "id": 47735983538,
+      "updated_at": "2026-12-07T02:29:54Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "7782bb3cd1dc291acf0f97491e3a6eddd7c86922",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47735983663",
+      "id": 47735983663,
+      "updated_at": "2026-12-07T02:30:02Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "60e8cb60b60004655b0ac3b158ea4d750410b46b5e5a86937f3aea57c60ec4ac",
+  "ci_digest": "2aeae8cd79e1f51ce63f262666b948b39cd13dca237e5a939c07b95726c10bbd",
+  "collected_at": "2026-12-07T02:30:07.701180+00:00",
+  "decisions": []
+}

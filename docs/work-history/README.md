@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-07T02:09:37.818529+00:00
+更新 (UTC): 2026-12-07T02:30:07.701180+00:00
 
 ## 全案件
 
@@ -601,6 +601,7 @@
 | [着手前照合と構想・思想継承を統合](cases/pr-430.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [エマージェンシーモード Phase 2：指定緊急避難場所＋給水ポイント（GPS連動・近い順） (#432)](cases/pr-433.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [エマージェンシー取り込み拡張：警報全種別・土砂災害警戒情報・指定河川洪水予報（#431）](cases/pr-434.md) | 雨量・全国検知・画面・表示：雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [緊急帯がヘッダーに隠れる不具合の修正（#431 フォローアップ）](cases/pr-435.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Lighten blue theme and move rain result above alerts](cases/pr-44.md) | 雨量・全国検知・画面・表示：青色テーマを明るくし、雨判定を通知一覧より上へ移動 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Restore visual hierarchy on light blue theme](cases/pr-45.md) | 画面・表示：明るいテーマで表示の優先順位を回復 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Brighten secondary text for clearer hierarchy](cases/pr-46.md) | 画面・表示：補助テキストの明るさを調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -693,7 +694,7 @@
 - app/components/RadarPlayer.tsx：[branch-100952441fa6a692](cases/branch-100952441fa6a692.md), [branch-2f39ba052e67a212](cases/branch-2f39ba052e67a212.md), [branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [pr-314](cases/pr-314.md), [pr-318](cases/pr-318.md), [pr-323](cases/pr-323.md), [pr-344](cases/pr-344.md), [pr-349](cases/pr-349.md), [pr-351](cases/pr-351.md), [pr-378](cases/pr-378.md), [pr-402](cases/pr-402.md)
 - app/components/ResumeDiagnosticsPanel.tsx：[branch-1df54a47e158f2ad](cases/branch-1df54a47e158f2ad.md), [branch-6a8121b2550dbe9c](cases/branch-6a8121b2550dbe9c.md), [branch-705f3ba77d283676](cases/branch-705f3ba77d283676.md), [branch-7cf91be9fae8af1b](cases/branch-7cf91be9fae8af1b.md), [branch-a5f2511bf36597a1](cases/branch-a5f2511bf36597a1.md), [branch-b5bac1644f15f8e7](cases/branch-b5bac1644f15f8e7.md), [branch-c05c32337717821c](cases/branch-c05c32337717821c.md), [branch-d6fc6f60ebda9d5a](cases/branch-d6fc6f60ebda9d5a.md), [pr-76](cases/pr-76.md), [pr-77](cases/pr-77.md), [pr-81](cases/pr-81.md), [pr-82](cases/pr-82.md), [pr-83](cases/pr-83.md), [pr-85](cases/pr-85.md), [pr-86](cases/pr-86.md), [pr-87](cases/pr-87.md)
 - app/components/live-japan-forecast-map.module.css：[branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [pr-297](cases/pr-297.md), [pr-313](cases/pr-313.md), [pr-318](cases/pr-318.md), [pr-355](cases/pr-355.md), [pr-404](cases/pr-404.md), [pr-410](cases/pr-410.md)
-- app/components/live-japan-globe.module.css：[pr-366](cases/pr-366.md), [pr-380](cases/pr-380.md), [pr-390](cases/pr-390.md), [pr-392](cases/pr-392.md), [pr-394](cases/pr-394.md), [pr-396](cases/pr-396.md), [pr-398](cases/pr-398.md), [pr-410](cases/pr-410.md), [pr-415](cases/pr-415.md)
+- app/components/live-japan-globe.module.css：[pr-366](cases/pr-366.md), [pr-380](cases/pr-380.md), [pr-390](cases/pr-390.md), [pr-392](cases/pr-392.md), [pr-394](cases/pr-394.md), [pr-396](cases/pr-396.md), [pr-398](cases/pr-398.md), [pr-410](cases/pr-410.md), [pr-415](cases/pr-415.md), [pr-435](cases/pr-435.md)
 - app/components/national-heavy-rain-forecast.module.css：[branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [branch-a051930c83883780](cases/branch-a051930c83883780.md), [branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [branch-d5162b95174defec](cases/branch-d5162b95174defec.md), [branch-fd5202c6b3114feb](cases/branch-fd5202c6b3114feb.md), [pr-252](cases/pr-252.md), [pr-253](cases/pr-253.md), [pr-282](cases/pr-282.md), [pr-303](cases/pr-303.md), [pr-313](cases/pr-313.md), [pr-318](cases/pr-318.md), [pr-337](cases/pr-337.md), [pr-355](cases/pr-355.md), [pr-404](cases/pr-404.md)
 - app/dev/rain-lab/RainLab.tsx：[branch-22f64fc517bd98c8](cases/branch-22f64fc517bd98c8.md), [branch-62efc69d0291dcce](cases/branch-62efc69d0291dcce.md), [branch-80c56aa91b391a23](cases/branch-80c56aa91b391a23.md), [branch-98720101eac846e9](cases/branch-98720101eac846e9.md), [branch-adfd5936a62983f3](cases/branch-adfd5936a62983f3.md), [branch-d25ed7ecfeb9cfe5](cases/branch-d25ed7ecfeb9cfe5.md), [branch-d60839d7bd6952a6](cases/branch-d60839d7bd6952a6.md), [branch-dbcfae267568d52d](cases/branch-dbcfae267568d52d.md), [branch-dfd42da398610013](cases/branch-dfd42da398610013.md), [pr-102](cases/pr-102.md), [pr-103](cases/pr-103.md), [pr-104](cases/pr-104.md), [pr-159](cases/pr-159.md), [pr-160](cases/pr-160.md), [pr-175](cases/pr-175.md), [pr-176](cases/pr-176.md), [pr-177](cases/pr-177.md), [pr-178](cases/pr-178.md)
 - app/dev/rain-lab/lab.module.css：[branch-22f64fc517bd98c8](cases/branch-22f64fc517bd98c8.md), [branch-62efc69d0291dcce](cases/branch-62efc69d0291dcce.md), [branch-dbcfae267568d52d](cases/branch-dbcfae267568d52d.md), [branch-dfd42da398610013](cases/branch-dfd42da398610013.md), [pr-102](cases/pr-102.md), [pr-103](cases/pr-103.md), [pr-175](cases/pr-175.md), [pr-176](cases/pr-176.md)
