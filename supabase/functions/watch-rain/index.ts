@@ -86,7 +86,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(shouldNotify){const {data:subscriptions,error:subscriptionError}=await db.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("owner_id",target.owner_id);
    subscriptionCount=subscriptions?.length??0;subscriptionQueryFailed=Boolean(subscriptionError);
-   const payload=JSON.stringify({title:severeEscalation?"🚨 大雨警戒":(notificationEventType==="RAIN_ENDING"?"🌤️ 雨がやみそう":"🌧️ 雨が降りそう"),body,url:"/",data:{targetId:target.id,eventType:notificationEventType}});
+   const payload=JSON.stringify({title:severeEscalation?"☔️ 大雨警戒":(notificationEventType==="RAIN_ENDING"?"🌤️ 雨がやみそう":"🌧️ 雨が降りそう"),body,url:"/",data:{targetId:target.id,eventType:notificationEventType}});
    if(subscriptionError)throw Error('SUBSCRIPTION_QUERY_FAILED');
    for(const sub of subscriptions??[]){
     const outcome=await guardedPush({
@@ -105,7 +105,7 @@ Deno.serve(async(req:Request)=>{
   }
   const now=new Date().toISOString();
   let replayNotificationId:number|null=null,replayHistoryFailed=false;
-  if(delivered>0){const deliveryResult=await db.from("notification_deliveries").insert({owner_id:target.owner_id,target_id:target.id,event_type:notificationEventType,urgency:notificationUrgency,title:severeEscalation?"🚨 大雨警戒":(notificationEventType==="RAIN_ENDING"?"🌤️ 雨がやみそう":"🌧️ 雨が降りそう"),body,delivered_at:now,delivered_count:delivered}).select("id").single();replayNotificationId=deliveryResult.data?.id??null;replayHistoryFailed=Boolean(deliveryResult.error);}
+  if(delivered>0){const deliveryResult=await db.from("notification_deliveries").insert({owner_id:target.owner_id,target_id:target.id,event_type:notificationEventType,urgency:notificationUrgency,title:severeEscalation?"☔️ 大雨警戒":(notificationEventType==="RAIN_ENDING"?"🌤️ 雨がやみそう":"🌧️ 雨が降りそう"),body,delivered_at:now,delivered_count:delivered}).select("id").single();replayNotificationId=deliveryResult.data?.id??null;replayHistoryFailed=Boolean(deliveryResult.error);}
   const notifiedAt=nextLastNotifiedAt({delivered,actionable,previousLastNotifiedAt:previous?.last_notified_at,now});
   const endingNotified=episodeClosed?false:nextRainEndingNotified({previousRainEndingNotified:Boolean(previous?.rain_ending_notified),rainStreak,endingDelivered:!severeEscalation&&(rainEnding||confirmedAndEnding)&&delivered>0});
   const rainConfirmedNotified=clearStreak>=3?false:(Boolean(previous?.rain_confirmed_notified)||rainConfirmed);
