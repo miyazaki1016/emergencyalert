@@ -15,7 +15,7 @@
 | 5分監視 | [#256](https://github.com/miyazaki1016/emergencyalert/issues/256#issuecomment-7474581739)。Cloudflare経由へ移行した運用を再利用。15:05:55〜16:00:55 JSTの12枠が5分間隔でActions成功。最新の関数呼出し成功、最新地点更新16:02:07 JST。 | Cloudflare側の起動ログとの直接突合、長期欠落率と復旧手順の確認。 |
 | 実況・予報と行動判定 | [#205](https://github.com/miyazaki1016/emergencyalert/issues/205) のC案は実況の鮮度と直前の確定天気を再利用し、対象の弱雨・洗濯物通知の本文を分岐する。 | 現行の観測欠損、予報更新、雨量境界と通知可否を各入口の実装・試験へ対応づける。 |
 | 雨通知C案 | [#206](https://github.com/miyazaki1016/emergencyalert/pull/206) は統合・配備済み。本番 `watch-rain` v50 ACTIVE にC案あり。成功配信記録はDRY文言17件、RAINING文言3件、最新12/07 07:21:31 JST。 | 実機の表示と、旧版との件数・時刻の同等性は未確認。 |
-| エピソード・終了通知・強雨格上げ | 既存の予測エピソードは [#104](https://github.com/miyazaki1016/emergencyalert/pull/104) を再利用。[#449](https://github.com/miyazaki1016/emergencyalert/issues/449) が終了通知の順序不整合を追跡。タイトルはMuseの [#450](https://github.com/miyazaki1016/emergencyalert/pull/450) が統合済み。本番v50は旧タイトル。 | 項目1のEdge配備は別承認。項目2はデータ・通知担当の進捗と分担を窓口で確認後、既存のガードを再利用して受入条件を検証。 |
+| エピソード・終了通知・強雨格上げ | 既存の予測エピソードは [#104](https://github.com/miyazaki1016/emergencyalert/pull/104) を再利用。[#449](https://github.com/miyazaki1016/emergencyalert/issues/449) が終了通知の順序不整合を追跡。タイトルはMuseの [#450](https://github.com/miyazaki1016/emergencyalert/pull/450) が統合済み。タイトルは本番v51に配備済み。 | 項目1の自然な格上げ通知で表示を確認する。項目2は[担当確認](https://github.com/miyazaki1016/emergencyalert/issues/428#issuecomment-7474787352)後に[Draft PR #454](https://github.com/miyazaki1016/emergencyalert/pull/454)へ実装。Museの独立検証と本番受入が残る。 |
 | Web Push・重複抑止 | [#104](https://github.com/miyazaki1016/emergencyalert/pull/104) の地点単位リースと購読別送信権。過去24時間に同一地点・イベントキー・購読の重複記録0件。 | 別イベントキー間の意味上の重複と購読先端末の受信は別途確認。 |
 | 通知履歴・実天気フィードバック・判定根拠 | [#65](https://github.com/miyazaki1016/emergencyalert/pull/65) は7日間の配信履歴と回答の第1段階を統合。固有の通知履歴への遷移や判定根拠には [#63](https://github.com/miyazaki1016/emergencyalert/pull/63) の未統合成果がある。 | 現行の本番API・保存・再表示・実機遷移を照合し、#63の要素が後続PRで取り込まれたかを確認。旧WIPをそのまま統合しない。 |
 
@@ -531,7 +531,7 @@
 | #450 | 雨通知タイトル「🚨 大雨警戒」→「☔️ 大雨警戒」（#449 項目1） | merged | `9cd9314422e0ce7ff4b66494ad13d02e19cf09a3` | 2026-12-07T06:42:04Z |
 | #451 | 線状降水帯直前予測の取り込み（#447 第1段） | merged | `7bbbff4dbd010150d73a6364e0a938fcdaca8811` | 2026-12-07T07:08:44Z |
 | #453 | MYアメふる本体の棚卸しと本番受入記録 (#452) | merged | `d38d282c797476fa28c9a5441fcc5c2b3d4ecb7a` | 2026-12-07T07:21:58Z |
-| #454 | 雨終了通知を接近通知済みエピソードに限定 (#449) | open | `6cda54d6c2a0aa00e3b539ceff8dd0e1fe1a55f6` | 2026-12-07T07:42:54Z |
+| #454 | 雨終了通知を接近通知済みエピソードに限定 (#449) | merged | `6cda54d6c2a0aa00e3b539ceff8dd0e1fe1a55f6` | 2026-12-07T13:04:13Z |
 | #455 | エマージェンシーモードの通知（#448） | merged | `fbecc699f8a9cc1613e6e6aa14f177866627fa07` | 2026-12-07T07:57:58Z |
 | #456 | Edge FunctionsのGitHub経由の配備経路（#448） | merged | `b5475c3fca5c6022612965a71511a0b640b83e4a` | 2026-12-07T08:06:00Z |
 | #457 | 配備ワークフローの確認フラグ修正 | merged | `98346f67b51857f80e2a80a843e24daf982d8ee9` | 2026-12-07T08:30:19Z |
