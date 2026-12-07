@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-07T08:35:11.618932+00:00
+更新 (UTC): 2026-12-07T09:28:54.507296+00:00
 
 ## 全案件
 
@@ -624,6 +624,7 @@
 | [Edge FunctionsのGitHub経由の配備経路（#448）](cases/pr-456.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [配備ワークフローの確認フラグ修正](cases/pr-457.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [配備ワークフローの確認フラグ修正（実際の変更）](cases/pr-458.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [Bluesky事案動画を10fps化（2枚目落ち対策）](cases/pr-459.md) | 雨量・全国検知・ラウンジ・画面：雨量判定・予測・全国候補抽出に関する変更／ラウンジ・映像・画面演出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Brighten secondary text for clearer hierarchy](cases/pr-46.md) | 画面・表示：補助テキストの明るさを調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Recognize verified JMA 20–30 mm/h PNG color](cases/pr-47.md) | 雨量・全国検知・画面・表示：検証済みJMA PNGの20〜30mm/hの色を認識 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Disambiguate duplicate notification labels with place names](cases/pr-48.md) | 雨量・全国検知・通知・配信：同じ通知名を地点名で区別 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -879,7 +880,7 @@
 - lib/weather/rain/n03PreparedStorageLoader.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - lib/weather/rain/nationalBlueskyCasePosts.test.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md), [pr-409](cases/pr-409.md)
 - lib/weather/rain/nationalBlueskyCasePosts.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md), [pr-409](cases/pr-409.md)
-- lib/weather/rain/nationalBlueskyCaseVideo.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md), [pr-377](cases/pr-377.md)
+- lib/weather/rain/nationalBlueskyCaseVideo.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md), [pr-377](cases/pr-377.md), [pr-459](cases/pr-459.md)
 - lib/weather/rain/nationalBlueskySender.ts：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md)
 - lib/weather/rain/nationalForecastBluesky.test.ts：[branch-12242ada665792be](cases/branch-12242ada665792be.md), [branch-214503f4c56a6d5e](cases/branch-214503f4c56a6d5e.md), [branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [branch-349358bb4a595e5f](cases/branch-349358bb4a595e5f.md), [branch-451605c0e2751387](cases/branch-451605c0e2751387.md), [branch-7d28c1fe1dcbf427](cases/branch-7d28c1fe1dcbf427.md), [branch-b6e5605d0721ab6f](cases/branch-b6e5605d0721ab6f.md), [branch-d7e01c30db10e1cb](cases/branch-d7e01c30db10e1cb.md), [branch-ec7f6a5ca74ddaea](cases/branch-ec7f6a5ca74ddaea.md), [branch-f21e5c06f0afa189](cases/branch-f21e5c06f0afa189.md), [pr-215](cases/pr-215.md), [pr-217](cases/pr-217.md), [pr-306](cases/pr-306.md)
 - lib/weather/rain/nationalForecastBluesky.ts：[branch-12242ada665792be](cases/branch-12242ada665792be.md), [branch-214503f4c56a6d5e](cases/branch-214503f4c56a6d5e.md), [branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [branch-349358bb4a595e5f](cases/branch-349358bb4a595e5f.md), [branch-451605c0e2751387](cases/branch-451605c0e2751387.md), [branch-7d28c1fe1dcbf427](cases/branch-7d28c1fe1dcbf427.md), [branch-b6e5605d0721ab6f](cases/branch-b6e5605d0721ab6f.md), [branch-d7e01c30db10e1cb](cases/branch-d7e01c30db10e1cb.md), [branch-ec7f6a5ca74ddaea](cases/branch-ec7f6a5ca74ddaea.md), [branch-f21e5c06f0afa189](cases/branch-f21e5c06f0afa189.md), [pr-215](cases/pr-215.md), [pr-217](cases/pr-217.md), [pr-306](cases/pr-306.md)
