@@ -398,6 +398,11 @@
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
+/* While the emergency band is up, the layer column and the satellite
+   notice move below it so the widened band never runs under them. */
+.globeWrapBand .globeSide { top: 150px; }
+.globeWrapBand .globeSatNotice { top: 142px; }
+
 .globeEmergencyHeadline {
   flex: 1;
   min-width: 0;

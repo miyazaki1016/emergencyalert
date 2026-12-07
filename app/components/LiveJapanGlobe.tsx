@@ -1559,7 +1559,7 @@ export default function LiveJapanGlobe({
     : bandItems;
 
   return (
-    <div ref={wrapRef} className={styles.globeWrap}>
+    <div ref={wrapRef} className={emergency?.bandActive ? `${styles.globeWrap} ${styles.globeWrapBand}` : styles.globeWrap}>
       <canvas
         ref={glCanvasRef}
         className={styles.globeGlCanvas}
