@@ -1,0 +1,793 @@
+{
+  "id": "pr-455",
+  "number": 455,
+  "title": "エマージェンシーモードの通知（#448）",
+  "topics": [
+    "雨量・全国検知",
+    "通知・配信"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更／通知・メール配信とその運用に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\n案件 #448 の実装：エマージェンシーモードの通知。面（レベル5）・帯（レベル4）の項目が新たに現れたとき、見張り地点がかかる購読者に MY の既存プッシュ基盤で1回だけ届ける。\n\n### 仕組み\n\n- 取り込みワークフロー（jma-xml-schedule）の後段で、新しい Edge Function `emergency-notify` を呼ぶ（`scripts/run-emergency-notify.mjs`、認証は watch-rain と同じ WATCH_CRON_TOKEN）。\n- Function は `jma_emergency_current` の面・帯項目と通知済み台帳 `jma_emergency_notifications` を突合し、新規項目だけを送る。更新・継続では再送しない。項目が状態から消えたら台帳行を消すので、再発生は再び通知される。格上げ（種別名の変化）は新しい項目として扱う。\n- 判定ロジックは `supabase/functions/emergency-notify/logic.ts` に純粋関数として置き、表示側 `tierFor` と分類を一致させた（テストで固定）。\n- 文面は公式発表そのまま：タイトル「🚨/⚠️ ＋ 種別名」、本文「（地域名）に（種別名）が発表されました」。URL は /emergency。配信記録は `notification_deliveries` に event_type=EMERGENCY で残る。\n\n### 地点突合（v1 の割り切り、理由つき）\n\n- 警報・土砂災害警戒情報：対象コードの先頭5桁＝市区町村コードで一致（警報は市区町村単位の発表）。\n- 線状降水帯直前予測：細分区域の市区町村対応表が無いため、v1 は都道府県単位で一致（本文に対象の地方名が出るので過大一致は読み手に見える）。\n- 河川氾濫・津波：コードが河川系・沿岸ゾーンの体系で市区町村と対応づけられず、公式の対応表も手元に無い。**対応表を作ることは「自分たちでデータを作らない」原則に触れるため、v1 では通知対象にしない**（面・帯の表示と /emergency 一覧には出る）。対応表の入手が将来の拡張点。\n\n### テスト\n\n- `tests/emergencyNotify.test.ts` 11件（階層分類／突合ルール／新規は1回だけ／更新は送らない／レベル3は送らない／地点なしでも台帳に記録／状態から消えたら台帳削除／格上げは新規扱い／文面の原文性）。全560件パス、tsc・build 成功。Edge Function の型検査は CI の edge-deno-check に追加。\n\n### マージ後に必要な本番手順（担当側）\n\n1. マイグレーション `20261207190000_jma_emergency_notifications.sql` の本番適用（台帳テーブル）。\n2. Edge Function `emergency-notify` の配備（watch-rain と同じ資格情報・VAPID を使う）。\n3. リポジトリ変数 `EMERGENCY_NOTIFY_ENABLED=true` の設定（ワークフローの通知ステップはこれが立つまで無効。配備前に有効化すると毎回失敗するため、この順番を守る）。\n\n本番確認は次の実発表時（面・帯の新規出現で実機に1回届くこと）。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-434\", \"decision\": \"extend\", \"reason\": \"警報・土砂・河川を載せた緊急電文の状態機械が本案件の入力であり、その現在状態に通知の差分検出を足す拡張にあたる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-434.md\"}, {\"id\": \"pr-451\", \"decision\": \"extend\", \"reason\": \"線状降水帯直前予測のカテゴリ追加であり、本案件の発火条件はその項目を最初から対象に含む一般形で実装している\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-451.md\"}, {\"id\": \"pr-433\", \"decision\": \"distinct\", \"reason\": \"避難場所・給水拠点の表示の作業であり、緊急発表のプッシュ通知とは対象が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-433.md\"}, {\"id\": \"pr-443\", \"decision\": \"distinct\", \"reason\": \"給水拠点のオンデマンド収録であり、緊急通知の送信とは別作業にあたる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-443.md\"}, {\"id\": \"pr-446\", \"decision\": \"distinct\", \"reason\": \"MY背景と緊急ページ文言の是正であり、通知の仕組みとは目的が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-446.md\"}, {\"id\": \"pr-251\", \"decision\": \"distinct\", \"reason\": \"雨予報監視のActions移行であり、緊急電文取り込みの後段で送る通知とは別系統である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-251.md\"}, {\"id\": \"pr-99\", \"decision\": \"distinct\", \"reason\": \"通知予測の本番記録とレーダー実況の自動照合という検証の話であり、緊急通知の送信そのものとは目的が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-99.md\"}, {\"id\": \"pr-422\", \"decision\": \"distinct\", \"reason\": \"雨量判定・予測・全国候補抽出の変更であり、緊急発表のプッシュ通知とは別系統の作業である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-422.md\"}, {\"id\": \"pr-206\", \"decision\": \"distinct\", \"reason\": \"雨量判定・予測と通知配信の運用の話であり、災害レベルの緊急発表の通知とは対象が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-206.md\"}, {\"id\": \"pr-59\", \"decision\": \"distinct\", \"reason\": \"全国大雨候補の抽出処理であり、緊急通知とは対象も目的も異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-59.md\"}, {\"id\": \"pr-104\", \"decision\": \"distinct\", \"reason\": \"雨通知のエピソード継続と購読別送信権の仕組みであり、緊急通知は独自の台帳で差分管理するため流用していない\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-104.md\"}, {\"id\": \"pr-100\", \"decision\": \"distinct\", \"reason\": \"通知地点の半径1km予測・実況画像の独立保存であり、緊急通知の送信とは別作業にあたる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-100.md\"}, {\"id\": \"pr-65\", \"decision\": \"distinct\", \"reason\": \"MYアメふる通知フィードバックの第1段階であり、緊急通知の送信とは目的が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-65.md\"}]} -->\n",
+  "snapshot_head": "fbecc699f8a9cc1613e6e6aa14f177866627fa07",
+  "snapshot_consistent": true,
+  "head": "fbecc699f8a9cc1613e6e6aa14f177866627fa07",
+  "base": "d656523501da8f19175e20e5be9dd4e8510a5b00",
+  "base_ref": "main",
+  "head_ref": "feat/emergency-notify-448",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-07T07:57:55Z",
+  "merge_commit_sha": "57210f4213d216c5912e5bfa4c60e88c6ff103c7",
+  "updated_at": "2026-12-07T07:57:58Z",
+  "code_facts": [
+    {
+      "file": ".github/workflows/ci.yml",
+      "kind": "実行する検証コマンド",
+      "expression": "run: deno check --node-modules-dir=auto supabase/functions/emergency-notify/index.ts",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/.github/workflows/ci.yml"
+    },
+    {
+      "file": ".github/workflows/jma-xml-schedule.yml",
+      "kind": "テストの期待値・条件",
+      "expression": "# enabling it before the deploy would fail every run.",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/.github/workflows/jma-xml-schedule.yml"
+    },
+    {
+      "file": ".github/workflows/jma-xml-schedule.yml",
+      "kind": "実行する検証コマンド",
+      "expression": "run: node scripts/run-emergency-notify.mjs",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/.github/workflows/jma-xml-schedule.yml"
+    },
+    {
+      "file": "scripts/run-emergency-notify.mjs",
+      "kind": "テストの期待値・条件",
+      "expression": "if (!WATCH_CRON_TOKEN || !/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co\\/?$/.test(SUPABASE_URL ?? \"\")) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/scripts/run-emergency-notify.mjs"
+    },
+    {
+      "file": "scripts/run-emergency-notify.mjs",
+      "kind": "HTTP要求",
+      "expression": "const response = await fetch(new URL(\"/functions/v1/emergency-notify\", SUPABASE_URL), {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/scripts/run-emergency-notify.mjs"
+    },
+    {
+      "file": "scripts/run-emergency-notify.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!response.ok) throw new Error(`emergency-notify HTTP ${response.status}`);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/scripts/run-emergency-notify.mjs"
+    },
+    {
+      "file": "scripts/run-emergency-notify.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (body?.ok !== true || !Number.isSafeInteger(body.newItems) || !Number.isSafeInteger(body.sent)",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/scripts/run-emergency-notify.mjs"
+    },
+    {
+      "file": "scripts/run-emergency-notify.mjs",
+      "kind": "実行する検証コマンド",
+      "expression": "// run: the state ingest already succeeded, and a failed item stays",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/scripts/run-emergency-notify.mjs"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "// item once to the subscribers whose watch targets it covers, over",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const VAPID_PUBLIC_KEY = \"BBOurfjBkBMea0Hx90WiF83hmif8qv8LI1hFOx6AthWJQhkIWnhnUUZ0LYm7tyYg_3q1Aq3YP6mbJOtKjWA-Nec\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "関数・クラス定義",
+      "expression": "async function municipalityCode(lat: number, lon: number): Promise<string | null> {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "HTTP要求",
+      "expression": "const response = await fetch(url, { signal: AbortSignal.timeout(4000) });",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!response.ok) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "return typeof code === \"string\" && /^\\d{5}$/.test(code) ? code : null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!expected || req.headers.get(\"x-watch-token\") !== expected) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!url || !serviceKey || !vapidPrivateKey) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": ".from(\"jma_emergency_current\")",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (currentError) return Response.json({ error: \"current_query_failed\" }, { status: 500 });",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": ".from(\"jma_emergency_notifications\")",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/index.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (ledgerError) return Response.json({ error: \"ledger_query_failed\" }, { status: 500 });",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "// it is pushed once through the existing MY web-push base. Layer",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function tierFor(category: string, kindName: string): EmergencyTier {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (category === \"tsunami\") return \"face\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (kindName.endsWith(\"特別警報\")) return \"face\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (category === \"river_flood\" && kindName.includes(\"氾濫発生情報\")) return \"face\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (category === \"sediment\") return \"band\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (category === \"river_flood\" && kindName.includes(\"氾濫危険情報\")) return \"band\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (category === \"senjo_forecast\") return \"band\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function itemKey(item: EmergencyItem): string {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function matchesTarget(item: EmergencyItem, municipalityCode: string | null): boolean {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!municipalityCode) return false;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (item.category === \"weather\" || item.category === \"sediment\") {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/migrations/20261207190000_jma_emergency_notifications.sql",
+      "kind": "テストの期待値・条件",
+      "expression": "-- Function records each current-state item the first time it is seen",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/migrations/20261207190000_jma_emergency_notifications.sql"
+    },
+    {
+      "file": "supabase/migrations/20261207190000_jma_emergency_notifications.sql",
+      "kind": "テストの期待値・条件",
+      "expression": "-- again while it stays in effect. Rows are deleted when the item",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/migrations/20261207190000_jma_emergency_notifications.sql"
+    },
+    {
+      "file": "supabase/migrations/20261207190000_jma_emergency_notifications.sql",
+      "kind": "SQL定義・権限",
+      "expression": "create table public.jma_emergency_notifications (",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/migrations/20261207190000_jma_emergency_notifications.sql"
+    },
+    {
+      "file": "supabase/migrations/20261207190000_jma_emergency_notifications.sql",
+      "kind": "SQL定義・権限",
+      "expression": "alter table public.jma_emergency_notifications enable row level security;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/migrations/20261207190000_jma_emergency_notifications.sql"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import { describe, expect, it } from \"vitest\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"tierFor mirrors the display tiers\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"classifies face, band and layer like lib tierFor\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"tsunami\", \"津波警報\")).toBe(\"face\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"weather\", \"大雨特別警報\")).toBe(\"face\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"river_flood\", \"レベル５氾濫発生情報\")).toBe(\"face\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"sediment\", \"土砂災害警戒情報\")).toBe(\"band\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"river_flood\", \"レベル４氾濫危険情報\")).toBe(\"band\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"senjo_forecast\", \"線状降水帯直前予測\")).toBe(\"band\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"weather\", \"大雨警報\")).toBe(\"layer\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"river_flood\", \"レベル３氾濫警戒情報\")).toBe(\"layer\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    },
+    {
+      "file": "tests/emergencyNotify.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"matchesTarget (v1 rules)\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 0,
+      "patch": "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex b7f282129..ed00a0801 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -151,3 +151,5 @@ jobs:\n           deno-version: v2.x\n       - name: Type-check the actual watch-rain Edge Function (no DB or Push)\n         run: deno check --node-modules-dir=auto supabase/functions/watch-rain/index.ts\n+      - name: Type-check the actual emergency-notify Edge Function (no DB or Push)\n+        run: deno check --node-modules-dir=auto supabase/functions/emergency-notify/index.ts\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/.github/workflows/ci.yml",
+      "source": {
+        "path": ".github/workflows/ci.yml",
+        "coverage": "全文",
+        "text": "name: CI\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: npm install\n      - run: npm test\n      - run: npm run build\n\n  phase1-feedback-rls:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:16\n        env:\n          POSTGRES_USER: postgres\n          POSTGRES_PASSWORD: local-test-only\n          POSTGRES_DB: phase1_test\n        ports:\n          - 5432:5432\n        options: >-\n          --health-cmd \"pg_isready -U postgres\"\n          --health-interval 10s\n          --health-timeout 5s\n          --health-retries 5\n    steps:\n      - uses: actions/checkout@v4\n      - name: Test developer dashboard permissions and ground reports\n        env:\n          PGPASSWORD: local-test-only\n        run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/rain-dashboard-integration.sql\n      - name: Test isolated area shadow schema and permissions\n        env:\n          PGPASSWORD: local-test-only\n        run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/rain-shadow-integration.sql\n      - name: Test isolated area evidence schema, bytea and permissions\n        env:\n          PGPASSWORD: local-test-only\n        run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/rain-area-integration.sql\n      - name: Test isolated notification replay schema and private permissions\n        env:\n          PGPASSWORD: local-test-only\n        run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/rain-replay-integration.sql\n      - name: Test feedback RLS on an isolated Postgres, without changing Push delivery schema\n        env:\n          PGPASSWORD: local-test-only\n        run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/feedback-phase1-integration.sql\n      - name: Test nationwide forecast snapshot freshness and permissions\n        env:\n          PGPASSWORD: local-test-only\n        run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/national-rain-forecast-snapshot-integration.sql\n      - name: Test isolated Bluesky staging, deduplication and hourly limit\n        env:\n          PGPASSWORD: local-test-only\n        run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/national-bluesky-case-publication-integration.sql\n      - name: Test municipal rain case coverage and closure in isolated Postgres\n        env:\n          PGPASSWORD: local-test-only\n        run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/national-rain-cases-integration.sql\n\n  phase1-feedback-http:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:16\n        env:\n          POSTGRES_USER: postgres\n          POSTGRES_PASSWORD: local-test-only\n          POSTGRES_DB: phase1_http\n        ports:\n          - 5432:5432\n        options: >-\n          --health-cmd \"pg_isready -U postgres\"\n          --health-interval 10s\n          --health-timeout 5s\n          --health-retries 5\n    steps:\n      - uses: actions/checkout@v4\n      - name: Initialize disposable feedback RLS fixture\n        env:\n          PGPASSWORD: local-test-only\n        run: psql -h localhost -U postgres -d phase1_http -v ON_ERROR_STOP=1 -f tests/sql/feedback-phase1-http-setup.sql\n      - name: Start disposable local PostgREST (no Supabase production traffic)\n        env:\n          PHASE1_JWT_SECRET: only-for-disposable-ci-not-a-production-jwt-secret\n        run: |\n          docker run -d --rm --name phase1-postgrest --network host \\\n            -e PGRST_DB_URI=postgres://postgres:local-test-only@127.0.0.1:5432/phase1_http \\\n            -e PGRST_DB_SCHEMAS=public \\\n            -e PGRST_DB_ANON_ROLE=anon \\\n            -e PGRST_JWT_SECRET=\"$PHASE1_JWT_SECRET\" \\\n            postgrest/postgrest:v12.2.3\n          for i in $(seq 1 30); do\n            if curl -sS --max-time 2 'http://127.0.0.1:3000/' >/dev/null 2>&1; then exit 0; fi\n            sleep 1\n          done\n          docker logs phase1-postgrest\n          exit 1\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - name: Validate create-edit-reload and owner RLS through HTTP\n        env:\n          PHASE1_JWT_SECRET: only-for-disposable-ci-not-a-production-jwt-secret\n        run: node tests/feedback-phase1-http.mjs\n      - name: Remove disposable PostgREST\n        if: always()\n        run: docker rm -f phase1-postgrest || true\n\n  rain-delivery-concurrency:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:16\n        env:\n          POSTGRES_USER: postgres\n          POSTGRES_PASSWORD: local-test-only\n          POSTGRES_DB: rain_delivery_test\n        ports: [5432:5432]\n        options: >-\n          --health-cmd \"pg_isready -U postgres\"\n          --health-interval 10s\n          --health-timeout 5s\n          --health-retries 5\n    env:\n      PGHOST: localhost\n      PGUSER: postgres\n      PGPASSWORD: local-test-only\n      PGDATABASE: rain_delivery_test\n    steps:\n      - uses: actions/checkout@v4\n      - run: psql -v ON_ERROR_STOP=1 -f tests/sql/rain-delivery-setup.sql\n      - run: python tests/rain-delivery-concurrency.py\n\n  edge-deno-check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: denoland/setup-deno@v2\n        with:\n          deno-version: v2.x\n      - name: Type-check the actual watch-rain Edge Function (no DB or Push)\n        run: deno check --node-modules-dir=auto supabase/functions/watch-rain/index.ts\n      - name: Type-check the actual emergency-notify Edge Function (no DB or Push)\n        run: deno check --node-modules-dir=auto supabase/functions/emergency-notify/index.ts\n",
+        "sha256": "faf311ad0d1194f166ec199a3d6db780aae25c35ee5f44901e7db02034f14c1d"
+      }
+    },
+    {
+      "path": ".github/workflows/jma-xml-schedule.yml",
+      "status": "modified",
+      "additions": 11,
+      "deletions": 0,
+      "patch": "diff --git a/.github/workflows/jma-xml-schedule.yml b/.github/workflows/jma-xml-schedule.yml\nindex 444508e1f..d2056ffe7 100644\n--- a/.github/workflows/jma-xml-schedule.yml\n+++ b/.github/workflows/jma-xml-schedule.yml\n@@ -45,3 +45,14 @@ jobs:\n           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}\n           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}\n         run: node --import tsx scripts/jma-xml-ingest.ts\n+      # Emergency Mode notifications (case #448): after the state is\n+      # rebuilt, push newly appeared face/band items. Gated by the\n+      # EMERGENCY_NOTIFY_ENABLED repository variable so this step stays\n+      # off until the emergency-notify Edge Function has been deployed;\n+      # enabling it before the deploy would fail every run.\n+      - name: Send Emergency Mode notifications for new face/band items\n+        if: vars.EMERGENCY_NOTIFY_ENABLED == 'true'\n+        env:\n+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}\n+          WATCH_CRON_TOKEN: ${{ secrets.WATCH_CRON_TOKEN }}\n+        run: node scripts/run-emergency-notify.mjs\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/.github/workflows/jma-xml-schedule.yml",
+      "source": {
+        "path": ".github/workflows/jma-xml-schedule.yml",
+        "coverage": "全文",
+        "text": "name: JMA XML emergency ingest\n\n# Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention\n# XML feeds every five minutes and fold new telegrams into the current\n# emergency state. Gated by the JMA_XML_ACTIONS_ENABLED repository\n# variable: the job stays off until the jma_emergency_* migration has\n# been applied to the production database, so a merge alone never starts\n# failing runs against missing tables.\n#\n# Trigger source (switched 2026-12-02, owner decision on #407): the\n# five-minute cadence is fired by the Cloudflare Workers Cron that\n# already dispatches the rain scans (case #274) via workflow_dispatch,\n# because this workflow's GitHub `schedule` produced no runs at all in\n# its first day. While JMA_XML_TRIGGER_SOURCE is 'cloudflare', any\n# GitHub-schedule run is skipped so the two sources never double-run;\n# removing that variable re-enables the schedule path.\non:\n  workflow_dispatch:\n  schedule:\n    - cron: '*/5 * * * *'\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: jma-xml-ingest-production\n  cancel-in-progress: false\n\njobs:\n  ingest:\n    if: github.repository == 'miyazaki1016/emergencyalert' && vars.JMA_XML_ACTIONS_ENABLED == 'true' && (github.event_name != 'schedule' || vars.JMA_XML_TRIGGER_SOURCE != 'cloudflare')\n    runs-on: ubuntu-latest\n    environment: Production\n    timeout-minutes: 4\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: npm install --no-save --no-package-lock --no-audit --no-fund tsx@4.20.6\n      - name: Ingest JMA XML telegrams and rebuild the emergency state\n        env:\n          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}\n          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}\n        run: node --import tsx scripts/jma-xml-ingest.ts\n      # Emergency Mode notifications (case #448): after the state is\n      # rebuilt, push newly appeared face/band items. Gated by the\n      # EMERGENCY_NOTIFY_ENABLED repository variable so this step stays\n      # off until the emergency-notify Edge Function has been deployed;\n      # enabling it before the deploy would fail every run.\n      - name: Send Emergency Mode notifications for new face/band items\n        if: vars.EMERGENCY_NOTIFY_ENABLED == 'true'\n        env:\n          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}\n          WATCH_CRON_TOKEN: ${{ secrets.WATCH_CRON_TOKEN }}\n        run: node scripts/run-emergency-notify.mjs\n",
+        "sha256": "9f09a8627ee98f53ee1e5adf446cd1919bebf55c0581a92b152f65feae158150"
+      }
+    },
+    {
+      "path": "scripts/run-emergency-notify.mjs",
+      "status": "modified",
+      "additions": 22,
+      "deletions": 0,
+      "patch": "diff --git a/scripts/run-emergency-notify.mjs b/scripts/run-emergency-notify.mjs\nnew file mode 100644\nindex 000000000..f192b5c09\n--- /dev/null\n+++ b/scripts/run-emergency-notify.mjs\n@@ -0,0 +1,22 @@\n+const { SUPABASE_URL, WATCH_CRON_TOKEN } = process.env;\n+if (!WATCH_CRON_TOKEN || !/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co\\/?$/.test(SUPABASE_URL ?? \"\")) {\n+  throw new Error(\"Missing emergency-notify invocation configuration\");\n+}\n+\n+const response = await fetch(new URL(\"/functions/v1/emergency-notify\", SUPABASE_URL), {\n+  method: \"POST\",\n+  headers: { \"x-watch-token\": WATCH_CRON_TOKEN },\n+  redirect: \"error\",\n+  signal: AbortSignal.timeout(180_000),\n+});\n+if (!response.ok) throw new Error(`emergency-notify HTTP ${response.status}`);\n+const body = await response.json();\n+if (body?.ok !== true || !Number.isSafeInteger(body.newItems) || !Number.isSafeInteger(body.sent)\n+    || !Number.isSafeInteger(body.failed) || !Array.isArray(body.results)\n+    || body.newItems !== body.results.length) {\n+  throw new Error(\"Invalid emergency-notify result\");\n+}\n+// Push failures are reported in the log but do not fail the ingest\n+// run: the state ingest already succeeded, and a failed item stays\n+// visible here for the next patrol instead of reddening every run.\n+console.log(JSON.stringify({ items: body.items, newItems: body.newItems, sent: body.sent, failed: body.failed }));\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/scripts/run-emergency-notify.mjs",
+      "source": {
+        "path": "scripts/run-emergency-notify.mjs",
+        "coverage": "全文",
+        "text": "const { SUPABASE_URL, WATCH_CRON_TOKEN } = process.env;\nif (!WATCH_CRON_TOKEN || !/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co\\/?$/.test(SUPABASE_URL ?? \"\")) {\n  throw new Error(\"Missing emergency-notify invocation configuration\");\n}\n\nconst response = await fetch(new URL(\"/functions/v1/emergency-notify\", SUPABASE_URL), {\n  method: \"POST\",\n  headers: { \"x-watch-token\": WATCH_CRON_TOKEN },\n  redirect: \"error\",\n  signal: AbortSignal.timeout(180_000),\n});\nif (!response.ok) throw new Error(`emergency-notify HTTP ${response.status}`);\nconst body = await response.json();\nif (body?.ok !== true || !Number.isSafeInteger(body.newItems) || !Number.isSafeInteger(body.sent)\n    || !Number.isSafeInteger(body.failed) || !Array.isArray(body.results)\n    || body.newItems !== body.results.length) {\n  throw new Error(\"Invalid emergency-notify result\");\n}\n// Push failures are reported in the log but do not fail the ingest\n// run: the state ingest already succeeded, and a failed item stays\n// visible here for the next patrol instead of reddening every run.\nconsole.log(JSON.stringify({ items: body.items, newItems: body.newItems, sent: body.sent, failed: body.failed }));\n",
+        "sha256": "fdefeff6f8a4ebd6c1a8133ee10f287050debb6776856858918275e6ecc2a067"
+      }
+    },
+    {
+      "path": "supabase/functions/emergency-notify/index.ts",
+      "status": "modified",
+      "additions": 203,
+      "deletions": 0,
+      "patch": "diff --git a/supabase/functions/emergency-notify/index.ts b/supabase/functions/emergency-notify/index.ts\nnew file mode 100644\nindex 000000000..d7394f695\n--- /dev/null\n+++ b/supabase/functions/emergency-notify/index.ts\n@@ -0,0 +1,203 @@\n+import { createClient } from \"jsr:@supabase/supabase-js@2\";\n+import webpush from \"npm:web-push@3.6.7\";\n+import {\n+  planNotifications,\n+  type EmergencyItem,\n+  type NotifyTarget,\n+} from \"./logic.ts\";\n+\n+// Emergency Mode notifications (case #448): after each JMA XML ingest\n+// run, the ingest workflow invokes this function. It diffs the current\n+// face (level 5) / band (level 4) items in jma_emergency_current\n+// against the jma_emergency_notifications ledger and pushes each NEW\n+// item once to the subscribers whose watch targets it covers, over\n+// the same web-push base as watch-rain. Invocation is authenticated\n+// with the same WATCH_CRON_TOKEN as watch-rain.\n+const VAPID_PUBLIC_KEY = \"BBOurfjBkBMea0Hx90WiF83hmif8qv8LI1hFOx6AthWJQhkIWnhnUUZ0LYm7tyYg_3q1Aq3YP6mbJOtKjWA-Nec\";\n+\n+type CurrentRow = {\n+  category: string;\n+  area_code: string;\n+  area_name: string;\n+  kind_name: string;\n+  first_report_datetime: string;\n+};\n+\n+type TargetRow = {\n+  id: string;\n+  owner_id: string;\n+  label: string | null;\n+  latitude: number;\n+  longitude: number;\n+};\n+\n+// The target's municipality code comes from the GSI reverse geocoder\n+// (the same source the water-points lookup uses). A lookup failure\n+// leaves the code null and the target simply does not match this run\n+// — a location is never guessed.\n+async function municipalityCode(lat: number, lon: number): Promise<string | null> {\n+  try {\n+    const url = `https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`;\n+    const response = await fetch(url, { signal: AbortSignal.timeout(4000) });\n+    if (!response.ok) return null;\n+    const json = await response.json() as { results?: { muniCd?: string } };\n+    const code = json.results?.muniCd;\n+    return typeof code === \"string\" && /^\\d{5}$/.test(code) ? code : null;\n+  } catch {\n+    return null;\n+  }\n+}\n+\n+Deno.serve(async (req: Request) => {\n+  const expected = Deno.env.get(\"WATCH_CRON_TOKEN\");\n+  if (!expected || req.headers.get(\"x-watch-token\") !== expected) {\n+    return Response.json({ error: \"unauthorized\" }, { status: 401 });\n+  }\n+  const url = Deno.env.get(\"SUPABASE_URL\");\n+  const serviceKey = Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\");\n+  const vapidPrivateKey = Deno.env.get(\"VAPID_PRIVATE_KEY\");\n+  if (!url || !serviceKey || !vapidPrivateKey) {\n+    return Response.json({ error: \"server_config\" }, { status: 500 });\n+  }\n+  webpush.setVapidDetails(\"mailto:emergencyalert@example.com\", VAPID_PUBLIC_KEY, vapidPrivateKey);\n+  const db = createClient(url, serviceKey, { auth: { persistSession: false } });\n+\n+  const { data: currentRows, error: currentError } = await db\n+    .from(\"jma_emergency_current\")\n+    .select(\"category,area_code,area_name,kind_name,first_report_datetime\")\n+    .is(\"cancelled_at\", null)\n+    .limit(500);\n+  if (currentError) return Response.json({ error: \"current_query_failed\" }, { status: 500 });\n+\n+  const { data: ledgerRows, error: ledgerError } = await db\n+    .from(\"jma_emergency_notifications\")\n+    .select(\"item_key\")\n+    .limit(1000);\n+  if (ledgerError) return Response.json({ error: \"ledger_query_failed\" }, { status: 500 });\n+  const ledgerKeys = new Set((ledgerRows ?? []).map(row => row.item_key as string));\n+\n+  const { data: targetRows, error: targetError } = await db\n+    .from(\"watch_targets\")\n+    .select(\"id,owner_id,label,latitude,longitude\")\n+    .eq(\"enabled\", true)\n+    .eq(\"notifications_enabled\", true)\n+    .limit(100);\n+  if (targetError) return Response.json({ error: \"target_query_failed\" }, { status: 500 });\n+\n+  const targets: NotifyTarget[] = [];\n+  for (const row of (targetRows ?? []) as TargetRow[]) {\n+    targets.push({\n+      id: row.id,\n+      ownerId: row.owner_id,\n+      label: row.label,\n+      municipalityCode: await municipalityCode(row.latitude, row.longitude),\n+    });\n+  }\n+\n+  const items: EmergencyItem[] = ((currentRows ?? []) as CurrentRow[]).map(row => ({\n+    category: row.category,\n+    areaCode: row.area_code,\n+    areaName: row.area_name,\n+    kindName: row.kind_name,\n+    firstReportDatetime: row.first_report_datetime,\n+  }));\n+\n+  const plan = planNotifications(items, ledgerKeys, targets);\n+\n+  const subscriptionsByOwner = new Map<string, Array<{ id: string; endpoint: string; p256dh: string; auth: string }>>();\n+  async function subscriptionsFor(ownerId: string) {\n+    const cached = subscriptionsByOwner.get(ownerId);\n+    if (cached) return cached;\n+    const { data, error } = await db\n+      .from(\"push_subscriptions\")\n+      .select(\"id,endpoint,p256dh,auth\")\n+      .eq(\"owner_id\", ownerId);\n+    if (error) throw new Error(\"SUBSCRIPTION_QUERY_FAILED\");\n+    const subs = data ?? [];\n+    subscriptionsByOwner.set(ownerId, subs);\n+    return subs;\n+  }\n+\n+  let sent = 0;\n+  let failed = 0;\n+  const results: Array<Record<string, unknown>> = [];\n+  const now = new Date().toISOString();\n+\n+  // Per new item: send first, then record the item in the ledger. A\n+  // crash between the two can re-send that one item on the next run;\n+  // the reverse order could silently lose a life-safety notification,\n+  // which is the worse failure.\n+  for (const upsert of plan.ledgerUpserts) {\n+    const itemSends = plan.sends.filter(send => send.itemKey === upsert.itemKey);\n+    let itemDelivered = 0;\n+    for (const send of itemSends) {\n+      const subs = await subscriptionsFor(send.target.ownerId);\n+      let delivered = 0;\n+      for (const sub of subs) {\n+        const payload = JSON.stringify({\n+          title: send.title,\n+          body: send.body,\n+          url: \"/emergency\",\n+          data: { eventType: \"EMERGENCY\", category: send.item.category, kindName: send.item.kindName },\n+        });\n+        try {\n+          await webpush.sendNotification(\n+            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },\n+            payload,\n+            { timeout: 5000 },\n+          );\n+          delivered++;\n+          sent++;\n+        } catch (error) {\n+          failed++;\n+          const code = Number((error as { statusCode?: number })?.statusCode ?? 0);\n+          if (code === 404 || code === 410) {\n+            await db.from(\"push_subscriptions\").delete().eq(\"id\", sub.id);\n+          }\n+        }\n+      }\n+      if (delivered > 0) {\n+        itemDelivered += delivered;\n+        await db.from(\"notification_deliveries\").insert({\n+          owner_id: send.target.ownerId,\n+          target_id: send.target.id,\n+          event_type: \"EMERGENCY\",\n+          urgency: \"DISASTER\",\n+          title: send.title,\n+          body: send.body,\n+          delivered_at: now,\n+          delivered_count: delivered,\n+        });\n+      }\n+    }\n+    const { error: insertError } = await db.from(\"jma_emergency_notifications\").insert({\n+      item_key: upsert.itemKey,\n+      category: upsert.item.category,\n+      area_code: upsert.item.areaCode,\n+      area_name: upsert.item.areaName,\n+      kind_name: upsert.item.kindName,\n+      tier: upsert.tier,\n+      first_seen_at: upsert.item.firstReportDatetime,\n+      notified_at: itemDelivered > 0 ? now : null,\n+    });\n+    if (insertError) console.warn(\"[emergency-notify] ledger_insert_failed\", upsert.itemKey);\n+    results.push({ itemKey: upsert.itemKey, tier: upsert.tier, targets: itemSends.length, delivered: itemDelivered });\n+  }\n+\n+  if (plan.ledgerDeletes.length > 0) {\n+    const { error: deleteError } = await db\n+      .from(\"jma_emergency_notifications\")\n+      .delete()\n+      .in(\"item_key\", plan.ledgerDeletes);\n+    if (deleteError) console.warn(\"[emergency-notify] ledger_delete_failed\");\n+  }\n+\n+  return Response.json({\n+    ok: true,\n+    items: items.length,\n+    newItems: plan.ledgerUpserts.length,\n+    sent,\n+    failed,\n+    results,\n+  });\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/index.ts",
+      "source": {
+        "path": "supabase/functions/emergency-notify/index.ts",
+        "coverage": "全文",
+        "text": "import { createClient } from \"jsr:@supabase/supabase-js@2\";\nimport webpush from \"npm:web-push@3.6.7\";\nimport {\n  planNotifications,\n  type EmergencyItem,\n  type NotifyTarget,\n} from \"./logic.ts\";\n\n// Emergency Mode notifications (case #448): after each JMA XML ingest\n// run, the ingest workflow invokes this function. It diffs the current\n// face (level 5) / band (level 4) items in jma_emergency_current\n// against the jma_emergency_notifications ledger and pushes each NEW\n// item once to the subscribers whose watch targets it covers, over\n// the same web-push base as watch-rain. Invocation is authenticated\n// with the same WATCH_CRON_TOKEN as watch-rain.\nconst VAPID_PUBLIC_KEY = \"BBOurfjBkBMea0Hx90WiF83hmif8qv8LI1hFOx6AthWJQhkIWnhnUUZ0LYm7tyYg_3q1Aq3YP6mbJOtKjWA-Nec\";\n\ntype CurrentRow = {\n  category: string;\n  area_code: string;\n  area_name: string;\n  kind_name: string;\n  first_report_datetime: string;\n};\n\ntype TargetRow = {\n  id: string;\n  owner_id: string;\n  label: string | null;\n  latitude: number;\n  longitude: number;\n};\n\n// The target's municipality code comes from the GSI reverse geocoder\n// (the same source the water-points lookup uses). A lookup failure\n// leaves the code null and the target simply does not match this run\n// — a location is never guessed.\nasync function municipalityCode(lat: number, lon: number): Promise<string | null> {\n  try {\n    const url = `https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`;\n    const response = await fetch(url, { signal: AbortSignal.timeout(4000) });\n    if (!response.ok) return null;\n    const json = await response.json() as { results?: { muniCd?: string } };\n    const code = json.results?.muniCd;\n    return typeof code === \"string\" && /^\\d{5}$/.test(code) ? code : null;\n  } catch {\n    return null;\n  }\n}\n\nDeno.serve(async (req: Request) => {\n  const expected = Deno.env.get(\"WATCH_CRON_TOKEN\");\n  if (!expected || req.headers.get(\"x-watch-token\") !== expected) {\n    return Response.json({ error: \"unauthorized\" }, { status: 401 });\n  }\n  const url = Deno.env.get(\"SUPABASE_URL\");\n  const serviceKey = Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\");\n  const vapidPrivateKey = Deno.env.get(\"VAPID_PRIVATE_KEY\");\n  if (!url || !serviceKey || !vapidPrivateKey) {\n    return Response.json({ error: \"server_config\" }, { status: 500 });\n  }\n  webpush.setVapidDetails(\"mailto:emergencyalert@example.com\", VAPID_PUBLIC_KEY, vapidPrivateKey);\n  const db = createClient(url, serviceKey, { auth: { persistSession: false } });\n\n  const { data: currentRows, error: currentError } = await db\n    .from(\"jma_emergency_current\")\n    .select(\"category,area_code,area_name,kind_name,first_report_datetime\")\n    .is(\"cancelled_at\", null)\n    .limit(500);\n  if (currentError) return Response.json({ error: \"current_query_failed\" }, { status: 500 });\n\n  const { data: ledgerRows, error: ledgerError } = await db\n    .from(\"jma_emergency_notifications\")\n    .select(\"item_key\")\n    .limit(1000);\n  if (ledgerError) return Response.json({ error: \"ledger_query_failed\" }, { status: 500 });\n  const ledgerKeys = new Set((ledgerRows ?? []).map(row => row.item_key as string));\n\n  const { data: targetRows, error: targetError } = await db\n    .from(\"watch_targets\")\n    .select(\"id,owner_id,label,latitude,longitude\")\n    .eq(\"enabled\", true)\n    .eq(\"notifications_enabled\", true)\n    .limit(100);\n  if (targetError) return Response.json({ error: \"target_query_failed\" }, { status: 500 });\n\n  const targets: NotifyTarget[] = [];\n  for (const row of (targetRows ?? []) as TargetRow[]) {\n    targets.push({\n      id: row.id,\n      ownerId: row.owner_id,\n      label: row.label,\n      municipalityCode: await municipalityCode(row.latitude, row.longitude),\n    });\n  }\n\n  const items: EmergencyItem[] = ((currentRows ?? []) as CurrentRow[]).map(row => ({\n    category: row.category,\n    areaCode: row.area_code,\n    areaName: row.area_name,\n    kindName: row.kind_name,\n    firstReportDatetime: row.first_report_datetime,\n  }));\n\n  const plan = planNotifications(items, ledgerKeys, targets);\n\n  const subscriptionsByOwner = new Map<string, Array<{ id: string; endpoint: string; p256dh: string; auth: string }>>();\n  async function subscriptionsFor(ownerId: string) {\n    const cached = subscriptionsByOwner.get(ownerId);\n    if (cached) return cached;\n    const { data, error } = await db\n      .from(\"push_subscriptions\")\n      .select(\"id,endpoint,p256dh,auth\")\n      .eq(\"owner_id\", ownerId);\n    if (error) throw new Error(\"SUBSCRIPTION_QUERY_FAILED\");\n    const subs = data ?? [];\n    subscriptionsByOwner.set(ownerId, subs);\n    return subs;\n  }\n\n  let sent = 0;\n  let failed = 0;\n  const results: Array<Record<string, unknown>> = [];\n  const now = new Date().toISOString();\n\n  // Per new item: send first, then record the item in the ledger. A\n  // crash between the two can re-send that one item on the next run;\n  // the reverse order could silently lose a life-safety notification,\n  // which is the worse failure.\n  for (const upsert of plan.ledgerUpserts) {\n    const itemSends = plan.sends.filter(send => send.itemKey === upsert.itemKey);\n    let itemDelivered = 0;\n    for (const send of itemSends) {\n      const subs = await subscriptionsFor(send.target.ownerId);\n      let delivered = 0;\n      for (const sub of subs) {\n        const payload = JSON.stringify({\n          title: send.title,\n          body: send.body,\n          url: \"/emergency\",\n          data: { eventType: \"EMERGENCY\", category: send.item.category, kindName: send.item.kindName },\n        });\n        try {\n          await webpush.sendNotification(\n            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },\n            payload,\n            { timeout: 5000 },\n          );\n          delivered++;\n          sent++;\n        } catch (error) {\n          failed++;\n          const code = Number((error as { statusCode?: number })?.statusCode ?? 0);\n          if (code === 404 || code === 410) {\n            await db.from(\"push_subscriptions\").delete().eq(\"id\", sub.id);\n          }\n        }\n      }\n      if (delivered > 0) {\n        itemDelivered += delivered;\n        await db.from(\"notification_deliveries\").insert({\n          owner_id: send.target.ownerId,\n          target_id: send.target.id,\n          event_type: \"EMERGENCY\",\n          urgency: \"DISASTER\",\n          title: send.title,\n          body: send.body,\n          delivered_at: now,\n          delivered_count: delivered,\n        });\n      }\n    }\n    const { error: insertError } = await db.from(\"jma_emergency_notifications\").insert({\n      item_key: upsert.itemKey,\n      category: upsert.item.category,\n      area_code: upsert.item.areaCode,\n      area_name: upsert.item.areaName,\n      kind_name: upsert.item.kindName,\n      tier: upsert.tier,\n      first_seen_at: upsert.item.firstReportDatetime,\n      notified_at: itemDelivered > 0 ? now : null,\n    });\n    if (insertError) console.warn(\"[emergency-notify] ledger_insert_failed\", upsert.itemKey);\n    results.push({ itemKey: upsert.itemKey, tier: upsert.tier, targets: itemSends.length, delivered: itemDelivered });\n  }\n\n  if (plan.ledgerDeletes.length > 0) {\n    const { error: deleteError } = await db\n      .from(\"jma_emergency_notifications\")\n      .delete()\n      .in(\"item_key\", plan.ledgerDeletes);\n    if (deleteError) console.warn(\"[emergency-notify] ledger_delete_failed\");\n  }\n\n  return Response.json({\n    ok: true,\n    items: items.length,\n    newItems: plan.ledgerUpserts.length,\n    sent,\n    failed,\n    results,\n  });\n});\n",
+        "sha256": "3c76aa1b850f5cd79748ccb472aa0d387fe774bac4422752ce2f80411a788dc3"
+      }
+    },
+    {
+      "path": "supabase/functions/emergency-notify/logic.ts",
+      "status": "modified",
+      "additions": 127,
+      "deletions": 0,
+      "patch": "diff --git a/supabase/functions/emergency-notify/logic.ts b/supabase/functions/emergency-notify/logic.ts\nnew file mode 100644\nindex 000000000..3fa1fbf25\n--- /dev/null\n+++ b/supabase/functions/emergency-notify/logic.ts\n@@ -0,0 +1,127 @@\n+// Pure decision logic for Emergency Mode notifications (case #448).\n+//\n+// When a disaster-level JMA item newly appears at the face (level 5)\n+// or band (level 4) tier and covers one of the user's watch targets,\n+// it is pushed once through the existing MY web-push base. Layer\n+// (level 3) items never notify. The tier classification mirrors\n+// `tierFor` in lib/weather/jmaXml/jmaEmergency.ts — keep the two in\n+// step; the display and the notification must never disagree about\n+// what level an item is.\n+\n+export type EmergencyTier = \"face\" | \"band\" | \"layer\";\n+\n+export type EmergencyItem = {\n+  category: string;\n+  areaCode: string;\n+  areaName: string;\n+  kindName: string;\n+  firstReportDatetime: string;\n+};\n+\n+export type NotifyTarget = {\n+  id: string;\n+  ownerId: string;\n+  label: string | null;\n+  municipalityCode: string | null;\n+};\n+\n+export type PlannedSend = {\n+  itemKey: string;\n+  item: EmergencyItem;\n+  tier: \"face\" | \"band\";\n+  target: NotifyTarget;\n+  title: string;\n+  body: string;\n+};\n+\n+export type LedgerUpsert = {\n+  itemKey: string;\n+  item: EmergencyItem;\n+  tier: \"face\" | \"band\";\n+};\n+\n+export type NotifyPlan = {\n+  sends: PlannedSend[];\n+  ledgerUpserts: LedgerUpsert[];\n+  ledgerDeletes: string[];\n+};\n+\n+export function tierFor(category: string, kindName: string): EmergencyTier {\n+  if (category === \"tsunami\") return \"face\";\n+  if (kindName.endsWith(\"特別警報\")) return \"face\";\n+  if (category === \"river_flood\" && kindName.includes(\"氾濫発生情報\")) return \"face\";\n+  if (category === \"sediment\") return \"band\";\n+  if (category === \"river_flood\" && kindName.includes(\"氾濫危険情報\")) return \"band\";\n+  if (category === \"senjo_forecast\") return \"band\";\n+  return \"layer\";\n+}\n+\n+export function itemKey(item: EmergencyItem): string {\n+  return `${item.category}|${item.areaCode}|${item.kindName}`;\n+}\n+\n+// v1 target matching. The rule per category uses only codes whose\n+// meaning is established from real telegrams:\n+// - weather / sediment: warning areas are municipality-based, so the\n+//   first five digits of the area code are the municipality code.\n+// - senjo_forecast: areas are sub-prefecture zones; no municipality\n+//   membership table exists in this project, so v1 matches the whole\n+//   prefecture (first two digits). The message names the zone, so an\n+//   over-wide match is visible to the reader.\n+// - river_flood / tsunami: area codes are river-system / coastal-zone\n+//   codes with no municipality structure, and no official membership\n+//   table is at hand. v1 does not match them rather than inventing a\n+//   mapping (the project's data principle: never create data). They\n+//   still show on the face/band and the /emergency list.\n+export function matchesTarget(item: EmergencyItem, municipalityCode: string | null): boolean {\n+  if (!municipalityCode) return false;\n+  if (item.category === \"weather\" || item.category === \"sediment\") {\n+    return item.areaCode.slice(0, 5) === municipalityCode;\n+  }\n+  if (item.category === \"senjo_forecast\") {\n+    return item.areaCode.slice(0, 2) === municipalityCode.slice(0, 2);\n+  }\n+  return false;\n+}\n+\n+// The wording is the official issuance, verbatim: the marker carries\n+// the tier (🚨 face / ⚠️ band, the 2026-12-07 allocation) and the\n+// body is \"<area>に<kind>が発表されました\". Nothing is paraphrased.\n+export function buildMessage(item: EmergencyItem, tier: \"face\" | \"band\"): { title: string; body: string } {\n+  const marker = tier === \"face\" ? \"🚨\" : \"⚠️\";\n+  return {\n+    title: `${marker} ${item.kindName}`,\n+    body: `${item.areaName}に${item.kindName}が発表されました`,\n+  };\n+}\n+\n+// Diff the current face/band items against the notified ledger.\n+// An item whose key is already in the ledger never sends again while\n+// it stays in effect (updates and continuations are silent). A key\n+// that escalates (kind name changes) is a new key and sends. Ledger\n+// rows whose item has left the current face/band state are deleted,\n+// so a genuinely new occurrence of the same item notifies again.\n+export function planNotifications(\n+  items: EmergencyItem[],\n+  ledgerKeys: ReadonlySet<string>,\n+  targets: NotifyTarget[],\n+): NotifyPlan {\n+  const sends: PlannedSend[] = [];\n+  const ledgerUpserts: LedgerUpsert[] = [];\n+  const activeKeys = new Set<string>();\n+  for (const item of items) {\n+    const tier = tierFor(item.category, item.kindName);\n+    if (tier === \"layer\") continue;\n+    const key = itemKey(item);\n+    activeKeys.add(key);\n+    if (ledgerKeys.has(key)) continue;\n+    ledgerUpserts.push({ itemKey: key, item, tier });\n+    for (const target of targets) {\n+      if (!matchesTarget(item, target.municipalityCode)) continue;\n+      const { title, body } = buildMessage(item, tier);\n+      sends.push({ itemKey: key, item, tier, target, title, body });\n+    }\n+  }\n+  const ledgerDeletes = [...ledgerKeys].filter(key => !activeKeys.has(key));\n+  return { sends, ledgerUpserts, ledgerDeletes };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts",
+      "source": {
+        "path": "supabase/functions/emergency-notify/logic.ts",
+        "coverage": "全文",
+        "text": "// Pure decision logic for Emergency Mode notifications (case #448).\n//\n// When a disaster-level JMA item newly appears at the face (level 5)\n// or band (level 4) tier and covers one of the user's watch targets,\n// it is pushed once through the existing MY web-push base. Layer\n// (level 3) items never notify. The tier classification mirrors\n// `tierFor` in lib/weather/jmaXml/jmaEmergency.ts — keep the two in\n// step; the display and the notification must never disagree about\n// what level an item is.\n\nexport type EmergencyTier = \"face\" | \"band\" | \"layer\";\n\nexport type EmergencyItem = {\n  category: string;\n  areaCode: string;\n  areaName: string;\n  kindName: string;\n  firstReportDatetime: string;\n};\n\nexport type NotifyTarget = {\n  id: string;\n  ownerId: string;\n  label: string | null;\n  municipalityCode: string | null;\n};\n\nexport type PlannedSend = {\n  itemKey: string;\n  item: EmergencyItem;\n  tier: \"face\" | \"band\";\n  target: NotifyTarget;\n  title: string;\n  body: string;\n};\n\nexport type LedgerUpsert = {\n  itemKey: string;\n  item: EmergencyItem;\n  tier: \"face\" | \"band\";\n};\n\nexport type NotifyPlan = {\n  sends: PlannedSend[];\n  ledgerUpserts: LedgerUpsert[];\n  ledgerDeletes: string[];\n};\n\nexport function tierFor(category: string, kindName: string): EmergencyTier {\n  if (category === \"tsunami\") return \"face\";\n  if (kindName.endsWith(\"特別警報\")) return \"face\";\n  if (category === \"river_flood\" && kindName.includes(\"氾濫発生情報\")) return \"face\";\n  if (category === \"sediment\") return \"band\";\n  if (category === \"river_flood\" && kindName.includes(\"氾濫危険情報\")) return \"band\";\n  if (category === \"senjo_forecast\") return \"band\";\n  return \"layer\";\n}\n\nexport function itemKey(item: EmergencyItem): string {\n  return `${item.category}|${item.areaCode}|${item.kindName}`;\n}\n\n// v1 target matching. The rule per category uses only codes whose\n// meaning is established from real telegrams:\n// - weather / sediment: warning areas are municipality-based, so the\n//   first five digits of the area code are the municipality code.\n// - senjo_forecast: areas are sub-prefecture zones; no municipality\n//   membership table exists in this project, so v1 matches the whole\n//   prefecture (first two digits). The message names the zone, so an\n//   over-wide match is visible to the reader.\n// - river_flood / tsunami: area codes are river-system / coastal-zone\n//   codes with no municipality structure, and no official membership\n//   table is at hand. v1 does not match them rather than inventing a\n//   mapping (the project's data principle: never create data). They\n//   still show on the face/band and the /emergency list.\nexport function matchesTarget(item: EmergencyItem, municipalityCode: string | null): boolean {\n  if (!municipalityCode) return false;\n  if (item.category === \"weather\" || item.category === \"sediment\") {\n    return item.areaCode.slice(0, 5) === municipalityCode;\n  }\n  if (item.category === \"senjo_forecast\") {\n    return item.areaCode.slice(0, 2) === municipalityCode.slice(0, 2);\n  }\n  return false;\n}\n\n// The wording is the official issuance, verbatim: the marker carries\n// the tier (🚨 face / ⚠️ band, the 2026-12-07 allocation) and the\n// body is \"<area>に<kind>が発表されました\". Nothing is paraphrased.\nexport function buildMessage(item: EmergencyItem, tier: \"face\" | \"band\"): { title: string; body: string } {\n  const marker = tier === \"face\" ? \"🚨\" : \"⚠️\";\n  return {\n    title: `${marker} ${item.kindName}`,\n    body: `${item.areaName}に${item.kindName}が発表されました`,\n  };\n}\n\n// Diff the current face/band items against the notified ledger.\n// An item whose key is already in the ledger never sends again while\n// it stays in effect (updates and continuations are silent). A key\n// that escalates (kind name changes) is a new key and sends. Ledger\n// rows whose item has left the current face/band state are deleted,\n// so a genuinely new occurrence of the same item notifies again.\nexport function planNotifications(\n  items: EmergencyItem[],\n  ledgerKeys: ReadonlySet<string>,\n  targets: NotifyTarget[],\n): NotifyPlan {\n  const sends: PlannedSend[] = [];\n  const ledgerUpserts: LedgerUpsert[] = [];\n  const activeKeys = new Set<string>();\n  for (const item of items) {\n    const tier = tierFor(item.category, item.kindName);\n    if (tier === \"layer\") continue;\n    const key = itemKey(item);\n    activeKeys.add(key);\n    if (ledgerKeys.has(key)) continue;\n    ledgerUpserts.push({ itemKey: key, item, tier });\n    for (const target of targets) {\n      if (!matchesTarget(item, target.municipalityCode)) continue;\n      const { title, body } = buildMessage(item, tier);\n      sends.push({ itemKey: key, item, tier, target, title, body });\n    }\n  }\n  const ledgerDeletes = [...ledgerKeys].filter(key => !activeKeys.has(key));\n  return { sends, ledgerUpserts, ledgerDeletes };\n}\n",
+        "sha256": "e9984c575d89b08806317f4c35afdd3334b4e050b72174690d29242cf05901ec"
+      }
+    },
+    {
+      "path": "supabase/migrations/20261207190000_jma_emergency_notifications.sql",
+      "status": "modified",
+      "additions": 22,
+      "deletions": 0,
+      "patch": "diff --git a/supabase/migrations/20261207190000_jma_emergency_notifications.sql b/supabase/migrations/20261207190000_jma_emergency_notifications.sql\nnew file mode 100644\nindex 000000000..ba462c1e6\n--- /dev/null\n+++ b/supabase/migrations/20261207190000_jma_emergency_notifications.sql\n@@ -0,0 +1,22 @@\n+-- Emergency Mode notifications (case #448): the notified ledger for\n+-- face (level 5) / band (level 4) items. The emergency-notify Edge\n+-- Function records each current-state item the first time it is seen\n+-- at a notifying tier; an item already in the ledger never sends\n+-- again while it stays in effect. Rows are deleted when the item\n+-- leaves the current face/band state, so a genuinely new occurrence\n+-- notifies again. notified_at stays null when no watch target matched\n+-- (the item was seen, nobody was sent to).\n+create table public.jma_emergency_notifications (\n+  item_key text primary key,\n+  category text not null,\n+  area_code text not null,\n+  area_name text not null,\n+  kind_name text not null,\n+  tier text not null check (tier in ('face', 'band')),\n+  first_seen_at timestamptz not null,\n+  notified_at timestamptz,\n+  created_at timestamptz not null default now()\n+);\n+\n+alter table public.jma_emergency_notifications enable row level security;\n+revoke all on public.jma_emergency_notifications from public, anon, authenticated;\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/migrations/20261207190000_jma_emergency_notifications.sql",
+      "source": {
+        "path": "supabase/migrations/20261207190000_jma_emergency_notifications.sql",
+        "coverage": "全文",
+        "text": "-- Emergency Mode notifications (case #448): the notified ledger for\n-- face (level 5) / band (level 4) items. The emergency-notify Edge\n-- Function records each current-state item the first time it is seen\n-- at a notifying tier; an item already in the ledger never sends\n-- again while it stays in effect. Rows are deleted when the item\n-- leaves the current face/band state, so a genuinely new occurrence\n-- notifies again. notified_at stays null when no watch target matched\n-- (the item was seen, nobody was sent to).\ncreate table public.jma_emergency_notifications (\n  item_key text primary key,\n  category text not null,\n  area_code text not null,\n  area_name text not null,\n  kind_name text not null,\n  tier text not null check (tier in ('face', 'band')),\n  first_seen_at timestamptz not null,\n  notified_at timestamptz,\n  created_at timestamptz not null default now()\n);\n\nalter table public.jma_emergency_notifications enable row level security;\nrevoke all on public.jma_emergency_notifications from public, anon, authenticated;\n",
+        "sha256": "3a42fb0f2910cde359f2189b600b3162010d5c3b8b6efb06294a5990437cb322"
+      }
+    },
+    {
+      "path": "tests/emergencyNotify.test.ts",
+      "status": "modified",
+      "additions": 115,
+      "deletions": 0,
+      "patch": "diff --git a/tests/emergencyNotify.test.ts b/tests/emergencyNotify.test.ts\nnew file mode 100644\nindex 000000000..0dfc11624\n--- /dev/null\n+++ b/tests/emergencyNotify.test.ts\n@@ -0,0 +1,115 @@\n+import { describe, expect, it } from \"vitest\";\n+import {\n+  buildMessage,\n+  itemKey,\n+  matchesTarget,\n+  planNotifications,\n+  tierFor,\n+  type EmergencyItem,\n+  type NotifyTarget,\n+} from \"../supabase/functions/emergency-notify/logic\";\n+\n+const item = (partial: Partial<EmergencyItem>): EmergencyItem => ({\n+  category: \"sediment\",\n+  areaCode: \"4620100\",\n+  areaName: \"鹿児島市\",\n+  kindName: \"土砂災害警戒情報\",\n+  firstReportDatetime: \"2026-12-07T10:29:00+09:00\",\n+  ...partial,\n+});\n+\n+const target = (partial: Partial<NotifyTarget>): NotifyTarget => ({\n+  id: \"t1\",\n+  ownerId: \"o1\",\n+  label: \"鹿児島\",\n+  municipalityCode: \"46201\",\n+  ...partial,\n+});\n+\n+describe(\"tierFor mirrors the display tiers\", () => {\n+  it(\"classifies face, band and layer like lib tierFor\", () => {\n+    expect(tierFor(\"tsunami\", \"津波警報\")).toBe(\"face\");\n+    expect(tierFor(\"weather\", \"大雨特別警報\")).toBe(\"face\");\n+    expect(tierFor(\"river_flood\", \"レベル５氾濫発生情報\")).toBe(\"face\");\n+    expect(tierFor(\"sediment\", \"土砂災害警戒情報\")).toBe(\"band\");\n+    expect(tierFor(\"river_flood\", \"レベル４氾濫危険情報\")).toBe(\"band\");\n+    expect(tierFor(\"senjo_forecast\", \"線状降水帯直前予測\")).toBe(\"band\");\n+    expect(tierFor(\"weather\", \"大雨警報\")).toBe(\"layer\");\n+    expect(tierFor(\"river_flood\", \"レベル３氾濫警戒情報\")).toBe(\"layer\");\n+  });\n+});\n+\n+describe(\"matchesTarget (v1 rules)\", () => {\n+  it(\"matches sediment and weather by municipality\", () => {\n+    expect(matchesTarget(item({}), \"46201\")).toBe(true);\n+    expect(matchesTarget(item({}), \"13108\")).toBe(false);\n+    expect(matchesTarget(item({ category: \"weather\", areaCode: \"1310800\", kindName: \"大雨警報\" }), \"13108\")).toBe(true);\n+  });\n+\n+  it(\"matches senjo forecasts by prefecture only\", () => {\n+    const senjo = item({ category: \"senjo_forecast\", areaCode: \"430020\", areaName: \"阿蘇地方\", kindName: \"線状降水帯直前予測\" });\n+    expect(matchesTarget(senjo, \"43201\")).toBe(true); // 熊本市, same prefecture\n+    expect(matchesTarget(senjo, \"40130\")).toBe(false); // 福岡市, different prefecture\n+  });\n+\n+  it(\"never matches river or tsunami items in v1, nor unknown locations\", () => {\n+    expect(matchesTarget(item({ category: \"river_flood\", areaCode: \"8909060001\", kindName: \"レベル４氾濫危険情報\" }), \"46201\")).toBe(false);\n+    expect(matchesTarget(item({ category: \"tsunami\", areaCode: \"570000\", kindName: \"津波警報\" }), \"46201\")).toBe(false);\n+    expect(matchesTarget(item({}), null)).toBe(false);\n+  });\n+});\n+\n+describe(\"planNotifications\", () => {\n+  it(\"sends a new band item once to the matching target, with verbatim wording\", () => {\n+    const plan = planNotifications([item({})], new Set(), [target({})]);\n+    expect(plan.sends).toHaveLength(1);\n+    expect(plan.sends[0].title).toBe(\"⚠️ 土砂災害警戒情報\");\n+    expect(plan.sends[0].body).toBe(\"鹿児島市に土砂災害警戒情報が発表されました\");\n+    expect(plan.ledgerUpserts).toHaveLength(1);\n+    expect(plan.ledgerDeletes).toEqual([]);\n+  });\n+\n+  it(\"uses the face marker for level 5\", () => {\n+    const special = item({ category: \"weather\", areaCode: \"4620100\", areaName: \"鹿児島市\", kindName: \"大雨特別警報\" });\n+    const plan = planNotifications([special], new Set(), [target({})]);\n+    expect(plan.sends[0].title).toBe(\"🚨 大雨特別警報\");\n+  });\n+\n+  it(\"does not re-send an item already in the ledger (updates stay silent)\", () => {\n+    const existing = item({});\n+    const plan = planNotifications([existing], new Set([itemKey(existing)]), [target({})]);\n+    expect(plan.sends).toEqual([]);\n+    expect(plan.ledgerUpserts).toEqual([]);\n+    expect(plan.ledgerDeletes).toEqual([]);\n+  });\n+\n+  it(\"never sends layer items, and records new items even with no matching target\", () => {\n+    const warning = item({ category: \"weather\", areaCode: \"4620100\", kindName: \"大雨警報\" });\n+    expect(planNotifications([warning], new Set(), [target({})]).sends).toEqual([]);\n+    const plan = planNotifications([item({})], new Set(), [target({ municipalityCode: \"13108\" })]);\n+    expect(plan.sends).toEqual([]);\n+    expect(plan.ledgerUpserts).toHaveLength(1);\n+  });\n+\n+  it(\"deletes ledger rows whose item left the current state, so a new occurrence can notify again\", () => {\n+    const gone = item({ areaCode: \"1310800\", areaName: \"江東区\" });\n+    const plan = planNotifications([], new Set([itemKey(gone)]), [target({})]);\n+    expect(plan.ledgerDeletes).toEqual([itemKey(gone)]);\n+  });\n+\n+  it(\"treats an escalation (kind change) as a new item\", () => {\n+    const watch = item({ category: \"river_flood\", areaCode: \"8909060001\", areaName: \"筑後川\", kindName: \"レベル４氾濫危険情報\" });\n+    const occurred = item({ category: \"river_flood\", areaCode: \"8909060001\", areaName: \"筑後川\", kindName: \"レベル５氾濫発生情報\" });\n+    const plan = planNotifications([occurred], new Set([itemKey(watch)]), [target({})]);\n+    expect(plan.ledgerUpserts.map(u => u.itemKey)).toEqual([itemKey(occurred)]);\n+    expect(plan.ledgerDeletes).toEqual([itemKey(watch)]);\n+  });\n+});\n+\n+describe(\"buildMessage\", () => {\n+  it(\"keeps the official names verbatim\", () => {\n+    const message = buildMessage(item({}), \"band\");\n+    expect(message.title).toContain(\"土砂災害警戒情報\");\n+    expect(message.body).toBe(\"鹿児島市に土砂災害警戒情報が発表されました\");\n+  });\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts",
+      "source": {
+        "path": "tests/emergencyNotify.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport {\n  buildMessage,\n  itemKey,\n  matchesTarget,\n  planNotifications,\n  tierFor,\n  type EmergencyItem,\n  type NotifyTarget,\n} from \"../supabase/functions/emergency-notify/logic\";\n\nconst item = (partial: Partial<EmergencyItem>): EmergencyItem => ({\n  category: \"sediment\",\n  areaCode: \"4620100\",\n  areaName: \"鹿児島市\",\n  kindName: \"土砂災害警戒情報\",\n  firstReportDatetime: \"2026-12-07T10:29:00+09:00\",\n  ...partial,\n});\n\nconst target = (partial: Partial<NotifyTarget>): NotifyTarget => ({\n  id: \"t1\",\n  ownerId: \"o1\",\n  label: \"鹿児島\",\n  municipalityCode: \"46201\",\n  ...partial,\n});\n\ndescribe(\"tierFor mirrors the display tiers\", () => {\n  it(\"classifies face, band and layer like lib tierFor\", () => {\n    expect(tierFor(\"tsunami\", \"津波警報\")).toBe(\"face\");\n    expect(tierFor(\"weather\", \"大雨特別警報\")).toBe(\"face\");\n    expect(tierFor(\"river_flood\", \"レベル５氾濫発生情報\")).toBe(\"face\");\n    expect(tierFor(\"sediment\", \"土砂災害警戒情報\")).toBe(\"band\");\n    expect(tierFor(\"river_flood\", \"レベル４氾濫危険情報\")).toBe(\"band\");\n    expect(tierFor(\"senjo_forecast\", \"線状降水帯直前予測\")).toBe(\"band\");\n    expect(tierFor(\"weather\", \"大雨警報\")).toBe(\"layer\");\n    expect(tierFor(\"river_flood\", \"レベル３氾濫警戒情報\")).toBe(\"layer\");\n  });\n});\n\ndescribe(\"matchesTarget (v1 rules)\", () => {\n  it(\"matches sediment and weather by municipality\", () => {\n    expect(matchesTarget(item({}), \"46201\")).toBe(true);\n    expect(matchesTarget(item({}), \"13108\")).toBe(false);\n    expect(matchesTarget(item({ category: \"weather\", areaCode: \"1310800\", kindName: \"大雨警報\" }), \"13108\")).toBe(true);\n  });\n\n  it(\"matches senjo forecasts by prefecture only\", () => {\n    const senjo = item({ category: \"senjo_forecast\", areaCode: \"430020\", areaName: \"阿蘇地方\", kindName: \"線状降水帯直前予測\" });\n    expect(matchesTarget(senjo, \"43201\")).toBe(true); // 熊本市, same prefecture\n    expect(matchesTarget(senjo, \"40130\")).toBe(false); // 福岡市, different prefecture\n  });\n\n  it(\"never matches river or tsunami items in v1, nor unknown locations\", () => {\n    expect(matchesTarget(item({ category: \"river_flood\", areaCode: \"8909060001\", kindName: \"レベル４氾濫危険情報\" }), \"46201\")).toBe(false);\n    expect(matchesTarget(item({ category: \"tsunami\", areaCode: \"570000\", kindName: \"津波警報\" }), \"46201\")).toBe(false);\n    expect(matchesTarget(item({}), null)).toBe(false);\n  });\n});\n\ndescribe(\"planNotifications\", () => {\n  it(\"sends a new band item once to the matching target, with verbatim wording\", () => {\n    const plan = planNotifications([item({})], new Set(), [target({})]);\n    expect(plan.sends).toHaveLength(1);\n    expect(plan.sends[0].title).toBe(\"⚠️ 土砂災害警戒情報\");\n    expect(plan.sends[0].body).toBe(\"鹿児島市に土砂災害警戒情報が発表されました\");\n    expect(plan.ledgerUpserts).toHaveLength(1);\n    expect(plan.ledgerDeletes).toEqual([]);\n  });\n\n  it(\"uses the face marker for level 5\", () => {\n    const special = item({ category: \"weather\", areaCode: \"4620100\", areaName: \"鹿児島市\", kindName: \"大雨特別警報\" });\n    const plan = planNotifications([special], new Set(), [target({})]);\n    expect(plan.sends[0].title).toBe(\"🚨 大雨特別警報\");\n  });\n\n  it(\"does not re-send an item already in the ledger (updates stay silent)\", () => {\n    const existing = item({});\n    const plan = planNotifications([existing], new Set([itemKey(existing)]), [target({})]);\n    expect(plan.sends).toEqual([]);\n    expect(plan.ledgerUpserts).toEqual([]);\n    expect(plan.ledgerDeletes).toEqual([]);\n  });\n\n  it(\"never sends layer items, and records new items even with no matching target\", () => {\n    const warning = item({ category: \"weather\", areaCode: \"4620100\", kindName: \"大雨警報\" });\n    expect(planNotifications([warning], new Set(), [target({})]).sends).toEqual([]);\n    const plan = planNotifications([item({})], new Set(), [target({ municipalityCode: \"13108\" })]);\n    expect(plan.sends).toEqual([]);\n    expect(plan.ledgerUpserts).toHaveLength(1);\n  });\n\n  it(\"deletes ledger rows whose item left the current state, so a new occurrence can notify again\", () => {\n    const gone = item({ areaCode: \"1310800\", areaName: \"江東区\" });\n    const plan = planNotifications([], new Set([itemKey(gone)]), [target({})]);\n    expect(plan.ledgerDeletes).toEqual([itemKey(gone)]);\n  });\n\n  it(\"treats an escalation (kind change) as a new item\", () => {\n    const watch = item({ category: \"river_flood\", areaCode: \"8909060001\", areaName: \"筑後川\", kindName: \"レベル４氾濫危険情報\" });\n    const occurred = item({ category: \"river_flood\", areaCode: \"8909060001\", areaName: \"筑後川\", kindName: \"レベル５氾濫発生情報\" });\n    const plan = planNotifications([occurred], new Set([itemKey(watch)]), [target({})]);\n    expect(plan.ledgerUpserts.map(u => u.itemKey)).toEqual([itemKey(occurred)]);\n    expect(plan.ledgerDeletes).toEqual([itemKey(watch)]);\n  });\n});\n\ndescribe(\"buildMessage\", () => {\n  it(\"keeps the official names verbatim\", () => {\n    const message = buildMessage(item({}), \"band\");\n    expect(message.title).toContain(\"土砂災害警戒情報\");\n    expect(message.body).toBe(\"鹿児島市に土砂災害警戒情報が発表されました\");\n  });\n});\n",
+        "sha256": "ac3c590e611d0dc0ab759f8335c444178bc506d66fc5c22ab9deb789c8f2f048"
+      }
+    }
+  ],
+  "file_count": 7,
+  "reported_file_count": 7,
+  "commits": [
+    {
+      "sha": "fbecc699f8a9cc1613e6e6aa14f177866627fa07",
+      "message": "Add Emergency Mode notifications for new face/band items (case #448)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/fbecc699f8a9cc1613e6e6aa14f177866627fa07"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "fbecc699f8a9cc1613e6e6aa14f177866627fa07",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47774243851",
+      "id": 47774243851,
+      "updated_at": "2026-12-07T07:44:38Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "fbecc699f8a9cc1613e6e6aa14f177866627fa07",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47773970960",
+      "id": 47773970960,
+      "updated_at": "2026-12-07T07:42:24Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "fbecc699f8a9cc1613e6e6aa14f177866627fa07",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47773971008",
+      "id": 47773971008,
+      "updated_at": "2026-12-07T07:42:29Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "fbecc699f8a9cc1613e6e6aa14f177866627fa07",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47773970957",
+      "id": 47773970957,
+      "updated_at": "2026-12-07T07:43:09Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "fbecc699f8a9cc1613e6e6aa14f177866627fa07",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47773964653",
+      "id": 47773964653,
+      "updated_at": "2026-12-07T07:43:55Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "57210f4213d216c5912e5bfa4c60e88c6ff103c7",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47776139661",
+      "id": 47776139661,
+      "updated_at": "2026-12-07T07:58:02Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "57210f4213d216c5912e5bfa4c60e88c6ff103c7",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47776139575",
+      "id": 47776139575,
+      "updated_at": "2026-12-07T07:58:02Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "57210f4213d216c5912e5bfa4c60e88c6ff103c7",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47776139576",
+      "id": 47776139576,
+      "updated_at": "2026-12-07T07:58:13Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "VAPID_PUBLIC_KEY",
+    "activeKeys",
+    "body",
+    "buildMessage",
+    "cached",
+    "code",
+    "db",
+    "delivered",
+    "existing",
+    "expected",
+    "failed",
+    "gone",
+    "item",
+    "itemDelivered",
+    "itemKey",
+    "itemSends",
+    "items",
+    "json",
+    "key",
+    "ledgerDeletes",
+    "ledgerKeys",
+    "ledgerUpserts",
+    "marker",
+    "matchesTarget",
+    "message",
+    "municipalityCode",
+    "now",
+    "occurred",
+    "payload",
+    "plan",
+    "planNotifications",
+    "response",
+    "results",
+    "row",
+    "send",
+    "sends",
+    "senjo",
+    "sent",
+    "serviceKey",
+    "special",
+    "sub",
+    "subs",
+    "subscriptionsByOwner",
+    "subscriptionsFor",
+    "target",
+    "targets",
+    "tier",
+    "tierFor",
+    "upsert",
+    "url",
+    "vapidPrivateKey",
+    "warning",
+    "watch"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-100.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-100.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-104.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-104.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-206.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-206.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-251.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-251.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-422.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-422.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-433.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-433.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-434.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-434.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-443.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-443.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-446.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-446.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-451.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-451.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-59.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-59.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-65.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-65.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-99.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/docs/work-history/cases/pr-99.md"
+    },
+    {
+      "path": "scripts/jma-xml-ingest.ts",
+      "coverage": "全文",
+      "text": "// Emergency Mode (Phase 1: case #407; capture expansion: case #431):\n// poll the JMA disaster-prevention XML PULL feeds, store new telegrams,\n// and fold them into the \"currently in effect\" state for every\n// disaster-level warning — all 警報 kinds, sediment-disaster alerts,\n// tsunami warnings and river-flood warnings at 氾濫警戒情報 and above.\n//\n// This is the only fetcher for these feeds (JMA asks heavy consumers to\n// stay well under its published access guidance). Two scale guards keep\n// it light:\n//  - Weather-warning telegrams (VPWW53) are issued by every office many\n//    times a day, but the current state only ever depends on each\n//    office's newest one — so per office and run, only the newest\n//    not-yet-logged telegram is downloaded. A per-office watermark from\n//    the ingest log guarantees a stale telegram is never applied over a\n//    newer state, even if it is downloaded later.\n//  - The raw XML is kept verbatim for state-relevant telegrams (tsunami\n//    telegrams, telegrams carrying a Phase 1 target kind, and telegrams\n//    from offices with live state rows). All other telegrams are logged\n//    as metadata only, which keeps the log's growth near zero while\n//    dedupe and watermarks keep working for every telegram seen.\n//\n// Feed XML and telegram content are never altered — the state is\n// derived from the telegrams' own kind names and area codes only.\n\nimport { createClient } from \"@supabase/supabase-js\";\nimport {\n  applyTelegram, parseTelegram, purgeExpired, targetAreas,\n  type EmergencyRow, type ParsedTelegram,\n} from \"../lib/weather/jmaXml/jmaEmergency\";\n\nconst FEEDS: { name: string; url: string }[] = [\n  { name: \"extra\", url: \"https://www.data.jma.go.jp/developer/xml/feed/extra.xml\" },\n  { name: \"eqvol\", url: \"https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml\" },\n  { name: \"extra_l\", url: \"https://www.data.jma.go.jp/developer/xml/feed/extra_l.xml\" },\n];\nconst ROW_FIELDS = \"category,area_code,area_name,kind_name,publishing_office,event_id,headline_text,report_datetime,first_report_datetime,cancelled_at\";\nconst LOG_PAGE = 1000;\nconst LOG_MAX_PAGES = 8;\n\ninterface FeedEntry { title: string; url: string }\n\nfunction feedEntries(xml: string): FeedEntry[] {\n  const entries: FeedEntry[] = [];\n  for (const match of xml.matchAll(/<entry>([\\s\\S]*?)<\\/entry>/g)) {\n    const title = match[1].match(/<title>([\\s\\S]*?)<\\/title>/)?.[1]?.trim() ?? \"\";\n    const url = match[1].match(/<link[^>]*href=\"([^\"]+)\"/)?.[1] ?? \"\";\n    if (title && url) entries.push({ title, url });\n  }\n  return entries;\n}\n\n// The watched families: weather-warning telegrams (VPWW53), tsunami\n// telegrams, sediment-disaster alerts (VXWW50), designated-river\n// flood forecasts (VXKO53/54) and 線状降水帯直前予測 telegrams\n// (VPBS50 府県気象防災速報, case #447). Weather-information\n// telegrams (VPFJ50/VPCJ50) are also downloaded, capped per run:\n// they carry the 線状降水帯 occurrence information, and until that\n// is captured and folded (a follow-up to #447) any telegram whose\n// headline mentions 線状降水帯 is logged with its raw XML kept, so\n// the next real occurrence is never missed. Other telegrams are\n// not downloaded.\nconst TRAP_TITLES = new Set([\"府県気象情報\", \"地方気象情報\"]);\nconst TRAP_PER_RUN = 40;\nfunction isCandidate(entry: FeedEntry): boolean {\n  return entry.title.includes(\"気象特別警報・警報・注意報\")\n    || entry.title.includes(\"津波\")\n    || entry.title.includes(\"土砂災害警戒情報\")\n    || entry.title.includes(\"指定河川洪水予報\")\n    || entry.title.includes(\"府県気象防災速報\")\n    || TRAP_TITLES.has(entry.title);\n}\nfunction isTrap(entry: FeedEntry): boolean {\n  return TRAP_TITLES.has(entry.title);\n}\n\n// Telegram URLs look like .../20261201041821_0_VPWW53_070000.xml — the\n// leading digits are the issue time (lexicographically sortable) and\n// the trailing six digits are the publishing office's code.\nfunction urlStamp(url: string): string {\n  return url.match(/\\/(\\d{14})_\\d+_/)?.[1] ?? \"\";\n}\nfunction urlOffice(url: string): string | null {\n  return url.match(/_VPWW\\d{2}_(\\d{6})\\.xml$/)?.[1] ?? null;\n}\n\n// The URL stamp is the telegram's issue time in JST — the same instant\n// as its report datetime — so it can be compared with the watermarks\n// (which are report times) before anything is downloaded.\nfunction stampToMs(stamp: string): number {\n  const m = stamp.match(/^(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})$/);\n  if (!m) return 0;\n  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - 9 * 3_600_000;\n}\n\nasync function fetchText(url: string, timeoutMs: number): Promise<string> {\n  const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });\n  if (!response.ok) throw new Error(`FETCH_${response.status}:${url}`);\n  return response.text();\n}\n\nasync function main() {\n  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;\n  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error(\"INGEST_SECRETS_UNAVAILABLE\");\n  const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });\n  const deadline = AbortSignal.timeout(100_000);\n  const now = Date.now();\n\n  // 1. Collect candidate telegram URLs from every reachable feed.\n  const candidates = new Map<string, { entry: FeedEntry; feed: string }>();\n  const feedResults: Record<string, string> = {};\n  for (const feed of FEEDS) {\n    try {\n      const xml = await fetchText(feed.url, 30_000);\n      const entries = feedEntries(xml).filter(isCandidate);\n      feedResults[feed.name] = `ok:${entries.length}`;\n      for (const entry of entries) if (!candidates.has(entry.url)) candidates.set(entry.url, { entry, feed: feed.name });\n    } catch {\n      feedResults[feed.name] = \"failed\";\n    }\n  }\n  if (Object.values(feedResults).every(result => result === \"failed\")) throw new Error(\"ALL_FEEDS_UNAVAILABLE\");\n\n  // 2. Load the ingest log (paginated, newest first): the known-URL set\n  // for dedupe plus per-office / per-event watermarks — the newest\n  // report time already reflected in the state, per scope.\n  const knownUrls = new Set<string>();\n  const officeWatermark = new Map<string, number>();\n  const eventWatermark = new Map<string, number>();\n  for (let page = 0; page < LOG_MAX_PAGES; page++) {\n    const { data, error } = await db.from(\"jma_emergency_telegrams\")\n      .select(\"source_url,report_datetime,event_id,info_kind\")\n      .order(\"fetched_at\", { ascending: false })\n      .range(page * LOG_PAGE, page * LOG_PAGE + LOG_PAGE - 1)\n      .abortSignal(deadline);\n    if (error) throw new Error(`TELEGRAM_LOG_UNAVAILABLE:${error.message}`);\n    for (const row of data ?? []) {\n      const url = row.source_url as string;\n      knownUrls.add(url);\n      const reportMs = Date.parse(row.report_datetime as string);\n      const office = urlOffice(url);\n      if (office && reportMs > (officeWatermark.get(office) ?? 0)) officeWatermark.set(office, reportMs);\n      if (row.event_id && reportMs > (eventWatermark.get(row.event_id as string) ?? 0)) {\n        eventWatermark.set(row.event_id as string, reportMs);\n      }\n    }\n    if (!data || data.length < LOG_PAGE) break;\n  }\n\n  // 3. Fresh telegrams: all tsunami candidates, but only the newest per\n  // office for weather warnings (the state never needs the older ones).\n  const fresh = [...candidates.values()].filter(({ entry }) => !knownUrls.has(entry.url));\n  const weatherByOffice = new Map<string, { entry: FeedEntry; feed: string }>();\n  const toFetch: { entry: FeedEntry; feed: string }[] = [];\n  const trapPool: { entry: FeedEntry; feed: string }[] = [];\n  for (const item of fresh) {\n    const office = urlOffice(item.entry.url);\n    if (!item.entry.title.includes(\"津波\") && office) {\n      const current = weatherByOffice.get(office);\n      if (!current || urlStamp(item.entry.url) > urlStamp(current.entry.url)) weatherByOffice.set(office, item);\n    } else if (isTrap(item.entry)) {\n      trapPool.push(item);\n    } else {\n      toFetch.push(item);\n    }\n  }\n  // Weather-information telegrams are a sample trap (see isCandidate):\n  // newest first, capped per run — the rest stay unknown and the\n  // long feed offers them again on later runs.\n  trapPool.sort((a, b) => urlStamp(b.entry.url).localeCompare(urlStamp(a.entry.url)));\n  const trapItems = trapPool.slice(0, TRAP_PER_RUN);\n  const trapUrls = new Set(trapItems.map(item => item.entry.url));\n  toFetch.push(...trapItems);\n  // Groups whose newest telegram is not newer than the office's\n  // watermark can never change the state — skip them without\n  // downloading (they are re-checked cheaply on every run).\n  let skippedByWatermark = 0;\n  for (const [office, item] of weatherByOffice) {\n    if (stampToMs(urlStamp(item.entry.url)) > (officeWatermark.get(office) ?? 0)) toFetch.push(item);\n    else skippedByWatermark++;\n  }\n\n  // 4. Download and parse.\n  const parsedNew: { sourceUrl: string; feed: string; parsed: ParsedTelegram; raw: string }[] = [];\n  for (const { entry, feed } of toFetch) {\n    try {\n      const raw = await fetchText(entry.url, 30_000);\n      const parsed = parseTelegram(raw);\n      // Trap telegrams are logged even when they parse to \"other\", so\n      // their URLs dedupe like every other telegram; the raw XML is\n      // kept only when the headline mentions 線状降水帯 (see keepRaw).\n      if (parsed && (parsed.category !== \"other\" || trapUrls.has(entry.url))) {\n        parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });\n      }\n    } catch {\n      // A telegram that cannot be fetched now stays unknown (never read\n      // as \"no warning\"); the long feed offers it again next run.\n    }\n  }\n  parsedNew.sort((a, b) => a.parsed.reportDateTime.localeCompare(b.parsed.reportDateTime));\n\n  // 5. Load the current state, then fold the new telegrams in report\n  // order behind the watermark guard.\n  const current = await db.from(\"jma_emergency_current\").select(ROW_FIELDS).abortSignal(deadline);\n  if (current.error) throw new Error(`CURRENT_STATE_UNAVAILABLE:${current.error.message}`);\n  let rows = (current.data ?? []) as unknown as EmergencyRow[];\n  const liveOffices = new Set(rows.map(row => row.publishing_office));\n  const keepRaw = ({ parsed }: { parsed: ParsedTelegram }) =>\n    parsed.category !== \"weather_warning\" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice)\n    || parsed.headlineText.includes(\"線状降水帯\");\n\n  let applied = 0;\n  let skippedStale = 0;\n  for (const item of parsedNew) {\n    const { parsed, sourceUrl } = item;\n    const reportMs = Date.parse(parsed.reportDateTime);\n    const office = urlOffice(sourceUrl);\n    if (parsed.category === \"weather_warning\" && office && reportMs <= (officeWatermark.get(office) ?? 0)) {\n      skippedStale++;\n      item.raw = \"\";\n      continue;\n    }\n    if (parsed.category !== \"weather_warning\" && parsed.eventId && reportMs <= (eventWatermark.get(parsed.eventId) ?? 0)) {\n      skippedStale++;\n      item.raw = \"\";\n      continue;\n    }\n    rows = applyTelegram(rows, parsed);\n    applied++;\n    if (office) officeWatermark.set(office, reportMs);\n    if (parsed.eventId) eventWatermark.set(parsed.eventId, reportMs);\n    item.raw = keepRaw(item) ? item.raw : \"\";\n  }\n  rows = purgeExpired(rows, now);\n\n  // 6. Store the telegrams (verbatim where state-relevant), then write\n  // the state back: upsert the surviving rows, delete the rest.\n  if (parsedNew.length) {\n    const insert = await db.from(\"jma_emergency_telegrams\").insert(parsedNew.map(({ sourceUrl, feed, parsed, raw }) => ({\n      source_url: sourceUrl,\n      feed,\n      control_title: parsed.controlTitle,\n      info_kind: parsed.infoKind,\n      event_id: parsed.eventId,\n      info_type: parsed.infoType,\n      report_datetime: parsed.reportDateTime,\n      headline_text: parsed.headlineText,\n      raw_xml: raw,\n    }))).abortSignal(deadline);\n    if (insert.error) throw new Error(`TELEGRAM_LOG_INSERT_FAILED:${insert.error.message}`);\n  }\n  if (rows.length) {\n    const upsert = await db.from(\"jma_emergency_current\").upsert(rows, { onConflict: \"category,area_code,kind_name\" }).abortSignal(deadline);\n    if (upsert.error) throw new Error(`CURRENT_STATE_UPSERT_FAILED:${upsert.error.message}`);\n  }\n  const keep = new Set(rows.map(row => `${row.category}:${row.area_code}:${row.kind_name}`));\n  const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}:${row.kind_name}`));\n  for (const row of stale) {\n    await db.from(\"jma_emergency_current\").delete()\n      .eq(\"category\", row.category as string).eq(\"area_code\", row.area_code as string)\n      .eq(\"kind_name\", row.kind_name as string).abortSignal(deadline);\n  }\n\n  console.log(JSON.stringify({\n    feeds: feedResults,\n    candidates: candidates.size,\n    downloaded: parsedNew.length,\n    applied,\n    skippedStale,\n    skippedByWatermark,\n    activeItems: rows.filter(row => !row.cancelled_at).length,\n    heldItems: rows.filter(row => row.cancelled_at).length,\n  }));\n}\n\nmain().catch(error => {\n  console.error(error instanceof Error ? error.message : \"JMA_XML_INGEST_FAILED\");\n  process.exitCode = 1;\n});\n",
+      "sha256": "cef17155a3eb83f8a0a4ee09ccf6f2940f34543fe966526be1f0f0f0e37704d5",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "path": "tests/rain-delivery-concurrency.py",
+      "coverage": "全文",
+      "text": "\"\"\"Disposable Postgres only. No Supabase, credentials, endpoints or Push calls.\"\"\"\nimport concurrent.futures, subprocess\nT='11111111-1111-4111-8111-111111111111';S='22222222-2222-4222-8222-222222222222'\ndef sql(q):\n return subprocess.check_output(['psql','-q','-X','-A','-t','-v','ON_ERROR_STOP=1','-c','set role service_role; '+q],text=True).strip()\ndef race(q):\n with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:return list(ex.map(sql,[q,q]))\nleases=race(f\"select coalesce(public.claim_rain_watch_target('{T}')::text,'BUSY')\")\nassert leases.count('BUSY')==1,leases\nlease=next(x for x in leases if x!='BUSY')\nclaims=race(f\"select coalesce(public.claim_rain_push_attempt('{T}','{lease}','episode/APPROACH','{S}')::text,'SKIP')\")\nassert claims.count('SKIP')==1,claims\nattempt=next(x for x in claims if x!='SKIP')\nassert sql('select count(*) from rain_push_attempts')=='1'\n# Transport accepted, history/state update could fail. A new lease cannot resend.\nsql(f\"select public.finish_rain_push_attempt('{attempt}','ACCEPTED')\")\nsql(f\"update rain_watch_runtime set leased_until=now()-interval '1 second'\")\nnew=sql(f\"select public.claim_rain_watch_target('{T}')\")\nassert sql(f\"select public.save_rain_watch_runtime('{T}','{lease}','{{\\\"stale\\\":true}}')\")=='f'\nassert sql(f\"select coalesce(public.claim_rain_push_attempt('{T}','{new}','episode/APPROACH','{S}')::text,'SKIP')\")=='SKIP'\n# Crash/unknown intent: no automatic retry even after lease expiration.\nunknown=sql(f\"select public.claim_rain_push_attempt('{T}','{new}','episode/SEVERE_1','{S}')\")\nsql(\"update rain_watch_runtime set leased_until=now()-interval '1 second'\")\nlatest=sql(f\"select public.claim_rain_watch_target('{T}')\")\nassert sql(f\"select coalesce(public.claim_rain_push_attempt('{T}','{latest}','episode/SEVERE_1','{S}')::text,'SKIP')\")=='SKIP'\n# Escalation and a genuinely new episode retain separate send rights.\nassert sql(f\"select public.claim_rain_push_attempt('{T}','{latest}','episode/SEVERE_2','{S}')\")\nassert sql(f\"select public.claim_rain_push_attempt('{T}','{latest}','new-episode/APPROACH','{S}')\")\nassert sql(\"select has_table_privilege('authenticated','rain_push_attempts','SELECT')\")=='f'\nassert sql(\"select has_function_privilege('anon','public.claim_rain_watch_target(uuid)','EXECUTE')\")=='f'\nassert sql(\"select count(*) from rain_push_attempts where status='ACCEPTED'\")=='1'\nprint('PASS: 2 independent Postgres connections, exclusive target lease and subscription intent; stale writer fenced; accepted/unknown/crash not resent; escalation/new episode allowed; private permissions')\n",
+      "sha256": "1db75b7c2fcaefb5c45031426c47ab485c0768775f36f5d1b8d929cabd33223a",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/rain-delivery-concurrency.py"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "fe5b142bd4895ba5729220b88252b857e012ea72ce01496764b025ba81454531",
+  "ci_digest": "9960c8b01bec87fdee6d907170ae2c65fe7fbb283a7099729fdd7ea455029bf6",
+  "collected_at": "2026-12-07T07:58:19.704960+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "classifies face, band and layer like lib tierFor",
+      "condition": "classifies face, band and layer like lib tierFor",
+      "behavior": "if (category === \"tsunami\") return \"face\"; ／ if (kindName.endsWith(\"特別警報\")) return \"face\"; ／ if (category === \"river_flood\" && kindName.includes(\"氾濫発生情報\")) return \"face\"; ／ if (category === \"sediment\") return \"band\"; ／ if (category === \"river_flood\" && kindName.includes(\"氾濫危険情報\")) return \"band\"; ／ if (category === \"senjo_forecast\") return \"band\"; ／ return \"layer\";",
+      "verification": "テストの期待値: expect(tierFor(\"tsunami\", \"津波警報\")).toBe(\"face\"); ／ expect(tierFor(\"weather\", \"大雨特別警報\")).toBe(\"face\"); ／ expect(tierFor(\"river_flood\", \"レベル５氾濫発生情報\")).toBe(\"face\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L49",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L30"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "matches sediment and weather by municipality",
+      "condition": "matches sediment and weather by municipality",
+      "behavior": "if (!municipalityCode) return false; ／ if (item.category === \"weather\" || item.category === \"sediment\") { ／ return item.areaCode.slice(0, 5) === municipalityCode; ／ if (item.category === \"senjo_forecast\") { ／ return item.areaCode.slice(0, 2) === municipalityCode.slice(0, 2); ／ return false;",
+      "verification": "テストの期待値: expect(matchesTarget(item({}), \"46201\")).toBe(true); ／ expect(matchesTarget(item({}), \"13108\")).toBe(false); ／ expect(matchesTarget(item({ category: \"weather\", areaCode: \"1310800\", kindName: \"大雨警報\" }), \"13108\")).toBe(true); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L76",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L43"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "matches senjo forecasts by prefecture only",
+      "condition": "matches senjo forecasts by prefecture only",
+      "behavior": "if (!municipalityCode) return false; ／ if (item.category === \"weather\" || item.category === \"sediment\") { ／ return item.areaCode.slice(0, 5) === municipalityCode; ／ if (item.category === \"senjo_forecast\") { ／ return item.areaCode.slice(0, 2) === municipalityCode.slice(0, 2); ／ return false;",
+      "verification": "テストの期待値: expect(matchesTarget(senjo, \"43201\")).toBe(true); ／ expect(matchesTarget(senjo, \"40130\")).toBe(false); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L76",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L49"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "never matches river or tsunami items in v1, nor unknown locations",
+      "condition": "never matches river or tsunami items in v1, nor unknown locations",
+      "behavior": "if (!municipalityCode) return false; ／ if (item.category === \"weather\" || item.category === \"sediment\") { ／ return item.areaCode.slice(0, 5) === municipalityCode; ／ if (item.category === \"senjo_forecast\") { ／ return item.areaCode.slice(0, 2) === municipalityCode.slice(0, 2); ／ return false;",
+      "verification": "テストの期待値: expect(matchesTarget(item({ category: \"river_flood\", areaCode: \"8909060001\", kindName: \"レベル４氾濫危険情報\" }), \"46201\")).toBe(false); ／ expect(matchesTarget(item({ category: \"tsunami\", areaCode: \"570000\", kindName: \"津波警報\" }), \"46201\")).toBe(false); ／ expect(matchesTarget(item({}), null)).toBe(false); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L76",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L55"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "sends a new band item once to the matching target, with verbatim wording",
+      "condition": "sends a new band item once to the matching target, with verbatim wording",
+      "behavior": "if (tier === \"layer\") continue; ／ if (ledgerKeys.has(key)) continue; ／ if (!matchesTarget(item, target.municipalityCode)) continue; ／ return { sends, ledgerUpserts, ledgerDeletes };",
+      "verification": "テストの期待値: expect(plan.sends).toHaveLength(1); ／ expect(plan.sends[0].title).toBe(\"⚠️ 土砂災害警戒情報\"); ／ expect(plan.sends[0].body).toBe(\"鹿児島市に土砂災害警戒情報が発表されました\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L104",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L63"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "uses the face marker for level 5",
+      "condition": "uses the face marker for level 5",
+      "behavior": "if (tier === \"layer\") continue; ／ if (ledgerKeys.has(key)) continue; ／ if (!matchesTarget(item, target.municipalityCode)) continue; ／ return { sends, ledgerUpserts, ledgerDeletes };",
+      "verification": "テストの期待値: expect(plan.sends[0].title).toBe(\"🚨 大雨特別警報\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L104",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L72"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "does not re-send an item already in the ledger (updates stay silent)",
+      "condition": "does not re-send an item already in the ledger (updates stay silent)",
+      "behavior": "if (tier === \"layer\") continue; ／ if (ledgerKeys.has(key)) continue; ／ if (!matchesTarget(item, target.municipalityCode)) continue; ／ return { sends, ledgerUpserts, ledgerDeletes };",
+      "verification": "テストの期待値: expect(plan.sends).toEqual([]); ／ expect(plan.ledgerUpserts).toEqual([]); ／ expect(plan.ledgerDeletes).toEqual([]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L104",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L78"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "never sends layer items, and records new items even with no matching target",
+      "condition": "never sends layer items, and records new items even with no matching target",
+      "behavior": "if (tier === \"layer\") continue; ／ if (ledgerKeys.has(key)) continue; ／ if (!matchesTarget(item, target.municipalityCode)) continue; ／ return { sends, ledgerUpserts, ledgerDeletes };",
+      "verification": "テストの期待値: expect(planNotifications([warning], new Set(), [target({})]).sends).toEqual([]); ／ expect(plan.sends).toEqual([]); ／ expect(plan.ledgerUpserts).toHaveLength(1); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L104",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L86"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "deletes ledger rows whose item left the current state, so a new occurrence can notify again",
+      "condition": "deletes ledger rows whose item left the current state, so a new occurrence can notify again",
+      "behavior": "if (tier === \"layer\") continue; ／ if (ledgerKeys.has(key)) continue; ／ if (!matchesTarget(item, target.municipalityCode)) continue; ／ return { sends, ledgerUpserts, ledgerDeletes };",
+      "verification": "テストの期待値: expect(plan.ledgerDeletes).toEqual([itemKey(gone)]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L104",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L94"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "treats an escalation (kind change) as a new item",
+      "condition": "treats an escalation (kind change) as a new item",
+      "behavior": "if (tier === \"layer\") continue; ／ if (ledgerKeys.has(key)) continue; ／ if (!matchesTarget(item, target.municipalityCode)) continue; ／ return { sends, ledgerUpserts, ledgerDeletes };",
+      "verification": "テストの期待値: expect(plan.ledgerUpserts.map(u => u.itemKey)).toEqual([itemKey(occurred)]); ／ expect(plan.ledgerDeletes).toEqual([itemKey(watch)]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L104",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L100"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "keeps the official names verbatim",
+      "condition": "keeps the official names verbatim",
+      "behavior": "return {",
+      "verification": "テストの期待値: expect(message.title).toContain(\"土砂災害警戒情報\"); ／ expect(message.body).toBe(\"鹿児島市に土砂災害警戒情報が発表されました\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/supabase/functions/emergency-notify/logic.ts#L90",
+        "https://github.com/miyazaki1016/emergencyalert/blob/fbecc699f8a9cc1613e6e6aa14f177866627fa07/tests/emergencyNotify.test.ts#L110"
+      ]
+    }
+  ]
+}
