@@ -141,7 +141,8 @@
     "pr-362",
     "pr-364",
     "pr-404",
-    "pr-410"
+    "pr-410",
+    "pr-434"
   ],
   "app/components/LiveJapanGlobe.tsx": [
     "pr-366",
@@ -161,7 +162,8 @@
     "pr-406",
     "pr-410",
     "pr-415",
-    "pr-417"
+    "pr-417",
+    "pr-434"
   ],
   "app/components/NationalHeavyRainForecast.tsx": [
     "branch-100952441fa6a692",
@@ -324,7 +326,8 @@
   ],
   "app/emergency/page.tsx": [
     "pr-410",
-    "pr-433"
+    "pr-433",
+    "pr-434"
   ],
   "app/external-ai-review/page.tsx": [
     "branch-31d6803113173639",
@@ -891,6 +894,14 @@
     "pr-366",
     "pr-368",
     "pr-376"
+  ],
+  "lib/weather/jmaXml/jmaEmergency.test.ts": [
+    "pr-410",
+    "pr-434"
+  ],
+  "lib/weather/jmaXml/jmaEmergency.ts": [
+    "pr-410",
+    "pr-434"
   ],
   "lib/weather/providers/jma/JmaEarlyRainForecastProvider.ts": [
     "branch-d157f5472723004f",
@@ -2062,7 +2073,8 @@
     "pr-410",
     "pr-411",
     "pr-412",
-    "pr-413"
+    "pr-413",
+    "pr-434"
   ],
   "scripts/jma-z4-probe.ts": [
     "branch-76d856e87cd7222d",
