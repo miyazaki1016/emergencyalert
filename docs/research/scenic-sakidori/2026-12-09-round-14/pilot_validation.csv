@@ -1,0 +1,10 @@
+check,expected,computed,result
+V6_profile_vs_round12,max |dEl| < 1e-4 deg over common bins,"max|dEl|=1.06e-05, max|dOff|=1.66e-06, bins=81/81",match
+V1_photo_2025_12_15_summit_point,2025-12-15T16:54:26.587+09:00 .. 2025-12-15T16:56:19.407+09:00,2025-12-15T16:54:26.590+09:00 .. 2025-12-15T16:56:19.423+09:00,match
+V1_photo_2025_12_15_summit_ridge,2025-12-15T16:54:29.166+09:00 .. 2025-12-15T16:57:53.205+09:00,2025-12-15T16:54:29.171+09:00 .. 2025-12-15T16:57:53.215+09:00,match
+V1c_season_summit_point,2026-12-14..2026-12-29 (16d),2026-12-14..2026-12-29 (16d),match
+V1c_season_summit_ridge,2026-12-11..2027-01-01 (22d),2026-12-11..2027-01-01 (22d),match
+V2_yonago_2026-02-21_point,2026-02-21 07:12:05 .. 07:13:45 (round 13),2026-02-21T07:12:02.479+09:00 .. 2026-02-21T07:13:45.228+09:00,match
+V3_maihama_2026-02-18_mingap,min apparent gap 0.228125 deg (round 3),min gap 0.227512 deg at 2026-02-18T17:13:50.000+09:00,match
+V4_takasu_2027-02-18_union,17:13:35 .. 17:16:05 (round 5 nominal),2027-02-18T17:13:34.541+09:00 .. 2027-02-18T17:16:05.257+09:00,match
+V5_shared_sun_approximation,window boundary shift <= 2 s on the most distant sample,"sample NK-005 (300 m), 2026-12-17: |dFirst|=0.65 s, |dLast|=0.66 s",match
