@@ -1,11 +1,13 @@
-// Sky-event seed data for the /sky layer top (case #405). The events are
+// Sky-event seed data for the /sky layer top (case #405). Most events are
 // hand-checked against NAOJ "ほしぞら情報" monthly pages — the service
-// creates no data: names, dates, times and moonlight notes are NAOJ's
-// published values, carried with their source link. Update by editing
+// creates no data: names, dates, times and moonlight notes are the
+// source's published values, carried with their source link. "絶景"
+// entries are scenic events announced by their organizer or municipality;
+// each carries its own official source in sourceLabel. Update by editing
 // this table when a new NAOJ month is published (design memo §3/§8:
 // ~30-40 events a year, no automatic scraping).
 
-export type SkyEventKind = "流星群" | "月" | "惑星" | "季節";
+export type SkyEventKind = "流星群" | "月" | "惑星" | "季節" | "絶景";
 
 export interface SkyEvent {
   id: string;
@@ -17,8 +19,11 @@ export interface SkyEvent {
   timeLabel?: string;
   /** What to expect, in NAOJ's terms (rate, moonlight, visibility). */
   note: string;
-  /** NAOJ page the entry was checked against. */
+  /** Page the entry was checked against (NAOJ or the event's official page). */
   sourceUrl: string;
+  /** Display name of the source, for non-NAOJ entries (e.g. an organizer's
+   * official page). NAOJ entries omit it and show the NAOJ label. */
+  sourceLabel?: string;
   /** Sakidori's own event page, when one exists. */
   pagePath?: string;
 }
@@ -27,6 +32,8 @@ const NAOJ_2026_12 = "https://www.nao.ac.jp/astro/sky/2026/12.html";
 const NAOJ_2026_12_GEMINIDS =
   "https://www.nao.ac.jp/astro/sky/2026/12-topics02.html";
 const NAOJ_2027_01 = "https://www.nao.ac.jp/astro/sky/2027/01.html";
+const MOTOSUKO_DIAMOND_FUJI =
+  "https://www.fujimotosuko-resort.jp/diamond_fuji/index.html";
 
 // Checked against NAOJ on 2026-12-01 (December page and January page).
 export const SKY_EVENTS: SkyEvent[] = [
@@ -103,6 +110,17 @@ export const SKY_EVENTS: SkyEvent[] = [
     date: "2026-12-24",
     note: "2026年中で最も地球に近い満月（満月の瞬間は10時28分ごろ）。5月31日の最小の満月より、見かけの直径が約14%大きい。",
     sourceUrl: NAOJ_2026_12,
+  },
+  {
+    id: "2026-12-28-motosuko-diamond-fuji",
+    name: "元旦のダイヤモンド富士（本栖湖）",
+    kind: "絶景",
+    date: "2026-12-28",
+    timeLabel: "日の出 8時02分",
+    note: "富士本栖湖リゾートの「ダイヤモンド富士鑑賞会」は12月26日〜1月6日。元旦は朝2時から入場でき、日の出は8時02分（主催者の早見表）。大人1,000円、予約不要、駐車場は無料。天候で見えない日もあります。",
+    sourceUrl: MOTOSUKO_DIAMOND_FUJI,
+    sourceLabel: "富士本栖湖リゾート公式ページ",
+    pagePath: "/sky/motosuko-diamond-fuji",
   },
   {
     id: "2026-12-31-last-quarter",

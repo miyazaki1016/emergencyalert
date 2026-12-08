@@ -10,7 +10,7 @@ import SkyCalendar from "./SkyCalendar";
 export const metadata: Metadata = {
   title: "空の予定 | さきどり",
   description:
-    "流星群・満月・惑星の見頃を月ごとにまとめた、空の予定カレンダー。出典は国立天文台「ほしぞら情報」。",
+    "流星群・満月・惑星の見頃と、各地の絶景イベントを月ごとにまとめた、空の予定カレンダー。出典は国立天文台「ほしぞら情報」など各イベントの公式情報。",
   alternates: { canonical: "https://emergencyalert.news/sky" },
 };
 
@@ -43,7 +43,7 @@ export default function SkyPage() {
           </a>
         </p>
         <p style={{ fontSize: 11, opacity: 0.55 }}>
-          出典：国立天文台「ほしぞら情報」（月別ページ）。さきどりはデータを作らず、届ける形だけを作ります。
+          出典：国立天文台「ほしぞら情報」（月別ページ）など、各イベントの公式情報。さきどりはデータを作らず、届ける形だけを作ります。
         </p>
       </div>
     </main>
