@@ -1,0 +1,11 @@
+case,official,independent,trip_invitation
+season_only,seasonal,research,False
+announced,dated_current,research,False
+expired,dated_outside_validity,research,False
+conflicting_time,dated_hold,research,False
+model_only,research,geometry,False
+weather_stale,research,access_and_sightline_confirmed,False
+cloud,research,weather_unsuitable,False
+weather_ready,research,weather_ready,True
+canceled,dated_canceled,weather_ready,False
+closed,hidden_access_closed,hidden_access_closed,False

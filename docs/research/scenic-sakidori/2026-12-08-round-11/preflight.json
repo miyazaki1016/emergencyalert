@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "repository": "miyazaki1016/emergencyalert",
+  "task": "絶景のさきどり 第11回 f2dc8b9継承 公式情報と独自予測 米子大山稜線 松田 高洲飛島天王寺岩屋 段階管理 既存エンジン接続 PR464 研究専用",
+  "task_sha256": "b41ee647d72c15cf2159112cdceff603980392ef46bc9f2df4eacfbf10b122bc",
+  "paths": [],
+  "history_generated_at": "2026-12-08T11:51:46.733725+00:00",
+  "history_revision": "b11cd3623dc33939d8099db238eab1499173a950",
+  "checked_at": "2026-12-08T13:56:11.306105+00:00",
+  "coverage": {
+    "prs": 337,
+    "pr_cases": 337,
+    "branches": 131,
+    "errors": [],
+    "api_calls": 15
+  },
+  "status": "REVIEW_RECORDED",
+  "problems": [],
+  "required_ids": [
+    "pr-464"
+  ],
+  "unresolved": [],
+  "decisions": [
+    {
+      "id": "pr-464",
+      "decision": "extend",
+      "reason": "PRの15件と舞浜の近似試算を原本で確認。研究ブランチ126行を引き継いで公式案内と独自予測を分離し米子の稜線検証を追加を追加する。台帳原本には書き込まない。",
+      "evidence": "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "pr-464",
+      "title": "絶景のさきどり候補台帳（基礎調査）を docs/research/scenic-sakidori に登録",
+      "score": 87.5,
+      "review_required": true,
+      "matched_concepts": [],
+      "matched_paths": [],
+      "matched_terms": [
+        "絶景の",
+        "景のさ",
+        "絶景",
+        "景の",
+        "のさき",
+        "のさ",
+        "どり",
+        "きど",
+        "さき",
+        "さきど",
+        "きどり",
+        "接続"
+      ],
+      "summary": "開発資産の把握・引継ぎ・レビューを支援する変更",
+      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "archived": false,
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-464.md",
+        "https://github.com/miyazaki1016/emergencyalert/pull/464",
+        "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
+      ],
+      "implementation_decisions": [],
+      "runs": [
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940102"
+        },
+        {
+          "name": "CI",
+          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940063"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940184"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018931122"
+        },
+        {
+          "name": "CI",
+          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+          "conclusion": null,
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022218976"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+          "conclusion": null,
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219238"
+        },
+        {
+          "name": "Ledger facts proposal PR (review required)",
+          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+          "conclusion": null,
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219128"
+        }
+      ]
+    }
+  ],
+  "vision_candidates": [
+    {
+      "id": "VISION-021",
+      "title": "暮らしを見守り、いいことをさきどりする",
+      "source": "main",
+      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L26",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
+      "history": []
+    }
+  ],
+  "notice": "類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。"
+}
