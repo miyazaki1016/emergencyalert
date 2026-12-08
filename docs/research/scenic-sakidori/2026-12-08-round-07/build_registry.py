@@ -35,7 +35,7 @@ def generate(destination):
                               get("原本","主要根拠URL","出典","写真原本","根拠URL"),status,note,
                               f"../{path.relative_to(BASE)}#L{line}"])
     table.sort()
-    assert [r[0] for r in table]==[f"SKY-{i:04}" for i in range(1,116)]
+    assert [r[0] for r in table]==[f"SKY-{i:04}" for i in range(1,117)]
     with destination.open("w") as stream:
         w=csv.writer(stream,lineterminator="\n")
         w.writerow(["管理ID","都道府県","市区町村","視点","対象","天体","構図","撮影日時・注記","公表季節","確度","原本URL","計算分類","分類理由","完全な原資料行"])
