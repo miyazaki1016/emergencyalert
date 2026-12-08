@@ -15,10 +15,26 @@ describe("SKY_EVENTS seed", () => {
     expect(SKY_EVENT_MONTHS).toEqual(["2026-12", "2027-01"]);
   });
 
-  it("carries a NAOJ source on every event", () => {
+  it("carries an official source on every event", () => {
     for (const event of SKY_EVENTS) {
-      expect(event.sourceUrl).toMatch(/^https:\/\/www\.nao\.ac\.jp\//);
+      expect(event.sourceUrl).toMatch(/^https:\/\//);
+      if (event.kind === "絶景") {
+        // Scenic entries are announced by their organizer or municipality,
+        // so they name that source instead of NAOJ.
+        expect(event.sourceLabel).toBeTruthy();
+      } else {
+        expect(event.sourceUrl).toMatch(/^https:\/\/www\.nao\.ac\.jp\//);
+      }
     }
+  });
+
+  it("links the Motosuko Diamond Fuji to its own page", () => {
+    const motosuko = SKY_EVENTS.find((event) => event.id.includes("motosuko"));
+    expect(motosuko?.kind).toBe("絶景");
+    expect(motosuko?.pagePath).toBe("/sky/motosuko-diamond-fuji");
+    expect(motosuko?.date).toBe("2026-12-28");
+    expect(motosuko?.note).toContain("8時02分");
+    expect(motosuko?.sourceLabel).toBe("富士本栖湖リゾート公式ページ");
   });
 
   it("links the Geminids to its own page", () => {

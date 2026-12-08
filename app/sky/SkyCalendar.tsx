@@ -49,6 +49,7 @@ const kindColor: Record<SkyEvent["kind"], string> = {
   "月": "#dfe9f5",
   "惑星": "#ffb37a",
   "季節": "#9fe8b1",
+  "絶景": "#ff9e8a",
 };
 
 export default function SkyCalendar() {
@@ -284,7 +285,7 @@ export default function SkyCalendar() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  国立天文台「ほしぞら情報」
+                  {event.sourceLabel ?? "国立天文台「ほしぞら情報」"}
                 </a>
                 {event.pagePath ? " ／ さきどりのイベントページがあります" : ""}
               </div>
