@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-07T13:04:38.553252+00:00
+更新 (UTC): 2026-12-08T00:52:40.581014+00:00
 
 ## 全案件
 
@@ -626,6 +626,7 @@
 | [配備ワークフローの確認フラグ修正（実際の変更）](cases/pr-458.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Bluesky事案動画を10fps化（2枚目落ち対策）](cases/pr-459.md) | 雨量・全国検知・ラウンジ・画面：雨量判定・予測・全国候補抽出に関する変更／ラウンジ・映像・画面演出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Brighten secondary text for clearer hierarchy](cases/pr-46.md) | 画面・表示：補助テキストの明るさを調整 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [緊急表示を新防災気象情報の名称・レベルに統一（公式名表示＋レベル接頭辞で段階判定）](cases/pr-460.md) | 雨量・全国検知・通知・配信・画面・表示：雨量判定・予測・全国候補抽出に関する変更／通知・メール配信とその運用に関する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Recognize verified JMA 20–30 mm/h PNG color](cases/pr-47.md) | 雨量・全国検知・画面・表示：検証済みJMA PNGの20〜30mm/hの色を認識 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Disambiguate duplicate notification labels with place names](cases/pr-48.md) | 雨量・全国検知・通知・配信：同じ通知名を地点名で区別 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Refresh latest alerts at Tokyo midnight](cases/pr-49.md) | 画面・表示：日本時間の午前0時に最新通知を更新 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -814,8 +815,8 @@
 - lib/supabase/browser.ts：[branch-b3e8dd2806e3ba6e](cases/branch-b3e8dd2806e3ba6e.md), [pr-80](cases/pr-80.md)
 - lib/weather/globeProjection.test.ts：[pr-366](cases/pr-366.md), [pr-368](cases/pr-368.md)
 - lib/weather/globeProjection.ts：[pr-366](cases/pr-366.md), [pr-368](cases/pr-368.md), [pr-376](cases/pr-376.md)
-- lib/weather/jmaXml/jmaEmergency.test.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md)
-- lib/weather/jmaXml/jmaEmergency.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md)
+- lib/weather/jmaXml/jmaEmergency.test.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md)
+- lib/weather/jmaXml/jmaEmergency.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md)
 - lib/weather/providers/jma/JmaEarlyRainForecastProvider.ts：[branch-d157f5472723004f](cases/branch-d157f5472723004f.md), [pr-20](cases/pr-20.md)
 - lib/weather/providers/jma/JmaPublicImageProvider.measurement.test.ts：[branch-06febc013000a880](cases/branch-06febc013000a880.md), [pr-98](cases/pr-98.md)
 - lib/weather/providers/jma/JmaPublicImageProvider.test.ts：[branch-60fdc910109714c5](cases/branch-60fdc910109714c5.md), [branch-c8b61bf965f00d0f](cases/branch-c8b61bf965f00d0f.md), [pr-1](cases/pr-1.md), [pr-33](cases/pr-33.md), [pr-47](cases/pr-47.md)
@@ -1111,6 +1112,7 @@
 - supabase/functions/_shared/replayJma.ts：[branch-e35c9eb31cd3459b](cases/branch-e35c9eb31cd3459b.md), [pr-99](cases/pr-99.md)
 - supabase/functions/_shared/replayRecording.ts：[branch-e35c9eb31cd3459b](cases/branch-e35c9eb31cd3459b.md), [pr-99](cases/pr-99.md)
 - supabase/functions/archive-rain/index.ts：[branch-f1539ac5fd589c69](cases/branch-f1539ac5fd589c69.md), [pr-100](cases/pr-100.md)
+- supabase/functions/emergency-notify/logic.ts：[pr-455](cases/pr-455.md), [pr-460](cases/pr-460.md)
 - supabase/functions/evaluate-rain/index.ts：[branch-e35c9eb31cd3459b](cases/branch-e35c9eb31cd3459b.md), [pr-99](cases/pr-99.md)
 - supabase/functions/jaspic-hiroshima/index.ts：[branch-c32f0f97af1ba1b5](cases/branch-c32f0f97af1ba1b5.md), [pr-155](cases/pr-155.md)
 - supabase/functions/jaspic-shiga/index.ts：[branch-c32f0f97af1ba1b5](cases/branch-c32f0f97af1ba1b5.md), [pr-155](cases/pr-155.md)

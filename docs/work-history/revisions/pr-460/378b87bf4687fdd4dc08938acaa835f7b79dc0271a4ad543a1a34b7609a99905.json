@@ -1,0 +1,657 @@
+{
+  "id": "pr-460",
+  "number": 460,
+  "title": "緊急表示を新防災気象情報の名称・レベルに統一（公式名表示＋レベル接頭辞で段階判定）",
+  "topics": [
+    "雨量・全国検知",
+    "通知・配信",
+    "画面・表示"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更／通知・メール配信とその運用に関する変更／画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要（オーナー決定 2026-12-08）\n\n気象庁「新たな防災気象情報」（2026-05-29 運用開始）への追随。名称は新名称に統一し、表示段階は「LIVE JAPAN = レベル4（band）／エマージェンシーモード = レベル5（face）」の線引きを、種別名が持つレベル接頭辞で判定する。\n\n## 本番電文での確認（2026-12-08、jma_emergency_telegrams 実測）\n\n- 土砂電文（VXWW50）の Head タイトルは既に新名称：例「鹿児島県レベル４土砂災害危険警報」。一方で状態は分類名「土砂災害警戒情報」で記録・表示されていた（昨夜の鹿児島フィードが旧名だった理由）。\n- 河川氾濫（VXKO）の種別名は新名称に移行済み：実電文は「レベル２氾濫注意報」「レベル３氾濫警報」。従来の取り込みマーカー（氾濫警戒情報／氾濫危険情報／氾濫発生情報）では**警告レベルの河川電文を取り込めていなかった**（レベル３氾濫警報は「格下げ＝解除」扱いに落ちていた）。\n- 段階判定はレベル接頭辞を見ていなかったため、新設の「レベル４大雨危険警報」等が来るとレベル3扱い（layer）になる穴があった。\n\n## 変更\n\n1. **土砂の状態名**：電文の Head タイトルが印す現在の公式名（レベル４土砂災害危険警報）を記録する。土砂の行の同一性は地域のみ（種別名は照合に使わない）ため、解除との照合には影響しない。接頭辞のない旧形式タイトルでは従来名にフォールバック。\n2. **段階判定**：`levelOfKindName` を追加し、`tierFor` はレベル接頭辞（レベル5→face／レベル4→band／レベル3→layer）を優先する。接頭辞のない名称は従来ルールのまま。`lib/weather/jmaXml/jmaEmergency.ts` と `supabase/functions/emergency-notify/logic.ts` の複製を同期。\n3. **河川の取り込み**：レベル3以上の種別名を取り込み対象に追加（レベル2・注意報への格下げは従来どおり解除扱い）。旧名称マーカーは併存させる。\n\n## テスト\n\n- 全 566 件パス（jmaEmergency は 22 件：河川フィクスチャを実名「レベル３氾濫警報」に差し替え、レベル接頭辞の capture／tier／格下げ解除、土砂の公式名記録を追加）。\n- tsc クリーン。\n\n## 注意\n\n- 土砂の種別名が変わるため、デプロイ時点で土砂警戒が継続中の場合、緊急通知の台帳キーが変わり、その事案は1回だけ再通知されうる（受入可否は要確認）。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-434\", \"decision\": \"extend\", \"reason\": \"Issue #431 の警報取り込み拡張で作られた段階判定 tierFor と種別取り込みを、新名称・レベル接頭辞に拡張する変更であり、同じ parser を土台にする\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/434\"}, {\"id\": \"pr-455\", \"decision\": \"extend\", \"reason\": \"緊急通知の tierFor 複製は表示側と同期させる決まりであり、本変更はその同期を保ったまま両方へ同じレベル規則を入れる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/455\"}, {\"id\": \"pr-451\", \"decision\": \"distinct\", \"reason\": \"線状降水帯の取り込み（VPBS50）は同じファイルにあるが対象が別系統であり、本変更はその判定・取り込みに触れない\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/451\"}]} -->\n",
+  "snapshot_head": "88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6",
+  "snapshot_consistent": true,
+  "head": "88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6",
+  "base": "a9fdc8126494de212bed7632f52d4c918173580d",
+  "base_ref": "main",
+  "head_ref": "fix/emergency-new-kind-names",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-08T00:52:16Z",
+  "merge_commit_sha": "26e544e0f46806443388be01225e2aa054c957f5",
+  "updated_at": "2026-12-08T00:52:26Z",
+  "code_facts": [
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(rows.every(row => row.kind_name === \"レベル４土砂災害危険警報\")).toBe(true);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"levelled kind names (2026 revision)\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"reads the level out of a kind name, full- or half-width\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(levelOfKindName(\"レベル４大雨危険警報\")).toBe(4);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(levelOfKindName(\"レベル3氾濫警報\")).toBe(3);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(levelOfKindName(\"レベル５大雨特別警報\")).toBe(5);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(levelOfKindName(\"大雨警報\")).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(levelOfKindName(\"土砂災害警戒情報\")).toBeNull();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"tiers the new warning kinds by their level prefix\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"weather\", \"レベル４大雨危険警報\")).toBe(\"band\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"weather\", \"レベル４高潮危険警報\")).toBe(\"band\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(tierFor(\"weather\", \"レベル３大雨警報\")).toBe(\"layer\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "// the tier: it is the JMA's own grading, so the display follows it",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const FULLWIDTH_DIGITS = \"１２３４５\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function levelOfKindName(kindName: string): number | null {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!match) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (level === 5) return \"face\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (level === 4) return \"band\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (level === 3) return \"layer\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function sedimentDisplayKindName(headTitle: string): string {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "file": "lib/weather/jmaXml/jmaEmergency.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "} else if ((level !== null && level >= 3) || RIVER_ALERT_MARKERS.some(marker => rawKind.includes(marker))) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const FULLWIDTH_DIGITS = \"１２３４５\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function levelOfKindName(kindName: string): number | null {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!match) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (level === 5) return \"face\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (level === 4) return \"band\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/supabase/functions/emergency-notify/logic.ts"
+    },
+    {
+      "file": "supabase/functions/emergency-notify/logic.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (level === 3) return \"layer\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/supabase/functions/emergency-notify/logic.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "status": "modified",
+      "additions": 71,
+      "deletions": 8,
+      "patch": "diff --git a/lib/weather/jmaXml/jmaEmergency.test.ts b/lib/weather/jmaXml/jmaEmergency.test.ts\nindex 26c6353d0..235726dbe 100644\n--- a/lib/weather/jmaXml/jmaEmergency.test.ts\n+++ b/lib/weather/jmaXml/jmaEmergency.test.ts\n@@ -1,6 +1,7 @@\n import { describe, expect, it } from \"vitest\";\n import {\n-  applyTelegram, isEmergencyActive, parseTelegram, purgeExpired, targetAreas, toEmergencyView,\n+  applyTelegram, isEmergencyActive, levelOfKindName, parseTelegram, purgeExpired, targetAreas,\n+  tierFor, toEmergencyView,\n   type EmergencyRow,\n } from \"./jmaEmergency\";\n \n@@ -529,9 +530,11 @@ const riverReleased = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n </Report>`;\n \n // The same Chikugo-river zone at warning level, in the real telegram's\n-// shape: only the kind name, the headline and the time differ.\n+// shape: only the kind name, the headline and the time differ. The\n+// kind name is the one current telegrams print (レベル３氾濫警報,\n+// confirmed against the production telegram store 2026-12-08).\n const riverAlert = riverReleased\n-  .replaceAll(\"レベル２氾濫注意報解除\", \"レベル３氾濫警戒情報\")\n+  .replaceAll(\"レベル２氾濫注意報解除\", \"レベル３氾濫警報\")\n   .replace(\"筑後川上中流部では、氾濫注意水位を下回る\", \"筑後川上中流部では、氾濫のおそれがあります\");\n \n // A weather telegram carrying warning kinds next to advisories, in the\n@@ -626,6 +629,10 @@ describe(\"case #431: every warning kind\", () => {\n     expect(targetAreas(issued).filter(target => !target.remove)).toHaveLength(5);\n     let rows = applyTelegram([], issued);\n     expect(rows.filter(row => !row.cancelled_at)).toHaveLength(5);\n+    // The state records the telegram's own current official name,\n+    // not the product name: the Head title prints\n+    // 佐賀県レベル４土砂災害危険警報.\n+    expect(rows.every(row => row.kind_name === \"レベル４土砂災害危険警報\")).toBe(true);\n     rows = applyTelegram(rows, mustParse(sedimentPartialLift));\n     const karatsu = rows.find(row => row.area_name === \"唐津市\");\n     expect(karatsu?.cancelled_at).not.toBeNull();\n@@ -638,7 +645,7 @@ describe(\"case #431: every warning kind\", () => {\n     const alert = mustParse(riverAlert);\n     expect(alert.category).toBe(\"river_flood\");\n     expect(targetAreas(alert)).toEqual([\n-      { areaCode: \"890906000104\", areaName: \"筑後川上中流部\", kindName: \"レベル３氾濫警戒情報\" },\n+      { areaCode: \"890906000104\", areaName: \"筑後川上中流部\", kindName: \"レベル３氾濫警報\" },\n     ]);\n     let rows = applyTelegram([], alert);\n     expect(rows.filter(row => !row.cancelled_at)).toHaveLength(1);\n@@ -667,13 +674,15 @@ describe(\"case #431: every warning kind\", () => {\n     expect(bandView.bandActive).toBe(true);\n     expect(bandView.items.find(item => item.category === \"sediment\")?.tier).toBe(\"band\");\n     expect(bandView.items.find(item => item.category === \"sediment\")?.point).toEqual([33.3, 130.4]);\n-    // A river zone at 氾濫危険情報 (level 4) is band tier as well.\n-    const riverDanger = riverAlert.replaceAll(\"レベル３氾濫警戒情報\", \"レベル４氾濫危険情報\");\n+    // A river zone at レベル４氾濫危険警報 (level 4) is band tier as well.\n+    const riverDanger = riverAlert.replaceAll(\"レベル３氾濫警報\", \"レベル４氾濫危険警報\");\n     const dangerView = toEmergencyView(applyTelegram([], mustParse(riverDanger)), at, pointFor);\n     expect(dangerView.faceActive).toBe(false);\n     expect(dangerView.bandActive).toBe(true);\n-    // 氾濫発生情報 (level 5) and 特別警報 take the face.\n-    const riverOccurred = riverAlert.replaceAll(\"レベル３氾濫警戒情報\", \"レベル５氾濫発生情報\");\n+    // A level-5 river kind and 特別警報 take the face. (The level-5\n+    // river name follows the same levelled naming pattern; the tier\n+    // comes from the level prefix, not the name's tail.)\n+    const riverOccurred = riverAlert.replaceAll(\"レベル３氾濫警報\", \"レベル５氾濫発生警報\");\n     const occurredView = toEmergencyView(applyTelegram([], mustParse(riverOccurred)), at, pointFor);\n     expect(occurredView.faceActive).toBe(true);\n     const special = applyTelegram([], mustParse(weatherSpecial));\n@@ -822,3 +831,57 @@ describe(\"case #447: 線状降水帯直前予測\", () => {\n     expect(purgeExpired(rows, Date.parse(\"2026-12-06T21:29:00+09:00\"))).toEqual([]);\n   });\n });\n+\n+// ---------------------------------------------------------------------------\n+// The 2026 levelled kind names: the level prefix the telegrams print\n+// decides capture and tier (owner decision 2026-12-08: names unify\n+// to the current official ones; LIVE JAPAN shows level 4, Emergency\n+// Mode shows level 5).\n+// ---------------------------------------------------------------------------\n+\n+describe(\"levelled kind names (2026 revision)\", () => {\n+  it(\"reads the level out of a kind name, full- or half-width\", () => {\n+    expect(levelOfKindName(\"レベル４大雨危険警報\")).toBe(4);\n+    expect(levelOfKindName(\"レベル3氾濫警報\")).toBe(3);\n+    expect(levelOfKindName(\"レベル５大雨特別警報\")).toBe(5);\n+    expect(levelOfKindName(\"大雨警報\")).toBeNull();\n+    expect(levelOfKindName(\"土砂災害警戒情報\")).toBeNull();\n+  });\n+\n+  it(\"tiers the new warning kinds by their level prefix\", () => {\n+    expect(tierFor(\"weather\", \"レベル４大雨危険警報\")).toBe(\"band\");\n+    expect(tierFor(\"weather\", \"レベル４高潮危険警報\")).toBe(\"band\");\n+    expect(tierFor(\"weather\", \"レベル３大雨警報\")).toBe(\"layer\");\n+    expect(tierFor(\"weather\", \"レベル３土砂災害警報\")).toBe(\"layer\");\n+    expect(tierFor(\"weather\", \"レベル５大雨特別警報\")).toBe(\"face\");\n+    expect(tierFor(\"river_flood\", \"レベル３氾濫警報\")).toBe(\"layer\");\n+    expect(tierFor(\"river_flood\", \"レベル４氾濫危険警報\")).toBe(\"band\");\n+    expect(tierFor(\"river_flood\", \"レベル５氾濫発生警報\")).toBe(\"face\");\n+    expect(tierFor(\"sediment\", \"レベル４土砂災害危険警報\")).toBe(\"band\");\n+    // Unprefixed names keep the pre-revision rules.\n+    expect(tierFor(\"weather\", \"大雨警報\")).toBe(\"layer\");\n+    expect(tierFor(\"sediment\", \"土砂災害警戒情報\")).toBe(\"band\");\n+  });\n+\n+  it(\"captures a レベル４大雨危険警報 as a band-tier weather row\", () => {\n+    const heavy = weatherWarnings.replace(\"<Name>大雨警報</Name>\", \"<Name>レベル４大雨危険警報</Name>\");\n+    const parsed = mustParse(heavy);\n+    expect(targetAreas(parsed)).toContainEqual(\n+      { areaCode: \"0720100\", areaName: \"福島市\", kindName: \"レベル４大雨危険警報\" },\n+    );\n+    const view = toEmergencyView(\n+      applyTelegram([], parsed), Date.parse(\"2026-12-01T13:30:00+09:00\"), () => [37.7, 140.4],\n+    );\n+    expect(view.bandActive).toBe(true);\n+    expect(view.faceActive).toBe(false);\n+    expect(view.items.find(item => item.kindName === \"レベル４大雨危険警報\")?.tier).toBe(\"band\");\n+  });\n+\n+  it(\"clears a river zone downgraded to レベル２氾濫注意報\", () => {\n+    let rows = applyTelegram([], mustParse(riverAlert));\n+    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(1);\n+    const downgrade = riverAlert.replaceAll(\"レベル３氾濫警報\", \"レベル２氾濫注意報\");\n+    rows = applyTelegram(rows, mustParse(downgrade));\n+    expect(rows.every(row => row.cancelled_at)).toBe(true);\n+  });\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts",
+      "source": {
+        "path": "lib/weather/jmaXml/jmaEmergency.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport {\n  applyTelegram, isEmergencyActive, levelOfKindName, parseTelegram, purgeExpired, targetAreas,\n  tierFor, toEmergencyView,\n  type EmergencyRow,\n} from \"./jmaEmergency\";\n\n// Trimmed from a real VPWW53 telegram (Fukushima, 2026-12-01): structure\n// preserved, municipality items reduced to two, advisories only.\nconst weatherAdvisory = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Report xmlns=\"http://xml.kishou.go.jp/jmaxml1/\">\n<Control>\n<Title>気象特別警報・警報・注意報</Title>\n<DateTime>2026-12-01T04:18:19Z</DateTime>\n<Status>通常</Status>\n<EditorialOffice>福島地方気象台</EditorialOffice>\n<PublishingOffice>福島地方気象台</PublishingOffice>\n</Control>\n<Head xmlns=\"http://xml.kishou.go.jp/jmaxml1/informationBasis1/\">\n<Title>福島県気象警報・注意報</Title>\n<ReportDateTime>2026-12-01T13:18:00+09:00</ReportDateTime>\n<TargetDateTime>2026-12-01T13:18:00+09:00</TargetDateTime>\n<EventID/>\n<InfoType>発表</InfoType>\n<Serial/>\n<InfoKind>気象警報・注意報</InfoKind>\n<InfoKindVersion>1.1_2</InfoKindVersion>\n<Headline>\n<Text>中通り、浜通りでは、強風に注意してください。</Text>\n<Information type=\"気象警報・注意報（市町村等）\">\n<Item>\n<Kind>\n<Name>強風注意報</Name>\n<Code>15</Code>\n</Kind>\n<Areas codeType=\"気象・地震・火山情報／市町村等\">\n<Area>\n<Name>福島市</Name>\n<Code>0720100</Code>\n</Area>\n</Areas>\n</Item>\n<Item>\n<Kind>\n<Name>雷注意報</Name>\n<Code>14</Code>\n</Kind>\n<Areas codeType=\"気象・地震・火山情報／市町村等\">\n<Area>\n<Name>郡山市</Name>\n<Code>0720300</Code>\n</Area>\n</Areas>\n</Item>\n</Information>\n</Headline>\n</Head>\n</Report>`;\n\nconst weatherSpecial = weatherAdvisory\n  .replace(\"中通り、浜通りでは、強風に注意してください。\", \"福島市に大雨特別警報を発表しました。\")\n  .replace(\"<Name>強風注意報</Name>\", \"<Name>大雨特別警報</Name>\")\n  .replace(\"2026-12-01T13:18:00+09:00\", \"2026-12-01T14:00:00+09:00\");\n\nconst weatherSpecialLifted = weatherAdvisory\n  .replace(\"中通り、浜通りでは、強風に注意してください。\", \"福島市の大雨特別警報は解除されました。\")\n  .replace(\"2026-12-01T13:18:00+09:00\", \"2026-12-01T16:00:00+09:00\");\n\nconst weatherCancel = weatherSpecial\n  .replace(\"<InfoType>発表</InfoType>\", \"<InfoType>取消</InfoType>\")\n  .replace(\"2026-12-01T14:00:00+09:00\", \"2026-12-01T15:00:00+09:00\");\n\n// Synthetic tsunami telegram in the documented JMA XML shape.\nconst tsunamiWarning = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Report xmlns=\"http://xml.kishou.go.jp/jmaxml1/\">\n<Control>\n<Title>津波警報・注意報・予報a</Title>\n<DateTime>2026-12-01T00:00:00Z</DateTime>\n<Status>通常</Status>\n<EditorialOffice>気象庁本庁</EditorialOffice>\n<PublishingOffice>気象庁</PublishingOffice>\n</Control>\n<Head xmlns=\"http://xml.kishou.go.jp/jmaxml1/informationBasis1/\">\n<Title>津波警報・注意報・予報</Title>\n<ReportDateTime>2026-12-01T09:00:00+09:00</ReportDateTime>\n<TargetDateTime>2026-12-01T09:00:00+09:00</TargetDateTime>\n<EventID>20261201090000</EventID>\n<InfoType>発表</InfoType>\n<Serial>1</Serial>\n<InfoKind>津波警報・注意報・予報</InfoKind>\n<InfoKindVersion>1.0_1</InfoKindVersion>\n<Headline>\n<Text>津波警報を発表しました。</Text>\n<Information type=\"津波予報区\">\n<Item>\n<Kind>\n<Name>大津波警報</Name>\n<Code>52</Code>\n</Kind>\n<Areas codeType=\"津波予報区\">\n<Area>\n<Name>三陸沿岸</Name>\n<Code>201</Code>\n</Area>\n</Areas>\n</Item>\n<Item>\n<Kind>\n<Name>津波警報</Name>\n<Code>51</Code>\n</Kind>\n<Areas codeType=\"津波予報区\">\n<Area>\n<Name>千葉県沿岸</Name>\n<Code>321</Code>\n</Area>\n</Areas>\n</Item>\n<Item>\n<Kind>\n<Name>津波注意報</Name>\n<Code>50</Code>\n</Kind>\n<Areas codeType=\"津波予報区\">\n<Area>\n<Name>東京湾内湾</Name>\n<Code>322</Code>\n</Area>\n</Areas>\n</Item>\n</Information>\n</Headline>\n</Head>\n</Report>`;\n\nconst tsunamiDowngraded = tsunamiWarning\n  .replace(\"<Name>大津波警報</Name>\", \"<Name>津波警報</Name>\")\n  .replace(\"<InfoType>発表</InfoType>\", \"<InfoType>訂正</InfoType>\")\n  .replace(\"2026-12-01T09:00:00+09:00\", \"2026-12-01T10:00:00+09:00\");\n\nconst tsunamiForecastOnly = tsunamiWarning\n  .replace(\"<Name>大津波警報</Name>\", \"<Name>津波予報</Name>\")\n  .replace(\"<Name>津波警報</Name>\", \"<Name>津波予報</Name>\")\n  .replace(\"<Name>津波注意報</Name>\", \"<Name>津波予報</Name>\")\n  .replace(\"2026-12-01T09:00:00+09:00\", \"2026-12-01T12:00:00+09:00\");\n\nconst mustParse = (xml: string) => {\n  const parsed = parseTelegram(xml);\n  if (!parsed) throw new Error(\"fixture did not parse\");\n  return parsed;\n};\n\ndescribe(\"parseTelegram\", () => {\n  it(\"reads a real-shaped weather telegram and finds no Phase 1 target in advisories\", () => {\n    const parsed = mustParse(weatherAdvisory);\n    expect(parsed.category).toBe(\"weather_warning\");\n    expect(parsed.infoType).toBe(\"発表\");\n    expect(parsed.publishingOffice).toBe(\"福島地方気象台\");\n    expect(parsed.headlineText).toContain(\"強風に注意\");\n    expect(parsed.items.map(item => item.areaCode)).toEqual([\"0720100\", \"0720300\"]);\n    expect(targetAreas(parsed)).toEqual([]);\n  });\n\n  it(\"extracts the special-warning municipality by kind name\", () => {\n    const parsed = mustParse(weatherSpecial);\n    expect(targetAreas(parsed)).toEqual([\n      { areaCode: \"0720100\", areaName: \"福島市\", kindName: \"大雨特別警報\" },\n    ]);\n  });\n\n  it(\"extracts tsunami warning zones and leaves advisories out\", () => {\n    const parsed = mustParse(tsunamiWarning);\n    expect(parsed.category).toBe(\"tsunami\");\n    expect(parsed.eventId).toBe(\"20261201090000\");\n    expect(targetAreas(parsed)).toEqual([\n      { areaCode: \"201\", areaName: \"三陸沿岸\", kindName: \"大津波警報\" },\n      { areaCode: \"321\", areaName: \"千葉県沿岸\", kindName: \"津波警報\" },\n    ]);\n  });\n\n  it(\"returns null for a document without the Report structure\", () => {\n    expect(parseTelegram(\"<html><body>not a telegram</body></html>\")).toBeNull();\n  });\n});\n\ndescribe(\"applyTelegram\", () => {\n  it(\"raises, then clears, a heavy-rain special warning as the office's set changes\", () => {\n    let rows: EmergencyRow[] = [];\n    rows = applyTelegram(rows, mustParse(weatherSpecial));\n    expect(rows).toHaveLength(1);\n    expect(rows[0]).toMatchObject({ category: \"weather\", area_code: \"0720100\", cancelled_at: null });\n    // The next issue lists the municipality without the special kind.\n    rows = applyTelegram(rows, mustParse(weatherSpecialLifted));\n    expect(rows).toHaveLength(1);\n    expect(rows[0].cancelled_at).toBe(\"2026-12-01T16:00:00+09:00\");\n  });\n\n  it(\"cancels on an explicit cancellation telegram\", () => {\n    let rows = applyTelegram([], mustParse(weatherSpecial));\n    rows = applyTelegram(rows, mustParse(weatherCancel));\n    expect(rows[0].cancelled_at).toBe(\"2026-12-01T15:00:00+09:00\");\n  });\n\n  it(\"does not touch another office's rows when one office clears\", () => {\n    const otherOffice = weatherSpecial\n      .replaceAll(\"福島地方気象台\", \"仙台管区気象台\")\n      .replace(\"<Name>福島市</Name>\", \"<Name>仙台市</Name>\")\n      .replace(\"<Code>0720100</Code>\", \"<Code>0410100</Code>\");\n    let rows = applyTelegram([], mustParse(weatherSpecial));\n    rows = applyTelegram(rows, mustParse(otherOffice));\n    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(2);\n    rows = applyTelegram(rows, mustParse(weatherSpecialLifted));\n    const active = rows.filter(row => !row.cancelled_at);\n    expect(active).toHaveLength(1);\n    expect(active[0].area_code).toBe(\"0410100\");\n  });\n\n  it(\"replaces a tsunami event's zone set on correction and clears it on a forecast-only telegram\", () => {\n    let rows = applyTelegram([], mustParse(tsunamiWarning));\n    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(2);\n    rows = applyTelegram(rows, mustParse(tsunamiDowngraded));\n    const major = rows.find(row => row.area_code === \"201\");\n    expect(major?.kind_name).toBe(\"津波警報\");\n    expect(major?.cancelled_at).toBeNull();\n    rows = applyTelegram(rows, mustParse(tsunamiForecastOnly));\n    expect(rows.every(row => row.cancelled_at)).toBe(true);\n  });\n});\n\ndescribe(\"hold and view\", () => {\n  it(\"keeps the emergency face for ten minutes after cancellation, then releases it\", () => {\n    let rows = applyTelegram([], mustParse(tsunamiWarning));\n    rows = applyTelegram(rows, mustParse(tsunamiForecastOnly));\n    const cancelledMs = Date.parse(\"2026-12-01T12:00:00+09:00\");\n    expect(isEmergencyActive(rows, cancelledMs + 9 * 60_000)).toBe(true);\n    expect(isEmergencyActive(rows, cancelledMs + 11 * 60_000)).toBe(false);\n    expect(purgeExpired(rows, cancelledMs + 11 * 60_000)).toEqual([]);\n  });\n\n  it(\"shapes the view with municipality points and no point for tsunami zones\", () => {\n    let rows = applyTelegram([], mustParse(weatherSpecial));\n    rows = applyTelegram(rows, mustParse(tsunamiWarning));\n    const view = toEmergencyView(rows, Date.parse(\"2026-12-01T14:05:00+09:00\"),\n      code => (code === \"07201\" ? [37.75, 140.47] : null));\n    expect(view.active).toBe(true);\n    const rain = view.items.find(item => item.category === \"weather\");\n    const wave = view.items.find(item => item.category === \"tsunami\");\n    expect(rain?.point).toEqual([37.75, 140.47]);\n    expect(wave?.point).toBeNull();\n    expect(rain?.headline).toContain(\"大雨特別警報を発表しました\");\n  });\n});\n\n// ---------------------------------------------------------------------------\n// Case #431: capture expansion fixtures.\n// The sediment fixtures are trimmed from real VXWW50 telegrams Saga\n// issued on 2026-12-06 (issue, partial lift, full lift); the river\n// release is a trimmed real VXKO54 (Fukuoka / Chikugo river, 2026-12-06).\n// ---------------------------------------------------------------------------\n\nconst sedimentIssued = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Report xmlns=\"http://xml.kishou.go.jp/jmaxml1/\">\n<Control>\n    <Title>土砂災害警戒情報</Title>\n    <DateTime>2026-12-06T08:02:57Z</DateTime>\n    <Status>通常</Status>\n    <EditorialOffice>佐賀地方気象台</EditorialOffice>\n    <PublishingOffice>佐賀地方気象台</PublishingOffice>\n  </Control>\n<Head xmlns=\"http://xml.kishou.go.jp/jmaxml1/informationBasis1/\">\n    <Title>佐賀県レベル４土砂災害危険警報</Title>\n    <ReportDateTime>2026-12-06T17:02:00+09:00</ReportDateTime>\n    <TargetDateTime>2026-12-06T17:02:00+09:00</TargetDateTime>\n    <EventID>佐賀県土砂災害警戒情報</EventID>\n    <InfoType>発表</InfoType>\n    <Serial>4</Serial>\n    <InfoKind>土砂災害警戒情報</InfoKind>\n    <InfoKindVersion>1.0_0</InfoKindVersion>\n    <Headline>\n      <Text>＜レベル４土砂災害危険警報の補足情報＞\nレベル４土砂災害危険警報が発表されている地域では、崖の近くや谷の出口など土砂災害警戒区域等にお住まいの方は、市町から発令される避難指示などの情報に留意し、少しでも安全な場所への速やかな避難を心がけてください。</Text>\n      <Information type=\"土砂災害警戒情報\">\n        <Item>\n          <Kind>\n            <Name>警戒</Name>\n            <Code>3</Code>\n            <Condition>発表</Condition>\n          </Kind>\n          <Areas codeType=\"気象・地震・火山情報／市町村等\">\n            <Area>\n              <Name>武雄市</Name>\n              <Code>4120600</Code>\n            </Area>\n          </Areas>\n        </Item>\n        <Item>\n          <Kind>\n            <Name>警戒</Name>\n            <Code>3</Code>\n            <Condition>継続</Condition>\n          </Kind>\n          <Areas codeType=\"気象・地震・火山情報／市町村等\">\n            <Area>\n              <Name>佐賀市</Name>\n              <Code>4120100</Code>\n            </Area>\n            <Area>\n              <Name>唐津市</Name>\n              <Code>4120200</Code>\n            </Area>\n            <Area>\n              <Name>鹿島市</Name>\n              <Code>4120700</Code>\n            </Area>\n            <Area>\n              <Name>嬉野市</Name>\n              <Code>4120900</Code>\n            </Area>\n          </Areas>\n        </Item>\n      </Information>\n    </Headline>\n  </Head>\n</Report>`;\n\nconst sedimentPartialLift = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Report xmlns=\"http://xml.kishou.go.jp/jmaxml1/\">\n<Control>\n    <Title>土砂災害警戒情報</Title>\n    <DateTime>2026-12-06T09:56:48Z</DateTime>\n    <Status>通常</Status>\n    <EditorialOffice>佐賀地方気象台</EditorialOffice>\n    <PublishingOffice>佐賀地方気象台</PublishingOffice>\n  </Control>\n<Head xmlns=\"http://xml.kishou.go.jp/jmaxml1/informationBasis1/\">\n    <Title>佐賀県レベル４土砂災害危険警報</Title>\n    <ReportDateTime>2026-12-06T18:56:00+09:00</ReportDateTime>\n    <TargetDateTime>2026-12-06T18:56:00+09:00</TargetDateTime>\n    <EventID>佐賀県土砂災害警戒情報</EventID>\n    <InfoType>発表</InfoType>\n    <Serial>6</Serial>\n    <InfoKind>土砂災害警戒情報</InfoKind>\n    <InfoKindVersion>1.0_0</InfoKindVersion>\n    <Headline>\n      <Text>＜レベル４土砂災害危険警報の補足情報＞\nレベル４土砂災害危険警報が発表されている地域では、崖の近くや谷の出口など土砂災害警戒区域等にお住まいの方は、市町から発令される避難指示などの情報に留意し、少しでも安全な場所への速やかな避難を心がけてください。</Text>\n      <Information type=\"土砂災害警戒情報\">\n        <Item>\n          <Kind>\n            <Name>警戒</Name>\n            <Code>3</Code>\n            <Condition>継続</Condition>\n          </Kind>\n          <Areas codeType=\"気象・地震・火山情報／市町村等\">\n            <Area>\n              <Name>佐賀市</Name>\n              <Code>4120100</Code>\n            </Area>\n            <Area>\n              <Name>武雄市</Name>\n              <Code>4120600</Code>\n            </Area>\n            <Area>\n              <Name>鹿島市</Name>\n              <Code>4120700</Code>\n            </Area>\n            <Area>\n              <Name>嬉野市</Name>\n              <Code>4120900</Code>\n            </Area>\n          </Areas>\n        </Item>\n        <Item>\n          <Kind>\n            <Name>解除</Name>\n            <Code>1</Code>\n            <Condition>解除</Condition>\n          </Kind>\n          <Areas codeType=\"気象・地震・火山情報／市町村等\">\n            <Area>\n              <Name>唐津市</Name>\n              <Code>4120200</Code>\n            </Area>\n            <Area>\n              <Name>有田町</Name>\n              <Code>4140100</Code>\n            </Area>\n          </Areas>\n        </Item>\n      </Information>\n    </Headline>\n  </Head>\n</Report>`;\n\nconst sedimentLiftedAll = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Report xmlns=\"http://xml.kishou.go.jp/jmaxml1/\">\n<Control>\n    <Title>土砂災害警戒情報</Title>\n    <DateTime>2026-12-06T11:24:09Z</DateTime>\n    <Status>通常</Status>\n    <EditorialOffice>佐賀地方気象台</EditorialOffice>\n    <PublishingOffice>佐賀地方気象台</PublishingOffice>\n  </Control>\n<Head xmlns=\"http://xml.kishou.go.jp/jmaxml1/informationBasis1/\">\n    <Title>佐賀県レベル４土砂災害危険警報</Title>\n    <ReportDateTime>2026-12-06T20:23:00+09:00</ReportDateTime>\n    <TargetDateTime>2026-12-06T20:23:00+09:00</TargetDateTime>\n    <EventID>佐賀県土砂災害警戒情報</EventID>\n    <InfoType>発表</InfoType>\n    <Serial>7</Serial>\n    <InfoKind>土砂災害警戒情報</InfoKind>\n    <InfoKindVersion>1.0_0</InfoKindVersion>\n    <Headline>\n      <Text>＜全警戒解除＞\nレベル４土砂災害危険警報を発表している地域はありません。</Text>\n      <Information type=\"土砂災害警戒情報\">\n        <Item>\n          <Kind>\n            <Name>解除</Name>\n            <Code>1</Code>\n            <Condition>解除</Condition>\n          </Kind>\n          <Areas codeType=\"気象・地震・火山情報／市町村等\">\n            <Area>\n              <Name>佐賀市</Name>\n              <Code>4120100</Code>\n            </Area>\n            <Area>\n              <Name>武雄市</Name>\n              <Code>4120600</Code>\n            </Area>\n            <Area>\n              <Name>鹿島市</Name>\n              <Code>4120700</Code>\n            </Area>\n            <Area>\n              <Name>嬉野市</Name>\n              <Code>4120900</Code>\n            </Area>\n          </Areas>\n        </Item>\n      </Information>\n    </Headline>\n  </Head>\n</Report>`;\n\nconst riverReleased = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Report xmlns=\"http://xml.kishou.go.jp/jmaxml1/\">\n<Control>\n    <Title>指定河川洪水予報</Title>\n    <DateTime>2026-12-06T15:32:33Z</DateTime>\n    <Status>通常</Status>\n    <EditorialOffice>福岡管区気象台</EditorialOffice>\n    <PublishingOffice>筑後川河川事務所 福岡管区気象台</PublishingOffice>\n  </Control>\n<Head xmlns=\"http://xml.kishou.go.jp/jmaxml1/informationBasis1/\">\n    <Title>筑後川上中流部レベル２氾濫注意報解除</Title>\n    <ReportDateTime>2026-12-07T00:20:20+09:00</ReportDateTime>\n    <TargetDateTime>2026-12-07T00:20:20+09:00</TargetDateTime>\n    <EventID>890906000104</EventID>\n    <InfoType>発表</InfoType>\n    <Serial>4</Serial>\n    <InfoKind>指定河川洪水予報</InfoKind>\n    <InfoKindVersion>1.1_1</InfoKindVersion>\n    <Headline>\n      <Text>筑後川上中流部では、氾濫注意水位を下回る</Text>\n      <Information type=\"指定河川洪水予報（予報区域）\">\n        <Item>\n          <Kind>\n            <Name>レベル２氾濫注意報解除</Name>\n            <Code>10</Code>\n            <Condition>レベル２氾濫注意報解除</Condition>\n          </Kind>\n          <Areas codeType=\"指定河川洪水予報（予報区域）\">\n            <Area>\n              <Name>筑後川上中流部</Name>\n              <Code>890906000104</Code>\n            </Area>\n          </Areas>\n        </Item>\n      </Information>\n      <Information type=\"指定河川洪水予報（河川）\">\n        <Item>\n          <Kind>\n            <Name>レベル２氾濫注意報解除</Name>\n            <Code>10</Code>\n            <Condition>レベル２氾濫注意報解除</Condition>\n          </Kind>\n          <Areas codeType=\"河川\">\n            <Area>\n              <Name>筑後川</Name>\n              <Code>8909060001</Code>\n            </Area>\n            <Area>\n              <Name>庄手川</Name>\n              <Code>8909060220</Code>\n            </Area>\n            <Area>\n              <Name>玖珠川</Name>\n              <Code>8909060223</Code>\n            </Area>\n          </Areas>\n        </Item>\n      </Information>\n      <Information type=\"指定河川洪水予報（府県予報区等）\">\n        <Item>\n          <Kind>\n            <Name>レベル２氾濫注意報解除</Name>\n            <Code>10</Code>\n            <Condition>レベル２氾濫注意報解除</Condition>\n          </Kind>\n          <Areas codeType=\"気象情報／府県予報区・細分区域等\">\n            <Area>\n              <Name>福岡県</Name>\n              <Code>400000</Code>\n            </Area>\n            <Area>\n              <Name>大分県</Name>\n              <Code>440000</Code>\n            </Area>\n            <Area>\n              <Name>佐賀県</Name>\n              <Code>410000</Code>\n            </Area>\n          </Areas>\n        </Item>\n      </Information>\n    </Headline>\n  </Head>\n</Report>`;\n\n// The same Chikugo-river zone at warning level, in the real telegram's\n// shape: only the kind name, the headline and the time differ. The\n// kind name is the one current telegrams print (レベル３氾濫警報,\n// confirmed against the production telegram store 2026-12-08).\nconst riverAlert = riverReleased\n  .replaceAll(\"レベル２氾濫注意報解除\", \"レベル３氾濫警報\")\n  .replace(\"筑後川上中流部では、氾濫注意水位を下回る\", \"筑後川上中流部では、氾濫のおそれがあります\");\n\n// A weather telegram carrying warning kinds next to advisories, in the\n// same shape as the real VPWW53 fixtures above.\nconst weatherWarnings = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Report xmlns=\"http://xml.kishou.go.jp/jmaxml1/\">\n<Control>\n<Title>気象特別警報・警報・注意報</Title>\n<DateTime>2026-12-01T04:18:19Z</DateTime>\n<Status>通常</Status>\n<EditorialOffice>福島地方気象台</EditorialOffice>\n<PublishingOffice>福島地方気象台</PublishingOffice>\n</Control>\n<Head xmlns=\"http://xml.kishou.go.jp/jmaxml1/informationBasis1/\">\n<Title>福島県気象警報・注意報</Title>\n<ReportDateTime>2026-12-01T13:18:00+09:00</ReportDateTime>\n<TargetDateTime>2026-12-01T13:18:00+09:00</TargetDateTime>\n<EventID/>\n<InfoType>発表</InfoType>\n<Serial/>\n<InfoKind>気象警報・注意報</InfoKind>\n<InfoKindVersion>1.1_2</InfoKindVersion>\n<Headline>\n<Text>福島市に大雨警報・洪水警報を発表しました。</Text>\n<Information type=\"気象警報・注意報（市町村等）\">\n<Item>\n<Kind>\n<Name>大雨警報</Name>\n<Code>03</Code>\n</Kind>\n<Areas codeType=\"気象・地震・火山情報／市町村等\">\n<Area>\n<Name>福島市</Name>\n<Code>0720100</Code>\n</Area>\n</Areas>\n</Item>\n<Item>\n<Kind>\n<Name>洪水警報</Name>\n<Code>04</Code>\n</Kind>\n<Areas codeType=\"気象・地震・火山情報／市町村等\">\n<Area>\n<Name>福島市</Name>\n<Code>0720100</Code>\n</Area>\n</Areas>\n</Item>\n<Item>\n<Kind>\n<Name>大雨注意報</Name>\n<Code>10</Code>\n</Kind>\n<Areas codeType=\"気象・地震・火山情報／市町村等\">\n<Area>\n<Name>郡山市</Name>\n<Code>0720300</Code>\n</Area>\n</Areas>\n</Item>\n</Information>\n</Headline>\n</Head>\n</Report>`;\n\nconst weatherWarningsDowngrade = weatherWarnings\n  .replace(\"<Name>大雨警報</Name>\", \"<Name>大雨注意報</Name>\")\n  .replace(\"福島市に大雨警報・洪水警報を発表しました。\", \"福島市の大雨警報は解除されました。\")\n  .replace(\"2026-12-01T13:18:00+09:00\", \"2026-12-01T15:30:00+09:00\");\n\ndescribe(\"case #431: every warning kind\", () => {\n  it(\"takes every 警報 kind of a municipality as its own row and leaves 注意報 out\", () => {\n    const parsed = mustParse(weatherWarnings);\n    expect(targetAreas(parsed)).toEqual([\n      { areaCode: \"0720100\", areaName: \"福島市\", kindName: \"大雨警報\" },\n      { areaCode: \"0720100\", areaName: \"福島市\", kindName: \"洪水警報\" },\n    ]);\n    let rows = applyTelegram([], parsed);\n    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(2);\n    rows = applyTelegram(rows, mustParse(weatherWarningsDowngrade));\n    const rain = rows.find(row => row.kind_name === \"大雨警報\");\n    const flood = rows.find(row => row.kind_name === \"洪水警報\");\n    expect(rain?.cancelled_at).toBe(\"2026-12-01T15:30:00+09:00\");\n    expect(flood?.cancelled_at).toBeNull();\n  });\n\n  it(\"follows a sediment alert through issue, partial lift and full lift (real Saga telegrams)\", () => {\n    const issued = mustParse(sedimentIssued);\n    expect(issued.category).toBe(\"sediment\");\n    expect(issued.eventId).toBe(\"佐賀県土砂災害警戒情報\");\n    expect(targetAreas(issued).filter(target => !target.remove)).toHaveLength(5);\n    let rows = applyTelegram([], issued);\n    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(5);\n    // The state records the telegram's own current official name,\n    // not the product name: the Head title prints\n    // 佐賀県レベル４土砂災害危険警報.\n    expect(rows.every(row => row.kind_name === \"レベル４土砂災害危険警報\")).toBe(true);\n    rows = applyTelegram(rows, mustParse(sedimentPartialLift));\n    const karatsu = rows.find(row => row.area_name === \"唐津市\");\n    expect(karatsu?.cancelled_at).not.toBeNull();\n    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(4);\n    rows = applyTelegram(rows, mustParse(sedimentLiftedAll));\n    expect(rows.every(row => row.cancelled_at)).toBe(true);\n  });\n\n  it(\"raises a river-flood warning for its zone and clears it on the release telegram\", () => {\n    const alert = mustParse(riverAlert);\n    expect(alert.category).toBe(\"river_flood\");\n    expect(targetAreas(alert)).toEqual([\n      { areaCode: \"890906000104\", areaName: \"筑後川上中流部\", kindName: \"レベル３氾濫警報\" },\n    ]);\n    let rows = applyTelegram([], alert);\n    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(1);\n    rows = applyTelegram(rows, mustParse(riverReleased));\n    expect(rows.every(row => row.cancelled_at)).toBe(true);\n  });\n\n  it(\"splits the display into face (level 5), band (level 4) and layer (level 3)\", () => {\n    const pointFor = (code: string) => [33.3, 130.4] as [number, number];\n    const at = Date.parse(\"2026-12-06T21:00:00+09:00\");\n    // Level 3 only (plain 警報 kinds + a 氾濫警戒情報 zone): items\n    // exist, but neither the face nor the band wakes up.\n    let rows = applyTelegram([], mustParse(weatherWarnings));\n    rows = applyTelegram(rows, mustParse(riverAlert));\n    const layerView = toEmergencyView(rows, at, pointFor);\n    expect(layerView.active).toBe(true);\n    expect(layerView.faceActive).toBe(false);\n    expect(layerView.bandActive).toBe(false);\n    expect(layerView.items.find(item => item.category === \"weather\")?.tier).toBe(\"layer\");\n    expect(layerView.items.find(item => item.category === \"weather\")?.point).toEqual([33.3, 130.4]);\n    expect(layerView.items.find(item => item.category === \"river_flood\")?.point).toBeNull();\n    // A sediment alert is level 4: the band wakes, the face stays calm.\n    rows = applyTelegram(rows, mustParse(sedimentIssued));\n    const bandView = toEmergencyView(rows, at, pointFor);\n    expect(bandView.faceActive).toBe(false);\n    expect(bandView.bandActive).toBe(true);\n    expect(bandView.items.find(item => item.category === \"sediment\")?.tier).toBe(\"band\");\n    expect(bandView.items.find(item => item.category === \"sediment\")?.point).toEqual([33.3, 130.4]);\n    // A river zone at レベル４氾濫危険警報 (level 4) is band tier as well.\n    const riverDanger = riverAlert.replaceAll(\"レベル３氾濫警報\", \"レベル４氾濫危険警報\");\n    const dangerView = toEmergencyView(applyTelegram([], mustParse(riverDanger)), at, pointFor);\n    expect(dangerView.faceActive).toBe(false);\n    expect(dangerView.bandActive).toBe(true);\n    // A level-5 river kind and 特別警報 take the face. (The level-5\n    // river name follows the same levelled naming pattern; the tier\n    // comes from the level prefix, not the name's tail.)\n    const riverOccurred = riverAlert.replaceAll(\"レベル３氾濫警報\", \"レベル５氾濫発生警報\");\n    const occurredView = toEmergencyView(applyTelegram([], mustParse(riverOccurred)), at, pointFor);\n    expect(occurredView.faceActive).toBe(true);\n    const special = applyTelegram([], mustParse(weatherSpecial));\n    const specialView = toEmergencyView(special, Date.parse(\"2026-12-01T14:05:00+09:00\"), pointFor);\n    expect(specialView.faceActive).toBe(true);\n    expect(specialView.items[0].tier).toBe(\"face\");\n  });\n});\n\n// ---------------------------------------------------------------------------\n// Case #447: 線状降水帯直前予測 fixtures — trimmed (Control + Head) from\n// the real VPBS50 telegrams issued on 2026-12-06 for Fukuoka (07:19)\n// and Kumamoto (17:28).\n// ---------------------------------------------------------------------------\n\nconst senjoFukuoka = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Report xmlns=\"http://xml.kishou.go.jp/jmaxml1/\">\n<Control>\n<Title>府県気象防災速報</Title>\n<DateTime>2026-12-05T22:19:06Z</DateTime>\n<Status>通常</Status>\n<EditorialOffice>福岡管区気象台</EditorialOffice>\n<PublishingOffice>気象庁</PublishingOffice>\n</Control>\n<Head xmlns=\"http://xml.kishou.go.jp/jmaxml1/informationBasis1/\">\n<Title>福岡県気象防災速報（線状降水帯直前予測）</Title>\n<ReportDateTime>2026-12-06T07:19:00+09:00</ReportDateTime>\n<EventID>YJPFK202612060719_202612060719</EventID>\n<InfoType>発表</InfoType>\n<InfoKind>気象解説情報</InfoKind>\n<Headline>\n<Text>福岡県福岡地方、北九州地方、筑豊地方、筑後地方では、今後３時間以内に線状降水帯が発生し、非常に激しい雨が同じ場所で降り続く可能性が高まっています。命に危険が及ぶ災害発生の危険度が急激に高まるおそれがあります。</Text>\n<Information type=\"情報タグ\">\n<Item>\n<Kind>\n<Name>情報タグ</Name>\n<Condition>線状降水帯直前</Condition>\n</Kind>\n<Areas codeType=\"気象情報／府県予報区・細分区域等\">\n<Area>\n<Name>福岡地方</Name>\n<Code>400010</Code>\n</Area>\n<Area>\n<Name>北九州地方</Name>\n<Code>400020</Code>\n</Area>\n<Area>\n<Name>筑豊地方</Name>\n<Code>400030</Code>\n</Area>\n<Area>\n<Name>筑後地方</Name>\n<Code>400040</Code>\n</Area>\n</Areas>\n</Item>\n</Information>\n</Headline>\n</Head>\n</Report>`;\n\nconst senjoKumamoto = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Report xmlns=\"http://xml.kishou.go.jp/jmaxml1/\">\n<Control>\n<Title>府県気象防災速報</Title>\n<DateTime>2026-12-06T08:28:42Z</DateTime>\n<Status>通常</Status>\n<EditorialOffice>熊本地方気象台</EditorialOffice>\n<PublishingOffice>気象庁</PublishingOffice>\n</Control>\n<Head xmlns=\"http://xml.kishou.go.jp/jmaxml1/informationBasis1/\">\n<Title>熊本県気象防災速報（線状降水帯直前予測）</Title>\n<ReportDateTime>2026-12-06T17:28:00+09:00</ReportDateTime>\n<EventID>YJPFD202612061728_202612061728</EventID>\n<InfoType>発表</InfoType>\n<InfoKind>気象解説情報</InfoKind>\n<Headline>\n<Text>熊本県阿蘇地方では、今後３時間以内に線状降水帯が発生し、非常に激しい雨が同じ場所で降り続く可能性が高まっています。命に危険が及ぶ災害発生の危険度が急激に高まるおそれがあります。</Text>\n<Information type=\"情報タグ\">\n<Item>\n<Kind>\n<Name>情報タグ</Name>\n<Condition>線状降水帯直前</Condition>\n</Kind>\n<Areas codeType=\"気象情報／府県予報区・細分区域等\">\n<Area>\n<Name>阿蘇地方</Name>\n<Code>430020</Code>\n</Area>\n</Areas>\n</Item>\n</Information>\n</Headline>\n</Head>\n</Report>`;\n\ndescribe(\"case #447: 線状降水帯直前予測\", () => {\n  it(\"parses a real VPBS50 telegram by its structured tag\", () => {\n    const parsed = mustParse(senjoFukuoka);\n    expect(parsed.category).toBe(\"senjo_forecast\");\n    expect(parsed.items.map(item => item.areaCode)).toEqual([\"400010\", \"400020\", \"400030\", \"400040\"]);\n    expect(parsed.items[0].areaName).toBe(\"福岡地方\");\n    const targets = targetAreas(parsed);\n    expect(targets).toHaveLength(4);\n    expect(targets[0].kindName).toBe(\"線状降水帯直前予測\");\n  });\n\n  it(\"does not treat a 防災速報 without the senjo tag as a senjo forecast\", () => {\n    const other = senjoFukuoka\n      .replaceAll(\"線状降水帯直前\", \"強風直前\")\n      .replace(/今後３時間以内に線状降水帯が発生し[^<]*/, \"今後３時間以内に強い風が吹く可能性があります\");\n    const parsed = mustParse(other);\n    expect(parsed.category).toBe(\"other\");\n    expect(applyTelegram([], parsed)).toEqual([]);\n  });\n\n  it(\"rides the band tier and lapses three hours after the latest telegram\", () => {\n    let rows = applyTelegram([], mustParse(senjoFukuoka));\n    rows = applyTelegram(rows, mustParse(senjoKumamoto));\n    expect(rows).toHaveLength(5);\n    expect(rows.every(row => row.category === \"senjo_forecast\")).toBe(true);\n    const issuedMs = Date.parse(\"2026-12-06T07:19:00+09:00\");\n    const view = toEmergencyView(rows, issuedMs + 60_000, () => null);\n    expect(view.bandActive).toBe(true);\n    expect(view.faceActive).toBe(false);\n    const fukuoka = view.items.find(item => item.areaCode === \"400010\");\n    expect(fukuoka?.tier).toBe(\"band\");\n    expect(fukuoka?.kindName).toBe(\"線状降水帯直前予測\");\n    expect(fukuoka?.point).toBeNull();\n    // Fukuoka's forecast lapses 3h after its telegram; Kumamoto's\n    // (issued 17:28) is still live then.\n    const laterMs = Date.parse(\"2026-12-06T10:20:00+09:00\");\n    const remaining = purgeExpired(rows, laterMs);\n    expect(remaining.map(row => row.area_code)).toEqual([\"430020\"]);\n  });\n\n  it(\"a re-issue refreshes the lapse deadline\", () => {\n    let rows = applyTelegram([], mustParse(senjoKumamoto));\n    const reissue = senjoKumamoto.replaceAll(\"2026-12-06T17:28:00+09:00\", \"2026-12-06T18:28:00+09:00\");\n    rows = applyTelegram(rows, mustParse(reissue));\n    expect(rows).toHaveLength(1);\n    expect(rows[0].report_datetime).toBe(\"2026-12-06T18:28:00+09:00\");\n    expect(rows[0].first_report_datetime).toBe(\"2026-12-06T17:28:00+09:00\");\n    expect(purgeExpired(rows, Date.parse(\"2026-12-06T21:27:00+09:00\"))).toHaveLength(1);\n    expect(purgeExpired(rows, Date.parse(\"2026-12-06T21:29:00+09:00\"))).toEqual([]);\n  });\n});\n\n// ---------------------------------------------------------------------------\n// The 2026 levelled kind names: the level prefix the telegrams print\n// decides capture and tier (owner decision 2026-12-08: names unify\n// to the current official ones; LIVE JAPAN shows level 4, Emergency\n// Mode shows level 5).\n// ---------------------------------------------------------------------------\n\ndescribe(\"levelled kind names (2026 revision)\", () => {\n  it(\"reads the level out of a kind name, full- or half-width\", () => {\n    expect(levelOfKindName(\"レベル４大雨危険警報\")).toBe(4);\n    expect(levelOfKindName(\"レベル3氾濫警報\")).toBe(3);\n    expect(levelOfKindName(\"レベル５大雨特別警報\")).toBe(5);\n    expect(levelOfKindName(\"大雨警報\")).toBeNull();\n    expect(levelOfKindName(\"土砂災害警戒情報\")).toBeNull();\n  });\n\n  it(\"tiers the new warning kinds by their level prefix\", () => {\n    expect(tierFor(\"weather\", \"レベル４大雨危険警報\")).toBe(\"band\");\n    expect(tierFor(\"weather\", \"レベル４高潮危険警報\")).toBe(\"band\");\n    expect(tierFor(\"weather\", \"レベル３大雨警報\")).toBe(\"layer\");\n    expect(tierFor(\"weather\", \"レベル３土砂災害警報\")).toBe(\"layer\");\n    expect(tierFor(\"weather\", \"レベル５大雨特別警報\")).toBe(\"face\");\n    expect(tierFor(\"river_flood\", \"レベル３氾濫警報\")).toBe(\"layer\");\n    expect(tierFor(\"river_flood\", \"レベル４氾濫危険警報\")).toBe(\"band\");\n    expect(tierFor(\"river_flood\", \"レベル５氾濫発生警報\")).toBe(\"face\");\n    expect(tierFor(\"sediment\", \"レベル４土砂災害危険警報\")).toBe(\"band\");\n    // Unprefixed names keep the pre-revision rules.\n    expect(tierFor(\"weather\", \"大雨警報\")).toBe(\"layer\");\n    expect(tierFor(\"sediment\", \"土砂災害警戒情報\")).toBe(\"band\");\n  });\n\n  it(\"captures a レベル４大雨危険警報 as a band-tier weather row\", () => {\n    const heavy = weatherWarnings.replace(\"<Name>大雨警報</Name>\", \"<Name>レベル４大雨危険警報</Name>\");\n    const parsed = mustParse(heavy);\n    expect(targetAreas(parsed)).toContainEqual(\n      { areaCode: \"0720100\", areaName: \"福島市\", kindName: \"レベル４大雨危険警報\" },\n    );\n    const view = toEmergencyView(\n      applyTelegram([], parsed), Date.parse(\"2026-12-01T13:30:00+09:00\"), () => [37.7, 140.4],\n    );\n    expect(view.bandActive).toBe(true);\n    expect(view.faceActive).toBe(false);\n    expect(view.items.find(item => item.kindName === \"レベル４大雨危険警報\")?.tier).toBe(\"band\");\n  });\n\n  it(\"clears a river zone downgraded to レベル２氾濫注意報\", () => {\n    let rows = applyTelegram([], mustParse(riverAlert));\n    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(1);\n    const downgrade = riverAlert.replaceAll(\"レベル３氾濫警報\", \"レベル２氾濫注意報\");\n    rows = applyTelegram(rows, mustParse(downgrade));\n    expect(rows.every(row => row.cancelled_at)).toBe(true);\n  });\n});\n",
+        "sha256": "45a6b6fcf990aab686a5044ba1c342f05a71a843770bb7cb6480ca79fece8bb9"
+      }
+    },
+    {
+      "path": "lib/weather/jmaXml/jmaEmergency.ts",
+      "status": "modified",
+      "additions": 57,
+      "deletions": 6,
+      "patch": "diff --git a/lib/weather/jmaXml/jmaEmergency.ts b/lib/weather/jmaXml/jmaEmergency.ts\nindex 1ed3533ab..c41d74e7b 100644\n--- a/lib/weather/jmaXml/jmaEmergency.ts\n+++ b/lib/weather/jmaXml/jmaEmergency.ts\n@@ -3,7 +3,10 @@\n // \"currently in effect\" state for every disaster-level warning —\n //   weather:   every 警報 kind in the VPWW53 telegrams (大雨・洪水・\n //              大雪・暴風・暴風雪・波浪・高潮, plus every 特別警報 kind)\n-//   sediment:  土砂災害警戒情報 (VXWW50)\n+//   sediment:  土砂災害警戒情報 (VXWW50) — the telegrams' own titles\n+//              carry the current official name, レベル４土砂災害\n+//              危険警報, which is what the state records (see\n+//              sedimentDisplayKindName below)\n //   tsunami:   津波警報・大津波警報\n //   river:     指定河川洪水予報 at 氾濫警戒情報 and above (VXKO53/54)\n //   senjo:     線状降水帯直前予測 (VPBS50, case #447) — a timed\n@@ -28,8 +31,12 @@ export const TSUNAMI_MAJOR_KIND = \"大津波警報\";\n export const TSUNAMI_WARNING_KIND = \"津波警報\";\n export const EMERGENCY_HOLD_MS = 10 * 60_000; // D3: hold the face 10 min after full cancellation.\n \n-// River-flood kinds at warning level and above, as the telegrams print\n-// them (with or without a レベルN prefix). 氾濫注意情報 stays out.\n+// River-flood kinds at warning level and above, in the pre-2026\n+// names the telegrams used to print (氾濫警戒情報 and above;\n+// 氾濫注意情報 stays out). Current telegrams print the levelled\n+// names (レベル３氾濫警報, レベル４氾濫危険警報), which the\n+// level rule in targetAreas captures; these markers remain for\n+// the older names.\n const RIVER_ALERT_MARKERS = [\"氾濫警戒情報\", \"氾濫危険情報\", \"氾濫発生情報\"];\n \n // A weather kind is warning-level when its name ends with 警報 — which\n@@ -50,12 +57,34 @@ export function isWarningKind(kindName: string): boolean {\n //           treatment, which would cheapen the level-5 moment.\n //   layer — level 3: plain 警報 kinds and 氾濫警戒情報. Map markers\n //           and the /emergency list only.\n+// Since the 2026 revision of the disaster-prevention information\n+// system, kind names themselves carry the alert level as a prefix\n+// (レベル３氾濫警報, レベル４大雨危険警報, レベル４土砂災害\n+// 危険警報). When a name carries that prefix, the prefix decides\n+// the tier: it is the JMA's own grading, so the display follows it\n+// rather than a mapping of ours. Names without a prefix keep the\n+// rules above.\n export type EmergencyTier = \"face\" | \"band\" | \"layer\";\n \n+const FULLWIDTH_DIGITS = \"１２３４５\";\n+\n+// The alert level a kind name carries as its レベルN prefix, or\n+// null when the name carries none.\n+export function levelOfKindName(kindName: string): number | null {\n+  const match = kindName.match(/レベル([1-5１-５])/);\n+  if (!match) return null;\n+  const digit = match[1];\n+  return digit >= \"1\" && digit <= \"5\" ? Number(digit) : FULLWIDTH_DIGITS.indexOf(digit) + 1;\n+}\n+\n export function tierFor(category: EmergencyCategory, kindName: string): EmergencyTier {\n   if (category === \"tsunami\") return \"face\";\n   if (kindName.endsWith(\"特別警報\")) return \"face\";\n   if (category === \"river_flood\" && kindName.includes(\"氾濫発生情報\")) return \"face\";\n+  const level = levelOfKindName(kindName);\n+  if (level === 5) return \"face\";\n+  if (level === 4) return \"band\";\n+  if (level === 3) return \"layer\";\n   if (category === \"sediment\") return \"band\";\n   if (category === \"river_flood\" && kindName.includes(\"氾濫危険情報\")) return \"band\";\n   // 線状降水帯直前予測 (case #447): a linear rain band is predicted\n@@ -78,6 +107,11 @@ export interface TelegramItem {\n \n export interface ParsedTelegram {\n   controlTitle: string;\n+  // The Head block's own Title: for sediment telegrams this is\n+  // \"<prefecture><official kind name>\" (佐賀県レベル４土砂災害\n+  // 危険警報) — the current official name lives here, while the\n+  // Control title and InfoKind keep the product name.\n+  headTitle: string;\n   publishingOffice: string;\n   infoType: string; // 発表 / 訂正 / 取消\n   infoKind: string;\n@@ -129,6 +163,7 @@ export function parseTelegram(xml: string): ParsedTelegram | null {\n   const head = xml.match(/<Head[\\s>]([\\s\\S]*?)<\\/Head>/)?.[1] ?? \"\";\n   if (!control || !head) return null;\n   const controlTitle = text(control, \"Title\");\n+  const headTitle = text(head, \"Title\");\n   const infoKind = text(head, \"InfoKind\");\n   const headline = head.match(/<Headline>([\\s\\S]*?)<\\/Headline>/)?.[1] ?? \"\";\n   const headlineText = text(headline, \"Text\");\n@@ -179,6 +214,7 @@ export function parseTelegram(xml: string): ParsedTelegram | null {\n \n   return {\n     controlTitle,\n+    headTitle,\n     publishingOffice: text(control, \"PublishingOffice\"),\n     infoType: text(head, \"InfoType\"),\n     infoKind,\n@@ -190,6 +226,16 @@ export function parseTelegram(xml: string): ParsedTelegram | null {\n   };\n }\n \n+// The kind name a sediment telegram puts into the state: the\n+// official current name as the telegram's own Head title prints it\n+// (レベル４土砂災害危険警報 — the prefecture prefix is not part\n+// of the kind name). Titles without a level prefix (older format)\n+// fall back to the product name.\n+export function sedimentDisplayKindName(headTitle: string): string {\n+  const at = headTitle.indexOf(\"レベル\");\n+  return at >= 0 ? headTitle.slice(at).trim() : SEDIMENT_KIND;\n+}\n+\n export interface TelegramTarget {\n   areaCode: string;\n   areaName: string;\n@@ -220,10 +266,14 @@ export function targetAreas(parsed: ParsedTelegram): TelegramTarget[] {\n     } else if (parsed.category === \"sediment\") {\n       // A sediment item's kind name is its status: 警戒 keeps the area\n       // in the state, 解除 lifts it. One telegram can carry both.\n+      // The row's kind name is the telegram's official name (see\n+      // sedimentDisplayKindName); a sediment row's identity is its\n+      // area alone, so the name never affects matching.\n+      const displayKind = sedimentDisplayKindName(parsed.headTitle);\n       if (item.kindNames.includes(\"解除\")) {\n-        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SEDIMENT_KIND, remove: true });\n+        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: displayKind, remove: true });\n       } else if (item.kindNames.includes(\"警戒\")) {\n-        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SEDIMENT_KIND });\n+        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: displayKind });\n       }\n     } else if (parsed.category === \"senjo_forecast\") {\n       // The tag item's kind name is just 情報タグ; the warning kind is\n@@ -231,9 +281,10 @@ export function targetAreas(parsed: ParsedTelegram): TelegramTarget[] {\n       targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SENJO_FORECAST_KIND });\n     } else if (parsed.category === \"river_flood\") {\n       const rawKind = item.kindNames[0] ?? \"\";\n+      const level = levelOfKindName(rawKind);\n       if (rawKind.includes(\"解除\")) {\n         targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind, remove: true });\n-      } else if (RIVER_ALERT_MARKERS.some(marker => rawKind.includes(marker))) {\n+      } else if ((level !== null && level >= 3) || RIVER_ALERT_MARKERS.some(marker => rawKind.includes(marker))) {\n         targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind });\n       } else if (rawKind) {\n         // A downgrade to 氾濫注意情報 clears the zone's warning rows.\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts",
+      "source": {
+        "path": "lib/weather/jmaXml/jmaEmergency.ts",
+        "coverage": "全文",
+        "text": "// Emergency Mode (Phase 1: case #407; capture expansion: case #431):\n// parse JMA disaster-prevention XML telegrams (PULL feeds) and build the\n// \"currently in effect\" state for every disaster-level warning —\n//   weather:   every 警報 kind in the VPWW53 telegrams (大雨・洪水・\n//              大雪・暴風・暴風雪・波浪・高潮, plus every 特別警報 kind)\n//   sediment:  土砂災害警戒情報 (VXWW50) — the telegrams' own titles\n//              carry the current official name, レベル４土砂災害\n//              危険警報, which is what the state records (see\n//              sedimentDisplayKindName below)\n//   tsunami:   津波警報・大津波警報\n//   river:     指定河川洪水予報 at 氾濫警戒情報 and above (VXKO53/54)\n//   senjo:     線状降水帯直前予測 (VPBS50, case #447) — a timed\n//              forecast that lapses three hours after its latest\n//              telegram instead of being cancelled.\n// 注意報 never enter the state.\n//\n// Data principle: this code never decides what counts as a disaster. It\n// follows the Japan Meteorological Agency's own issue / correction /\n// cancellation telegrams as they are, keyed on the kind names the\n// telegrams themselves carry, and keeps the headline text verbatim.\n\nexport const HEAVY_RAIN_SPECIAL_KIND = \"大雨特別警報\";\nexport const SEDIMENT_KIND = \"土砂災害警戒情報\";\nexport const SENJO_FORECAST_KIND = \"線状降水帯直前予測\";\n// A 直前予測 telegram speaks about the next three hours (\"今後3時間\n// 以内\"), so a senjo_forecast row lives for three hours after its\n// latest telegram and then lapses — the product has no cancellation\n// telegram, and a lapsed forecast is not a cancellation.\nexport const SENJO_FORECAST_HOLD_MS = 3 * 3_600_000;\nexport const TSUNAMI_MAJOR_KIND = \"大津波警報\";\nexport const TSUNAMI_WARNING_KIND = \"津波警報\";\nexport const EMERGENCY_HOLD_MS = 10 * 60_000; // D3: hold the face 10 min after full cancellation.\n\n// River-flood kinds at warning level and above, in the pre-2026\n// names the telegrams used to print (氾濫警戒情報 and above;\n// 氾濫注意情報 stays out). Current telegrams print the levelled\n// names (レベル３氾濫警報, レベル４氾濫危険警報), which the\n// level rule in targetAreas captures; these markers remain for\n// the older names.\nconst RIVER_ALERT_MARKERS = [\"氾濫警戒情報\", \"氾濫危険情報\", \"氾濫発生情報\"];\n\n// A weather kind is warning-level when its name ends with 警報 — which\n// covers both 警報 and 特別警報 names and never matches 注意報.\nexport function isWarningKind(kindName: string): boolean {\n  return kindName.endsWith(\"警報\");\n}\n\n// Display tiers, by alert level (owner decision 2026-12-07):\n//   face  — level 5: every 特別警報 kind, tsunami warnings and\n//           氾濫発生情報. The globe takes over completely (glow,\n//           framing, band, other layers step aside): lives are\n//           already in danger at this level.\n//   band  — level 4: sediment-disaster alerts and 氾濫危険情報. The\n//           last stage at which people can still act, so the globe\n//           shows the emergency band — but no takeover: level 4 is\n//           issued somewhere in the country too often for the full\n//           treatment, which would cheapen the level-5 moment.\n//   layer — level 3: plain 警報 kinds and 氾濫警戒情報. Map markers\n//           and the /emergency list only.\n// Since the 2026 revision of the disaster-prevention information\n// system, kind names themselves carry the alert level as a prefix\n// (レベル３氾濫警報, レベル４大雨危険警報, レベル４土砂災害\n// 危険警報). When a name carries that prefix, the prefix decides\n// the tier: it is the JMA's own grading, so the display follows it\n// rather than a mapping of ours. Names without a prefix keep the\n// rules above.\nexport type EmergencyTier = \"face\" | \"band\" | \"layer\";\n\nconst FULLWIDTH_DIGITS = \"１２３４５\";\n\n// The alert level a kind name carries as its レベルN prefix, or\n// null when the name carries none.\nexport function levelOfKindName(kindName: string): number | null {\n  const match = kindName.match(/レベル([1-5１-５])/);\n  if (!match) return null;\n  const digit = match[1];\n  return digit >= \"1\" && digit <= \"5\" ? Number(digit) : FULLWIDTH_DIGITS.indexOf(digit) + 1;\n}\n\nexport function tierFor(category: EmergencyCategory, kindName: string): EmergencyTier {\n  if (category === \"tsunami\") return \"face\";\n  if (kindName.endsWith(\"特別警報\")) return \"face\";\n  if (category === \"river_flood\" && kindName.includes(\"氾濫発生情報\")) return \"face\";\n  const level = levelOfKindName(kindName);\n  if (level === 5) return \"face\";\n  if (level === 4) return \"band\";\n  if (level === 3) return \"layer\";\n  if (category === \"sediment\") return \"band\";\n  if (category === \"river_flood\" && kindName.includes(\"氾濫危険情報\")) return \"band\";\n  // 線状降水帯直前予測 (case #447): a linear rain band is predicted\n  // within three hours — the last stage at which people can still\n  // act, so it rides the band like the other level-4 items. The\n  // occurrence information (顕著な大雨に関する情報) will take the\n  // face tier when it is captured.\n  if (category === \"senjo_forecast\") return \"band\";\n  return \"layer\";\n}\n\nexport type TelegramCategory = \"weather_warning\" | \"tsunami\" | \"sediment\" | \"river_flood\" | \"senjo_forecast\" | \"other\";\nexport type EmergencyCategory = \"weather\" | \"tsunami\" | \"sediment\" | \"river_flood\" | \"senjo_forecast\";\n\nexport interface TelegramItem {\n  areaCode: string;\n  areaName: string;\n  kindNames: string[];\n}\n\nexport interface ParsedTelegram {\n  controlTitle: string;\n  // The Head block's own Title: for sediment telegrams this is\n  // \"<prefecture><official kind name>\" (佐賀県レベル４土砂災害\n  // 危険警報) — the current official name lives here, while the\n  // Control title and InfoKind keep the product name.\n  headTitle: string;\n  publishingOffice: string;\n  infoType: string; // 発表 / 訂正 / 取消\n  infoKind: string;\n  eventId: string | null;\n  reportDateTime: string; // ISO 8601, as printed in the telegram head.\n  headlineText: string;\n  category: TelegramCategory;\n  // Municipality-level items for weather warnings and sediment alerts,\n  // forecast-zone items for tsunami and river-flood telegrams — the\n  // finest area granularity the headline carries, which is the level\n  // the current state is built from.\n  items: TelegramItem[];\n}\n\nexport interface EmergencyRow {\n  category: EmergencyCategory;\n  area_code: string;\n  area_name: string;\n  kind_name: string;\n  publishing_office: string;\n  event_id: string | null;\n  headline_text: string;\n  report_datetime: string;\n  first_report_datetime: string;\n  cancelled_at: string | null;\n}\n\nfunction text(block: string, tag: string): string {\n  const match = block.match(new RegExp(`<${tag}>([\\\\s\\\\S]*?)</${tag}>`));\n  return match ? match[1].trim() : \"\";\n}\n\nfunction parseItems(informationBlock: string): TelegramItem[] {\n  const items: TelegramItem[] = [];\n  for (const itemMatch of informationBlock.matchAll(/<Item>([\\s\\S]*?)<\\/Item>/g)) {\n    const item = itemMatch[1];\n    const kindNames = [...item.matchAll(/<Kind>\\s*<Name>([\\s\\S]*?)<\\/Name>/g)].map(m => m[1].trim());\n    for (const areaMatch of item.matchAll(/<Area>\\s*<Name>([\\s\\S]*?)<\\/Name>\\s*<Code>([\\s\\S]*?)<\\/Code>/g)) {\n      items.push({ areaName: areaMatch[1].trim(), areaCode: areaMatch[2].trim(), kindNames });\n    }\n  }\n  return items;\n}\n\n// Parse one telegram XML. Returns null only when the document has no\n// recognisable Report/Head structure at all.\nexport function parseTelegram(xml: string): ParsedTelegram | null {\n  const control = xml.match(/<Control>([\\s\\S]*?)<\\/Control>/)?.[1] ?? \"\";\n  const head = xml.match(/<Head[\\s>]([\\s\\S]*?)<\\/Head>/)?.[1] ?? \"\";\n  if (!control || !head) return null;\n  const controlTitle = text(control, \"Title\");\n  const headTitle = text(head, \"Title\");\n  const infoKind = text(head, \"InfoKind\");\n  const headline = head.match(/<Headline>([\\s\\S]*?)<\\/Headline>/)?.[1] ?? \"\";\n  const headlineText = text(headline, \"Text\");\n  const eventId = text(head, \"EventID\") || null;\n\n  // A 線状降水帯直前予測 rides the 府県気象防災速報 (VPBS50) family\n  // and identifies itself with a structured tag in the headline:\n  // an 情報タグ item whose condition is 線状降水帯直前.\n  const isSenjoForecast = headline.includes(\"線状降水帯直前\");\n  const category: TelegramCategory =\n    isSenjoForecast\n      ? \"senjo_forecast\"\n      : controlTitle.includes(\"津波\") || infoKind.includes(\"津波\")\n        ? \"tsunami\"\n        : infoKind === SEDIMENT_KIND || controlTitle === SEDIMENT_KIND\n          ? \"sediment\"\n          : infoKind.includes(\"指定河川洪水予報\") || controlTitle.includes(\"指定河川洪水予報\")\n            ? \"river_flood\"\n            : infoKind === \"気象警報・注意報\" || controlTitle.includes(\"気象特別警報・警報・注意報\")\n              ? \"weather_warning\"\n              : \"other\";\n\n  // Pick the finest-granularity headline information: municipality\n  // items for weather warnings and sediment alerts, forecast-zone\n  // items for tsunami and river-flood telegrams, sub-prefecture areas\n  // for senjo forecasts.\n  const marker =\n    category === \"tsunami\" ? \"津波予報区\"\n    : category === \"sediment\" ? SEDIMENT_KIND\n    : category === \"river_flood\" ? \"予報区域\"\n    : category === \"senjo_forecast\" ? \"情報タグ\"\n    : \"市町村等\";\n  let items: TelegramItem[] = [];\n  for (const infoMatch of headline.matchAll(/<Information type=\"([^\"]*)\">([\\s\\S]*?)<\\/Information>/g)) {\n    if (infoMatch[1].includes(marker)) items = parseItems(infoMatch[2]);\n  }\n  if (!items.length && category !== \"other\") {\n    // Fallback: no marked block (format variant) — take every headline\n    // item whose areas carry a code of the expected shape.\n    const all = [...headline.matchAll(/<Information type=\"[^\"]*\">([\\s\\S]*?)<\\/Information>/g)]\n      .flatMap(m => parseItems(m[1]));\n    items =\n      category === \"tsunami\" ? all.filter(item => item.areaCode.length <= 4)\n      : category === \"river_flood\" ? all.filter(item => item.areaCode === eventId)\n      : category === \"senjo_forecast\" ? all.filter(item => item.areaCode.length === 6)\n      : all.filter(item => item.areaCode.length === 7);\n  }\n\n  return {\n    controlTitle,\n    headTitle,\n    publishingOffice: text(control, \"PublishingOffice\"),\n    infoType: text(head, \"InfoType\"),\n    infoKind,\n    eventId,\n    reportDateTime: text(head, \"ReportDateTime\"),\n    headlineText,\n    category,\n    items,\n  };\n}\n\n// The kind name a sediment telegram puts into the state: the\n// official current name as the telegram's own Head title prints it\n// (レベル４土砂災害危険警報 — the prefecture prefix is not part\n// of the kind name). Titles without a level prefix (older format)\n// fall back to the product name.\nexport function sedimentDisplayKindName(headTitle: string): string {\n  const at = headTitle.indexOf(\"レベル\");\n  return at >= 0 ? headTitle.slice(at).trim() : SEDIMENT_KIND;\n}\n\nexport interface TelegramTarget {\n  areaCode: string;\n  areaName: string;\n  kindName: string;\n  // A removal entry: the telegram lifts this area (sediment 解除 items,\n  // river-flood downgrades and releases). Fold semantics differ per\n  // category, so removals travel with the targets.\n  remove?: boolean;\n}\n\n// The areas a telegram puts into (or lifts out of) the warning state.\nexport function targetAreas(parsed: ParsedTelegram): TelegramTarget[] {\n  const targets: TelegramTarget[] = [];\n  for (const item of parsed.items) {\n    if (parsed.category === \"weather_warning\") {\n      for (const kindName of item.kindNames) {\n        if (isWarningKind(kindName)) {\n          targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName });\n        }\n      }\n    } else if (parsed.category === \"tsunami\") {\n      const kindName = item.kindNames.includes(TSUNAMI_MAJOR_KIND)\n        ? TSUNAMI_MAJOR_KIND\n        : item.kindNames.includes(TSUNAMI_WARNING_KIND)\n          ? TSUNAMI_WARNING_KIND\n          : null;\n      if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName });\n    } else if (parsed.category === \"sediment\") {\n      // A sediment item's kind name is its status: 警戒 keeps the area\n      // in the state, 解除 lifts it. One telegram can carry both.\n      // The row's kind name is the telegram's official name (see\n      // sedimentDisplayKindName); a sediment row's identity is its\n      // area alone, so the name never affects matching.\n      const displayKind = sedimentDisplayKindName(parsed.headTitle);\n      if (item.kindNames.includes(\"解除\")) {\n        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: displayKind, remove: true });\n      } else if (item.kindNames.includes(\"警戒\")) {\n        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: displayKind });\n      }\n    } else if (parsed.category === \"senjo_forecast\") {\n      // The tag item's kind name is just 情報タグ; the warning kind is\n      // the product name itself.\n      targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SENJO_FORECAST_KIND });\n    } else if (parsed.category === \"river_flood\") {\n      const rawKind = item.kindNames[0] ?? \"\";\n      const level = levelOfKindName(rawKind);\n      if (rawKind.includes(\"解除\")) {\n        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind, remove: true });\n      } else if ((level !== null && level >= 3) || RIVER_ALERT_MARKERS.some(marker => rawKind.includes(marker))) {\n        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind });\n      } else if (rawKind) {\n        // A downgrade to 氾濫注意情報 clears the zone's warning rows.\n        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind, remove: true });\n      }\n    }\n  }\n  return targets;\n}\n\n// Row identity: weather kinds coexist per municipality (大雨警報 and\n// 洪水警報 side by side), so kind is part of a weather row's identity.\n// The other families carry one warning per area — a tsunami zone's\n// 大津波警報 downgraded to 津波警報, or a river zone's level rising,\n// is the same warning continuing, so the kind updates in place.\nconst keyOf = (row: Pick<EmergencyRow, \"category\" | \"area_code\" | \"kind_name\">) =>\n  row.category === \"weather\"\n    ? `${row.category}:${row.area_code}:${row.kind_name}`\n    : `${row.category}:${row.area_code}`;\n\n// Apply one telegram to the current-state rows and return the next rows.\n// Pure: the ingest script loads rows from the database, folds every new\n// telegram through here in report-time order, and writes the result back.\nexport function applyTelegram(rows: EmergencyRow[], parsed: ParsedTelegram): EmergencyRow[] {\n  if (parsed.category === \"other\") return rows;\n  const at = parsed.reportDateTime;\n  const next = new Map(rows.map(row => [keyOf(row), row]));\n  const cancel = (row: EmergencyRow) => {\n    if (!row.cancelled_at) next.set(keyOf(row), { ...row, cancelled_at: at });\n  };\n  const upsert = (category: EmergencyCategory, target: TelegramTarget) => {\n    const key = keyOf({ category, area_code: target.areaCode, kind_name: target.kindName });\n    const existing = next.get(key);\n    next.set(key, {\n      category,\n      area_code: target.areaCode,\n      area_name: target.areaName,\n      kind_name: target.kindName,\n      publishing_office: parsed.publishingOffice,\n      event_id: parsed.eventId,\n      headline_text: parsed.headlineText,\n      report_datetime: at,\n      first_report_datetime: existing && !existing.cancelled_at ? existing.first_report_datetime : at,\n      cancelled_at: null,\n    });\n  };\n\n  if (parsed.category === \"weather_warning\") {\n    const officeRows = rows.filter(row => row.category === \"weather\" && row.publishing_office === parsed.publishingOffice);\n    if (parsed.infoType === \"取消\") {\n      const mentioned = new Set(parsed.items.map(item => item.areaCode));\n      for (const row of officeRows) if (!mentioned.size || mentioned.has(row.area_code)) cancel(row);\n      return [...next.values()];\n    }\n    const targets = targetAreas(parsed).filter(target => !target.remove);\n    const targetKeys = new Set(targets.map(target => `${target.areaCode}:${target.kindName}`));\n    for (const target of targets) upsert(\"weather\", target);\n    // A weather-warning telegram is the complete current set for its\n    // office: a municipality it lists without a given warning kind has\n    // left that kind's state, and — when it lists municipalities but no\n    // warning kind at all — every municipality of that office has.\n    const mentioned = new Set(parsed.items.map(item => item.areaCode));\n    for (const row of officeRows) {\n      if (targetKeys.has(`${row.area_code}:${row.kind_name}`)) continue;\n      if (!targets.length && parsed.items.length) cancel(row);\n      else if (mentioned.has(row.area_code)) cancel(row);\n    }\n    return [...next.values()];\n  }\n\n  if (parsed.category === \"sediment\") {\n    // Sediment telegrams are deltas for a prefecture-scoped event: each\n    // one restates the areas it keeps on alert and lifts the areas it\n    // names with 解除 — areas it does not mention keep their state.\n    const eventRows = rows.filter(row => row.category === \"sediment\"\n      && (parsed.eventId ? row.event_id === parsed.eventId : row.publishing_office === parsed.publishingOffice));\n    for (const target of targetAreas(parsed)) {\n      if (target.remove) {\n        for (const row of eventRows) if (row.area_code === target.areaCode) cancel(row);\n      } else {\n        upsert(\"sediment\", target);\n      }\n    }\n    return [...next.values()];\n  }\n\n  if (parsed.category === \"river_flood\") {\n    // River-flood telegrams are event-scoped (one forecast zone): each\n    // new telegram states the zone's current level, so its upserts are\n    // the complete set and everything else for the event is lifted.\n    const eventRows = rows.filter(row => row.category === \"river_flood\"\n      && (parsed.eventId ? row.event_id === parsed.eventId : row.publishing_office === parsed.publishingOffice));\n    const targets = targetAreas(parsed).filter(target => !target.remove);\n    if (parsed.infoType === \"取消\" || !targets.length) {\n      for (const row of eventRows) cancel(row);\n      return [...next.values()];\n    }\n    const targetCodes = new Set(targets.map(target => target.areaCode));\n    for (const target of targets) upsert(\"river_flood\", target);\n    for (const row of eventRows) if (!targetCodes.has(row.area_code)) cancel(row);\n    return [...next.values()];\n  }\n\n  if (parsed.category === \"senjo_forecast\") {\n    // A 直前予測 is a timed forecast, not a state the agency later\n    // lifts: each telegram upserts its areas, and purgeExpired lapses\n    // a row three hours after its latest telegram. A 取消 (not part\n    // of the product today) would lift the event's rows.\n    const eventRows = rows.filter(row => row.category === \"senjo_forecast\"\n      && (parsed.eventId ? row.event_id === parsed.eventId : row.publishing_office === parsed.publishingOffice));\n    if (parsed.infoType === \"取消\") {\n      for (const row of eventRows) cancel(row);\n      return [...next.values()];\n    }\n    for (const target of targetAreas(parsed)) upsert(\"senjo_forecast\", target);\n    return [...next.values()];\n  }\n\n  // Tsunami telegrams are event-scoped: each new telegram for an event\n  // carries that event's complete current zone set.\n  const eventRows = rows.filter(row => row.category === \"tsunami\"\n    && (parsed.eventId ? row.event_id === parsed.eventId : true));\n  const targets = targetAreas(parsed);\n  if (parsed.infoType === \"取消\" || !targets.length) {\n    for (const row of eventRows) cancel(row);\n    return [...next.values()];\n  }\n  const targetCodes = new Set(targets.map(target => target.areaCode));\n  for (const target of targets) upsert(\"tsunami\", target);\n  for (const row of eventRows) if (!targetCodes.has(row.area_code)) cancel(row);\n  return [...next.values()];\n}\n\n// Drop cancelled rows whose hold window (D3) has passed by `nowMs`.\n// Senjo-forecast rows are never cancelled by telegram; they lapse\n// three hours after their latest telegram instead (see\n// SENJO_FORECAST_HOLD_MS).\nexport function purgeExpired(rows: EmergencyRow[], nowMs: number): EmergencyRow[] {\n  return rows.filter(row => {\n    if (row.category === \"senjo_forecast\" && !row.cancelled_at) {\n      return nowMs - Date.parse(row.report_datetime) < SENJO_FORECAST_HOLD_MS;\n    }\n    return !row.cancelled_at || nowMs - Date.parse(row.cancelled_at) < EMERGENCY_HOLD_MS;\n  });\n}\n\n// The face is in emergency mode while any row is active or still inside\n// its post-cancellation hold.\nexport function isEmergencyActive(rows: EmergencyRow[], nowMs: number): boolean {\n  return purgeExpired(rows, nowMs).length > 0;\n}\n\nexport interface EmergencyViewItem {\n  category: EmergencyCategory;\n  kindName: string;\n  tier: EmergencyTier;\n  areaCode: string;\n  areaName: string;\n  headline: string;\n  publishingOffice: string;\n  reportDateTime: string;\n  firstReportDateTime: string;\n  cancelled: boolean;\n  point: [number, number] | null;\n}\n\nexport interface EmergencyView {\n  // Any warning item at all (including rows inside the hold window).\n  active: boolean;\n  // The face-takeover tier only: alert level 5 (see tierFor).\n  faceActive: boolean;\n  // The band shows for the face and band tiers (levels 5 and 4).\n  bandActive: boolean;\n  items: EmergencyViewItem[];\n  generatedAt: string;\n}\n\n// Shape database rows into the view the face and the layer top consume.\n// `pointFor` resolves a municipality code (first five digits) to its\n// representative point; tsunami zones and river reaches have none.\nexport function toEmergencyView(\n  rows: EmergencyRow[],\n  nowMs: number,\n  pointFor: (municipalityCode: string) => [number, number] | null,\n): EmergencyView {\n  const live = purgeExpired(rows, nowMs);\n  const items = live.map(row => ({\n    category: row.category,\n    kindName: row.kind_name,\n    tier: tierFor(row.category, row.kind_name),\n    areaCode: row.area_code,\n    areaName: row.area_name,\n    headline: row.headline_text,\n    publishingOffice: row.publishing_office,\n    reportDateTime: row.report_datetime,\n    firstReportDateTime: row.first_report_datetime,\n    cancelled: Boolean(row.cancelled_at),\n    point: row.category === \"weather\" || row.category === \"sediment\"\n      ? pointFor(row.area_code.slice(0, 5))\n      : null,\n  }));\n  const tierRank = { face: 0, band: 1, layer: 2 } as const;\n  items.sort((a, b) =>\n    tierRank[a.tier] - tierRank[b.tier]\n    || a.category.localeCompare(b.category)\n    || a.areaName.localeCompare(b.areaName, \"ja\"));\n  return {\n    active: items.length > 0,\n    faceActive: items.some(item => item.tier === \"face\"),\n    bandActive: items.some(item => item.tier !== \"layer\"),\n    items,\n    generatedAt: new Date(nowMs).toISOString(),\n  };\n}\n",
+        "sha256": "adcbc2c3c68b195ddd39bb1d05c1a19292e13fa66f576675ac1037ee7fc88e84"
+      }
+    },
+    {
+      "path": "supabase/functions/emergency-notify/logic.ts",
+      "status": "modified",
+      "additions": 16,
+      "deletions": 0,
+      "patch": "diff --git a/supabase/functions/emergency-notify/logic.ts b/supabase/functions/emergency-notify/logic.ts\nindex 3fa1fbf25..21121773f 100644\n--- a/supabase/functions/emergency-notify/logic.ts\n+++ b/supabase/functions/emergency-notify/logic.ts\n@@ -46,10 +46,26 @@ export type NotifyPlan = {\n   ledgerDeletes: string[];\n };\n \n+const FULLWIDTH_DIGITS = \"１２３４５\";\n+\n+// The alert level a kind name carries as its レベルN prefix, or\n+// null when the name carries none. Mirrors `levelOfKindName` in\n+// lib/weather/jmaXml/jmaEmergency.ts.\n+export function levelOfKindName(kindName: string): number | null {\n+  const match = kindName.match(/レベル([1-5１-５])/);\n+  if (!match) return null;\n+  const digit = match[1];\n+  return digit >= \"1\" && digit <= \"5\" ? Number(digit) : FULLWIDTH_DIGITS.indexOf(digit) + 1;\n+}\n+\n export function tierFor(category: string, kindName: string): EmergencyTier {\n   if (category === \"tsunami\") return \"face\";\n   if (kindName.endsWith(\"特別警報\")) return \"face\";\n   if (category === \"river_flood\" && kindName.includes(\"氾濫発生情報\")) return \"face\";\n+  const level = levelOfKindName(kindName);\n+  if (level === 5) return \"face\";\n+  if (level === 4) return \"band\";\n+  if (level === 3) return \"layer\";\n   if (category === \"sediment\") return \"band\";\n   if (category === \"river_flood\" && kindName.includes(\"氾濫危険情報\")) return \"band\";\n   if (category === \"senjo_forecast\") return \"band\";\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/supabase/functions/emergency-notify/logic.ts",
+      "source": {
+        "path": "supabase/functions/emergency-notify/logic.ts",
+        "coverage": "全文",
+        "text": "// Pure decision logic for Emergency Mode notifications (case #448).\n//\n// When a disaster-level JMA item newly appears at the face (level 5)\n// or band (level 4) tier and covers one of the user's watch targets,\n// it is pushed once through the existing MY web-push base. Layer\n// (level 3) items never notify. The tier classification mirrors\n// `tierFor` in lib/weather/jmaXml/jmaEmergency.ts — keep the two in\n// step; the display and the notification must never disagree about\n// what level an item is.\n\nexport type EmergencyTier = \"face\" | \"band\" | \"layer\";\n\nexport type EmergencyItem = {\n  category: string;\n  areaCode: string;\n  areaName: string;\n  kindName: string;\n  firstReportDatetime: string;\n};\n\nexport type NotifyTarget = {\n  id: string;\n  ownerId: string;\n  label: string | null;\n  municipalityCode: string | null;\n};\n\nexport type PlannedSend = {\n  itemKey: string;\n  item: EmergencyItem;\n  tier: \"face\" | \"band\";\n  target: NotifyTarget;\n  title: string;\n  body: string;\n};\n\nexport type LedgerUpsert = {\n  itemKey: string;\n  item: EmergencyItem;\n  tier: \"face\" | \"band\";\n};\n\nexport type NotifyPlan = {\n  sends: PlannedSend[];\n  ledgerUpserts: LedgerUpsert[];\n  ledgerDeletes: string[];\n};\n\nconst FULLWIDTH_DIGITS = \"１２３４５\";\n\n// The alert level a kind name carries as its レベルN prefix, or\n// null when the name carries none. Mirrors `levelOfKindName` in\n// lib/weather/jmaXml/jmaEmergency.ts.\nexport function levelOfKindName(kindName: string): number | null {\n  const match = kindName.match(/レベル([1-5１-５])/);\n  if (!match) return null;\n  const digit = match[1];\n  return digit >= \"1\" && digit <= \"5\" ? Number(digit) : FULLWIDTH_DIGITS.indexOf(digit) + 1;\n}\n\nexport function tierFor(category: string, kindName: string): EmergencyTier {\n  if (category === \"tsunami\") return \"face\";\n  if (kindName.endsWith(\"特別警報\")) return \"face\";\n  if (category === \"river_flood\" && kindName.includes(\"氾濫発生情報\")) return \"face\";\n  const level = levelOfKindName(kindName);\n  if (level === 5) return \"face\";\n  if (level === 4) return \"band\";\n  if (level === 3) return \"layer\";\n  if (category === \"sediment\") return \"band\";\n  if (category === \"river_flood\" && kindName.includes(\"氾濫危険情報\")) return \"band\";\n  if (category === \"senjo_forecast\") return \"band\";\n  return \"layer\";\n}\n\nexport function itemKey(item: EmergencyItem): string {\n  return `${item.category}|${item.areaCode}|${item.kindName}`;\n}\n\n// v1 target matching. The rule per category uses only codes whose\n// meaning is established from real telegrams:\n// - weather / sediment: warning areas are municipality-based, so the\n//   first five digits of the area code are the municipality code.\n// - senjo_forecast: areas are sub-prefecture zones; no municipality\n//   membership table exists in this project, so v1 matches the whole\n//   prefecture (first two digits). The message names the zone, so an\n//   over-wide match is visible to the reader.\n// - river_flood / tsunami: area codes are river-system / coastal-zone\n//   codes with no municipality structure, and no official membership\n//   table is at hand. v1 does not match them rather than inventing a\n//   mapping (the project's data principle: never create data). They\n//   still show on the face/band and the /emergency list.\nexport function matchesTarget(item: EmergencyItem, municipalityCode: string | null): boolean {\n  if (!municipalityCode) return false;\n  if (item.category === \"weather\" || item.category === \"sediment\") {\n    return item.areaCode.slice(0, 5) === municipalityCode;\n  }\n  if (item.category === \"senjo_forecast\") {\n    return item.areaCode.slice(0, 2) === municipalityCode.slice(0, 2);\n  }\n  return false;\n}\n\n// The wording is the official issuance, verbatim: the marker carries\n// the tier (🚨 face / ⚠️ band, the 2026-12-07 allocation) and the\n// body is \"<area>に<kind>が発表されました\". Nothing is paraphrased.\nexport function buildMessage(item: EmergencyItem, tier: \"face\" | \"band\"): { title: string; body: string } {\n  const marker = tier === \"face\" ? \"🚨\" : \"⚠️\";\n  return {\n    title: `${marker} ${item.kindName}`,\n    body: `${item.areaName}に${item.kindName}が発表されました`,\n  };\n}\n\n// Diff the current face/band items against the notified ledger.\n// An item whose key is already in the ledger never sends again while\n// it stays in effect (updates and continuations are silent). A key\n// that escalates (kind name changes) is a new key and sends. Ledger\n// rows whose item has left the current face/band state are deleted,\n// so a genuinely new occurrence of the same item notifies again.\nexport function planNotifications(\n  items: EmergencyItem[],\n  ledgerKeys: ReadonlySet<string>,\n  targets: NotifyTarget[],\n): NotifyPlan {\n  const sends: PlannedSend[] = [];\n  const ledgerUpserts: LedgerUpsert[] = [];\n  const activeKeys = new Set<string>();\n  for (const item of items) {\n    const tier = tierFor(item.category, item.kindName);\n    if (tier === \"layer\") continue;\n    const key = itemKey(item);\n    activeKeys.add(key);\n    if (ledgerKeys.has(key)) continue;\n    ledgerUpserts.push({ itemKey: key, item, tier });\n    for (const target of targets) {\n      if (!matchesTarget(item, target.municipalityCode)) continue;\n      const { title, body } = buildMessage(item, tier);\n      sends.push({ itemKey: key, item, tier, target, title, body });\n    }\n  }\n  const ledgerDeletes = [...ledgerKeys].filter(key => !activeKeys.has(key));\n  return { sends, ledgerUpserts, ledgerDeletes };\n}\n",
+        "sha256": "e0745441ad82d366fae4c1c9e6574b7e49febe8900c39aae2d443f635cc0a486"
+      }
+    }
+  ],
+  "file_count": 3,
+  "reported_file_count": 3,
+  "commits": [
+    {
+      "sha": "88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6",
+      "message": "緊急表示を新防災気象情報の名称・レベルに統一\n\n- 土砂災害警戒情報の状態名を、電文のHeadタイトルが印す現在の公式名（レベル４土砂災害危険警報）で記録する\n- 段階判定（tierFor）を種別名のレベル接頭辞ベースに拡張：レベル4大雨危険警報などがレベル3扱いになる穴を塞ぐ（lib と emergency-notify の複製を同期）\n- 河川氾濫の取り込みに現在の実名（レベル３氾濫警報／レベル４氾濫危険警報）を追加。実電文は新名称に移行済みで、従来マーカー（氾濫警戒情報等）だけでは警告レベルの電文を取り込めていなかった\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47957179971",
+      "id": 47957179971,
+      "updated_at": "2026-12-08T00:49:30Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47957180264",
+      "id": 47957180264,
+      "updated_at": "2026-12-08T00:49:37Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47957180017",
+      "id": 47957180017,
+      "updated_at": "2026-12-08T00:50:28Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47957141681",
+      "id": 47957141681,
+      "updated_at": "2026-12-08T00:51:14Z",
+      "event": "create"
+    },
+    {
+      "name": "CI",
+      "head_sha": "26e544e0f46806443388be01225e2aa054c957f5",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47957635850",
+      "id": 47957635850,
+      "updated_at": "2026-12-08T00:52:23Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "26e544e0f46806443388be01225e2aa054c957f5",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47957636085",
+      "id": 47957636085,
+      "updated_at": "2026-12-08T00:52:23Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "26e544e0f46806443388be01225e2aa054c957f5",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47957635765",
+      "id": 47957635765,
+      "updated_at": "2026-12-08T00:52:46Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "EMERGENCY_HOLD_MS",
+    "FULLWIDTH_DIGITS",
+    "HEAVY_RAIN_SPECIAL_KIND",
+    "RIVER_ALERT_MARKERS",
+    "SEDIMENT_KIND",
+    "SENJO_FORECAST_HOLD_MS",
+    "SENJO_FORECAST_KIND",
+    "TSUNAMI_MAJOR_KIND",
+    "TSUNAMI_WARNING_KIND",
+    "active",
+    "activeKeys",
+    "alert",
+    "all",
+    "applyTelegram",
+    "areaMatch",
+    "at",
+    "bandView",
+    "buildMessage",
+    "cancel",
+    "cancelledMs",
+    "category",
+    "control",
+    "controlTitle",
+    "dangerView",
+    "digit",
+    "displayKind",
+    "downgrade",
+    "eventId",
+    "eventRows",
+    "existing",
+    "flood",
+    "fukuoka",
+    "head",
+    "headTitle",
+    "headline",
+    "headlineText",
+    "heavy",
+    "infoKind",
+    "infoMatch",
+    "isEmergencyActive",
+    "isSenjoForecast",
+    "isWarningKind",
+    "issued",
+    "issuedMs",
+    "item",
+    "itemKey",
+    "itemMatch",
+    "items",
+    "karatsu",
+    "key",
+    "keyOf",
+    "kindName",
+    "kindNames",
+    "laterMs",
+    "layerView",
+    "ledgerDeletes",
+    "ledgerUpserts",
+    "level",
+    "levelOfKindName",
+    "live"
+  ],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "7f2621f227f5471c5047f2a7c2c261cf50eb6f997f7f3019074262555ed9bbe4",
+  "ci_digest": "d6aae9c8cd83da1a2ec0bc8180d90de38f094cf021b7166aade6cb40753d1d6d",
+  "collected_at": "2026-12-08T00:52:40.581014+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "reads a real-shaped weather telegram and finds no Phase 1 target in advisories",
+      "condition": "reads a real-shaped weather telegram and finds no Phase 1 target in advisories",
+      "behavior": "if (parsed.category === \"weather_warning\") { ／ if (isWarningKind(kindName)) { ／ if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName }); ／ if (item.kindNames.includes(\"解除\")) { ／ if (rawKind.includes(\"解除\")) { ／ return targets;",
+      "verification": "テストの期待値: expect(parsed.category).toBe(\"weather_warning\"); ／ expect(parsed.infoType).toBe(\"発表\"); ／ expect(parsed.publishingOffice).toBe(\"福島地方気象台\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L250",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L154"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "extracts the special-warning municipality by kind name",
+      "condition": "extracts the special-warning municipality by kind name",
+      "behavior": "if (parsed.category === \"weather_warning\") { ／ if (isWarningKind(kindName)) { ／ if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName }); ／ if (item.kindNames.includes(\"解除\")) { ／ if (rawKind.includes(\"解除\")) { ／ return targets;",
+      "verification": "テストの期待値: expect(targetAreas(parsed)).toEqual([ { areaCode: \"0720100\", areaName: \"福島市\", kindName: \"大雨特別警報\" }, ]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L250",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L164"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "extracts tsunami warning zones and leaves advisories out",
+      "condition": "extracts tsunami warning zones and leaves advisories out",
+      "behavior": "if (parsed.category === \"weather_warning\") { ／ if (isWarningKind(kindName)) { ／ if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName }); ／ if (item.kindNames.includes(\"解除\")) { ／ if (rawKind.includes(\"解除\")) { ／ return targets;",
+      "verification": "テストの期待値: expect(parsed.category).toBe(\"tsunami\"); ／ expect(parsed.eventId).toBe(\"20261201090000\"); ／ expect(targetAreas(parsed)).toEqual([ { areaCode: \"201\", areaName: \"三陸沿岸\", kindName: \"大津波警報\" }, { areaCode: \"321\", areaName: \"千葉県沿岸\", kindName: \"津波警報\" }, ]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L250",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L171"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "returns null for a document without the Report structure",
+      "condition": "returns null for a document without the Report structure",
+      "behavior": "if (!control || !head) return null; ／ if (infoMatch[1].includes(marker)) items = parseItems(infoMatch[2]); ／ if (!items.length && category !== \"other\") { ／ return {",
+      "verification": "テストの期待値: expect(parseTelegram(\"<html><body>not a telegram</body></html>\")).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L161",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L181"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "raises, then clears, a heavy-rain special warning as the office's set changes",
+      "condition": "raises, then clears, a heavy-rain special warning as the office's set changes",
+      "behavior": "if (parsed.category === \"other\") return rows;",
+      "verification": "テストの期待値: expect(rows).toHaveLength(1); ／ expect(rows[0]).toMatchObject({ category: \"weather\", area_code: \"0720100\", cancelled_at: null }); ／ expect(rows).toHaveLength(1); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L311",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L187"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "cancels on an explicit cancellation telegram",
+      "condition": "cancels on an explicit cancellation telegram",
+      "behavior": "if (parsed.category === \"other\") return rows;",
+      "verification": "テストの期待値: expect(rows[0].cancelled_at).toBe(\"2026-12-01T15:00:00+09:00\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L311",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L198"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "does not touch another office's rows when one office clears",
+      "condition": "does not touch another office's rows when one office clears",
+      "behavior": "if (parsed.category === \"other\") return rows;",
+      "verification": "テストの期待値: expect(rows.filter(row => !row.cancelled_at)).toHaveLength(2); ／ expect(active).toHaveLength(1); ／ expect(active[0].area_code).toBe(\"0410100\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L311",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L204"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "replaces a tsunami event's zone set on correction and clears it on a forecast-only telegram",
+      "condition": "replaces a tsunami event's zone set on correction and clears it on a forecast-only telegram",
+      "behavior": "if (parsed.category === \"other\") return rows;",
+      "verification": "テストの期待値: expect(rows.filter(row => !row.cancelled_at)).toHaveLength(2); ／ expect(major?.kind_name).toBe(\"津波警報\"); ／ expect(major?.cancelled_at).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L311",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L218"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "keeps the emergency face for ten minutes after cancellation, then releases it",
+      "condition": "keeps the emergency face for ten minutes after cancellation, then releases it",
+      "behavior": "return purgeExpired(rows, nowMs).length > 0;",
+      "verification": "テストの期待値: expect(isEmergencyActive(rows, cancelledMs + 9 * 60_000)).toBe(true); ／ expect(isEmergencyActive(rows, cancelledMs + 11 * 60_000)).toBe(false); ／ expect(purgeExpired(rows, cancelledMs + 11 * 60_000)).toEqual([]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L436",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L231"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "shapes the view with municipality points and no point for tsunami zones",
+      "condition": "shapes the view with municipality points and no point for tsunami zones",
+      "behavior": "if (parsed.category === \"other\") return rows;",
+      "verification": "テストの期待値: expect(view.active).toBe(true); ／ expect(rain?.point).toEqual([37.75, 140.47]); ／ expect(wave?.point).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L311",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L240"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "takes every 警報 kind of a municipality as its own row and leaves 注意報 out",
+      "condition": "takes every 警報 kind of a municipality as its own row and leaves 注意報 out",
+      "behavior": "if (parsed.category === \"weather_warning\") { ／ if (isWarningKind(kindName)) { ／ if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName }); ／ if (item.kindNames.includes(\"解除\")) { ／ if (rawKind.includes(\"解除\")) { ／ return targets;",
+      "verification": "テストの期待値: expect(targetAreas(parsed)).toEqual([ { areaCode: \"0720100\", areaName: \"福島市\", kindName: \"大雨警報\" }, { areaCode: \"0720100\", areaName: \"福島市\", kindName: \"洪水警報\" }, ]); ／ expect(rows.filter(row => !row.cancelled_at)).toHaveLength(2); ／ expect(rain?.cancelled_at).toBe(\"2026-12-01T15:30:00+09:00\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L250",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L610"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "follows a sediment alert through issue, partial lift and full lift (real Saga telegrams)",
+      "condition": "follows a sediment alert through issue, partial lift and full lift (real Saga telegrams)",
+      "behavior": "if (parsed.category === \"weather_warning\") { ／ if (isWarningKind(kindName)) { ／ if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName }); ／ if (item.kindNames.includes(\"解除\")) { ／ if (rawKind.includes(\"解除\")) { ／ return targets;",
+      "verification": "テストの期待値: expect(issued.category).toBe(\"sediment\"); ／ expect(issued.eventId).toBe(\"佐賀県土砂災害警戒情報\"); ／ expect(targetAreas(issued).filter(target => !target.remove)).toHaveLength(5); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L250",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L625"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "raises a river-flood warning for its zone and clears it on the release telegram",
+      "condition": "raises a river-flood warning for its zone and clears it on the release telegram",
+      "behavior": "if (parsed.category === \"weather_warning\") { ／ if (isWarningKind(kindName)) { ／ if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName }); ／ if (item.kindNames.includes(\"解除\")) { ／ if (rawKind.includes(\"解除\")) { ／ return targets;",
+      "verification": "テストの期待値: expect(alert.category).toBe(\"river_flood\"); ／ expect(targetAreas(alert)).toEqual([ { areaCode: \"890906000104\", areaName: \"筑後川上中流部\", kindName: \"レベル３氾濫警報\" }, ]); ／ expect(rows.filter(row => !row.cancelled_at)).toHaveLength(1); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L250",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L644"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "splits the display into face (level 5), band (level 4) and layer (level 3)",
+      "condition": "splits the display into face (level 5), band (level 4) and layer (level 3)",
+      "behavior": "if (parsed.category === \"other\") return rows;",
+      "verification": "テストの期待値: expect(layerView.active).toBe(true); ／ expect(layerView.faceActive).toBe(false); ／ expect(layerView.bandActive).toBe(false); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L311",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L656"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "parses a real VPBS50 telegram by its structured tag",
+      "condition": "parses a real VPBS50 telegram by its structured tag",
+      "behavior": "if (parsed.category === \"weather_warning\") { ／ if (isWarningKind(kindName)) { ／ if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName }); ／ if (item.kindNames.includes(\"解除\")) { ／ if (rawKind.includes(\"解除\")) { ／ return targets;",
+      "verification": "テストの期待値: expect(parsed.category).toBe(\"senjo_forecast\"); ／ expect(parsed.items.map(item => item.areaCode)).toEqual([\"400010\", \"400020\", \"400030\", \"400040\"]); ／ expect(parsed.items[0].areaName).toBe(\"福岡地方\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L250",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L784"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "does not treat a 防災速報 without the senjo tag as a senjo forecast",
+      "condition": "does not treat a 防災速報 without the senjo tag as a senjo forecast",
+      "behavior": "if (parsed.category === \"other\") return rows;",
+      "verification": "テストの期待値: expect(parsed.category).toBe(\"other\"); ／ expect(applyTelegram([], parsed)).toEqual([]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L311",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L794"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "rides the band tier and lapses three hours after the latest telegram",
+      "condition": "rides the band tier and lapses three hours after the latest telegram",
+      "behavior": "if (parsed.category === \"other\") return rows;",
+      "verification": "テストの期待値: expect(rows).toHaveLength(5); ／ expect(rows.every(row => row.category === \"senjo_forecast\")).toBe(true); ／ expect(view.bandActive).toBe(true); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L311",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L803"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "a re-issue refreshes the lapse deadline",
+      "condition": "a re-issue refreshes the lapse deadline",
+      "behavior": "return rows.filter(row => { ／ if (row.category === \"senjo_forecast\" && !row.cancelled_at) { ／ return nowMs - Date.parse(row.report_datetime) < SENJO_FORECAST_HOLD_MS; ／ return !row.cancelled_at || nowMs - Date.parse(row.cancelled_at) < EMERGENCY_HOLD_MS;",
+      "verification": "テストの期待値: expect(rows).toHaveLength(1); ／ expect(rows[0].report_datetime).toBe(\"2026-12-06T18:28:00+09:00\"); ／ expect(rows[0].first_report_datetime).toBe(\"2026-12-06T17:28:00+09:00\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L425",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L823"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "reads the level out of a kind name, full- or half-width",
+      "condition": "reads the level out of a kind name, full- or half-width",
+      "behavior": "if (!match) return null; ／ return digit >= \"1\" && digit <= \"5\" ? Number(digit) : FULLWIDTH_DIGITS.indexOf(digit) + 1;",
+      "verification": "テストの期待値: expect(levelOfKindName(\"レベル４大雨危険警報\")).toBe(4); ／ expect(levelOfKindName(\"レベル3氾濫警報\")).toBe(3); ／ expect(levelOfKindName(\"レベル５大雨特別警報\")).toBe(5); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L73",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L843"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "tiers the new warning kinds by their level prefix",
+      "condition": "tiers the new warning kinds by their level prefix",
+      "behavior": "if (category === \"tsunami\") return \"face\"; ／ if (kindName.endsWith(\"特別警報\")) return \"face\"; ／ if (category === \"river_flood\" && kindName.includes(\"氾濫発生情報\")) return \"face\"; ／ if (level === 5) return \"face\"; ／ if (level === 4) return \"band\"; ／ if (level === 3) return \"layer\"; ／ if (category === \"sediment\") return \"band\"; ／ if (category === \"river_flood\" && kindName.includes(\"氾濫危険情報\")) return \"band\";",
+      "verification": "テストの期待値: expect(tierFor(\"weather\", \"レベル４大雨危険警報\")).toBe(\"band\"); ／ expect(tierFor(\"weather\", \"レベル４高潮危険警報\")).toBe(\"band\"); ／ expect(tierFor(\"weather\", \"レベル３大雨警報\")).toBe(\"layer\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L80",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L851"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "captures a レベル４大雨危険警報 as a band-tier weather row",
+      "condition": "captures a レベル４大雨危険警報 as a band-tier weather row",
+      "behavior": "if (parsed.category === \"weather_warning\") { ／ if (isWarningKind(kindName)) { ／ if (kindName) targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName }); ／ if (item.kindNames.includes(\"解除\")) { ／ if (rawKind.includes(\"解除\")) { ／ return targets;",
+      "verification": "テストの期待値: expect(targetAreas(parsed)).toContainEqual( { areaCode: \"0720100\", areaName: \"福島市\", kindName: \"レベル４大雨危険警報\" }, ); ／ expect(view.bandActive).toBe(true); ／ expect(view.faceActive).toBe(false); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L250",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L866"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "clears a river zone downgraded to レベル２氾濫注意報",
+      "condition": "clears a river zone downgraded to レベル２氾濫注意報",
+      "behavior": "if (parsed.category === \"other\") return rows;",
+      "verification": "テストの期待値: expect(rows.filter(row => !row.cancelled_at)).toHaveLength(1); ／ expect(rows.every(row => row.cancelled_at)).toBe(true); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.ts#L311",
+        "https://github.com/miyazaki1016/emergencyalert/blob/88a9b180a9e8af2425a86d9c4454d1b3ecb2d4a6/lib/weather/jmaXml/jmaEmergency.test.ts#L880"
+      ]
+    }
+  ]
+}
