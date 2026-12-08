@@ -1,0 +1,114 @@
+{
+  "id": "pr-466",
+  "number": 466,
+  "title": "VISION-021 絶景のさきどり研究の方向を登録（第76回、ユーザー決定）",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\n絶景のさきどり研究の方向転換（ショートリストの深掘りを主軸に、全国台帳はオンデマンドへ）を、所有者決定として VISION-021 に登録する。\n\n## 変更（docs/PRODUCT_VISION_INDEX.md のみ）\n\n- 第76回を追加：決定内容、判断の根拠（計算手法は裏取り済み／ボトルネックは視点の実地裏取り／プロダクトには深さが要る）、現在のショートリスト（SKY-0049 米子、SKY-0069 中茶屋、本栖湖、SKY-0038 朝霧、SKY-0119〜0123 松田5件）、証拠規律は不変である旨。\n\n研究自体は研究ブランチ（docs/scenic-sakidori-research）で継続し、本PRは構想台帳への決定登録のみ。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-462\", \"decision\": \"extend\", \"reason\": \"VISION-021 第73回（基本思想の所有者決定）の登録PRであり、本登録は同じ台帳への所有者決定の追記として接続する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/462\"}, {\"id\": \"pr-465\", \"decision\": \"extend\", \"reason\": \"VISION-021 第74回・第75回（絶景のさきどり提案とスポット登録構想）の登録PRであり、本決定はその研究の進め方についての所有者決定である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/465\"}]} -->\n",
+  "snapshot_head": "52c6a2c1f06cb7128c39fc9b524d6da1640f2955",
+  "snapshot_consistent": true,
+  "head": "52c6a2c1f06cb7128c39fc9b524d6da1640f2955",
+  "base": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+  "base_ref": "main",
+  "head_ref": "docs/vision-021-round13-direction",
+  "state": "open",
+  "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+  "draft": false,
+  "merged_at": null,
+  "merge_commit_sha": null,
+  "updated_at": "2026-12-08T14:56:32Z",
+  "code_facts": [],
+  "files": [
+    {
+      "path": "docs/PRODUCT_VISION_INDEX.md",
+      "status": "modified",
+      "additions": 19,
+      "deletions": 0,
+      "patch": "diff --git a/docs/PRODUCT_VISION_INDEX.md b/docs/PRODUCT_VISION_INDEX.md\nindex ca4adb8e9..a8f3806fd 100644\n--- a/docs/PRODUCT_VISION_INDEX.md\n+++ b/docs/PRODUCT_VISION_INDEX.md\n@@ -624,3 +624,22 @@ ChatGPT側ソラの提案を、所有者が Muse に共有したもの。所有\n - **ユーザー構想（2026-12-08）** 日本全国の観賞スポットをあらかじめ登録しておき、スターリンクトレインの通過予測と同じように、スポットと太陽・月を LIVE JAPAN のマップ上でクロスさせ、重なりが見られる数日前に教えてあげる形にできないか。\n - **要点** スポット（視点）とランドマークと天体の位置関係は登録制で事前に計算できる。告知は数日前（暮らしの予定に無理なく組み込める早さ）。舞台は LIVE JAPAN のマップ。第73回の基本思想（今いる場所が起点、移動を促さない、焦りを生まない）が前提になる。\n - **未確定** スポットの選定と座標・標高の出典、登録を増やしていく方法、告知の条件と段取り、天気・視程との組み合わせ、対象とする重なりの種類の範囲。\n+\n+## 第76回：VISION-021 絶景のさきどり研究の方向（2026-12-08、ユーザー決定）\n+\n+絶景のさきどりの研究について、所有者が主軸の切り替えを決めた。\n+\n+- **ユーザー決定（2026-12-08）** 研究の主軸を、全国の候補を広げる調査から、計算可能・案内可能なショートリストを「実際に案内できる」水準まで押し上げる深掘りへ切り替える。全国候補台帳は、機会があったときに育てるオンデマンド側に回す（給水拠点の育て方と同じ）。\n+- **判断の根拠（要約）** 第1回から第12回の研究で、計算手法そのものは公表資料との一致で裏取りが進んだ（例：舞浜海岸の独立計算の一致）。一方で残るボトルネックは視点の実地の裏取りであり、候補数を増やすほど解消が遠のく。第75回のプロダクトの形（スポット登録×天体のクロス）には、候補の広さより、案内できる数件の深さが要る。\n+- **現在のショートリスト** 米子城天守跡（SKY-0049、大山・公式の場所と季節の案内可）、中茶屋公園（SKY-0069、桜島・公式の場所と季節の案内可、視点は未確認のモデル点）、富士本栖湖リゾート（公式日時指定、採用は通常枠）、朝霧高原（SKY-0038、パール富士・撮影者公表視点、測地系未確認）、松田町の公表モデル5地点（SKY-0119〜0123、公表日と計算の差異が未解決）。\n+- **不変の前提** 研究の証拠規律（確認できない事項は未確認のまま残す、公表日に合わせる恣意的な補正をしない、判定基準を緩めて案内可能件数を増やさない）は切り替え後も維持する。\n+\n+## 第77回：VISION-021 絶景のさきどりの公開と検証の考え方（2026-12-08、ユーザー構想・次回研究の土台として合意）\n+\n+絶景のさきどりの候補の出し方と公開、検証について、所有者が次の考え方を示し、第13回の次の回の土台とすることで合意した。\n+\n+- **スポット起点の計算** 視点を先に決める（実在し、座標の出典が取れる公開スポット）。ランドマークと太陽・月の位置関係から、重なる日時を計算で候補化する。写真起点の再現研究は、実績の裏取りとして併存する。\n+- **写真は実績、計算は予報** 写真記録は「その場所で現象が起きた」ことの実績の証明であり、計算は次の機会の予報である。ISS やスターリンクトレインの予報と同じ構造であり、公開は視点エリアに対する日付の幅（「◯日ごろ」）で正直に出す。再現の完全一致は公開の条件にしない。\n+- **フィードバックで答え合わせ** 利用者に「見れた／見れなかった」と、その理由（天候／障害物／予報違い）を返してもらい、雨予報と同じ検証の循環で台帳と計算を改善する。報告は複数が重なってから確度へ反映する。\n+- **前提と注意** 写真の視点が一般の人が立てる場所かどうかは区別する。公表情報と計算が食い違う事例（松田町）は、先に理由の切り分けが要る。日付の幅の出し方と、見えなかった日の案内は、空のさきどりの基本思想（第73回）に合わせる。\n+- **未決定** 公開基準の具体的な組み替え、フィードバックの受け方（画面と項目）、確度への反映ルールの詳細。\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/52c6a2c1f06cb7128c39fc9b524d6da1640f2955/docs/PRODUCT_VISION_INDEX.md",
+      "source": {
+        "path": "docs/PRODUCT_VISION_INDEX.md",
+        "coverage": "サイズ上限120KB・原本リンク参照"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "6f3b886e64269f09d70fa6559a21b34cef5872eb",
+      "message": "VISION-021 絶景のさきどり研究の方向転換を登録（第76回、ユーザー決定）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/6f3b886e64269f09d70fa6559a21b34cef5872eb"
+    },
+    {
+      "sha": "52c6a2c1f06cb7128c39fc9b524d6da1640f2955",
+      "message": "VISION-021 絶景の公開と検証の考え方を登録（第77回、ユーザー構想）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/52c6a2c1f06cb7128c39fc9b524d6da1640f2955"
+    }
+  ],
+  "comments": [
+    {
+      "body": "第77回を追加しました：絶景のさきどりの公開と検証の考え方（スポット起点の計算／写真は実績・計算は予報・幅での公開／フィードバックによる答え合わせ）。2026-12-08 の所有者構想で、第13回の次の回の土台とすることで合意済み。詳細設計は未決定として明記しています。",
+      "url": "https://github.com/miyazaki1016/emergencyalert/pull/466#issuecomment-7520884333"
+    }
+  ],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "52c6a2c1f06cb7128c39fc9b524d6da1640f2955",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48087443169",
+      "id": 48087443169,
+      "updated_at": "2026-12-08T14:57:06Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "52c6a2c1f06cb7128c39fc9b524d6da1640f2955",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48087443081",
+      "id": 48087443081,
+      "updated_at": "2026-12-08T14:56:46Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "52c6a2c1f06cb7128c39fc9b524d6da1640f2955",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48087443295",
+      "id": 48087443295,
+      "updated_at": "2026-12-08T14:57:03Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "52c6a2c1f06cb7128c39fc9b524d6da1640f2955",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48087443198",
+      "id": 48087443198,
+      "updated_at": "2026-12-08T14:57:38Z",
+      "event": "pull_request"
+    }
+  ],
+  "symbols": [],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "f16ef1a319f102d1420721857388a5e9efe8b7b39d7b607b10e6dcfa7e5c96bf",
+  "ci_digest": "bb3a7f95da1bc6ad94b2ff92867c967d57180ac8323590217b7cd26350837cc8",
+  "collected_at": "2026-12-08T16:53:10.690953+00:00",
+  "decisions": []
+}

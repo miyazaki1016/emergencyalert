@@ -1,0 +1,393 @@
+{
+  "id": "pr-468",
+  "number": 468,
+  "title": "絶景のさきどり：本栖湖（元旦ダイヤモンド富士）ページを /sky に追加 (#467)",
+  "topics": [
+    "画面・表示"
+  ],
+  "purpose": "画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\n絶景のさきどり第1弾として、富士本栖湖リゾート「ダイヤモンド富士鑑賞会」（元旦のダイヤモンド富士）の個別ページを /sky に追加し、空の予定カレンダーに登録する。所有者決定「公開しよう」「本栖湖はできたら、もう告知しちゃっていい」（2026-12-09）を受けた実装。\n\nCloses #467\n\n## 変更\n\n- `app/sky/motosuko-diamond-fuji/page.tsx`（新規）：流星群ページ（PR #316）の型を踏襲。文面は確定原稿どおり。数値はすべて主催者（富士急グループ）の当年度公式値＋公式早見表（2026-12-09 に公式ページで目視確認）に基づく。早見表に掲載のない日（12/26・27・1/6）の時刻は書いていない。元旦の日の出 8時02分は主催者早見表の値として出典つきで明記。\n- `lib/weather/skyEvents.ts`：kind に「絶景」を追加、`sourceLabel`（非NAOJ出典の表示名）を追加、本栖湖の行を登録（登録日 2026-12-28、pagePath=/sky/motosuko-diamond-fuji）。\n- `app/sky/SkyCalendar.tsx`：kindColor に「絶景」を追加、出典表示を `sourceLabel` 対応に一般化（NAOJ行は従来表示のまま）。\n- `lib/weather/skyEvents.test.ts`：出典アサーションを一般化（絶景は sourceLabel 必須、それ以外は NAOJ を維持）、本栖湖の行・リンクのテストを追加。\n- `app/sky/page.tsx`：description とフッターの出典文言を最小限一般化。\n\n## 着手前照合\n\nIssue #467 の自動照合は REVIEW_RECORDED / publication_status=confirmed / preflight_job_result=success（実行 48106687063）を確認してから着手した。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-406\", \"decision\": \"extend\", \"reason\": \"/sky 基盤（skyEvents.ts・SkyCalendar・一覧ページ）の原本であり、本PRはこの基盤に絶景 kind と出典一般化を拡張して本栖湖ページを載せる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-406.md\"}, {\"id\": \"pr-316\", \"decision\": \"extend\", \"reason\": \"個別ページ（メタデータ・カード構成・スタイル）の型の原本であり、本栖湖ページは流星群ページの構造と文体を踏襲して中身を差し替える\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-316.md\"}]} -->\n",
+  "snapshot_head": "317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6",
+  "snapshot_consistent": true,
+  "head": "317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6",
+  "base": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+  "base_ref": "main",
+  "head_ref": "sky/motosuko-diamond-fuji",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-08T16:52:46Z",
+  "merge_commit_sha": "886440ebc21feb3125de333c6a414371dae86ac3",
+  "updated_at": "2026-12-08T16:53:50Z",
+  "code_facts": [
+    {
+      "file": "app/sky/motosuko-diamond-fuji/page.tsx",
+      "kind": "関数・クラス定義",
+      "expression": "function dateLabel(date: string): string {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/app/sky/motosuko-diamond-fuji/page.tsx"
+    },
+    {
+      "file": "app/sky/motosuko-diamond-fuji/page.tsx",
+      "kind": "関数・クラス定義",
+      "expression": "export default function MotosukoDiamondFujiPage() {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/app/sky/motosuko-diamond-fuji/page.tsx"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"carries an official source on every event\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(event.sourceUrl).toMatch(/^https:\\/\\//);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (event.kind === \"絶景\") {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(event.sourceLabel).toBeTruthy();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(event.sourceUrl).toMatch(/^https:\\/\\/www\\.nao\\.ac\\.jp\\//);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"links the Motosuko Diamond Fuji to its own page\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(motosuko?.kind).toBe(\"絶景\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(motosuko?.pagePath).toBe(\"/sky/motosuko-diamond-fuji\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(motosuko?.date).toBe(\"2026-12-28\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(motosuko?.note).toContain(\"8時02分\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(motosuko?.sourceLabel).toBe(\"富士本栖湖リゾート公式ページ\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "* official page). NAOJ entries omit it and show the NAOJ label. */",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.ts"
+    },
+    {
+      "file": "lib/weather/skyEvents.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const MOTOSUKO_DIAMOND_FUJI =",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/sky/SkyCalendar.tsx",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 1,
+      "patch": "diff --git a/app/sky/SkyCalendar.tsx b/app/sky/SkyCalendar.tsx\nindex 86665f57e..4bed6ea3e 100644\n--- a/app/sky/SkyCalendar.tsx\n+++ b/app/sky/SkyCalendar.tsx\n@@ -49,6 +49,7 @@ const kindColor: Record<SkyEvent[\"kind\"], string> = {\n   \"月\": \"#dfe9f5\",\n   \"惑星\": \"#ffb37a\",\n   \"季節\": \"#9fe8b1\",\n+  \"絶景\": \"#ff9e8a\",\n };\n \n export default function SkyCalendar() {\n@@ -284,7 +285,7 @@ export default function SkyCalendar() {\n                   target=\"_blank\"\n                   rel=\"noreferrer\"\n                 >\n-                  国立天文台「ほしぞら情報」\n+                  {event.sourceLabel ?? \"国立天文台「ほしぞら情報」\"}\n                 </a>\n                 {event.pagePath ? \" ／ さきどりのイベントページがあります\" : \"\"}\n               </div>\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/app/sky/SkyCalendar.tsx",
+      "source": {
+        "path": "app/sky/SkyCalendar.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport { useMemo, useState } from \"react\";\nimport {\n  SKY_EVENT_MONTHS,\n  daysUntil,\n  jstDateString,\n  nextSkyEvent,\n  skyEventsInMonth,\n  type SkyEvent,\n} from \"@/lib/weather/skyEvents\";\n\n// Sky layer top (case #405): a calendar of the sky's upcoming events.\n// The seed is NAOJ's published calendar, hand-checked (see\n// lib/weather/skyEvents.ts); this component only lays it out — past\n// events grey out, the next event carries the countdown.\nconst WEEKDAYS = [\"日\", \"月\", \"火\", \"水\", \"木\", \"金\", \"土\"];\n\nconst dateLabelFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n  month: \"numeric\",\n  day: \"numeric\",\n  weekday: \"short\",\n  timeZone: \"Asia/Tokyo\",\n});\n\nfunction dateLabel(date: string): string {\n  const [y, m, d] = date.split(\"-\").map(Number);\n  return dateLabelFormat.format(new Date(Date.UTC(y, m - 1, d)));\n}\n\nfunction monthTitle(month: string): string {\n  const [y, m] = month.split(\"-\").map(Number);\n  return `${y}年${m}月`;\n}\n\nfunction calendarCells(month: string): (number | null)[] {\n  const [y, m] = month.split(\"-\").map(Number);\n  const firstWeekday = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();\n  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();\n  const cells: (number | null)[] = [];\n  for (let i = 0; i < firstWeekday; i += 1) cells.push(null);\n  for (let d = 1; d <= lastDay; d += 1) cells.push(d);\n  while (cells.length % 7 !== 0) cells.push(null);\n  return cells;\n}\n\nconst kindColor: Record<SkyEvent[\"kind\"], string> = {\n  \"流星群\": \"#ffd97a\",\n  \"月\": \"#dfe9f5\",\n  \"惑星\": \"#ffb37a\",\n  \"季節\": \"#9fe8b1\",\n  \"絶景\": \"#ff9e8a\",\n};\n\nexport default function SkyCalendar() {\n  const now = useMemo(() => new Date(), []);\n  const today = jstDateString(now);\n  const next = nextSkyEvent(now);\n  const initialMonth = SKY_EVENT_MONTHS.includes(today.slice(0, 7))\n    ? today.slice(0, 7)\n    : SKY_EVENT_MONTHS[0];\n  const [month, setMonth] = useState(initialMonth);\n  const monthIndex = SKY_EVENT_MONTHS.indexOf(month);\n  const events = skyEventsInMonth(month);\n  const eventsByDay = useMemo(() => {\n    const map = new Map<number, SkyEvent[]>();\n    for (const event of events) {\n      const day = Number(event.date.slice(8, 10));\n      const list = map.get(day) ?? [];\n      list.push(event);\n      map.set(day, list);\n    }\n    return map;\n  }, [events]);\n  const cells = calendarCells(month);\n\n  return (\n    <div>\n      {next && (\n        <section\n          aria-label=\"次の空イベント\"\n          style={{\n            padding: \"16px 18px\",\n            border: \"1px solid rgba(255, 217, 122, 0.45)\",\n            borderRadius: 16,\n            background: \"rgba(7, 20, 35, 0.82)\",\n            marginBottom: 24,\n          }}\n        >\n          <p style={{ margin: \"0 0 4px\", fontSize: 12, opacity: 0.8 }}>\n            次の空イベント\n            {daysUntil(next, now) === 0\n              ? \"（今日）\"\n              : `（あと${daysUntil(next, now)}日）`}\n          </p>\n          <p style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>\n            {next.pagePath ? (\n              <a href={next.pagePath} style={{ color: \"#ffe9a8\" }}>\n                {next.name}\n              </a>\n            ) : (\n              next.name\n            )}\n          </p>\n          <p style={{ margin: \"4px 0 0\", fontSize: 13, opacity: 0.9 }}>\n            {dateLabel(next.date)}\n            {next.timeLabel ? ` ${next.timeLabel}` : \"\"} — {next.note}\n          </p>\n        </section>\n      )}\n\n      <div\n        style={{\n          display: \"flex\",\n          alignItems: \"center\",\n          justifyContent: \"space-between\",\n          marginBottom: 12,\n        }}\n      >\n        <button\n          type=\"button\"\n          disabled={monthIndex <= 0}\n          onClick={() => setMonth(SKY_EVENT_MONTHS[monthIndex - 1])}\n          style={{\n            background: \"none\",\n            border: \"1px solid rgba(160, 200, 255, 0.35)\",\n            borderRadius: 10,\n            color: \"#eaf2ff\",\n            padding: \"6px 14px\",\n            fontSize: 14,\n            opacity: monthIndex <= 0 ? 0.35 : 1,\n            cursor: monthIndex <= 0 ? \"default\" : \"pointer\",\n          }}\n        >\n          ← 前の月\n        </button>\n        <h2 style={{ fontSize: 18, margin: 0 }}>{monthTitle(month)}</h2>\n        <button\n          type=\"button\"\n          disabled={monthIndex >= SKY_EVENT_MONTHS.length - 1}\n          onClick={() => setMonth(SKY_EVENT_MONTHS[monthIndex + 1])}\n          style={{\n            background: \"none\",\n            border: \"1px solid rgba(160, 200, 255, 0.35)\",\n            borderRadius: 10,\n            color: \"#eaf2ff\",\n            padding: \"6px 14px\",\n            fontSize: 14,\n            opacity: monthIndex >= SKY_EVENT_MONTHS.length - 1 ? 0.35 : 1,\n            cursor:\n              monthIndex >= SKY_EVENT_MONTHS.length - 1 ? \"default\" : \"pointer\",\n          }}\n        >\n          次の月 →\n        </button>\n      </div>\n\n      <div\n        role=\"grid\"\n        aria-label={`${monthTitle(month)}のカレンダー`}\n        style={{\n          display: \"grid\",\n          gridTemplateColumns: \"repeat(7, 1fr)\",\n          gap: 4,\n          marginBottom: 28,\n        }}\n      >\n        {WEEKDAYS.map((weekday) => (\n          <div\n            key={weekday}\n            style={{\n              textAlign: \"center\",\n              fontSize: 12,\n              opacity: 0.7,\n              padding: \"4px 0\",\n            }}\n          >\n            {weekday}\n          </div>\n        ))}\n        {cells.map((day, index) => {\n          if (day === null) return <div key={`blank-${index}`} />;\n          const date = `${month}-${String(day).padStart(2, \"0\")}`;\n          const dayEvents = eventsByDay.get(day) ?? [];\n          const isToday = date === today;\n          const isPast = date < today;\n          return (\n            <div\n              key={date}\n              style={{\n                minHeight: 64,\n                padding: \"6px 7px\",\n                borderRadius: 10,\n                border: isToday\n                  ? \"1px solid rgba(255, 217, 122, 0.8)\"\n                  : \"1px solid rgba(160, 200, 255, 0.16)\",\n                background: isToday\n                  ? \"rgba(255, 217, 122, 0.10)\"\n                  : \"rgba(7, 20, 35, 0.55)\",\n                opacity: isPast ? 0.45 : 1,\n              }}\n            >\n              <div style={{ fontSize: 13, fontWeight: isToday ? 700 : 400 }}>\n                {day}\n                {isToday ? \"・今日\" : \"\"}\n              </div>\n              {dayEvents.map((event) => (\n                <div\n                  key={event.id}\n                  style={{\n                    fontSize: 10.5,\n                    lineHeight: 1.45,\n                    color: kindColor[event.kind],\n                    marginTop: 2,\n                  }}\n                >\n                  {event.name}\n                </div>\n              ))}\n            </div>\n          );\n        })}\n      </div>\n\n      <ul style={{ listStyle: \"none\", margin: 0, padding: 0 }}>\n        {events.map((event) => {\n          const isPast = event.date < today;\n          const isNext = next?.id === event.id;\n          return (\n            <li\n              key={event.id}\n              style={{\n                padding: \"12px 14px\",\n                marginBottom: 10,\n                border: isNext\n                  ? \"1px solid rgba(255, 217, 122, 0.6)\"\n                  : \"1px solid rgba(160, 200, 255, 0.25)\",\n                borderRadius: 12,\n                background: \"rgba(7, 20, 35, 0.82)\",\n                opacity: isPast ? 0.5 : 1,\n              }}\n            >\n              <div style={{ fontSize: 15, fontWeight: 600 }}>\n                <span style={{ opacity: 0.85, fontWeight: 400 }}>\n                  {dateLabel(event.date)}\n                  {event.timeLabel ? ` ${event.timeLabel}` : \"\"}\n                </span>{\" \"}\n                {event.pagePath ? (\n                  <a href={event.pagePath} style={{ color: \"#9fd0ff\" }}>\n                    {event.name}\n                  </a>\n                ) : (\n                  event.name\n                )}{\" \"}\n                <span\n                  style={{\n                    fontSize: 11,\n                    fontWeight: 400,\n                    color: kindColor[event.kind],\n                    border: `1px solid ${kindColor[event.kind]}`,\n                    borderRadius: 999,\n                    padding: \"1px 8px\",\n                    verticalAlign: \"middle\",\n                  }}\n                >\n                  {event.kind}\n                </span>\n                {isNext && (\n                  <span style={{ fontSize: 12, color: \"#ffd97a\" }}>\n                    {\" \"}\n                    {daysUntil(event, now) === 0\n                      ? \"今日\"\n                      : `あと${daysUntil(event, now)}日`}\n                  </span>\n                )}\n              </div>\n              <div style={{ fontSize: 13, opacity: 0.88, marginTop: 4 }}>\n                {event.note}\n              </div>\n              <div style={{ fontSize: 11.5, opacity: 0.65, marginTop: 4 }}>\n                出典：\n                <a\n                  href={event.sourceUrl}\n                  style={{ color: \"#9fd0ff\" }}\n                  target=\"_blank\"\n                  rel=\"noreferrer\"\n                >\n                  {event.sourceLabel ?? \"国立天文台「ほしぞら情報」\"}\n                </a>\n                {event.pagePath ? \" ／ さきどりのイベントページがあります\" : \"\"}\n              </div>\n            </li>\n          );\n        })}\n      </ul>\n    </div>\n  );\n}\n",
+        "sha256": "eaf3afeac806b87234e8e57ddc056889a3c3d7079215564a44eb704af7e1fa55"
+      }
+    },
+    {
+      "path": "app/sky/motosuko-diamond-fuji/page.tsx",
+      "status": "modified",
+      "additions": 168,
+      "deletions": 0,
+      "patch": "diff --git a/app/sky/motosuko-diamond-fuji/page.tsx b/app/sky/motosuko-diamond-fuji/page.tsx\nnew file mode 100644\nindex 000000000..2da9bd9eb\n--- /dev/null\n+++ b/app/sky/motosuko-diamond-fuji/page.tsx\n@@ -0,0 +1,168 @@\n+import type { Metadata } from \"next\";\n+import Link from \"next/link\";\n+\n+const title = \"元旦のダイヤモンド富士（富士本栖湖リゾート）｜さきどり\";\n+const description = \"山梨県の本栖湖では、年末年始に富士山の山頂から昇る初日の出「ダイヤモンド富士」が見られます。主催者の公式案内をもとに、開催期間・元旦の日の出時刻（早見表）・料金や行き方の注意をまとめました。\";\n+const canonical = \"https://emergencyalert.news/sky/motosuko-diamond-fuji\";\n+const source = \"https://www.fujimotosuko-resort.jp/diamond_fuji/index.html\";\n+\n+export const metadata: Metadata = {\n+  title,\n+  description,\n+  alternates: { canonical },\n+  openGraph: { type: \"article\", locale: \"ja_JP\", url: canonical, title, description },\n+};\n+\n+const card = {\n+  marginTop: 18,\n+  padding: \"clamp(16px, 4vw, 26px)\",\n+  border: \"1px solid #35516d\",\n+  borderRadius: 16,\n+  background: \"#11253b\",\n+} as const;\n+\n+const heading = { margin: \"0 0 8px\", fontSize: \"1.2rem\", lineHeight: 1.4 } as const;\n+const link = { color: \"#b4e9ff\", textUnderlineOffset: 4 } as const;\n+\n+const sunriseRows: { date: string; dateTime: string; label: string }[] = [\n+  { date: \"2026-12-28\", dateTime: \"2026-12-28T08:02:00+09:00\", label: \"8時02分\" },\n+  { date: \"2026-12-29\", dateTime: \"2026-12-29T08:02:00+09:00\", label: \"8時02分\" },\n+  { date: \"2026-12-30\", dateTime: \"2026-12-30T08:02:00+09:00\", label: \"8時02分\" },\n+  { date: \"2026-12-31\", dateTime: \"2026-12-31T08:03:00+09:00\", label: \"8時03分\" },\n+  { date: \"2027-01-01\", dateTime: \"2027-01-01T08:02:00+09:00\", label: \"8時02分\" },\n+  { date: \"2027-01-02\", dateTime: \"2027-01-02T08:02:00+09:00\", label: \"8時02分\" },\n+  { date: \"2027-01-03\", dateTime: \"2027-01-03T08:02:00+09:00\", label: \"8時02分\" },\n+  { date: \"2027-01-04\", dateTime: \"2027-01-04T08:03:00+09:00\", label: \"8時03分\" },\n+  { date: \"2027-01-05\", dateTime: \"2027-01-05T08:03:00+09:00\", label: \"8時03分\" },\n+];\n+\n+const dateLabelFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n+  month: \"numeric\",\n+  day: \"numeric\",\n+  weekday: \"short\",\n+  timeZone: \"Asia/Tokyo\",\n+});\n+\n+function dateLabel(date: string): string {\n+  const [y, m, d] = date.split(\"-\").map(Number);\n+  return dateLabelFormat.format(new Date(Date.UTC(y, m - 1, d)));\n+}\n+\n+export default function MotosukoDiamondFujiPage() {\n+  return (\n+    <main style={{\n+      minHeight: \"100vh\", boxSizing: \"border-box\", padding: \"32px clamp(16px, 5vw, 48px) 48px\",\n+      background: \"radial-gradient(ellipse at 75% 0, #213e62, #101f35 50%, #0c1828 85%)\",\n+      color: \"#edf5ff\", fontFamily: '\"Hiragino Sans\", \"Noto Sans JP\", system-ui, sans-serif', lineHeight: 1.7,\n+    }}>\n+      <article style={{ maxWidth: 700, marginInline: \"auto\" }}>\n+        <header>\n+          <p style={{ margin: 0, color: \"#c0def7\" }}>\n+            <time dateTime=\"2026-12-26\">2026年12月26日</time>〜\n+            <time dateTime=\"2027-01-06\">2027年1月6日</time>（中心は元旦の初日の出）\n+          </p>\n+          <h1 style={{ margin: \"8px 0 12px\", fontSize: \"clamp(2rem, 8vw, 3.4rem)\", lineHeight: 1.2 }}>\n+            元旦のダイヤモンド富士\n+          </h1>\n+          <p style={{ margin: \"0 0 8px\" }}>\n+            山梨県の本栖湖のほとりにある富士本栖湖リゾートでは、年末年始の12日間、「ダイヤモンド富士鑑賞会」が開かれます。湖の向こうにそびえる富士山の山頂から朝日が昇る——その瞬間を、主催者が用意した鑑賞エリアで待つ催しです。\n+          </p>\n+          <p style={{ margin: 0 }}>\n+            中心は、なんといっても元旦の朝。新しい年の最初の太陽が、富士山の頂に重なります。このページでは、主催者の公式案内をもとに、開催の日時・時刻の目安・行き方の注意をまとめました。\n+          </p>\n+        </header>\n+\n+        <section style={card} aria-labelledby=\"new-year-sunrise\">\n+          <h2 id=\"new-year-sunrise\" style={heading}>元旦の初日の出</h2>\n+          <p style={{ margin: \"0 0 8px\", color: \"#b4e9ff\", fontWeight: 800, fontSize: \"clamp(1.45rem, 6vw, 2.15rem)\", lineHeight: 1.3 }}>\n+            <time dateTime=\"2027-01-01\">2027年1月1日（金）</time>　日の出{\" \"}\n+            <time dateTime=\"2027-01-01T08:02:00+09:00\">8時02分</time>（主催者の早見表）\n+          </p>\n+          <p style={{ margin: \"0 0 8px\" }}>\n+            入場：元旦のみ、<time dateTime=\"2027-01-01T02:00:00+09:00\">朝2時</time>から入場できます（ほかの日は7時から）\n+          </p>\n+          <p style={{ margin: 0 }}>\n+            主催者の早見表では、元旦の日の出は8時02分。2時から入場でき、4時からは元旦限定のキッチンカーも出ます。暗いうちから湖畔で待って、空が明るみはじめる時間をゆっくり過ごす——元旦らしい朝の過ごし方です。\n+          </p>\n+        </section>\n+\n+        <section style={card} aria-labelledby=\"sunrise-table\">\n+          <h2 id=\"sunrise-table\" style={heading}>日ごとの日の出の目安（主催者の早見表）</h2>\n+          <p style={{ margin: \"0 0 8px\" }}>\n+            鑑賞会は12月26日から1月6日まで。主催者の早見表に載っている日の出の目安は次のとおりです。\n+          </p>\n+          <table style={{ borderCollapse: \"collapse\", margin: \"4px 0 8px\" }}>\n+            <tbody>\n+              {sunriseRows.map((row) => (\n+                <tr key={row.date}>\n+                  <th scope=\"row\" style={{ textAlign: \"left\", fontWeight: 400, padding: \"2px 20px 2px 0\" }}>\n+                    <time dateTime={row.date}>{dateLabel(row.date)}</time>\n+                  </th>\n+                  <td style={{ padding: \"2px 0\" }}>\n+                    <time dateTime={row.dateTime}>{row.label}</time>\n+                  </td>\n+                </tr>\n+              ))}\n+            </tbody>\n+          </table>\n+          <p style={{ margin: 0 }}>\n+            ※ 12月26日・27日と1月6日は、主催者の早見表に時刻の掲載がありませんでした。当日の目安は主催者の公式ページでご確認ください。\n+          </p>\n+        </section>\n+\n+        <section style={card} aria-labelledby=\"event-info\">\n+          <h2 id=\"event-info\" style={heading}>開催の案内</h2>\n+          <ul style={{ margin: 0, paddingInlineStart: \"1.25em\" }}>\n+            <li>期間：2026年12月26日（土）〜2027年1月6日（水）</li>\n+            <li>時間：7時〜9時（入場は7時から。元旦のみ2時から）</li>\n+            <li>料金：大人（中学生以上）1,000円／小人（3歳〜小学生）500円</li>\n+            <li>予約：不要。当日、現金でのお支払いです</li>\n+            <li>駐車場：無料（約1,500台）</li>\n+          </ul>\n+        </section>\n+\n+        <section style={card} aria-labelledby=\"before-you-go\">\n+          <h2 id=\"before-you-go\" style={heading}>行く前に</h2>\n+          <ul style={{ margin: 0, paddingInlineStart: \"1.25em\" }}>\n+            <li><strong>車での来場のみ</strong>です。早朝のため、電車・バスでは行けません。</li>\n+            <li>湖畔の朝は冷えます。例年の最低気温は −8℃〜−10℃ ほど。防寒はしっかりめに。</li>\n+            <li>元旦は2時入場と早い時間から開きますが、無理のない計画で。道中の安全が第一です。</li>\n+          </ul>\n+        </section>\n+\n+        <section style={card} aria-labelledby=\"about-this-page\">\n+          <h2 id=\"about-this-page\" style={heading}>この案内について</h2>\n+          <ul style={{ margin: 0, paddingInlineStart: \"1.25em\" }}>\n+            <li>このページは、<strong>主催者（富士急グループ）の公式案内を紹介したもの</strong>です。さきどりが計算で予測した時刻ではありません。時刻の目安は主催者の早見表によります。</li>\n+            <li>天候によっては、ダイヤモンド富士を鑑賞できない場合があります（主催者の案内にも同じ注意書きがあります）。雲の向こう側では、太陽はいつもどおり昇っています。</li>\n+            <li>開催の条件が変わることもあります。出かける前に、主催者の公式ページで最新情報をご確認ください。</li>\n+          </ul>\n+        </section>\n+\n+        <section style={card} aria-labelledby=\"if-you-miss-it\">\n+          <h2 id=\"if-you-miss-it\" style={heading}>見えなかったら／行けなくても</h2>\n+          <p style={{ margin: \"0 0 8px\" }}>\n+            見えなくても、がっかりしなくて大丈夫です。鑑賞会は1月6日まで続きますし、この景色は毎年の年末年始に巡ってきます。\n+          </p>\n+          <p style={{ margin: 0 }}>\n+            元旦の朝は、主催者のライブカメラで湖畔の様子を眺めることもできます（※配信の有無は主催者公式でご確認ください）。家からでも、初日の出の時間は共有できます。\n+          </p>\n+        </section>\n+\n+        <footer style={{ marginTop: 24, color: \"#c7d9eb\" }}>\n+          <p>\n+            開催期間・時間・料金・入場方法は、富士本栖湖リゾート公式ページと富士急行株式会社のプレスリリース（2026年12月3日発表）によります。日の出の目安時刻は、主催者の早見表（公式ページ掲載）を2026年12月9日に確認しました。\n+          </p>\n+          <p>\n+            主催者公式ページ：<a href={source} style={link}>富士本栖湖リゾート「ダイヤモンド富士鑑賞会」</a>\n+          </p>\n+          <p style={{ margin: \"0 0 8px\" }}>\n+            <Link href=\"/sky\" style={{ ...link, fontWeight: 700 }}>空の予定（カレンダー）へ</Link>\n+            ：ほかの空の出来事も見られます。\n+          </p>\n+          <Link href=\"/\" style={{ ...link, fontWeight: 700 }}>全国地図に戻る</Link>\n+        </footer>\n+      </article>\n+    </main>\n+  );\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/app/sky/motosuko-diamond-fuji/page.tsx",
+      "source": {
+        "path": "app/sky/motosuko-diamond-fuji/page.tsx",
+        "coverage": "全文",
+        "text": "import type { Metadata } from \"next\";\nimport Link from \"next/link\";\n\nconst title = \"元旦のダイヤモンド富士（富士本栖湖リゾート）｜さきどり\";\nconst description = \"山梨県の本栖湖では、年末年始に富士山の山頂から昇る初日の出「ダイヤモンド富士」が見られます。主催者の公式案内をもとに、開催期間・元旦の日の出時刻（早見表）・料金や行き方の注意をまとめました。\";\nconst canonical = \"https://emergencyalert.news/sky/motosuko-diamond-fuji\";\nconst source = \"https://www.fujimotosuko-resort.jp/diamond_fuji/index.html\";\n\nexport const metadata: Metadata = {\n  title,\n  description,\n  alternates: { canonical },\n  openGraph: { type: \"article\", locale: \"ja_JP\", url: canonical, title, description },\n};\n\nconst card = {\n  marginTop: 18,\n  padding: \"clamp(16px, 4vw, 26px)\",\n  border: \"1px solid #35516d\",\n  borderRadius: 16,\n  background: \"#11253b\",\n} as const;\n\nconst heading = { margin: \"0 0 8px\", fontSize: \"1.2rem\", lineHeight: 1.4 } as const;\nconst link = { color: \"#b4e9ff\", textUnderlineOffset: 4 } as const;\n\nconst sunriseRows: { date: string; dateTime: string; label: string }[] = [\n  { date: \"2026-12-28\", dateTime: \"2026-12-28T08:02:00+09:00\", label: \"8時02分\" },\n  { date: \"2026-12-29\", dateTime: \"2026-12-29T08:02:00+09:00\", label: \"8時02分\" },\n  { date: \"2026-12-30\", dateTime: \"2026-12-30T08:02:00+09:00\", label: \"8時02分\" },\n  { date: \"2026-12-31\", dateTime: \"2026-12-31T08:03:00+09:00\", label: \"8時03分\" },\n  { date: \"2027-01-01\", dateTime: \"2027-01-01T08:02:00+09:00\", label: \"8時02分\" },\n  { date: \"2027-01-02\", dateTime: \"2027-01-02T08:02:00+09:00\", label: \"8時02分\" },\n  { date: \"2027-01-03\", dateTime: \"2027-01-03T08:02:00+09:00\", label: \"8時02分\" },\n  { date: \"2027-01-04\", dateTime: \"2027-01-04T08:03:00+09:00\", label: \"8時03分\" },\n  { date: \"2027-01-05\", dateTime: \"2027-01-05T08:03:00+09:00\", label: \"8時03分\" },\n];\n\nconst dateLabelFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n  month: \"numeric\",\n  day: \"numeric\",\n  weekday: \"short\",\n  timeZone: \"Asia/Tokyo\",\n});\n\nfunction dateLabel(date: string): string {\n  const [y, m, d] = date.split(\"-\").map(Number);\n  return dateLabelFormat.format(new Date(Date.UTC(y, m - 1, d)));\n}\n\nexport default function MotosukoDiamondFujiPage() {\n  return (\n    <main style={{\n      minHeight: \"100vh\", boxSizing: \"border-box\", padding: \"32px clamp(16px, 5vw, 48px) 48px\",\n      background: \"radial-gradient(ellipse at 75% 0, #213e62, #101f35 50%, #0c1828 85%)\",\n      color: \"#edf5ff\", fontFamily: '\"Hiragino Sans\", \"Noto Sans JP\", system-ui, sans-serif', lineHeight: 1.7,\n    }}>\n      <article style={{ maxWidth: 700, marginInline: \"auto\" }}>\n        <header>\n          <p style={{ margin: 0, color: \"#c0def7\" }}>\n            <time dateTime=\"2026-12-26\">2026年12月26日</time>〜\n            <time dateTime=\"2027-01-06\">2027年1月6日</time>（中心は元旦の初日の出）\n          </p>\n          <h1 style={{ margin: \"8px 0 12px\", fontSize: \"clamp(2rem, 8vw, 3.4rem)\", lineHeight: 1.2 }}>\n            元旦のダイヤモンド富士\n          </h1>\n          <p style={{ margin: \"0 0 8px\" }}>\n            山梨県の本栖湖のほとりにある富士本栖湖リゾートでは、年末年始の12日間、「ダイヤモンド富士鑑賞会」が開かれます。湖の向こうにそびえる富士山の山頂から朝日が昇る——その瞬間を、主催者が用意した鑑賞エリアで待つ催しです。\n          </p>\n          <p style={{ margin: 0 }}>\n            中心は、なんといっても元旦の朝。新しい年の最初の太陽が、富士山の頂に重なります。このページでは、主催者の公式案内をもとに、開催の日時・時刻の目安・行き方の注意をまとめました。\n          </p>\n        </header>\n\n        <section style={card} aria-labelledby=\"new-year-sunrise\">\n          <h2 id=\"new-year-sunrise\" style={heading}>元旦の初日の出</h2>\n          <p style={{ margin: \"0 0 8px\", color: \"#b4e9ff\", fontWeight: 800, fontSize: \"clamp(1.45rem, 6vw, 2.15rem)\", lineHeight: 1.3 }}>\n            <time dateTime=\"2027-01-01\">2027年1月1日（金）</time>　日の出{\" \"}\n            <time dateTime=\"2027-01-01T08:02:00+09:00\">8時02分</time>（主催者の早見表）\n          </p>\n          <p style={{ margin: \"0 0 8px\" }}>\n            入場：元旦のみ、<time dateTime=\"2027-01-01T02:00:00+09:00\">朝2時</time>から入場できます（ほかの日は7時から）\n          </p>\n          <p style={{ margin: 0 }}>\n            主催者の早見表では、元旦の日の出は8時02分。2時から入場でき、4時からは元旦限定のキッチンカーも出ます。暗いうちから湖畔で待って、空が明るみはじめる時間をゆっくり過ごす——元旦らしい朝の過ごし方です。\n          </p>\n        </section>\n\n        <section style={card} aria-labelledby=\"sunrise-table\">\n          <h2 id=\"sunrise-table\" style={heading}>日ごとの日の出の目安（主催者の早見表）</h2>\n          <p style={{ margin: \"0 0 8px\" }}>\n            鑑賞会は12月26日から1月6日まで。主催者の早見表に載っている日の出の目安は次のとおりです。\n          </p>\n          <table style={{ borderCollapse: \"collapse\", margin: \"4px 0 8px\" }}>\n            <tbody>\n              {sunriseRows.map((row) => (\n                <tr key={row.date}>\n                  <th scope=\"row\" style={{ textAlign: \"left\", fontWeight: 400, padding: \"2px 20px 2px 0\" }}>\n                    <time dateTime={row.date}>{dateLabel(row.date)}</time>\n                  </th>\n                  <td style={{ padding: \"2px 0\" }}>\n                    <time dateTime={row.dateTime}>{row.label}</time>\n                  </td>\n                </tr>\n              ))}\n            </tbody>\n          </table>\n          <p style={{ margin: 0 }}>\n            ※ 12月26日・27日と1月6日は、主催者の早見表に時刻の掲載がありませんでした。当日の目安は主催者の公式ページでご確認ください。\n          </p>\n        </section>\n\n        <section style={card} aria-labelledby=\"event-info\">\n          <h2 id=\"event-info\" style={heading}>開催の案内</h2>\n          <ul style={{ margin: 0, paddingInlineStart: \"1.25em\" }}>\n            <li>期間：2026年12月26日（土）〜2027年1月6日（水）</li>\n            <li>時間：7時〜9時（入場は7時から。元旦のみ2時から）</li>\n            <li>料金：大人（中学生以上）1,000円／小人（3歳〜小学生）500円</li>\n            <li>予約：不要。当日、現金でのお支払いです</li>\n            <li>駐車場：無料（約1,500台）</li>\n          </ul>\n        </section>\n\n        <section style={card} aria-labelledby=\"before-you-go\">\n          <h2 id=\"before-you-go\" style={heading}>行く前に</h2>\n          <ul style={{ margin: 0, paddingInlineStart: \"1.25em\" }}>\n            <li><strong>車での来場のみ</strong>です。早朝のため、電車・バスでは行けません。</li>\n            <li>湖畔の朝は冷えます。例年の最低気温は −8℃〜−10℃ ほど。防寒はしっかりめに。</li>\n            <li>元旦は2時入場と早い時間から開きますが、無理のない計画で。道中の安全が第一です。</li>\n          </ul>\n        </section>\n\n        <section style={card} aria-labelledby=\"about-this-page\">\n          <h2 id=\"about-this-page\" style={heading}>この案内について</h2>\n          <ul style={{ margin: 0, paddingInlineStart: \"1.25em\" }}>\n            <li>このページは、<strong>主催者（富士急グループ）の公式案内を紹介したもの</strong>です。さきどりが計算で予測した時刻ではありません。時刻の目安は主催者の早見表によります。</li>\n            <li>天候によっては、ダイヤモンド富士を鑑賞できない場合があります（主催者の案内にも同じ注意書きがあります）。雲の向こう側では、太陽はいつもどおり昇っています。</li>\n            <li>開催の条件が変わることもあります。出かける前に、主催者の公式ページで最新情報をご確認ください。</li>\n          </ul>\n        </section>\n\n        <section style={card} aria-labelledby=\"if-you-miss-it\">\n          <h2 id=\"if-you-miss-it\" style={heading}>見えなかったら／行けなくても</h2>\n          <p style={{ margin: \"0 0 8px\" }}>\n            見えなくても、がっかりしなくて大丈夫です。鑑賞会は1月6日まで続きますし、この景色は毎年の年末年始に巡ってきます。\n          </p>\n          <p style={{ margin: 0 }}>\n            元旦の朝は、主催者のライブカメラで湖畔の様子を眺めることもできます（※配信の有無は主催者公式でご確認ください）。家からでも、初日の出の時間は共有できます。\n          </p>\n        </section>\n\n        <footer style={{ marginTop: 24, color: \"#c7d9eb\" }}>\n          <p>\n            開催期間・時間・料金・入場方法は、富士本栖湖リゾート公式ページと富士急行株式会社のプレスリリース（2026年12月3日発表）によります。日の出の目安時刻は、主催者の早見表（公式ページ掲載）を2026年12月9日に確認しました。\n          </p>\n          <p>\n            主催者公式ページ：<a href={source} style={link}>富士本栖湖リゾート「ダイヤモンド富士鑑賞会」</a>\n          </p>\n          <p style={{ margin: \"0 0 8px\" }}>\n            <Link href=\"/sky\" style={{ ...link, fontWeight: 700 }}>空の予定（カレンダー）へ</Link>\n            ：ほかの空の出来事も見られます。\n          </p>\n          <Link href=\"/\" style={{ ...link, fontWeight: 700 }}>全国地図に戻る</Link>\n        </footer>\n      </article>\n    </main>\n  );\n}\n",
+        "sha256": "abc4c8b9c87002f466396277d54c5692ea81822b64f0c14e666e5c8be7045ecb"
+      }
+    },
+    {
+      "path": "app/sky/page.tsx",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 2,
+      "patch": "diff --git a/app/sky/page.tsx b/app/sky/page.tsx\nindex 683d8c17b..f0e4b0486 100644\n--- a/app/sky/page.tsx\n+++ b/app/sky/page.tsx\n@@ -10,7 +10,7 @@ import SkyCalendar from \"./SkyCalendar\";\n export const metadata: Metadata = {\n   title: \"空の予定 | さきどり\",\n   description:\n-    \"流星群・満月・惑星の見頃を月ごとにまとめた、空の予定カレンダー。出典は国立天文台「ほしぞら情報」。\",\n+    \"流星群・満月・惑星の見頃と、各地の絶景イベントを月ごとにまとめた、空の予定カレンダー。出典は国立天文台「ほしぞら情報」など各イベントの公式情報。\",\n   alternates: { canonical: \"https://emergencyalert.news/sky\" },\n };\n \n@@ -43,7 +43,7 @@ export default function SkyPage() {\n           </a>\n         </p>\n         <p style={{ fontSize: 11, opacity: 0.55 }}>\n-          出典：国立天文台「ほしぞら情報」（月別ページ）。さきどりはデータを作らず、届ける形だけを作ります。\n+          出典：国立天文台「ほしぞら情報」（月別ページ）など、各イベントの公式情報。さきどりはデータを作らず、届ける形だけを作ります。\n         </p>\n       </div>\n     </main>\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/app/sky/page.tsx",
+      "source": {
+        "path": "app/sky/page.tsx",
+        "coverage": "全文",
+        "text": "import type { Metadata } from \"next\";\nimport SkyCalendar from \"./SkyCalendar\";\n\n// Sky layer top (case #405): the calendar-shaped layer top for the sky\n// layer, per the navigation grammar decided 2026-11-30 (tap a glowing\n// phenomenon on the face -> the layer top -> the individual page).\n// Events are NAOJ's published calendar, hand-checked into\n// lib/weather/skyEvents.ts with source links; nothing here is computed\n// or created by the service.\nexport const metadata: Metadata = {\n  title: \"空の予定 | さきどり\",\n  description:\n    \"流星群・満月・惑星の見頃と、各地の絶景イベントを月ごとにまとめた、空の予定カレンダー。出典は国立天文台「ほしぞら情報」など各イベントの公式情報。\",\n  alternates: { canonical: \"https://emergencyalert.news/sky\" },\n};\n\nexport default function SkyPage() {\n  return (\n    <main\n      style={{\n        minHeight: \"100vh\",\n        boxSizing: \"border-box\",\n        padding: \"32px clamp(16px, 5vw, 48px) 48px\",\n        background:\n          \"radial-gradient(ellipse at 75% 0, #213e62, #101f35 50%, #0c1828 85%)\",\n        color: \"#edf5ff\",\n        fontFamily:\n          '\"Hiragino Sans\", \"Noto Sans JP\", system-ui, sans-serif',\n        lineHeight: 1.7,\n      }}\n    >\n      <div style={{ maxWidth: 720, marginInline: \"auto\" }}>\n        <h1 style={{ fontSize: 22, margin: \"0 0 8px\" }}>空の予定</h1>\n        <p style={{ fontSize: 14, opacity: 0.85, margin: \"0 0 20px\" }}>\n          流星群や満月など、これからの空の出来事を月ごとにまとめました。\n          地球儀の顔で月や星が光っているときにタップすると、この予定に来ます。\n          イベント名にリンクがあるものは、さきどりの個別ページで詳しく紹介しています。\n        </p>\n        <SkyCalendar />\n        <p style={{ marginTop: 32, fontSize: 13 }}>\n          <a href=\"/\" style={{ color: \"#9fd0ff\" }}>\n            トップへ戻る\n          </a>\n        </p>\n        <p style={{ fontSize: 11, opacity: 0.55 }}>\n          出典：国立天文台「ほしぞら情報」（月別ページ）など、各イベントの公式情報。さきどりはデータを作らず、届ける形だけを作ります。\n        </p>\n      </div>\n    </main>\n  );\n}\n",
+        "sha256": "dd045d4bb97b1358c33dea93c87d75e21ee729d2347a78698b5d89ec08fb6669"
+      }
+    },
+    {
+      "path": "lib/weather/skyEvents.test.ts",
+      "status": "modified",
+      "additions": 18,
+      "deletions": 2,
+      "patch": "diff --git a/lib/weather/skyEvents.test.ts b/lib/weather/skyEvents.test.ts\nindex 0af4f4e5c..13c9ebdd6 100644\n--- a/lib/weather/skyEvents.test.ts\n+++ b/lib/weather/skyEvents.test.ts\n@@ -15,12 +15,28 @@ describe(\"SKY_EVENTS seed\", () => {\n     expect(SKY_EVENT_MONTHS).toEqual([\"2026-12\", \"2027-01\"]);\n   });\n \n-  it(\"carries a NAOJ source on every event\", () => {\n+  it(\"carries an official source on every event\", () => {\n     for (const event of SKY_EVENTS) {\n-      expect(event.sourceUrl).toMatch(/^https:\\/\\/www\\.nao\\.ac\\.jp\\//);\n+      expect(event.sourceUrl).toMatch(/^https:\\/\\//);\n+      if (event.kind === \"絶景\") {\n+        // Scenic entries are announced by their organizer or municipality,\n+        // so they name that source instead of NAOJ.\n+        expect(event.sourceLabel).toBeTruthy();\n+      } else {\n+        expect(event.sourceUrl).toMatch(/^https:\\/\\/www\\.nao\\.ac\\.jp\\//);\n+      }\n     }\n   });\n \n+  it(\"links the Motosuko Diamond Fuji to its own page\", () => {\n+    const motosuko = SKY_EVENTS.find((event) => event.id.includes(\"motosuko\"));\n+    expect(motosuko?.kind).toBe(\"絶景\");\n+    expect(motosuko?.pagePath).toBe(\"/sky/motosuko-diamond-fuji\");\n+    expect(motosuko?.date).toBe(\"2026-12-28\");\n+    expect(motosuko?.note).toContain(\"8時02分\");\n+    expect(motosuko?.sourceLabel).toBe(\"富士本栖湖リゾート公式ページ\");\n+  });\n+\n   it(\"links the Geminids to its own page\", () => {\n     const geminids = SKY_EVENTS.find((event) => event.id.includes(\"geminids\"));\n     expect(geminids?.pagePath).toBe(\"/sky/2026-12-14-geminids\");\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts",
+      "source": {
+        "path": "lib/weather/skyEvents.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport {\n  SKY_EVENTS,\n  SKY_EVENT_MONTHS,\n  daysUntil,\n  jstDateString,\n  nextSkyEvent,\n  skyEventsInMonth,\n} from \"./skyEvents\";\n\ndescribe(\"SKY_EVENTS seed\", () => {\n  it(\"is sorted by date and covers December 2026 and January 2027\", () => {\n    const dates = SKY_EVENTS.map((event) => event.date);\n    expect(dates).toEqual([...dates].sort());\n    expect(SKY_EVENT_MONTHS).toEqual([\"2026-12\", \"2027-01\"]);\n  });\n\n  it(\"carries an official source on every event\", () => {\n    for (const event of SKY_EVENTS) {\n      expect(event.sourceUrl).toMatch(/^https:\\/\\//);\n      if (event.kind === \"絶景\") {\n        // Scenic entries are announced by their organizer or municipality,\n        // so they name that source instead of NAOJ.\n        expect(event.sourceLabel).toBeTruthy();\n      } else {\n        expect(event.sourceUrl).toMatch(/^https:\\/\\/www\\.nao\\.ac\\.jp\\//);\n      }\n    }\n  });\n\n  it(\"links the Motosuko Diamond Fuji to its own page\", () => {\n    const motosuko = SKY_EVENTS.find((event) => event.id.includes(\"motosuko\"));\n    expect(motosuko?.kind).toBe(\"絶景\");\n    expect(motosuko?.pagePath).toBe(\"/sky/motosuko-diamond-fuji\");\n    expect(motosuko?.date).toBe(\"2026-12-28\");\n    expect(motosuko?.note).toContain(\"8時02分\");\n    expect(motosuko?.sourceLabel).toBe(\"富士本栖湖リゾート公式ページ\");\n  });\n\n  it(\"links the Geminids to its own page\", () => {\n    const geminids = SKY_EVENTS.find((event) => event.id.includes(\"geminids\"));\n    expect(geminids?.pagePath).toBe(\"/sky/2026-12-14-geminids\");\n    expect(geminids?.date).toBe(\"2026-12-14\");\n  });\n\n  it(\"has the NAOJ-checked January Quadrantids\", () => {\n    const quadrantids = skyEventsInMonth(\"2027-01\").find(\n      (event) => event.kind === \"流星群\",\n    );\n    expect(quadrantids?.date).toBe(\"2027-01-04\");\n    expect(quadrantids?.note).toContain(\"15〜20個\");\n  });\n});\n\ndescribe(\"nextSkyEvent / daysUntil\", () => {\n  it(\"returns the same day's event on 2026-12-01 JST\", () => {\n    // 2026-12-01 03:00 UTC = 12:00 JST. Dec 1 itself has an event\n    // (last quarter), so the next event is that same day's.\n    const now = new Date(\"2026-12-01T03:00:00Z\");\n    expect(jstDateString(now)).toBe(\"2026-12-01\");\n    expect(nextSkyEvent(now)?.date).toBe(\"2026-12-01\");\n    expect(daysUntil(nextSkyEvent(now)!, now)).toBe(0);\n  });\n\n  it(\"counts down to the Geminids from Dec 10 JST\", () => {\n    const now = new Date(\"2026-12-09T15:00:00Z\"); // Dec 10 00:00 JST\n    const next = nextSkyEvent(now);\n    expect(next?.id).toBe(\"2026-12-12-saturn-stationary\");\n    const geminids = SKY_EVENTS.find((event) => event.id.includes(\"geminids\"))!;\n    expect(daysUntil(geminids, now)).toBe(4);\n  });\n\n  it(\"rolls into January after the last December event\", () => {\n    const now = new Date(\"2027-01-01T00:00:00Z\"); // Jan 1 09:00 JST\n    expect(nextSkyEvent(now)?.date).toBe(\"2027-01-04\");\n  });\n});\n",
+        "sha256": "758413903f34aa0038e361fa2aa3ff548650658a23e718aca6bedee122050d1a"
+      }
+    },
+    {
+      "path": "lib/weather/skyEvents.ts",
+      "status": "modified",
+      "additions": 23,
+      "deletions": 5,
+      "patch": "diff --git a/lib/weather/skyEvents.ts b/lib/weather/skyEvents.ts\nindex 91b5126f2..f9275b874 100644\n--- a/lib/weather/skyEvents.ts\n+++ b/lib/weather/skyEvents.ts\n@@ -1,11 +1,13 @@\n-// Sky-event seed data for the /sky layer top (case #405). The events are\n+// Sky-event seed data for the /sky layer top (case #405). Most events are\n // hand-checked against NAOJ \"ほしぞら情報\" monthly pages — the service\n-// creates no data: names, dates, times and moonlight notes are NAOJ's\n-// published values, carried with their source link. Update by editing\n+// creates no data: names, dates, times and moonlight notes are the\n+// source's published values, carried with their source link. \"絶景\"\n+// entries are scenic events announced by their organizer or municipality;\n+// each carries its own official source in sourceLabel. Update by editing\n // this table when a new NAOJ month is published (design memo §3/§8:\n // ~30-40 events a year, no automatic scraping).\n \n-export type SkyEventKind = \"流星群\" | \"月\" | \"惑星\" | \"季節\";\n+export type SkyEventKind = \"流星群\" | \"月\" | \"惑星\" | \"季節\" | \"絶景\";\n \n export interface SkyEvent {\n   id: string;\n@@ -17,8 +19,11 @@ export interface SkyEvent {\n   timeLabel?: string;\n   /** What to expect, in NAOJ's terms (rate, moonlight, visibility). */\n   note: string;\n-  /** NAOJ page the entry was checked against. */\n+  /** Page the entry was checked against (NAOJ or the event's official page). */\n   sourceUrl: string;\n+  /** Display name of the source, for non-NAOJ entries (e.g. an organizer's\n+   * official page). NAOJ entries omit it and show the NAOJ label. */\n+  sourceLabel?: string;\n   /** Sakidori's own event page, when one exists. */\n   pagePath?: string;\n }\n@@ -27,6 +32,8 @@ const NAOJ_2026_12 = \"https://www.nao.ac.jp/astro/sky/2026/12.html\";\n const NAOJ_2026_12_GEMINIDS =\n   \"https://www.nao.ac.jp/astro/sky/2026/12-topics02.html\";\n const NAOJ_2027_01 = \"https://www.nao.ac.jp/astro/sky/2027/01.html\";\n+const MOTOSUKO_DIAMOND_FUJI =\n+  \"https://www.fujimotosuko-resort.jp/diamond_fuji/index.html\";\n \n // Checked against NAOJ on 2026-12-01 (December page and January page).\n export const SKY_EVENTS: SkyEvent[] = [\n@@ -104,6 +111,17 @@ export const SKY_EVENTS: SkyEvent[] = [\n     note: \"2026年中で最も地球に近い満月（満月の瞬間は10時28分ごろ）。5月31日の最小の満月より、見かけの直径が約14%大きい。\",\n     sourceUrl: NAOJ_2026_12,\n   },\n+  {\n+    id: \"2026-12-28-motosuko-diamond-fuji\",\n+    name: \"元旦のダイヤモンド富士（本栖湖）\",\n+    kind: \"絶景\",\n+    date: \"2026-12-28\",\n+    timeLabel: \"日の出 8時02分\",\n+    note: \"富士本栖湖リゾートの「ダイヤモンド富士鑑賞会」は12月26日〜1月6日。元旦は朝2時から入場でき、日の出は8時02分（主催者の早見表）。大人1,000円、予約不要、駐車場は無料。天候で見えない日もあります。\",\n+    sourceUrl: MOTOSUKO_DIAMOND_FUJI,\n+    sourceLabel: \"富士本栖湖リゾート公式ページ\",\n+    pagePath: \"/sky/motosuko-diamond-fuji\",\n+  },\n   {\n     id: \"2026-12-31-last-quarter\",\n     name: \"下弦\",\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.ts",
+      "source": {
+        "path": "lib/weather/skyEvents.ts",
+        "coverage": "全文",
+        "text": "// Sky-event seed data for the /sky layer top (case #405). Most events are\n// hand-checked against NAOJ \"ほしぞら情報\" monthly pages — the service\n// creates no data: names, dates, times and moonlight notes are the\n// source's published values, carried with their source link. \"絶景\"\n// entries are scenic events announced by their organizer or municipality;\n// each carries its own official source in sourceLabel. Update by editing\n// this table when a new NAOJ month is published (design memo §3/§8:\n// ~30-40 events a year, no automatic scraping).\n\nexport type SkyEventKind = \"流星群\" | \"月\" | \"惑星\" | \"季節\" | \"絶景\";\n\nexport interface SkyEvent {\n  id: string;\n  name: string;\n  kind: SkyEventKind;\n  /** JST calendar day, \"YYYY-MM-DD\". */\n  date: string;\n  /** NAOJ's time wording for the day, when it gives one (JST). */\n  timeLabel?: string;\n  /** What to expect, in NAOJ's terms (rate, moonlight, visibility). */\n  note: string;\n  /** Page the entry was checked against (NAOJ or the event's official page). */\n  sourceUrl: string;\n  /** Display name of the source, for non-NAOJ entries (e.g. an organizer's\n   * official page). NAOJ entries omit it and show the NAOJ label. */\n  sourceLabel?: string;\n  /** Sakidori's own event page, when one exists. */\n  pagePath?: string;\n}\n\nconst NAOJ_2026_12 = \"https://www.nao.ac.jp/astro/sky/2026/12.html\";\nconst NAOJ_2026_12_GEMINIDS =\n  \"https://www.nao.ac.jp/astro/sky/2026/12-topics02.html\";\nconst NAOJ_2027_01 = \"https://www.nao.ac.jp/astro/sky/2027/01.html\";\nconst MOTOSUKO_DIAMOND_FUJI =\n  \"https://www.fujimotosuko-resort.jp/diamond_fuji/index.html\";\n\n// Checked against NAOJ on 2026-12-01 (December page and January page).\nexport const SKY_EVENTS: SkyEvent[] = [\n  {\n    id: \"2026-12-01-last-quarter\",\n    name: \"下弦\",\n    kind: \"月\",\n    date: \"2026-12-01\",\n    note: \"月齢の節目。夜半ごろに昇る半月。\",\n    sourceUrl: NAOJ_2026_12,\n  },\n  {\n    id: \"2026-12-07-taisetsu\",\n    name: \"大雪\",\n    kind: \"季節\",\n    date: \"2026-12-07\",\n    note: \"季節の節目（太陽黄経255度）。\",\n    sourceUrl: NAOJ_2026_12,\n  },\n  {\n    id: \"2026-12-09-new-moon\",\n    name: \"新月\",\n    kind: \"月\",\n    date: \"2026-12-09\",\n    note: \"月明かりのない夜。星を見るにはいちばん暗い時期。\",\n    sourceUrl: NAOJ_2026_12,\n  },\n  {\n    id: \"2026-12-12-saturn-stationary\",\n    name: \"土星が留\",\n    kind: \"惑星\",\n    date: \"2026-12-12\",\n    note: \"土星の動きが止まって見える日。以後は東向きの動きに転じる。\",\n    sourceUrl: NAOJ_2026_12,\n  },\n  {\n    id: \"2026-12-13-neptune-jupiter-stationary\",\n    name: \"海王星が留・木星が留\",\n    kind: \"惑星\",\n    date: \"2026-12-13\",\n    note: \"木星はこの日を境に西向きの動き（逆行）に転じる。\",\n    sourceUrl: NAOJ_2026_12,\n  },\n  {\n    id: \"2026-12-14-geminids\",\n    name: \"ふたご座流星群 極大\",\n    kind: \"流星群\",\n    date: \"2026-12-14\",\n    timeLabel: \"23時ごろ\",\n    note: \"見頃は14日深夜から15日未明。暗い空で1時間に約60個。月明かりがなく、極大時刻も良いため絶好の条件。\",\n    sourceUrl: NAOJ_2026_12_GEMINIDS,\n    pagePath: \"/sky/2026-12-14-geminids\",\n  },\n  {\n    id: \"2026-12-17-first-quarter\",\n    name: \"上弦\",\n    kind: \"月\",\n    date: \"2026-12-17\",\n    note: \"月齢の節目。夕方の空に半月。\",\n    sourceUrl: NAOJ_2026_12,\n  },\n  {\n    id: \"2026-12-22-winter-solstice\",\n    name: \"冬至\",\n    kind: \"季節\",\n    date: \"2026-12-22\",\n    note: \"季節の節目（太陽黄経270度）。一年でいちばん夜が長い日。\",\n    sourceUrl: NAOJ_2026_12,\n  },\n  {\n    id: \"2026-12-24-full-moon\",\n    name: \"満月（2026年で地球に最も近い満月）\",\n    kind: \"月\",\n    date: \"2026-12-24\",\n    note: \"2026年中で最も地球に近い満月（満月の瞬間は10時28分ごろ）。5月31日の最小の満月より、見かけの直径が約14%大きい。\",\n    sourceUrl: NAOJ_2026_12,\n  },\n  {\n    id: \"2026-12-28-motosuko-diamond-fuji\",\n    name: \"元旦のダイヤモンド富士（本栖湖）\",\n    kind: \"絶景\",\n    date: \"2026-12-28\",\n    timeLabel: \"日の出 8時02分\",\n    note: \"富士本栖湖リゾートの「ダイヤモンド富士鑑賞会」は12月26日〜1月6日。元旦は朝2時から入場でき、日の出は8時02分（主催者の早見表）。大人1,000円、予約不要、駐車場は無料。天候で見えない日もあります。\",\n    sourceUrl: MOTOSUKO_DIAMOND_FUJI,\n    sourceLabel: \"富士本栖湖リゾート公式ページ\",\n    pagePath: \"/sky/motosuko-diamond-fuji\",\n  },\n  {\n    id: \"2026-12-31-last-quarter\",\n    name: \"下弦\",\n    kind: \"月\",\n    date: \"2026-12-31\",\n    note: \"月齢の節目。大晦日の夜半に昇る半月。\",\n    sourceUrl: NAOJ_2026_12,\n  },\n  {\n    id: \"2027-01-04-quadrantids\",\n    name: \"しぶんぎ座流星群 極大\",\n    kind: \"流星群\",\n    date: \"2027-01-04\",\n    timeLabel: \"12時ごろ（見頃は4日未明）\",\n    note: \"極大は昼間にあたるため、見頃は4日の未明。暗い空で1時間に15〜20個程度。月の条件は良く、月明かりの影響は少ない。流星数は当たり外れが大きい。\",\n    sourceUrl: NAOJ_2027_01,\n  },\n  {\n    id: \"2027-01-04-venus-elongation\",\n    name: \"金星が西方最大離角\",\n    kind: \"惑星\",\n    date: \"2027-01-04\",\n    note: \"明け方の南東の空で、金星が太陽から最も離れて見える。明るさはマイナス4.6等ほど。\",\n    sourceUrl: NAOJ_2027_01,\n  },\n  {\n    id: \"2027-01-05-shokan\",\n    name: \"小寒\",\n    kind: \"季節\",\n    date: \"2027-01-05\",\n    note: \"季節の節目（太陽黄経285度）。寒の入り。\",\n    sourceUrl: NAOJ_2027_01,\n  },\n  {\n    id: \"2027-01-08-new-moon\",\n    name: \"新月\",\n    kind: \"月\",\n    date: \"2027-01-08\",\n    note: \"月明かりのない夜。星を見るにはいちばん暗い時期。\",\n    sourceUrl: NAOJ_2027_01,\n  },\n  {\n    id: \"2027-01-12-mars-stationary\",\n    name: \"火星が留\",\n    kind: \"惑星\",\n    date: \"2027-01-12\",\n    note: \"火星の動きが止まって見える日。以後は西向きの動き（逆行）に転じる。\",\n    sourceUrl: NAOJ_2027_01,\n  },\n  {\n    id: \"2027-01-16-first-quarter\",\n    name: \"上弦\",\n    kind: \"月\",\n    date: \"2027-01-16\",\n    note: \"月齢の節目。夕方の空に半月。\",\n    sourceUrl: NAOJ_2027_01,\n  },\n  {\n    id: \"2027-01-20-daikan\",\n    name: \"大寒\",\n    kind: \"季節\",\n    date: \"2027-01-20\",\n    note: \"季節の節目（太陽黄経300度）。一年でいちばん寒いころ。\",\n    sourceUrl: NAOJ_2027_01,\n  },\n  {\n    id: \"2027-01-22-full-moon\",\n    name: \"満月（2027年で地球に最も近い満月）\",\n    kind: \"月\",\n    date: \"2027-01-22\",\n    note: \"2027年中で最も地球に近い満月。\",\n    sourceUrl: NAOJ_2027_01,\n  },\n  {\n    id: \"2027-01-29-last-quarter\",\n    name: \"下弦\",\n    kind: \"月\",\n    date: \"2027-01-29\",\n    note: \"月齢の節目。夜半ごろに昇る半月。\",\n    sourceUrl: NAOJ_2027_01,\n  },\n];\n\n/** The months the calendar can show, in order: \"YYYY-MM\". */\nexport const SKY_EVENT_MONTHS: string[] = Array.from(\n  new Set(SKY_EVENTS.map((event) => event.date.slice(0, 7))),\n).sort();\n\nconst jstDayFormat = new Intl.DateTimeFormat(\"en-CA\", {\n  year: \"numeric\",\n  month: \"2-digit\",\n  day: \"2-digit\",\n  timeZone: \"Asia/Tokyo\",\n});\n\n/** \"YYYY-MM-DD\" of the given instant in JST. */\nexport function jstDateString(when: Date): string {\n  return jstDayFormat.format(when);\n}\n\nfunction dayNumber(date: string): number {\n  const [y, m, d] = date.split(\"-\").map(Number);\n  return Date.UTC(y, m - 1, d) / 86_400_000;\n}\n\n/** Whole days from JST today to the event's day (0 = today). */\nexport function daysUntil(event: SkyEvent, now: Date): number {\n  return dayNumber(event.date) - dayNumber(jstDateString(now));\n}\n\n/** The next event whose day is today or later (JST), or null. */\nexport function nextSkyEvent(\n  now: Date,\n  events: SkyEvent[] = SKY_EVENTS,\n): SkyEvent | null {\n  const today = jstDateString(now);\n  return events.find((event) => event.date >= today) ?? null;\n}\n\nexport function skyEventsInMonth(month: string): SkyEvent[] {\n  return SKY_EVENTS.filter((event) => event.date.startsWith(month));\n}\n",
+        "sha256": "67ed58972cb69644370080a21548b7f2150ec80c06ec05a93272801e91c82291"
+      }
+    }
+  ],
+  "file_count": 5,
+  "reported_file_count": 5,
+  "commits": [
+    {
+      "sha": "317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6",
+      "message": "絶景のさきどり：本栖湖（元旦ダイヤモンド富士）ページを /sky に追加 (#467)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "CI",
+      "head_sha": "317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48108202432",
+      "id": 48108202432,
+      "updated_at": "2026-12-08T16:38:19Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48108202317",
+      "id": 48108202317,
+      "updated_at": "2026-12-08T16:37:47Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48108202966",
+      "id": 48108202966,
+      "updated_at": "2026-12-08T16:37:32Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "886440ebc21feb3125de333c6a414371dae86ac3",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48111399485",
+      "id": 48111399485,
+      "updated_at": "2026-12-08T16:52:54Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "886440ebc21feb3125de333c6a414371dae86ac3",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48111399653",
+      "id": 48111399653,
+      "updated_at": "2026-12-08T16:52:53Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "886440ebc21feb3125de333c6a414371dae86ac3",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48111399947",
+      "id": 48111399947,
+      "updated_at": "2026-12-08T16:53:09Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "MOTOSUKO_DIAMOND_FUJI",
+    "MotosukoDiamondFujiPage",
+    "NAOJ_2026_12",
+    "NAOJ_2026_12_GEMINIDS",
+    "NAOJ_2027_01",
+    "SKY_EVENTS",
+    "SKY_EVENT_MONTHS",
+    "SkyCalendar",
+    "SkyPage",
+    "WEEKDAYS",
+    "calendarCells",
+    "canonical",
+    "card",
+    "cells",
+    "d",
+    "date",
+    "dateLabel",
+    "dateLabelFormat",
+    "dates",
+    "day",
+    "dayEvents",
+    "dayNumber",
+    "daysUntil",
+    "description",
+    "event",
+    "events",
+    "eventsByDay",
+    "firstWeekday",
+    "geminids",
+    "heading",
+    "i",
+    "initialMonth",
+    "isNext",
+    "isPast",
+    "isToday",
+    "jstDateString",
+    "jstDayFormat",
+    "kindColor",
+    "lastDay",
+    "link",
+    "list",
+    "map",
+    "metadata",
+    "monthIndex",
+    "monthTitle",
+    "motosuko",
+    "next",
+    "nextSkyEvent",
+    "now",
+    "quadrantids",
+    "skyEventsInMonth",
+    "source",
+    "sunriseRows",
+    "title",
+    "today"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-316.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/docs/work-history/cases/pr-316.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-406.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/docs/work-history/cases/pr-406.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "9e55321335067f342266b326cc371517a4785d3a6280ab9ad280119861431b32",
+  "ci_digest": "d595ec2d94b83fd9f02f5131a2bf461b1786a0847e03818c49b69087caa51bf2",
+  "collected_at": "2026-12-08T16:53:10.690953+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "has the NAOJ-checked January Quadrantids",
+      "condition": "has the NAOJ-checked January Quadrantids",
+      "behavior": "return SKY_EVENTS.filter((event) => event.date.startsWith(month));",
+      "verification": "テストの期待値: expect(quadrantids?.date).toBe(\"2027-01-04\"); ／ expect(quadrantids?.note).toContain(\"15〜20個\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.ts#L244",
+        "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts#L46"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "returns the same day's event on 2026-12-01 JST",
+      "condition": "returns the same day's event on 2026-12-01 JST",
+      "behavior": "return jstDayFormat.format(when);",
+      "verification": "テストの期待値: expect(jstDateString(now)).toBe(\"2026-12-01\"); ／ expect(nextSkyEvent(now)?.date).toBe(\"2026-12-01\"); ／ expect(daysUntil(nextSkyEvent(now)!, now)).toBe(0); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.ts#L221",
+        "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts#L56"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "counts down to the Geminids from Dec 10 JST",
+      "condition": "counts down to the Geminids from Dec 10 JST",
+      "behavior": "return dayNumber(event.date) - dayNumber(jstDateString(now));",
+      "verification": "テストの期待値: expect(next?.id).toBe(\"2026-12-12-saturn-stationary\"); ／ expect(daysUntil(geminids, now)).toBe(4); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.ts#L231",
+        "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts#L65"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "rolls into January after the last December event",
+      "condition": "rolls into January after the last December event",
+      "behavior": "return events.find((event) => event.date >= today) ?? null;",
+      "verification": "テストの期待値: expect(nextSkyEvent(now)?.date).toBe(\"2027-01-04\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.ts#L236",
+        "https://github.com/miyazaki1016/emergencyalert/blob/317c2b682fad32f5fd411cb9b2b9bdf90e8ab6c6/lib/weather/skyEvents.test.ts#L73"
+      ]
+    }
+  ]
+}

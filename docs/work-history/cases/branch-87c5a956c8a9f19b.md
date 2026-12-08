@@ -16,72 +16,237 @@
 
 **次の作業：** 関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない
 
-根拠取得日時 (UTC)：2026-12-08T08:43:16.524161+00:00
+根拠取得日時 (UTC)：2026-12-08T16:53:10.690953+00:00
 
 
 ## 実際の変更処理（コードから抽出）
 
 差分・ソースを参照
 
-- [docs/research/scenic-sakidori/2026-12-08-round-02/02a_candidates.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/02a_candidates.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-02/02a_resume.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/02a_resume.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-02/02a_search_log.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/02a_search_log.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-02/02b_candidates.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/02b_candidates.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-02/02b_focus_search_log.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/02b_focus_search_log.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-02/02c_candidates.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/02c_candidates.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-02/02c_resume.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/02c_resume.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-02/02c_verification.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/02c_verification.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-02/original_79_search_audit.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/original_79_search_audit.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-02/resume_round_02.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/resume_round_02.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-02/verification_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-02/verification_delta.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-03/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-03/checkpoint_03a.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/checkpoint_03a.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-03/prefecture_discovery_log.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/prefecture_discovery_log.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-03/primary_source_audit_97.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/primary_source_audit_97.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-03/resume_round_03.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/resume_round_03.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_calc.py](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_calc.py)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_inputs.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_inputs.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_results.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_results.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-03/simulation_validation.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/simulation_validation.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-03/viewpoint_evidence.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-03/viewpoint_evidence.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-04/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-04/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-04/checkpoint_04a.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-04/checkpoint_04a.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-04/corridor_summary.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-04/corridor_summary.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-04/dem_spot_checks.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-04/dem_spot_checks.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-04/google_browser_47.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-04/google_browser_47.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-04/inverse_validation.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-04/inverse_validation.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-04/resume_round_04.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-04/resume_round_04.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-04/round4_corridors.py](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-04/round4_corridors.py)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-04/viewing_corridors.geojson](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-04/viewing_corridors.geojson)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/checkpoint_05a.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/checkpoint_05a.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-05/dem_tile_manifest.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/dem_tile_manifest.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/landmark_data_catalog.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/landmark_data_catalog.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/national_precompute.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/national_precompute.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-05/non_fuji_screen.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/non_fuji_screen.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/priority_source_log.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/priority_source_log.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/resume_round_05.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/resume_round_05.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_refine.py](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_refine.py)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_terrain.py](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_terrain.py)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_timing.py](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_timing.py)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_tobishima.py](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_tobishima.py)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-05/takasu_and_forecast.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/takasu_and_forecast.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08-round-05/takasu_park_dem.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/takasu_park_dem.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/takasu_path_windows.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/takasu_path_windows.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/takasu_refined_windows.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/takasu_refined_windows.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/terrain_screen.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/terrain_screen.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08-round-05/tobishima_forecast.geojson](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/tobishima_forecast.geojson)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08/candidate_followup.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/candidate_followup.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08/existing_engine_reuse.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/existing_engine_reuse.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08/landmark_reference.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/landmark_reference.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08/preflight_evidence.json](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/preflight_evidence.json)：全文
-- [docs/research/scenic-sakidori/2026-12-08/resume_record.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/resume_record.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08/scenic_checkpoint_01.json](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/scenic_checkpoint_01.json)：全文
-- [docs/research/scenic-sakidori/2026-12-08/scenic_spots.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/scenic_spots.csv)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08/scenic_spots.html](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/scenic_spots.html)：対象外（秘密情報候補／非テキスト）
-- [docs/research/scenic-sakidori/2026-12-08/simulation_research.md](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/simulation_research.md)：全文
-- [docs/research/scenic-sakidori/2026-12-08/source_register.csv](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08/source_register.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-02/02a_candidates.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/02a_candidates.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-02/02a_resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/02a_resume.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-02/02a_search_log.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/02a_search_log.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-02/02b_candidates.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/02b_candidates.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-02/02b_focus_search_log.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/02b_focus_search_log.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-02/02c_candidates.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/02c_candidates.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-02/02c_resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/02c_resume.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-02/02c_verification.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/02c_verification.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-02/original_79_search_audit.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/original_79_search_audit.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-02/resume_round_02.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/resume_round_02.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-02/verification_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-02/verification_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-03/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-03/checkpoint_03a.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/checkpoint_03a.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-03/prefecture_discovery_log.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/prefecture_discovery_log.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-03/primary_source_audit_97.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/primary_source_audit_97.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-03/resume_round_03.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/resume_round_03.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_calc.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_calc.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_inputs.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_inputs.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_results.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_results.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-03/simulation_validation.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/simulation_validation.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-03/viewpoint_evidence.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-03/viewpoint_evidence.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-04/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-04/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-04/checkpoint_04a.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-04/checkpoint_04a.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-04/corridor_summary.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-04/corridor_summary.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-04/dem_spot_checks.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-04/dem_spot_checks.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-04/google_browser_47.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-04/google_browser_47.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-04/inverse_validation.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-04/inverse_validation.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-04/resume_round_04.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-04/resume_round_04.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-04/round4_corridors.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-04/round4_corridors.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-04/viewing_corridors.geojson](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-04/viewing_corridors.geojson)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/checkpoint_05a.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/checkpoint_05a.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-05/dem_tile_manifest.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/dem_tile_manifest.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/landmark_data_catalog.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/landmark_data_catalog.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/national_precompute.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/national_precompute.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-05/non_fuji_screen.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/non_fuji_screen.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/priority_source_log.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/priority_source_log.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/resume_round_05.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/resume_round_05.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_refine.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_refine.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_terrain.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_terrain.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_timing.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_timing.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_tobishima.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/scenic_r5_tobishima.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-05/takasu_and_forecast.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/takasu_and_forecast.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-05/takasu_park_dem.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/takasu_park_dem.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/takasu_path_windows.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/takasu_path_windows.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/takasu_refined_windows.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/takasu_refined_windows.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/terrain_screen.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/terrain_screen.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-05/tobishima_forecast.geojson](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-05/tobishima_forecast.geojson)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-06/annual_benchmark.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_benchmark.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-06/annual_events.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_events.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-06/annual_inputs.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_inputs.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-06/annual_research.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_research.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/annual_scan.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_scan.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-06/checkpoint_06a.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/checkpoint_06a.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/discovery.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/discovery.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/field_checks.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/field_checks.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/landmark_data_comparison.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/landmark_data_comparison.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-06/operations.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/operations.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/preflight_round_06.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/preflight_round_06.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/resume_round_06.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/resume_round_06.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-07/annual_precision.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/annual_precision.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-07/build_registry.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/build_registry.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-07/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-07/discovery_takasu_october.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/discovery_takasu_october.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-07/exploration_and_resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/exploration_and_resume.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-07/grazing.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/grazing.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-07/grazing.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/grazing.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-07/inverse_grid.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/inverse_grid.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-07/inverse_october.geojson](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/inverse_october.geojson)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-07/muse_crosswalk.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/muse_crosswalk.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-07/muse_integration.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/muse_integration.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-07/national_registry.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/national_registry.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-07/nationwide_operations.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/nationwide_operations.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-07/photo_sensitivity.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/photo_sensitivity.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-07/precision_and_photos.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/precision_and_photos.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-07/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-07/preflight.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/preflight.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-07/validate_r7.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-07/validate_r7.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-08/contact.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/contact.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/continuous_validation.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/continuous_validation.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/experiment.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/experiment.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/field_and_quality.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/field_and_quality.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/field_windows.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/field_windows.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-08/matsuda.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_inputs.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_inputs.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_results.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_results.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-08/muse_proposal.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/muse_proposal.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/national_registry.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/national_registry.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-08/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-08/preflight.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/preflight.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/quality_updates.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/quality_updates.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-08/registry_r8.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/registry_r8.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/registry_spec.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/registry_spec.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/resume.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-08/synthetic.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/synthetic.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-08/timing.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-08/timing.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-09/analysis.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/analysis.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-09/build_registry.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/build_registry.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-09/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-09/discovery.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/discovery.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-09/discovery.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/discovery.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-09/discovery_and_field.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/discovery_and_field.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-09/discovery_inputs.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/discovery_inputs.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-09/multi_contact.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/multi_contact.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-09/national_registry.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/national_registry.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-09/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-09/preflight.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/preflight.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-09/publication_criteria.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/publication_criteria.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-09/resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/resume.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-09/stress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/stress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-09/stress.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-09/stress.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/dem_manifest.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/dem_manifest.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/field_review.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/field_review.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/gap_audit.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/gap_audit.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/national_registry.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/national_registry.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/preflight.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/preflight.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/public_and_quality.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/public_and_quality.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/public_review.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/public_review.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/registry_r10.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/registry_r10.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/resume.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/ridge.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/ridge.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/ridge_compare.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/ridge_compare.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/ridge_profile.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/ridge_profile.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/shape.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/shape.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/shape.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/shape.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/shape_and_matsuda.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/shape_and_matsuda.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/visitor_spec.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/visitor_spec.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-10/yonago.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/yonago.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-10/yonago.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-10/yonago.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-11/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-11/daisen.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/daisen.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-11/daisen_profile.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/daisen_profile.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-11/daisen_windows.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/daisen_windows.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-11/dem_manifest.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/dem_manifest.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-11/national_registry.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/national_registry.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-11/official_and_fields.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/official_and_fields.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-11/official_evidence.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/official_evidence.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-11/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-11/preflight.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/preflight.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-11/registry_r11.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/registry_r11.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-11/resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/resume.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-11/ridge_validation.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/ridge_validation.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-11/routes_and_engines.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/routes_and_engines.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/freshness_spec.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/freshness_spec.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/motosuko_focus.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/motosuko_focus.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/national_registry.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/national_registry.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/official_addendum.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/official_addendum.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/preflight.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/preflight.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/registry_r12.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/registry_r12.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/resume.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/ridge_spec.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/ridge_spec.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_dem_manifest.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_dem_manifest.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_profile.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_profile.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_season_scan.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_season_scan.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_study.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_study.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_viewpoint.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_viewpoint.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_windows.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_windows.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_r13.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_r13.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_reproduction.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_reproduction.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-13/candidate_delta.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/candidate_delta.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_analysis.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_analysis.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_offsets.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_offsets.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_r13.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_r13.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_summary.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_summary.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-13/motosuko_update.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/motosuko_update.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/nakachaya_viewpoint.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/nakachaya_viewpoint.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/national_registry.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/national_registry.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-13/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-13/preflight.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/preflight.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/registry_r13.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/registry_r13.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/resume.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/yonago_decomposition.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_decomposition.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.py)：全文
+- [docs/research/scenic-sakidori/2026-12-08/candidate_followup.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/candidate_followup.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08/existing_engine_reuse.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/existing_engine_reuse.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08/landmark_reference.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/landmark_reference.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08/preflight_evidence.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/preflight_evidence.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08/resume_record.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/resume_record.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08/scenic_checkpoint_01.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/scenic_checkpoint_01.json)：全文
+- [docs/research/scenic-sakidori/2026-12-08/scenic_spots.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/scenic_spots.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08/scenic_spots.html](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/scenic_spots.html)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-08/simulation_research.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/simulation_research.md)：全文
+- [docs/research/scenic-sakidori/2026-12-08/source_register.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-08/source_register.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/feedback_design.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/feedback_design.md)：全文
+- [docs/research/scenic-sakidori/2026-12-09-round-14/national_registry.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/national_registry.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/pilot_area_calc.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_area_calc.py)：全文
+- [docs/research/scenic-sakidori/2026-12-09-round-14/pilot_cards.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_cards.md)：全文
+- [docs/research/scenic-sakidori/2026-12-09-round-14/pilot_daily.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_daily.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/pilot_dem_manifest.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_dem_manifest.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/pilot_samples.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_samples.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/pilot_summary.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_summary.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/pilot_validation.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_validation.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/pilot_windows.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_windows.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/prefecture_progress.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/prefecture_progress.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/preflight.json](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/preflight.json)：全文
+- [docs/research/scenic-sakidori/2026-12-09-round-14/publication_criteria_r14.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/publication_criteria_r14.md)：全文
+- [docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_summary.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_summary.md)：全文
+- [docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.csv](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.csv)：対象外（秘密情報候補／非テキスト）
+- [docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.py](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.py)：全文
+- [docs/research/scenic-sakidori/2026-12-09-round-14/resume.md](https://github.com/miyazaki1016/emergencyalert/blob/a3b3a6cdc8ee704d6613b1c0ca9087adcc1bd42a/docs/research/scenic-sakidori/2026-12-09-round-14/resume.md)：全文
 
 ## 検証実行の事実
 
@@ -1840,6 +2005,9865 @@ index 000000000..757da99ae
 
 ```
 
+### docs/research/scenic-sakidori/2026-12-08-round-06/annual_benchmark.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_benchmark.csv b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_benchmark.csv
+new file mode 100644
+index 000000000..bd581e62f
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_benchmark.csv
+@@ -0,0 +1,19 @@
++region,body,baseline_events,coarse_events,baseline_only,coarse_only,baseline_calls,coarse_calls,baseline_sec,coarse_sec
++北海道,Sun,3,3,0,0,53470,21600,2.494,1.03
++北海道,Moon,2,2,0,0,53305,20635,3.168,1.358
++東北,Sun,4,4,0,0,53548,22619,2.593,1.04
++東北,Moon,1,1,0,0,53192,21196,3.16,1.213
++関東,Sun,2,2,0,0,53549,22575,2.589,1.043
++関東,Moon,3,3,0,0,53439,21810,3.124,1.278
++中部,Sun,4,4,0,0,53441,21763,2.593,1.077
++中部,Moon,2,2,0,0,53384,21013,3.294,1.286
++近畿,Sun,3,3,0,0,53424,21574,2.426,1.068
++近畿,Moon,1,1,0,0,53285,20972,3.285,1.209
++中国,Sun,3,3,0,0,53481,21640,2.633,1.012
++中国,Moon,0,0,0,0,53104,21021,3.067,1.187
++四国,Sun,3,3,0,0,53470,21571,2.72,1.169
++四国,Moon,2,2,0,0,53294,20972,3.476,1.469
++九州,Sun,4,4,0,0,53439,21578,2.786,1.096
++九州,Moon,1,1,0,0,53238,20758,3.206,1.26
++沖縄,Sun,2,2,0,0,53470,21629,2.625,1.049
++沖縄,Moon,0,0,0,0,53248,20859,3.199,1.249
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/annual_events.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_events.csv b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_events.csv
+new file mode 100644
+index 000000000..7e2fa3118
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_events.csv
+@@ -0,0 +1,41 @@
++region,target,body,observer_lat,observer_lon,observer_h_m,start_jst,end_jst,best_jst,best_margin_deg,calendar24,ranked24
++北海道,日和山灯台,Sun,43.238333,140.955556,15.0,2027-03-21T05:42:10+09:00,2027-03-21T05:44:20+09:00,2027-03-21T05:43:15+09:00,-0.20878625,0,1
++北海道,日和山灯台,Sun,43.238333,140.955556,15.0,2027-09-23T05:27:55+09:00,2027-09-23T05:29:20+09:00,2027-09-23T05:28:35+09:00,-0.06862794,0,1
++北海道,日和山灯台,Sun,43.238333,140.955556,15.0,2027-09-24T05:27:05+09:00,2027-09-24T05:28:55+09:00,2027-09-24T05:28:00+09:00,-0.10418223,0,1
++北海道,日和山灯台,Moon,43.238333,140.955556,15.0,2027-07-23T21:03:25+09:00,2027-07-23T21:05:35+09:00,2027-07-23T21:04:30+09:00,-0.20083945,0,1
++北海道,日和山灯台,Moon,43.238333,140.955556,15.0,2027-10-13T15:39:55+09:00,2027-10-13T15:41:55+09:00,2027-10-13T15:40:55+09:00,-0.15667961,0,1
++東北,岩木山,Sun,40.655833,140.363056,15.0,2027-04-19T16:43:15+09:00,2027-04-19T16:44:40+09:00,2027-04-19T16:43:55+09:00,-0.07430063,0,1
++東北,岩木山,Sun,40.655833,140.363056,15.0,2027-04-20T16:42:55+09:00,2027-04-20T16:44:35+09:00,2027-04-20T16:43:45+09:00,-0.11193977,0,1
++東北,岩木山,Sun,40.655833,140.363056,15.0,2027-08-23T16:46:40+09:00,2027-08-23T16:48:20+09:00,2027-08-23T16:47:30+09:00,-0.11023572,0,1
++東北,岩木山,Sun,40.655833,140.363056,15.0,2027-08-24T16:46:30+09:00,2027-08-24T16:47:55+09:00,2027-08-24T16:47:10+09:00,-0.07675495,0,1
++東北,岩木山,Moon,40.655833,140.363056,15.0,2027-11-12T02:22:35+09:00,2027-11-12T02:24:15+09:00,2027-11-12T02:23:25+09:00,-0.10648572,0,1
++関東,富士山剣ヶ峯,Sun,35.63232578,139.92008328,4.28,2027-02-18T17:13:35+09:00,2027-02-18T17:15:55+09:00,2027-02-18T17:14:45+09:00,-0.26195795,0,1
++関東,富士山剣ヶ峯,Sun,35.63232578,139.92008328,4.28,2027-10-24T16:44:00+09:00,2027-10-24T16:46:10+09:00,2027-10-24T16:45:05+09:00,-0.23755478,0,1
++関東,富士山剣ヶ峯,Moon,35.63232578,139.92008328,4.28,2027-04-03T14:14:25+09:00,2027-04-03T14:16:30+09:00,2027-04-03T14:15:30+09:00,-0.17589591,0,1
++関東,富士山剣ヶ峯,Moon,35.63232578,139.92008328,4.28,2027-09-03T19:04:05+09:00,2027-09-03T19:06:05+09:00,2027-09-03T19:05:05+09:00,-0.12230292,0,1
++関東,富士山剣ヶ峯,Moon,35.63232578,139.92008328,4.28,2027-10-28T15:30:10+09:00,2027-10-28T15:31:00+09:00,2027-10-28T15:30:35+09:00,-0.01729277,0,1
++中部,岐阜城,Sun,35.433333,136.762139,15,2027-04-09T06:22:55+09:00,2027-04-09T06:24:00+09:00,2027-04-09T06:23:25+09:00,-0.04280817,0,1
++中部,岐阜城,Sun,35.433333,136.762139,15,2027-04-10T06:22:20+09:00,2027-04-10T06:24:00+09:00,2027-04-10T06:23:10+09:00,-0.1181761,0,1
++中部,岐阜城,Sun,35.433333,136.762139,15,2027-09-03T06:20:25+09:00,2027-09-03T06:22:05+09:00,2027-09-03T06:21:15+09:00,-0.11245391,0,1
++中部,岐阜城,Sun,35.433333,136.762139,15,2027-09-04T06:20:20+09:00,2027-09-04T06:21:30+09:00,2027-09-04T06:20:55+09:00,-0.0499944,0,1
++中部,岐阜城,Moon,35.433333,136.762139,15,2027-02-11T09:36:45+09:00,2027-02-11T09:37:30+09:00,2027-02-11T09:37:10+09:00,-0.02142428,0,1
++中部,岐阜城,Moon,35.433333,136.762139,15,2027-12-18T22:51:00+09:00,2027-12-18T22:53:05+09:00,2027-12-18T22:52:05+09:00,-0.19265796,0,1
++近畿,明石海峡大橋,Sun,34.605,134.96099999999998,15.0,2027-03-25T06:14:10+09:00,2027-03-25T06:16:15+09:00,2027-03-25T06:15:10+09:00,-0.21326551,0,1
++近畿,明石海峡大橋,Sun,34.605,134.96099999999998,15.0,2027-09-19T06:02:15+09:00,2027-09-19T06:03:55+09:00,2027-09-19T06:03:05+09:00,-0.10569942,0,1
++近畿,明石海峡大橋,Sun,34.605,134.96099999999998,15.0,2027-09-20T06:02:05+09:00,2027-09-20T06:03:10+09:00,2027-09-20T06:02:35+09:00,-0.04379139,0,1
++近畿,明石海峡大橋,Moon,34.605,134.96099999999998,15.0,2027-09-29T04:53:25+09:00,2027-09-29T04:54:10+09:00,2027-09-29T04:53:45+09:00,-0.0191901,0,1
++中国,出雲日御碕灯台,Sun,35.433889,132.689167,15.0,2027-03-20T18:16:10+09:00,2027-03-20T18:17:45+09:00,2027-03-20T18:17:00+09:00,-0.07999142,0,1
++中国,出雲日御碕灯台,Sun,35.433889,132.689167,15.0,2027-03-21T18:15:35+09:00,2027-03-21T18:17:15+09:00,2027-03-21T18:16:25+09:00,-0.08245097,0,1
++中国,出雲日御碕灯台,Sun,35.433889,132.689167,15.0,2027-09-23T18:00:40+09:00,2027-09-23T18:02:55+09:00,2027-09-23T18:01:50+09:00,-0.20391197,0,1
++四国,来島海峡大橋,Sun,34.115,132.95499999999998,15.0,2027-03-22T06:17:40+09:00,2027-03-22T06:19:25+09:00,2027-03-22T06:18:30+09:00,-0.10731261,0,1
++四国,来島海峡大橋,Sun,34.115,132.95499999999998,15.0,2027-03-23T06:17:45+09:00,2027-03-23T06:19:00+09:00,2027-03-23T06:18:20+09:00,-0.04629028,0,1
++四国,来島海峡大橋,Sun,34.115,132.95499999999998,15.0,2027-09-22T06:03:20+09:00,2027-09-22T06:05:30+09:00,2027-09-22T06:04:25+09:00,-0.22434206,0,1
++四国,来島海峡大橋,Moon,34.115,132.95499999999998,15.0,2027-05-03T03:12:50+09:00,2027-05-03T03:13:30+09:00,2027-05-03T03:13:10+09:00,-0.01437518,0,1
++四国,来島海峡大橋,Moon,34.115,132.95499999999998,15.0,2027-05-15T14:02:05+09:00,2027-05-15T14:03:50+09:00,2027-05-15T14:02:55+09:00,-0.10042799,1,1
++九州,桜島北岳,Sun,31.5925,130.596667,15.0,2027-04-04T06:57:05+09:00,2027-04-04T06:58:35+09:00,2027-04-04T06:57:50+09:00,-0.08738128,0,1
++九州,桜島北岳,Sun,31.5925,130.596667,15.0,2027-04-05T06:56:55+09:00,2027-04-05T06:58:15+09:00,2027-04-05T06:57:35+09:00,-0.0646159,0,1
++九州,桜島北岳,Sun,31.5925,130.596667,15.0,2027-09-08T06:52:05+09:00,2027-09-08T06:53:10+09:00,2027-09-08T06:52:35+09:00,-0.04766111,0,1
++九州,桜島北岳,Sun,31.5925,130.596667,15.0,2027-09-09T06:51:25+09:00,2027-09-09T06:53:05+09:00,2027-09-09T06:52:15+09:00,-0.10612943,0,1
++九州,桜島北岳,Moon,31.5925,130.596667,15.0,2027-11-22T01:28:20+09:00,2027-11-22T01:30:25+09:00,2027-11-22T01:29:20+09:00,-0.23646171,0,1
++沖縄,残波岬灯台,Sun,26.441111,127.773611,15.0,2027-03-20T18:36:20+09:00,2027-03-20T18:38:40+09:00,2027-03-20T18:37:30+09:00,-0.20161757,0,1
++沖縄,残波岬灯台,Sun,26.441111,127.773611,15.0,2027-09-23T18:21:10+09:00,2027-09-23T18:23:30+09:00,2027-09-23T18:22:20+09:00,-0.21294689,0,1
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/annual_inputs.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_inputs.csv b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_inputs.csv
+new file mode 100644
+index 000000000..682223c19
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_inputs.csv
+@@ -0,0 +1,10 @@
++region,target,lat,lon,height_m,height_kind,observer_rule
++北海道,日和山灯台,43.238333,141.015556,50,灯火高を用いたモデル点,west
++東北,岩木山,40.655833,140.303056,1624,気象庁三角点,east
++関東,富士山剣ヶ峯,35.360833,138.727500,3776,第5回,prior
++中部,岐阜城,35.433927,136.782034,344,第3回研究近似,gifu
++近畿,明石海峡大橋,34.605,135.021,298.3,橋梁代表位置の仮想主塔,west
++中国,出雲日御碕灯台,35.433889,132.629167,63.3,灯火高を用いたモデル点,east
++四国,来島海峡大橋,34.115,133.015,149,橋梁代表位置の仮想主塔,west
++九州,桜島北岳,31.592500,130.656667,1117,気象庁標高点,west
++沖縄,残波岬灯台,26.441111,127.713611,44,灯火高を用いたモデル点,east
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/annual_research.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_research.md b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_research.md
+new file mode 100644
+index 000000000..1684ad7ab
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_research.md
+@@ -0,0 +1,43 @@
++# 年間の太陽・月探索 第6回
++
++2027年JSTを9地域・18組で試した。前回の高洲園路1番と第3回の岐阜城試験点を継承。ほか7地域は対象位置から経度±0.060°、眼高標高15mの仮想視点。橋の対象点も仮置き。日和山・日御碕・残波岬は公式灯火高を対象点の高さに使い、塔頂とは区別した。沼地・海面・車道・私有地を含みうるため、仮想視点の座標を観賞案内に使わない。
++
++## 照合結果
++
++| 対象 | 10分格子と精密化 | 固定24日の捕捉／見逃し | 30分候補優先の24日の捕捉 |
++|---|---:|---:|---:|
++| 太陽 | 28 | 0／28 | 28 |
++| 月 | 12 | 1／11 | 12 |
++| 合計 | 40 | 1／39（97.5%） | 40 |
++
++固定24日は各月1日・15日。日付はイベントの中心に最も近い標本のJST日付で数えた。優先方式は各視点・天体別に全365日を30分格子で走査した際の最小角距離と視半径との差で24日を選択する。候補負荷の優先順として比較した。年間の粗い走査自体が必要で、24日だけ取得すれば40件を拾えるという結果には使えない。
++
++10分を参照とし、30分格子の両端の角距離余裕で絞り、60秒、5秒へ段階化。最大視角変化0.35°/分と追加0.15°で余裕を置いた実験値。40件の成立時刻列は両方式で一致、天体評価960,781→385,785回（59.8%減）、52.438→21.093秒（約2.49倍）。比較モデルは標準大気差、視半径、視点ごとのトポセントリック月座標、ECEFで地球曲率を反映。局所大気と地上の屈折、地形・建物、月の照明・位相、カメラ姿勢、観賞可能性は判定外。高度モデルに近似あり、5秒未満の極短い通過や刻み・速度ゲートの共通の見逃しは未評価。大気差の急変・地平線近傍は探索間隔を別途検証する。
++
++| 地域 | 対象 | 太陽／月の計算結果 | 年内の最初の例（JST） |
++|---|---|---:|---|
++| 北海道 | 日和山灯台の灯火 | 3／2 | 03-21 05:43:15 太陽 |
++| 東北 | 岩木山 | 4／1 | 04-19 16:43:55 太陽 |
++| 関東 | 富士山剣ヶ峯 | 2／3 | 02-18 17:14:45 太陽 |
++| 中部 | 岐阜城 | 4／2 | 02-11 09:37:10 月 |
++| 近畿 | 明石海峡大橋のモデル点 | 3／1 | 03-25 06:15:10 太陽 |
++| 中国 | 出雲日御碕灯台の灯火 | 3／0 | 03-20 18:17:00 太陽 |
++| 四国 | 来島海峡大橋のモデル点 | 3／2 | 03-22 06:18:30 太陽 |
++| 九州 | 桜島北岳 | 4／1 | 04-04 06:57:50 太陽 |
++| 沖縄 | 残波岬灯台の灯火 | 2／0 | 03-20 18:37:30 太陽 |
++
++すべて未撮影の計算候補。特に岐阜の朝の結果は日出方向の構造物・山体の遮蔽が未判定。「0」は今回の固定視点・モデル・年の結果。局所形状は山稜頂、塔頂、天守棟、橋脚、開口の複数点を別オブジェクトにして方位角・高度角の包絡を作り、その範囲内で天体円盤との最短角距離を評価する。開口は天体と視点の光線が前後の境界を通るかを確認する。
++
++## 暦共有と空間索引の小規模試験
++
++一週間分の毎時の太陽・月を9視点で比較した。地心の天体ベクトルを時刻・天体で共有し、各視点のベクトルを引いて視差を保持。3,024回の地心ベクトル評価を336回に削減。赤経・赤緯・距離は設定した1e-8許容内、約0.130→0.022秒。年間計算の時間とは別の測定で、両方を乗じた高速化率を見積もらない。
++
++前回までのGeoJSONで、STRtreeの矩形候補抽出後にポリゴンと航空写真の線を厳密に交差判定。全探索70組→矩形候補13組、交差13組が一致。高洲は46組→8組、舞浜は22→5、平井は2→0。線とセル帯の交差件数であり、観賞地点数ではない。入力は航空写真のトレースであり、夜間通行や安全性は別の管理者情報で照合する。
++
++## 実入力の出典
++
++- 北海道は小樽観光協会掲載の一般公開案内の要目 N43°14′18″ E141°00′56″、水面上灯火50m。塔高10m。同案内では施設は通常関係者以外の立入不可。 [一般公開案内と要目](https://otaru.gr.jp/tourist/%EF%BD%A2wear%E3%80%80it%EF%BC%81%EF%BD%A3-%E5%8F%8A%E3%81%B3%E6%97%A5%E5%92%8C%E5%B1%B1%E7%81%AF%E5%8F%B0%E4%B8%80%E8%88%AC%E5%85%AC%E9%96%8B69%EF%BC%89) · [灯台の紹介](https://toudai.uminohi.jp/toudai/hiyoriyama/)
++- 東北は気象庁の三角点、九州は気象庁の標高点。 [岩木山](https://ds.data.jma.go.jp/vois/data/sendai/volcanosn.html) · [桜島](https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html)
++- 関東は第5回の標高補正済み園路1番、中部は第3回の岐阜城近似入力。 [第5回](../2026-12-08-round-05/takasu_park_dem.csv) · [第3回](../2026-12-08-round-03/scenic_round3_inputs.csv)
++- 明石・来島の橋梁代表位置はモデル上の仮定。主塔位置の精密座標は未取得。明石は約300mという諸元の近似298.3m、来島は3Pの塔高149mをモデルに使用。 [明石](https://www.jb-honshi.co.jp/corp_index/technology/introduction/introduction_akashi.html) · [来島](https://www.jb-honshi.co.jp/shimanami/about/shimanami/p07.html)
++- 中国は文化庁の緯度経度、文化財資料の灯火高。沖縄は燈光会の緯度経度、那覇海保の灯火高。 [日御碕の座標](https://www.bunka.go.jp/kindai/todai/015/index.html) · [文化財寸法](https://japanheritage.jp/ja/shimane/heritage/izumo-hinomisaki-lighthouse) · [残波の座標](https://www.tokokai.org/tourlight/tourlight14/) · [残波の灯火高](https://www.kaiho.mlit.go.jp/11kanku/naha/hyoushiki.html)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/annual_scan.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/annual_scan.py b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_scan.py
+new file mode 100644
+index 000000000..b73aa2112
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/annual_scan.py
+@@ -0,0 +1,102 @@
++"""Annual point/disk intersection experiment with Astronomy Engine 2.1.19."""
++
++import argparse
++import csv
++from datetime import datetime, timedelta, timezone
++import math
++from pathlib import Path
++import sys
++from time import perf_counter
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE.parent / "2026-12-08-round-03"))
++from scenic_round3_calc import a, angles, gap
++
++START = datetime(2027, 1, 1, tzinfo=timezone(timedelta(hours=9)))
++BASE_TIME = a.Time.Parse("2026-12-31T15:00:00Z")
++DAY = 86400
++YEAR = 365 * DAY
++
++
++def scan(observer, target, body, step):
++    obs = a.Observer(*observer)
++    az, alt = angles(observer, target)
++    cache = {}
++
++    def sample(second):
++        if second not in cache:
++            time = BASE_TIME.AddDays(second / DAY)
++            eq = a.Equator(body, time, obs, True, True)
++            sky = a.Horizon(time, obs, eq.ra, eq.dec, a.Refraction.Normal)
++            radius_km = 695700 if body == a.Body.Sun else 1737.4
++            radius = math.degrees(math.asin(radius_km / (149597870.7 * eq.dist)))
++            cache[second] = gap(az, alt, sky.azimuth, sky.altitude) - radius
++        return cache[second]
++
++    coarse = [sample(second) for second in range(0, YEAR + 1, step)]
++    for index in range(len(coarse) - 1):
++        if min(coarse[index:index + 2]) > 0.35 * step / 120 + 0.15:
++            continue
++        for second in range(index * step, (index + 1) * step + 1, 60):
++            if sample(second) <= 0.35:
++                for fine in range(max(0, second - 60), min(YEAR, second + 61), 5):
++                    sample(fine)
++
++    events = []
++    for second in sorted(cache):
++        if second >= YEAR or cache[second] > 0:
++            continue
++        if not events or second - events[-1][-1] > 5:
++            events.append([])
++        events[-1].append(second)
++    daily = [min(coarse[i:i + DAY // step]) for i in range(0, len(coarse) - 1, DAY // step)]
++    preferred = set(sorted(range(365), key=daily.__getitem__)[:24])
++    return events, cache, preferred
++
++
++def observer_for(rule, lat, lon):
++    if rule == "prior":
++        return (35.63232578, 139.92008328, 4.28)
++    if rule == "gifu":
++        return (35.433333, 136.762139, 15)
++    return (lat, lon + (-0.060 if rule == "west" else 0.060), 15.0)
++
++
++def iso(second):
++    return (START + timedelta(seconds=second)).isoformat()
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--out", type=Path, required=True)
++    args = parser.parse_args()
++    args.out.mkdir(parents=True, exist_ok=True)
++    with (HERE / "annual_inputs.csv").open() as stream:
++        inputs = list(csv.DictReader(stream))
++    with (args.out / "annual_events.csv").open("w") as numbers, (args.out / "annual_benchmark.csv").open("w") as metrics:
++        out = csv.writer(numbers, lineterminator="\n")
++        bench = csv.writer(metrics, lineterminator="\n")
++        out.writerow(["region","target","body","observer_lat","observer_lon","observer_h_m","start_jst","end_jst","best_jst","best_margin_deg","calendar24","ranked24"])
++        bench.writerow(["region","body","baseline_events","coarse_events","baseline_only","coarse_only","baseline_calls","coarse_calls","baseline_sec","coarse_sec"])
++        for row in inputs:
++            lat, lon, h = (float(row[k]) for k in ("lat", "lon", "height_m"))
++            target = (lat, lon, h)
++            observer = observer_for(row["observer_rule"], lat, lon)
++            for body in (a.Body.Sun, a.Body.Moon):
++                started = perf_counter()
++                baseline, values, _ = scan(observer, target, body, 600)
++                midpoint = perf_counter()
++                screened, screen_values, ranked = scan(observer, target, body, 1800)
++                finished = perf_counter()
++                a_set = {tuple(event) for event in baseline}
++                b_set = {tuple(event) for event in screened}
++                bench.writerow([row["region"],body.name,len(baseline),len(screened),len(a_set-b_set),len(b_set-a_set),len(values),len(screen_values),round(midpoint-started,3),round(finished-midpoint,3)])
++                for event in baseline:
++                    best = min(event, key=values.__getitem__)
++                    day = START + timedelta(seconds=best)
++                    out.writerow([row["region"],row["target"],body.name,*observer,iso(event[0]),iso(event[-1]),iso(best),round(values[best],8),int(day.day in (1,15)),int(best // DAY in ranked)])
++                print(row["region"], body.name, len(baseline), len(screened), flush=True)
++
++
++if __name__ == "__main__":
++    main()
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/candidate_delta.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/candidate_delta.csv b/docs/research/scenic-sakidori/2026-12-08-round-06/candidate_delta.csv
+new file mode 100644
+index 000000000..925223334
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/candidate_delta.csv
+@@ -0,0 +1,6 @@
++管理ID,都道府県,市区町村,観賞地点,観賞緯度,観賞経度,観賞標高,観賞高さ,座標精度,座標出典,ランドマーク,ランドマーク緯度,ランドマーク経度,ランドマーク高さ,対象天体,重なり,撮影日,撮影時刻,観賞時期,方角,写真原本,その他根拠,観賞条件,立入条件と安全,利用条件,検証状態,調査日,備考
++SKY-0106,岩手,久慈市,小袖海岸付近,,,,,範囲,掲載地名のみ,つりがね洞,,,,太陽,岩の開口から射す朝日,,,夏至前後約3週間,,https://web-ic.fukoku-life.co.jp/japan-vision/005.html,https://www.city.kuji.lg.jp/material/files/group/8/20140801.pdf#page=13,東の水平線付近の雲と視程,夜明けの狭路や波打ち際を観賞推奨に含めない。撮影地点の立入未確認,事実とリンクのみ。画像再利用保留,B,2026-12-08,従来の岩手進捗表の名称調査と統合。2016-04-29は掲載更新日
++SKY-0107,福井,坂井市,三国港周辺,,,,,範囲,寄稿の地名のみ,三国港突堤（エッセル堤）,,,,太陽,突堤に沈む夕日と水面反射,2018-11頃,,,,https://www.fukui.med.or.jp/dayori/700.pdf,https://www.hrr.mlit.go.jp/tiiki/manaviva/guide/fukui/esseru.html,夕刻の視程と海面,堤上を観賞地点に指定しない。寄稿の撮影地点・岸壁立入未確認,事実とリンクのみ。画像再利用保留,B,2026-12-08,2019-09-25発行号に前年11月頃と明記。円盤の接触点は未測定
++SKY-0108,宮崎,宮崎市,青島周辺,,,,,範囲,公募資料の地名のみ,青島の海岸の鳥居,,,,太陽,朝日と鳥居の同一構図,2020-04-29,朝,,,https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2,,雲と水平線付近の視程,撮影位置・潮位・通行条件未確認,事実とリンクのみ。画像再利用保留,B（比較）,2026-12-08,円盤が開口と接触するか未検証。SKY-0068の弥生橋と月とは別構図
++SKY-0109,,,瀬戸大橋を望む撮影地点未同定,,,,,不明,撮影者本文に撮影地点の指定なし,瀬戸大橋の橋脚,,,,月,橋脚上に昇る満月,2024-07-21,,,,https://saki319.blog.fc2.com/blog-entry-3725.html,,低空の雲と視程,アンローダー近傍という証言だけでは港湾立入を判定できない,事実とリンクのみ。画像再利用保留,B,2026-12-08,2024-07-24 14:12は記事公開。撮影者の居住地から撮影県を推定しない。橋脚の識別・合成確認は保留。
++SKY-0110,三重,伊勢市,二見浦の陸側候補,,,,,範囲,観光協会の現象所在地のみ,二見浦の夫婦岩,,,,月,夫婦岩の中央から昇る月,,,10～1月の満月の頃（公表情報）,,https://www.kankomie.or.jp/media/photo_free/3056,,東側低空の雲と視程,境内・海岸の実際の撮影視点と早朝通行は保留,個別写真規約の適用を確認するまではリンクのみ,B,2026-12-08,公式写真ギャラリー。SKY-0040は太陽と富士山で別の現象。撮影時刻と写真説明の観賞時期を分離。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/checkpoint_06a.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/checkpoint_06a.md b/docs/research/scenic-sakidori/2026-12-08-round-06/checkpoint_06a.md
+new file mode 100644
+index 000000000..8f2d7d84b
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/checkpoint_06a.md
+@@ -0,0 +1,8 @@
++# 第6回 中間保存
++
++起点は bcd2a96b29109f59c013d900324f71f4dd2a3a4c。第1～5回の105件と計算コード・逆算結果・全国展開研究・復帰記録を取得した。開発履歴自動照合は NO_STRONG_MATCH。入力は第6回依頼、履歴版は 58b22ea6d9609a298bbf4abcae572785f2515fe7。既存研究の実物は専用ブランチから継承する。構想は VISION-021。
++
++Googleの異常トラフィック検知は前回記録を継承し、制限回避を行わず公開原本を調査。岩手、福井、宮崎で根拠を確認した3件を差分に記録。岡山の個人ブログ索引は検索結果があったが原本のオープンが失敗したため保留。追加の計算、公共空間・遮蔽、利用条件比較、運用研究を次の保存に含める。年間計算の入力とコードは研究用で、仮想位置を含む。
++
++- [着手前の継承元](https://github.com/miyazaki1016/emergencyalert/issues/327)
++- [前回復帰記録](https://github.com/miyazaki1016/emergencyalert/blob/bcd2a96b29109f59c013d900324f71f4dd2a3a4c/docs/research/scenic-sakidori/2026-12-08-round-05/resume_round_05.md)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/discovery.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/discovery.md b/docs/research/scenic-sakidori/2026-12-08-round-06/discovery.md
+new file mode 100644
+index 000000000..bd6a7576d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/discovery.md
+@@ -0,0 +1,20 @@
++# 写真と観賞情報の追跡
++
++第1回の47県表と第4回のGoogle到達表を継承。今回は県別の未確認候補と別現象を狙い、複数県にまたがる検索語を使用（個別検索と地域束検索の合計。全県再精査の意味ではない）。Googleは前回のアクセス制限を回避せず、公開ウェブ索引と公開画像索引で原本へ進んだ。画像索引のサムネイル、検索システムによる画像説明、配布サイトの追加日は撮影証拠にしない。
++
++| 対象 | 追加の検索語・原本 | 結果 |
++|---|---|---|
++| 岩手・久慈 | 小袖／つりがね洞／夏至／久慈市広報、四季写真家の原掲載 | 岩穴から射す朝日を追加。撮影日時と立ち位置は保留。 [撮影掲載元](https://web-ic.fukoku-life.co.jp/japan-vision/005.html) · [久慈市広報](https://www.city.kuji.lg.jp/material/files/group/8/20140801.pdf#page=13) |
++| 福井・坂井 | 三国港突堤／エッセル堤／夕日／撮影 | 撮影者寄稿が見つかった。2018年11月頃と撮影地点のエリアを記録。 [寄稿](https://www.fukui.med.or.jp/dayori/700.pdf#page=2) · [国交省](https://www.hrr.mlit.go.jp/tiiki/manaviva/guide/fukui/esseru.html) |
++| 宮崎・青島 | 青島／鳥居／朝日／景観賞 | 入選作2020-04-29。鳥居と太陽の接触・撮影位置は保留。 [市の受賞作](https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2) |
++| 岡山・香川の橋梁事例（観賞地点の県未確定） | 瀬戸大橋／橋脚／満月／アンローダー。個人ブログの個別記事 | 2024-07-21撮影、7月24日公開。投稿者の居住地と施設から撮影点を決めない。 [個人ブログ](https://saki319.blog.fc2.com/blog-entry-3725.html) |
++| 三重・伊勢 | 二見浦／夫婦岩／月の出／撮影 | 公開写真と月のシーズンを追記。既存の太陽の事例とは管理IDを分けた。 [観光三重](https://www.kankomie.or.jp/media/photo_free/3056) |
++| 和歌山・白浜、佐賀・太良 | 円月島／穴／夕日、大魚神社／海中鳥居／朝日 | 既存SKY-0047・0063と重複。円月島の高さ約25mは島全体の高さ、開口寸法と分離。 [南紀白浜観光協会](https://www.nankishirahama.jp/spot/528/) · [佐賀観光連盟](https://www.asobo-saga.jp/galleries/detail/e2e2f89c-4b8d-47f1-8231-cd5f6f606da5) |
++| 山口・下関、新潟・佐渡、鳥取・大山、島根・松江 | 角島大橋／夕陽、佐渡／夫婦岩／夕日、伯耆富士／山頂、松江城／満月 | 夕陽写真一覧・山頂からの撮影・施設紹介まで。円盤と地物の接触と立ち位置を個別確認できるまで追加保留。 [山口観光連盟](https://yamaguchi-tourism.jp/photo/detail_1700559.html) · [佐渡観光交流機構](https://photo.visitsado.com/nature/sunset/) · [山と溪谷](https://www.yamakei-online.com/photo/photo_detail.php?id=23857) · [松江城](https://www.kankou-shimane.com/loca/location/672) |
++| 北海道・小樽、青森・弘前、福島・磐梯、愛媛・今治、沖縄・読谷 | 灯台／満月、岩木山／パール、磐梯山／ダイヤモンド、来島主塔／太陽、残波岬／灯台の先端 | 施設・景観・撮影案内は取得。厳密な接触実績は保留。 [岩木山特集](https://aomori-tourism.com/feature/detail_17.html) · [磐梯山撮影記](https://www.qkamura.or.jp/bandai/blog/detail/?id=49319) · [来島海峡大橋の作例](https://journey-photo.com/spots/kurushima-kaikyo-ohashi) · [残波岬の夕景](https://www.cynet-photo.jp/contents/XLN110000023) |
++| 滋賀・高島、徳島・阿南 | 白鬚神社／月、眉山／満月／地方新聞、大鳴門橋／月 | 高島市資料で展望台の導線を確認。徳島の地方紙に月食の撮影例はあるが対象地物との重なりは確認できず。 [高島市](https://www.city.takashima.lg.jp/soshiki/bunkasports/bunkazaika/1/1/666.html) · [徳島新聞](https://www.topics.or.jp/articles/-/1301236) |
++| 東北・北陸信越・中国・四国・九州の束検索 | 組合せは下記 | 応募要項・資料目録を中心に発見。県別到達と個別作品の確認は保留。 [中国地方整備局](https://www.cgr.mlit.go.jp/cgkansen/yumekaidou/pc/photocon/pdf/yumekaido_photocontest_A4.pdf#page=2) · [佐世保市](https://www.city.sasebo.lg.jp/doboku/doboku/r8photocon.html) |
++
++束検索の県名と対象語は、岩手・山形・秋田・福島・宮城（写真コンテスト、月、天守、灯台）、福井・石川・富山・新潟・長野（月、山頂、橋、タワー）、鳥取・島根・岡山・山口・広島（夕日、月、灯台、鳥居）、愛媛・高知・徳島・香川（朝日、夕日、鳥居、山頂）、宮崎・佐賀・大分・熊本・長崎（月、灯台、橋、夕日）。複数県同時検索は発掘の入口として使い、各県の調査済み判定には数えない。
++
++公開画像索引で瀬戸大橋・青島・つりがね洞を横断。GANREFの「主塔に明りが灯る時」は原本で作品詳細・Exifが表示されず、橋の特定と撮影時刻は保留。既存47都道府県の到達・制限の記録は[第4回ログ](../2026-12-08-round-04/google_browser_47.csv)に保持する。 [GANREF原本](https://ganref.jp/m/masaron/portfolios/photo_detail/5325678)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/field_checks.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/field_checks.md b/docs/research/scenic-sakidori/2026-12-08-round-06/field_checks.md
+new file mode 100644
+index 000000000..4d9dbe7fe
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/field_checks.md
+@@ -0,0 +1,10 @@
++# 高洲海浜公園と飛島の公共空間・遮蔽
++
++| 地点・現象 | 撮影実績 | 計算候補 | 公共空間照合 | 遮蔽照合 | 現地検証 |
++|---|---|---|---|---|---|
++| 高洲海浜公園 2027-02-18 | 未確認 | 園路推定40点、5秒格子 | 浦安市はウォーキングコースと公園の終日開放を確認。既存の園内側トレースと案内が整合するが、各点の現況・臨時閉鎖は保留 | 3本のDEMで取得点の最大仰角は1.032°以下。欠損33・34・36標本。現況建物・樹木と未照合 | 未実施 |
++| 飛島 勝浦港 2027-10-14 | この日時・視点の実績なし。既存2024年作例の厳密視点は保留 | 20m格子の数学的候補 | 酒田市の令和8年度地図を参照。隣接の舘岩は崩落による立入禁止を観光情報で確認。規制を港全域に拡張せず、港湾作業区・護岸を開放地と扱わない。管理者の境界図との照合は保留 | 個々の視点標高・視界、地物、工作物、樹木は未検証 | 未実施 |
++
++高洲は2027-02-18に個々の地点で130～140秒、園路の誰か一人の名目成立の外接幅は17:13:35～17:16:05 JST、全40地点の名目共通幅は17:13:50～17:15:55。モデル感度条件の全てと40地点に共通する時刻は17:13:50～17:14:05。公園開放の記載から駐車場入出庫の条件は推定しない。前景の地面と落葉期の枝・樹冠を区別する。園路中央の視線上は標高約6.92m（50m先）、8.15m（100m先）、11.87m（250m先）が遮蔽境界の目安。太陽円盤全体を観賞できるかは対象の裾・手前遮蔽物のシルエットも別途必要。 [浦安市](https://www.city.urayasu.lg.jp/shisetsu/kouen/1005634.html) · [前回地形サンプル](../2026-12-08-round-05/terrain_screen.csv)
++
++飛島は同じ格子を1地点あたり121時刻で再評価。2027-10-14 06:05:15～06:08:20 JSTは762セルにまたがる外接時間幅。個別点は10～130秒、仮の代表点は06:05:30～06:07:30。06:06時点の544セルは前回と一致。高度4m固定のため海面を含む格子は公共空間でマスクしない限り案内不可。名目表示とは別に「公共空間未判定」「遮蔽未確認」「現地未検証」を保持。町側管理の通路、作業動線・早朝の到達方法、視線上の港湾設備を次に照合する。 [酒田市ガイドマップ](https://www.city.sakata.lg.jp/sangyo/kotsu/teikisen/tobishimasyokai/map.html) · [舘岩の規制](https://sakata-kankou.com/spot/30027)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.json b/docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.json
+new file mode 100644
+index 000000000..6868592d9
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.json
+@@ -0,0 +1,82 @@
++{
++  "intersections": {
++    "hirai_observed": {
++      "polygons": 2,
++      "lines": 1,
++      "full_pair_checks": 2,
++      "indexed_envelope_pairs": 0,
++      "exact_intersections": 0
++    },
++    "maihama_observed": {
++      "polygons": 22,
++      "lines": 1,
++      "full_pair_checks": 22,
++      "indexed_envelope_pairs": 5,
++      "exact_intersections": 5
++    },
++    "takasu_forecast": {
++      "polygons": 23,
++      "lines": 2,
++      "full_pair_checks": 46,
++      "indexed_envelope_pairs": 8,
++      "exact_intersections": 8
++    }
++  },
++  "ephemeris": {
++    "observer_pairs": 3024,
++    "geovectors_direct": 3024,
++    "geovectors_shared": 336,
++    "ra_difference_deg": 0.0,
++    "dec_difference_deg": 0.0,
++    "distance_difference_AU": 0.0,
++    "direct_seconds": 0.13,
++    "shared_seconds": 0.022
++  },
++  "takasu": {
++    "nominal": {
++      "points": 40,
++      "point_span_seconds": [
++        130,
++        140
++      ],
++      "all_points_envelope": [
++        "2027-02-18T17:13:35+09:00",
++        "2027-02-18T17:16:05+09:00"
++      ],
++      "common_envelope": [
++        "2027-02-18T17:13:50+09:00",
++        "2027-02-18T17:15:55+09:00"
++      ]
++    },
++    "some": {
++      "points": 40,
++      "point_span_seconds": [
++        155,
++        180
++      ],
++      "all_points_envelope": [
++        "2027-02-18T17:12:55+09:00",
++        "2027-02-18T17:16:05+09:00"
++      ],
++      "common_envelope": [
++        "2027-02-18T17:13:25+09:00",
++        "2027-02-18T17:15:55+09:00"
++      ]
++    },
++    "all": {
++      "points": 40,
++      "point_span_seconds": [
++        15,
++        40
++      ],
++      "all_points_envelope": [
++        "2027-02-18T17:13:35+09:00",
++        "2027-02-18T17:14:15+09:00"
++      ],
++      "common_envelope": [
++        "2027-02-18T17:13:50+09:00",
++        "2027-02-18T17:14:05+09:00"
++      ]
++    }
++  }
++}
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.py b/docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.py
+new file mode 100644
+index 000000000..28841ca5a
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/geometry_benchmark.py
+@@ -0,0 +1,81 @@
++"""Replay intersection, shared ephemerides, and Takasu window aggregation."""
++
++import csv
++import json
++from pathlib import Path
++from time import perf_counter
++
++from shapely.geometry import shape
++from shapely.strtree import STRtree
++
++from annual_scan import BASE_TIME, HERE, a, observer_for
++
++PREV = HERE.parent / "2026-12-08-round-05"
++
++
++def check_tree():
++    data = json.loads((HERE.parent / "2026-12-08-round-04" / "viewing_corridors.geojson").read_text())
++    cases = sorted({f["properties"]["case"] for f in data["features"] if f["properties"]["kind"] == "aerial_trace"})
++    result = {}
++    for case in cases:
++        by_kind = {f["properties"]["kind"]: shape(f["geometry"]) for f in data["features"] if f["properties"]["case"] == case}
++        polygons = list(by_kind["nominal"].geoms)
++        lines = list(by_kind["aerial_trace"].geoms)
++        hits = {(i, j) for i, line in enumerate(lines) for j, poly in enumerate(polygons) if line.intersects(poly)}
++        tree = STRtree(polygons)
++        pairs = {(i, int(j)) for i, line in enumerate(lines) for j in tree.query(line, predicate="intersects")}
++        assert pairs == hits
++        result[case] = {
++            "polygons": len(polygons),
++            "lines": len(lines),
++            "full_pair_checks": len(polygons) * len(lines),
++            "indexed_envelope_pairs": sum(len(tree.query(line)) for line in lines),
++            "exact_intersections": len(hits),
++        }
++    return result
++
++
++def shared_ephemeris():
++    with (HERE / "annual_inputs.csv").open() as stream:
++        observers = [a.Observer(*observer_for(r["observer_rule"], float(r["lat"]), float(r["lon"]))) for r in csv.DictReader(stream)]
++    times = [BASE_TIME.AddDays(i / 24) for i in range(24 * 7)]
++    jobs = [(body, t) for body in (a.Body.Sun, a.Body.Moon) for t in times]
++    start = perf_counter()
++    direct = [a.Equator(body, t, o, True, True) for body, t in jobs for o in observers]
++    reference_sec = perf_counter() - start
++    start = perf_counter()
++    shared = []
++    for body, t in jobs:
++        rotation = a.Rotation_EQJ_EQD(t)
++        geo = a.RotateVector(rotation, a.GeoVector(body, t, True))
++        for o in observers:
++            v = a.ObserverVector(t, o, True)
++            shared.append(a.EquatorFromVector(a.Vector(geo.x-v.x, geo.y-v.y, geo.z-v.z, t)))
++    shared_sec = perf_counter() - start
++    ra_delta = max(abs((p.ra-q.ra+12) % 24 - 12)*15 for p,q in zip(direct,shared))
++    dec_delta = max(abs(p.dec-q.dec) for p,q in zip(direct,shared))
++    distance_delta = max(abs(p.dist-q.dist) for p,q in zip(direct,shared))
++    assert max(ra_delta, dec_delta, distance_delta) < 1e-8
++    return {"observer_pairs":len(direct),"geovectors_direct":len(direct),"geovectors_shared":len(jobs),
++            "ra_difference_deg":round(ra_delta,10),"dec_difference_deg":round(dec_delta,10),
++            "distance_difference_AU":round(distance_delta,12),
++            "direct_seconds":round(reference_sec,4),"shared_seconds":round(shared_sec,4)}
++
++
++def park_windows():
++    with (PREV / "takasu_refined_windows.csv").open() as stream:
++        rows = list(csv.DictReader(stream))
++    result = {}
++    for mode in ("nominal", "some", "all"):
++        first = [r[mode+"_first"] for r in rows if r[mode+"_first"]]
++        last = [r[mode+"_last"] for r in rows if r[mode+"_last"]]
++        spans = [int(r[mode+"_span_sec"]) for r in rows if r[mode+"_first"]]
++        result[mode] = {"points": len(spans), "point_span_seconds": [min(spans),max(spans)],
++                        "all_points_envelope": [min(first),max(last)],
++                        "common_envelope": [max(first),min(last)] if len(spans)==len(rows) and max(first)<=min(last) else None}
++    return result
++
++
++if __name__ == "__main__":
++    print(json.dumps({"intersections":check_tree(),"ephemeris":shared_ephemeris(),
++                      "takasu":park_windows()}, ensure_ascii=False, indent=2))
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/landmark_data_comparison.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/landmark_data_comparison.csv b/docs/research/scenic-sakidori/2026-12-08-round-06/landmark_data_comparison.csv
+new file mode 100644
+index 000000000..805391591
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/landmark_data_comparison.csv
+@@ -0,0 +1,8 @@
++用途,資料,網羅性,精度と形状,更新,利用条件,取得・処理コスト,参照
++名峰・稜線,国土地理院 山岳標高一覧・数値標高モデル,全国の名峰とDEM。1m/5mの有無は地域差,山頂標高点と地表格子。DEM5Aの高さ標準偏差0.3m以内は計測点ありの場合。岸壁や樹冠・穴は別資料,測量成果版と対象タイル更新日,GSI利用規約・測量法上の手続・出典表示,公開取得。対象視線のタイルだけ読み込む。初回の投影・欠損確認が必要,https://www.gsi.go.jp/kihonjohochousa/kihonjohochousa41139.html https://service.gsi.go.jp/kiban/app/help/ https://www.gsi.go.jp/GSI/chosaku.htm
++天守・タワー・橋梁,Project PLATEAU 3D都市モデル,整備都市・年度・地物ごと。全国一律の現況は得られない,LOD1は押出・LOD2は屋根等を扱う。橋梁・アンテナ等は版別に検証,モデル計測年と公開日を版別に保管,サイトポリシーと配布物の個別ライセンス・出典表示,公開モデル取得。CityGMLの抽出・座標基準統一・大容量処理が主費用,https://www.mlit.go.jp/plateau/site-policy/ https://www.mlit.go.jp/plateau/learning/
++城・鳥居,文化庁指定文化財DBと自治体・管理者,全国索引は指定物件中心。無指定や小規模な鳥居は個別,住所は施設代表。屋根棟・鳥居開口・軸方向は図面等で確認,個別指定・修理・移設時。定期更新の保証なし,写真と図面は個別の権利を確認。所在地・寸法の事実のみ抽出,個別照会の工数が高い。図面不足は形状不明で保持,https://kunishitei.bunka.go.jp/top/policy
++灯台,海上保安庁 航路標識・海しる・沿岸部署諸元,沿岸の標識索引。個別高さの有無に差,緯度経度・灯火高・塔高の定義を分離。形状は個別諸元,航路標識の版と廃止・改修を差分確認,海しるサイトと対象レイヤーの条件。集約再配布は保留,地域別一覧と個別諸元の突合。刊行物の料金と一括取得条件は未確定,https://www.kaiho.mlit.go.jp/soshiki/koutsuu/toudai/shurui.html https://www.msil.go.jp/meta/10099j.pdf
++橋・歩道,国土数値情報 N13・道路施設索引・橋梁管理者,全国道路網の候補。主塔・橋脚の形状は個別,道路中心線と橋梁各部を分離。橋・歩道種別を管理者図で検証,配布年度・管理者改修情報,国土数値情報の版別条件と図面権利,道路候補のGIS処理に加え橋梁別に管理者諸元を照合,https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html https://nlftp.mlit.go.jp/ksj/other/agreement.html
++鳥居・自然地形,OSM・自治体・ジオパーク・GSI空中写真,参加データと自治体資料で地域差が大きい,点・開口・向き・実寸を分ける。単一地表格子では洞門を再現できない,OSMは版の取得日。航空写真は撮影年,ODbL帰属と派生DB条件を独立確認。第三者写真を転載しない,索引は低コスト。画像照合や現地三次元形状取得は個別工数,https://www.openstreetmap.org/copyright https://maps.gsi.go.jp/development/ichiran.html
++公共空間,国土数値情報 P13・自治体管理者図・開放時間,公園索引だけでは全国の通行可能範囲を覆えない,公園代表点と園路区間を別に保持。潮位・閉鎖・私有地・車道を除外,配布版更新と管理者の臨時告知を別経路,資料単位確認。立入条件の公開事実と独自判定を区別,幾何索引は共有。立入境界の照合作業が主費用,https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-P13-v1_1.pdf https://nlftp.mlit.go.jp/ksj/other/agreement.html
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/operations.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/operations.md b/docs/research/scenic-sakidori/2026-12-08-round-06/operations.md
+new file mode 100644
+index 000000000..f5672773c
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/operations.md
+@@ -0,0 +1,26 @@
++# 全国展開と気象照合
++
++## 計算と更新
++
++1. 地点・対象部位を空間索引に入れ、距離・見通し方位と高度角で組を絞る。地物の観賞可能範囲を線やポリゴンと交差させる。公共空間、立入時間、地形・建物・樹木の視線判定は独立した判定とする。
++2. 年間の地心ベクトルは時刻と天体で共有する。暦・時刻系・間隔を版管理。精密化で観測点ごとの高さ、視差、屈折、視直径と地形または建物の見かけの形を適用する。月は位相、円盤の照明領域、空の明るさも候補の質に使う。
++3. 形状と立入を管理者資料で照合し、確認日と有効期間を持たせる。DEM調達時、地震・工事・移設・季節的な樹冠変化で影響区域を再計算。気象データの版で天体候補を無効化しない。キャッシュキーの候補は暦版、対象形状版、視点/アクセス版、標高/遮蔽物版、計算モデル版と時刻範囲。
++4. 候補日が近づいてから地域の天気を確認し、予報の更新があれば再評価。当日には最新の低層雲・観賞方向の雲・視程・降水、必要に応じ潮位や風を照合する。観賞方向の近距離の雲と山頂方向の雲を区別する。地上視点の水平線近傍を衛星の鉛直方向の雲画素だけで判定しない。ゼロ降雨を晴天と推定しない。欠測や古い予報は「判断保留」。サービス運用時の頻度案は候補の3日前から予報更新単位、当日は新しい観測に同期。毎日全地点を再取得する必要はない。
++
++## 再利用
++
++| 既存資産 | 使える部分 | 追加の検証 |
++|---|---|---|
++| `skyEvents.ts` と既存空イベント | イベント分類、時期・出典・表示構造 | 固定地点の秒単位予測は別の精度要件 |
++| `moon.ts` | 月相・観賞表現・既存の座標計算 | 同一の9視点と時刻を第3回Astronomy Engine、国立天文台等と比較して角度残差・視差・大気差を確認。現段階は研究計算の再利用を優先 |
++| 衛星の `passes.ts` と関連コード | 観測者からの方位・仰角の作法、通過時間の概念 | TLE/SGP4を太陽・月の位置に使わない |
++| `JmaRainProvider.ts`、GRIB2、N03分割 | 発表時刻と対象時刻、タイル座標、降雨判定、鮮度、地域ごとの取得重複排除 | 人の目線の雲・視程の測定ではない。気象契約、データ種別、利用枠を確認し別評価 |
++
++[既存エンジンの原本一覧](../2026-12-08/existing_engine_reuse.md) · [気象業務支援センター配信計画](https://www.jmbsc.or.jp/jp/about-us/koukai/keikaku.pdf#page=5) · [配信負担金表（領域制度）](https://www.jmbsc.or.jp/jp/online/c-onlineF_area_210401.html)
++
++## 費用試算と測定範囲
++
++- 第5回の全国モデル 4,700対象×16点×2天体×365日×8時刻は4.39億評価。0.08ms/評価なら約9.76ワーカー時間。今回の年間試験の評価数比をそのまま掛けた感度は約3.92時間。対象ごとの有効方位、形状と視点密度、DEM/DSM I/Oは実測しておらず運用見積もりは未確定。
++- 30分間隔で太陽・月それぞれ365×48件を共有し、3座標と距離の64bit値を単純に4個保存すると暦は年約1.12MB（同一暦版、終端点・メタデータ除く）。候補10万件×仮定500バイトで年版50MB。版3世代で150MB。DEM・建物、索引・冗長化・検索アクセスは含めない。
++- 前回と同じ仮単価1GB・0.0000166667米ドル/GB秒では計算のみ約0.59ドル、上記の縮小感度約0.24ドル。実際の料金はリージョン・CPU/メモリ・回数・転送量・ストレージ・外部データ費に依存。
++- 直前気象は日次候補200件、地域・有効時刻の重複を集約して40組、各4回更新という仮定で160組/日、30日で4,800組。従量製品が1,000組あたり単価Pなら4.8P/月の比較式。公開資料や既存契約で同じAPI枠と仮定しない。気象業務支援センターの領域制度資料にはファイル形式データ月額50,000円の項目があるが、適用条件・製品別内訳・接続費・再配布許諾は別途見積もり。配信や有料APIの手配なし。 [AWS料金](https://aws.amazon.com/lambda/pricing/) · [配信負担金](https://www.jmbsc.or.jp/jp/online/c-onlineF_area_210401.html)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/preflight_round_06.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/preflight_round_06.json b/docs/research/scenic-sakidori/2026-12-08-round-06/preflight_round_06.json
+new file mode 100644
+index 000000000..befb3bef4
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/preflight_round_06.json
+@@ -0,0 +1,62 @@
++{
++  "schema_version": 1,
++  "repository": "miyazaki1016/emergencyalert",
++  "task": "絶景のさきどり 第6回。bcd2a96 から継続。全国写真候補、調査不足地域、全国ランドマーク公開データ、年間太陽と月の事前計算、年24日仮説の見逃し率、空間インデックス、公共空間、9地域未来予測、高洲海浜公園と飛島の遮蔽と時刻、アメふると天体計算再利用、気象照合と運用費。研究専用ブランチのみ。",
++  "task_sha256": "9f12083526c406f5e25c1fec69a46e8df843b7c9a802e8287007bf2558953957",
++  "paths": [],
++  "history_generated_at": "2026-12-08T11:51:46.733725+00:00",
++  "history_revision": "b11cd3623dc33939d8099db238eab1499173a950",
++  "checked_at": "2026-12-08T12:14:00.440771+00:00",
++  "coverage": {
++    "prs": 337,
++    "pr_cases": 337,
++    "branches": 131,
++    "errors": [],
++    "api_calls": 15
++  },
++  "status": "NO_STRONG_MATCH",
++  "problems": [],
++  "required_ids": [],
++  "unresolved": [],
++  "decisions": [],
++  "candidates": [],
++  "vision_candidates": [
++    {
++      "id": "VISION-002",
++      "title": "MYアメふる：登録地点の雨を見守る",
++      "source": "main",
++      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L7",
++      "labels": [
++        "ユーザー確定事項"
++      ],
++      "detail": "確定 ／ 製品憲章 §2-A",
++      "history": []
++    },
++    {
++      "id": "VISION-015",
++      "title": "固定気象データ費ゼロ、資金確保後の有料GRIB2検討",
++      "source": "main",
++      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L20",
++      "labels": [
++        "検討中"
++      ],
++      "detail": "歴史的方針・現行再確認 ／ M-033、M-039",
++      "history": []
++    },
++    {
++      "id": "VISION-021",
++      "title": "暮らしを見守り、いいことをさきどりする",
++      "source": "main",
++      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L26",
++      "labels": [
++        "検討中"
++      ],
++      "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
++      "history": []
++    }
++  ],
++  "notice": "類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。"
++}
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/resume_round_06.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/resume_round_06.md b/docs/research/scenic-sakidori/2026-12-08-round-06/resume_round_06.md
+new file mode 100644
+index 000000000..73d97265f
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/resume_round_06.md
+@@ -0,0 +1,27 @@
++# 第6回 中断・復帰記録
++
++起点 `bcd2a96b29109f59c013d900324f71f4dd2a3a4c`、中間保存 `09db552e253aa6dc8fcc4602d7dabbc9b35b0cf8`。中間の4ファイルはGitHubからfetchし同一バイト、ツリー `b204c7713e483efe1296c532a4081b6149fd5289` を確認。第1〜5回の105件を継承し5件追加、累計110件（比較例を含む）。研究専用ブランチにのみ書き込む。main `02b4fe4c38404698391d21f648f34f5ccfc527ec` の #464 基礎台帳も読み取りで照合。同資料の候補15件は独立母集団として足さない。
++
++- [続きの候補台帳](candidate_delta.csv) · [写真・地域・到達ログ](discovery.md)
++- [計算報告](annual_research.md) · [年間結果](annual_events.csv) · [計算量](annual_benchmark.csv)
++- [公開地理データ比較](landmark_data_comparison.csv) · [高洲・飛島の確認](field_checks.md) · [気象照合と運用](operations.md)
++
++次の順で復帰する。公開案内に使える候補、現地検証済み候補はいずれも今回0。
++
++1. 高洲の西南西で園路トレースを管理者の最新版と照合し、視線の高さに達する樹木・工作物を現地または高さ付きデータで確認。飛島は舘岩を除外し、港湾の歩行可否と標高・現況遮蔽物を特定。36標本までのDEM欠損や狭い遮蔽物も残る。
++2. 瀬戸大橋の月は2024-07-21の撮影文、アンローダー、橋脚と稜線から県・撮影点を絞る。撮影地の確定前に立入可と推定しない。岩手は夏至作例の撮影時刻と視線、福井は潮位と岸壁、三重は月出作例の日付を追跡。画像未到達県を含む個別原本の探索は継続。第6回検索ログと既存47県表を利用し、同じ一般検索を繰り返さない。
++3. 仮想7視点は対象の正確な部位と実在の公開歩道・施設に置換。公表例と計算上の重なりの一致を比較し、遮蔽、月の位相と昼光、地平屈折を次段で検証する。年間探索は行政区とメッシュで層化し、日を粗走査する。固定24日で進める判断は保留。狭い開口と複数地物の形状も追加する。
++
++## 再現
++
++Python 3.12、astronomy-engine==2.1.19、shapely==2.1.2、numpy==2.5.5。第3～5回と同じ親ディレクトリの第6回から実行。
++
++~~~sh
++python annual_scan.py --out /tmp/scenic-r6-replay
++python geometry_benchmark.py > /tmp/scenic-r6-replay/geometry_benchmark.json
++python tobishima_windows.py > /tmp/scenic-r6-replay/tobishima_windows.json
++cmp annual_events.csv /tmp/scenic-r6-replay/annual_events.csv
++cmp tobishima_windows.json /tmp/scenic-r6-replay/tobishima_windows.json
++~~~
++
++年間ベンチは最初の8列（観賞候補件数と呼び出し数）を比較。時間は測定環境によって変わる。空間索引・暦共有JSONの秒数2項目も同様に変動する。画像の再転載、データの一括転用、製品実装、DB・main・本番・監視の変更は研究範囲外。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.json b/docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.json
+new file mode 100644
+index 000000000..36d909f37
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.json
+@@ -0,0 +1,21 @@
++{
++  "evaluated_cells": 961,
++  "matching_cells": 762,
++  "matching_at_0606": 544,
++  "individual_window_seconds": [
++    10,
++    130
++  ],
++  "grid_envelope": [
++    "2027-10-14T06:05:15+09:00",
++    "2027-10-14T06:08:20+09:00"
++  ],
++  "anchor_model_window": [
++    "2027-10-14T06:05:30+09:00",
++    "2027-10-14T06:07:30+09:00"
++  ],
++  "interval_touches_test_boundary": false,
++  "signed_altitude_model_m": 4,
++  "public_access": "unknown",
++  "obstruction": "unknown"
++}
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.py b/docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.py
+new file mode 100644
+index 000000000..1864fc6c9
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-06/tobishima_windows.py
+@@ -0,0 +1,45 @@
++"""Time windows on the previous round's 20 m grid. No access inference."""
++
++from datetime import datetime, timedelta
++import json
++import sys
++
++from annual_scan import HERE, a
++sys.path.insert(0, str(HERE.parent / "2026-12-08-round-04"))
++from round4_corridors import shift
++from scenic_round3_calc import calculate
++
++CENTER = datetime.fromisoformat("2027-10-14T06:06:00+09:00")
++ANCHOR = (39.1848, 139.5467)
++TARGET = (39.099444, 140.048889, 2236)
++
++
++def measure():
++    hits = {}
++    for north in range(-300, 301, 20):
++        for east in range(-300, 301, 20):
++            lat, lon = shift(*ANCHOR, north, east)
++            matching = []
++            for second in range(-300, 301, 5):
++                when = CENTER + timedelta(seconds=second)
++                row = calculate("tobishima", (lat, lon, 4), TARGET, when, a.Body.Sun)
++                if row[-1] <= row[-3]:
++                    matching.append(second)
++            if matching:
++                assert len(matching) == (matching[-1] - matching[0]) // 5 + 1
++                hits[north,east] = matching
++    first = min(t[0] for t in hits.values())
++    last = max(t[-1] for t in hits.values())
++    spans = [t[-1]-t[0] for t in hits.values()]
++    iso = lambda second: (CENTER + timedelta(seconds=second)).isoformat()
++    return {"evaluated_cells":961,"matching_cells":len(hits),
++            "matching_at_0606":sum(0 in t for t in hits.values()),
++            "individual_window_seconds": [min(spans),max(spans)],
++            "grid_envelope": [iso(first),iso(last)],
++            "anchor_model_window": [iso(hits[0,0][0]),iso(hits[0,0][-1])],
++            "interval_touches_test_boundary":first==-300 or last==300,
++            "signed_altitude_model_m":4,"public_access":"unknown","obstruction":"unknown"}
++
++
++if __name__ == "__main__":
++    print(json.dumps(measure(),indent=2))
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/annual_precision.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/annual_precision.csv b/docs/research/scenic-sakidori/2026-12-08-round-07/annual_precision.csv
+new file mode 100644
+index 000000000..28b3a0bfa
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/annual_precision.csv
+@@ -0,0 +1,7 @@
++region,body,reference,coarse,missed_window,extra_window,min_span_s,coarse_evals,reference_s,coarse_s
++北海道,Sun,3,3,0,0,85,21600,13.2703,0.9957
++北海道,Moon,2,2,0,0,120,20635,16.4315,1.1658
++関東,Sun,2,2,0,0,130,22575,12.2181,1.2096
++関東,Moon,3,3,0,0,50,21810,15.101,1.2314
++中部,Sun,4,4,0,0,65,21763,12.3844,0.9825
++中部,Moon,2,2,0,0,45,21013,15.6661,1.2136
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/build_registry.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/build_registry.py b/docs/research/scenic-sakidori/2026-12-08-round-07/build_registry.py
+new file mode 100644
+index 000000000..fa2d7690d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/build_registry.py
+@@ -0,0 +1,47 @@
++"""Compact nationwide lookup with links back to full evidence rows."""
++import csv
++from pathlib import Path
++
++HERE=Path(__file__).resolve().parent
++BASE=HERE.parent
++SOURCES=[BASE/"2026-12-08"/"scenic_spots.csv"]
++SOURCES.extend(sorted((BASE/"2026-12-08-round-02").glob("*_candidates.csv")))
++SOURCES.extend(BASE/f"2026-12-08-round-{n:02}"/"candidate_delta.csv" for n in range(3,8))
++OUTSIDE={"SKY-0096","SKY-0097","SKY-0104","SKY-0105","SKY-0108","SKY-0112","SKY-0113","SKY-0114","SKY-0115"}
++
++
++def generate(destination):
++    table=[]
++    for path in SOURCES:
++        with path.open(encoding="utf-8-sig") as stream:
++            for line,r in enumerate(csv.DictReader(stream),2):
++                def get(*keys):
++                    return next((r[k] for k in keys if r.get(k)),"")
++                sid=r["管理ID"]
++                status="条件不足"
++                note="確定視点・対象部位の座標/高さ・観測時刻を原本と照合"
++                if sid in OUTSIDE:
++                    status="計算対象外"
++                    note="比較記録または雲で接触未撮影。幾何学的接触の正例集計から除外"
++                elif sid=="SKY-0038":
++                    status="計算可能"
++                    note="公開された視点を用いた条件付き計算。測地系未確認・再現正例にはしない"
++                table.append([sid,get("都道府県","県"),get("市区町村","市町村"),
++                              get("スポット名","観賞視点","観賞地点","視点"),
++                              get("ランドマーク名","ランドマーク","対象","天体と地物","現象"),
++                              get("対象天体","天体"),get("重なりの種類","構図","重なり","天体と地物","現象"),
++                              get("撮影日時（原本表記・日本現地時刻）","撮影日時","撮影日時の扱い","撮影日"),
++                              get("観賞可能時期（公表）","季節","観賞時期"),get("確度","検証状態"),
++                              get("原本","主要根拠URL","出典","写真原本","根拠URL"),status,note,
++                              f"../{path.relative_to(BASE)}#L{line}"])
++    table.sort()
++    assert [r[0] for r in table]==[f"SKY-{i:04}" for i in range(1,117)]
++    with destination.open("w") as stream:
++        w=csv.writer(stream,lineterminator="\n")
++        w.writerow(["管理ID","都道府県","市区町村","視点","対象","天体","構図","撮影日時・注記","公表季節","確度","原本URL","計算分類","分類理由","完全な原資料行"])
++        w.writerows(table)
++
++
++if __name__=="__main__":
++    import sys
++    generate(Path(sys.argv[1]))
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/candidate_delta.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/candidate_delta.csv b/docs/research/scenic-sakidori/2026-12-08-round-07/candidate_delta.csv
+new file mode 100644
+index 000000000..a588b717e
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/candidate_delta.csv
+@@ -0,0 +1,7 @@
++管理ID,都道府県,市区町村,観賞視点,ランドマーク,天体,構図,撮影日時,季節,確度,原本,未確定事項・根拠補足
++SKY-0111,鳥取,米子市,米子市周辺,大山,太陽,山頂から昇る朝日,,秋・冬,C,https://www.city.yonago.lg.jp/43167.htm,特定の撮影視点と撮影時刻は保留
++SKY-0112,秋田,仙北市,田沢湖周辺,御座石神社の鳥居,太陽,鳥居と日の出の同一構図,2023-12-25,,B（比較）,https://www.artefactoryimages.com/29542632/,原本の撮影日と撮影地を記録。円盤の接触と立ち位置は保留。写真素材の再利用なし
++SKY-0113,栃木,茂木町,茂木町内,男体山,月,男体山方向の月没連続写真,2015-12-26,,B（比較）,https://fuminomori.jp/images/hoshizora/tsuki/mangetsu_2015.pdf#page=7,対象山と月の角距離は未計測。日光側からの太陽とは別
++SKY-0114,東京,豊島区,サンシャイン60展望台,東京スカイツリー,月,重なる予測に対して低空の雲の上に出た月,2021-08-23 19:20:39,,B（雲で計画構図不可）,https://www.astroarts.co.jp/photo-gallery/photo/73878,記載時刻は公開写真。予測上の接触時刻や窓位置を代用しない。Muse ST-002
++SKY-0115,長崎,長崎市,女神大橋展望SAの掲載群,女神大橋,月,月と橋の公式写真資料,2007-11-22 夜,,B（比較）,https://www.qsr.mlit.go.jp/n-michi/torupa/area/nagasakiken/nagasakiken51.html,写真名称と掲載順の年月を手掛かりとする。円盤の位置と実際の撮影点は保留
++SKY-0116,千葉,市川市,曽谷の高台（範囲）,富士山と東京スカイツリー,太陽,山頂と太陽に塔を合わせる構図,2026-02-04 16:59:18,11月・2月（撮影者記述）,B,https://www.astroarts.co.jp/photo-gallery/photo/132605,撮影者は2023年11月の別作例も案内。同一候補の複数観測として扱う。実視点と当日の立入可否は未確定。Muse DF-012
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/discovery_takasu_october.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/discovery_takasu_october.csv b/docs/research/scenic-sakidori/2026-12-08-round-07/discovery_takasu_october.csv
+new file mode 100644
+index 000000000..6e3f41e68
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/discovery_takasu_october.csv
+@@ -0,0 +1,41 @@
++view_id,lat,lon,eye_m,first_jst,last_jst,duration_s
++1,35.63232578,139.92008328,4.28,2027-10-24T16:44:00+09:00,2027-10-24T16:46:10+09:00,130
++2,35.63228436,139.92006183,4.28,2027-10-24T16:44:00+09:00,2027-10-24T16:46:10+09:00,130
++3,35.63224294,139.92004037,4.29,2027-10-24T16:44:00+09:00,2027-10-24T16:46:10+09:00,130
++4,35.63220152,139.92001891,4.609999999999999,2027-10-24T16:44:00+09:00,2027-10-24T16:46:15+09:00,135
++5,35.6321601,139.91999745,4.5600000000000005,2027-10-24T16:44:00+09:00,2027-10-24T16:46:15+09:00,135
++6,35.63212148,139.92002198,4.43,2027-10-24T16:44:00+09:00,2027-10-24T16:46:15+09:00,135
++7,35.63208287,139.9200465,4.33,2027-10-24T16:44:00+09:00,2027-10-24T16:46:15+09:00,135
++8,35.63204425,139.92007102,4.5,2027-10-24T16:44:00+09:00,2027-10-24T16:46:15+09:00,135
++9,35.63200563,139.92009555,4.5600000000000005,2027-10-24T16:44:00+09:00,2027-10-24T16:46:15+09:00,135
++10,35.63196701,139.92012007,4.6,2027-10-24T16:44:00+09:00,2027-10-24T16:46:15+09:00,135
++11,35.6319284,139.92014459,4.6,2027-10-24T16:44:00+09:00,2027-10-24T16:46:15+09:00,135
++12,35.63188978,139.92016912,4.73,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++13,35.63186459,139.92020845,4.82,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++14,35.6318394,139.92024779,4.85,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++15,35.6318142,139.92028713,4.96,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++16,35.63178901,139.92032647,5.109999999999999,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++17,35.63176382,139.92036581,5.300000000000001,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++18,35.63173863,139.92040515,5.300000000000001,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++19,35.63171344,139.92044449,5.4399999999999995,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++20,35.63168825,139.92048383,5.550000000000001,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++21,35.63166305,139.92052317,5.68,2027-10-24T16:44:05+09:00,2027-10-24T16:46:15+09:00,130
++22,35.63164964,139.92057186,5.74,2027-10-24T16:44:05+09:00,2027-10-24T16:46:20+09:00,135
++23,35.63163622,139.92062055,5.77,2027-10-24T16:44:05+09:00,2027-10-24T16:46:20+09:00,135
++24,35.63162281,139.92066924,5.869999999999999,2027-10-24T16:44:05+09:00,2027-10-24T16:46:20+09:00,135
++25,35.63160939,139.92071794,5.99,2027-10-24T16:44:05+09:00,2027-10-24T16:46:20+09:00,135
++26,35.63159598,139.92076663,6.0,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++27,35.63158256,139.92081532,6.040000000000001,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++28,35.63156914,139.92086401,6.1,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++29,35.63155573,139.92091271,6.17,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++30,35.63154231,139.9209614,6.18,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++31,35.6315289,139.92101009,6.220000000000001,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++32,35.63151548,139.92105878,6.35,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++33,35.63150207,139.92110748,6.5,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++34,35.63148865,139.92115617,6.6,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++35,35.6314901,139.92120802,6.67,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++36,35.63149156,139.92125988,6.699999999999999,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++37,35.63149301,139.92131174,6.65,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++38,35.63149446,139.92136359,6.66,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++39,35.63149592,139.92141545,6.640000000000001,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
++40,35.63149737,139.9214673,6.640000000000001,2027-10-24T16:44:10+09:00,2027-10-24T16:46:20+09:00,130
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/exploration_and_resume.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/exploration_and_resume.md b/docs/research/scenic-sakidori/2026-12-08-round-07/exploration_and_resume.md
+new file mode 100644
+index 000000000..dfa27e30e
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/exploration_and_resume.md
+@@ -0,0 +1,36 @@
++# 第7回研究・発見試験と復帰記録
++
++起点25d2a030da7cec68e0e5013479f934484cae67edは取得時の研究ブランチHEADと一致。mainは02b4fe4c38404698391d21f648f34f5ccfc527ec。最新mainのAGENTS、開発履歴索引・台帳、VISION-021第73～75回、製品憲章、WORK_RESUMEと、第6回の110件・計算・復帰記録を継承。今回のCLI自動照合はNO_STRONG_MATCH。 [照合出力](preflight.json)
++
++## 全国調査
++
++県ごとに追加の公開検索を行い47行を記録。画像検索は発見の補助に使い、座標には原本記載または既存の検証記録を要求した。Googleの前回の制限は回避せず、公開ウェブ索引、自治体、写真・専門サイトを使った。Googleの全県再巡回や、各県で全分類の原本精査は継続課題。手掛かりとして北海道の旧道庁の東西窓を通る光、福島の磐梯山の登山記録を追跡したが、実撮影視点と該当時刻の個別対応を保留。 [都道府県別進捗](prefecture_progress.csv) · [今回追加](candidate_delta.csv)
++
++継承110件の計算分類は、条件付き計算可能1、条件不足104、対象外5。対象外は接触成功を示さない比較例。条件付きを除き、視点・時刻・対象部位のいずれかが未確定。元の出典と調査記録は統合CSVの行から確認できる。今回6件を追加し累計116件。過去に出典から原本座標を特定できた範囲のみを使用する。 [全国候補台帳](national_registry.csv)
++
++## 既存撮影例から独立した探索
++
++第6回の年間計算で検出した2027-10-24の高洲・剣ヶ峯を、2月の観賞試験と異なる季節の検証対象に選んだ。2027-10-24 16:45:05 JST、前回25m格子の逆算を使い標準屈折・標高5mで667セル。既存航空写真の2本のトレース近傍15セル。この交差は園路幅や安全性を保証しない。
++
++園内側の標高モデルを40点に適用し、個々の成立幅130～135秒。園路のいずれかで成立する範囲は16:44:00～16:46:20、全地点共通の名目外接は16:44:10～16:46:10。時刻はJST。公園の終日開放を示す浦安市資料がある。前回DEMで取得点上に地形遮蔽は検出しなかったが、欠損、秋の樹冠、工作物、位置誤差、園路の現況、現地確認は保留。撮影未確認・計算候補・公共空間近傍・遮蔽と現地は未確定の状態で保存。 [浦安市](https://www.city.urayasu.lg.jp/shisetsu/kouen/1005634.html) · [候補範囲](inverse_october.geojson) · [園路時刻](discovery_takasu_october.csv) · [第6回遮蔽資料](../2026-12-08-round-06/field_checks.md)
++
++## 次の作業
++
++1. 5秒未満の接触を連続時間の極小・根探索で扱う参照実装を研究し、低高度・月出入・短い接触を加えて見逃しを再評価。
++2. 高洲の秋の樹冠と前景、飛島の港湾通路・標高、平井・瀬戸大橋のカメラ位置を、管理者図と地物照合で確認。現地検証済みの公開候補は今回0。
++3. 県別索引の未採用結果を市町村・地物部位で絞り、撮影年月日と公開日を分離。Museの未取得ブランチに独自差分が存在する場合は、原本を取得して差分だけ追記。
++
++[年間精度と撮影照合](precision_and_photos.md) · [全国費用](nationwide_operations.md) · [Muse照合](muse_integration.md)
++
++## 再現
++
++研究専用ブランチの本ディレクトリで Python 3.12 と astronomy-engine==2.1.19。第3〜6回の研究ファイルを同じ親ディレクトリに置いて実行。
++
++~~~sh
++python validate_r7.py /tmp/scenic-r7
++python grazing.py /tmp/scenic-r7/grazing.csv
++python inverse_grid.py /tmp/scenic-r7/inverse_october.geojson
++python build_registry.py /tmp/scenic-r7/national_registry.csv
++~~~
++
++出力はバイト比較。annual_precision.csvは実行秒数の2列を除いて比較する。研究範囲内でのみ作業し、アプリ実装・DB・main・本番・Muse側の変更、自動巡回の設定は今回の許可範囲外。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/grazing.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/grazing.csv b/docs/research/scenic-sakidori/2026-12-08-round-07/grazing.csv
+new file mode 100644
+index 000000000..e4ce8a719
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/grazing.csv
+@@ -0,0 +1,17 @@
++body,body_altitude_deg,offset_as_radius_fraction,grid_phase_s,quarter_second_hits,five_second_hits,reference_span_s
++Sun,1.4221,0.9,0,245,13,61.0
++Sun,1.4221,0.9,2.5,245,12,61.0
++Sun,1.4221,0.999,0,25,1,6.0
++Sun,1.4221,0.999,2.5,25,2,6.0
++Sun,1.4221,0.99995,0,7,1,1.5
++Sun,1.4221,0.99995,2.5,7,0,1.5
++Sun,1.4221,1.002,0,0,0,
++Sun,1.4221,1.002,2.5,0,0,
++Moon,42.4981,0.9,0,264,13,65.75
++Moon,42.4981,0.9,2.5,264,14,65.75
++Moon,42.4981,0.999,0,36,1,8.75
++Moon,42.4981,0.999,2.5,36,2,8.75
++Moon,42.4981,0.99995,0,25,1,6.0
++Moon,42.4981,0.99995,2.5,25,2,6.0
++Moon,42.4981,1.002,0,0,0,
++Moon,42.4981,1.002,2.5,0,0,
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/grazing.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/grazing.py b/docs/research/scenic-sakidori/2026-12-08-round-07/grazing.py
+new file mode 100644
+index 000000000..5c4fb9dfd
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/grazing.py
+@@ -0,0 +1,46 @@
++"""Synthetic near-tangent disk tests at real ephemeris positions."""
++# CSV output uses the shared deterministic writer.
++import math
++import sys
++
++from validate_r7 import a, gap, write
++
++OBSERVER = a.Observer(35.63232578, 139.92008328, 4.28)
++TIMES = {"Sun":"2027-02-18T08:14:45Z","Moon":"2027-02-18T09:00:00Z"}
++
++
++def position(body, t):
++    eq = a.Equator(body,t,OBSERVER,True,True)
++    sky = a.Horizon(t,OBSERVER,eq.ra,eq.dec,a.Refraction.Normal)
++    radius = math.degrees(math.asin((695700 if body == a.Body.Sun else 1737.4)/(149597870.7*eq.dist)))
++    return sky.azimuth,sky.altitude,radius
++
++
++def run():
++    results=[]
++    for name, date in TIMES.items():
++        body=getattr(a.Body,name)
++        t=a.Time.Parse(date)
++        az,el,r=position(body,t)
++        az2,el2,_=position(body,t.AddDays(1/86400))
++        cos_el=math.cos(math.radians(el))
++        vx=((az2-az+180)%360-180)*cos_el
++        vy=el2-el
++        speed=math.hypot(vx,vy)
++        for ratio in (0.9,0.999,0.99995,1.002):
++            aim=(az-vy/speed*r*ratio/cos_el,el+vx/speed*r*ratio)
++            for phase in (0,2.5):
++                distances={}
++                for i in range(-480,481):
++                    second=i/4+phase
++                    x,y,radius=position(body,t.AddDays(second/86400))
++                    distances[second]=gap(*aim,x,y)-radius
++                dense=[s for s,v in distances.items() if v<=0]
++                five=[s for s in dense if (s-phase)%5==0]
++                results.append([name,round(el,4),ratio,phase,len(dense),len(five),round(dense[-1]-dense[0],2) if dense else ""])
++    return results
++
++
++if __name__=="__main__":
++    from pathlib import Path
++    write(Path(sys.argv[1]),["body","body_altitude_deg","offset_as_radius_fraction","grid_phase_s","quarter_second_hits","five_second_hits","reference_span_s"],run())
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/inverse_grid.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/inverse_grid.py b/docs/research/scenic-sakidori/2026-12-08-round-07/inverse_grid.py
+new file mode 100644
+index 000000000..d7711cba6
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/inverse_grid.py
+@@ -0,0 +1,19 @@
++"""Reverse screen for the October Takasu candidate discovered in the annual search."""
++import json
++from pathlib import Path
++import sys
++
++from validate_r7 import R6, ROOT, dicts
++
++sys.path.insert(0, str(ROOT/"2026-12-08-round-04"))
++from round4_corridors import FORECAST, clip_trace, feature, run_grid
++
++if __name__=="__main__":
++    when=next(r["best_jst"] for r in dicts(R6/"annual_events.csv")
++              if r["region"]=="関東" and r["body"]=="Sun" and "-10-" in r["best_jst"])
++    case=(*FORECAST[:-2],when,30)
++    nominal,possible,best=run_grid(case)
++    subsets={"nominal":nominal,"sensitivity_union":possible,"near_aerial_traces":clip_trace(case,nominal)}
++    geo={"type":"FeatureCollection","features":[feature(case,points,name) for name,points in subsets.items() if points]}
++    Path(sys.argv[1]).write_text(json.dumps(geo,ensure_ascii=False,separators=(",",":"))+"\n")
++    print(when,{name:len(points) for name,points in subsets.items()})
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/inverse_october.geojson
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/inverse_october.geojson b/docs/research/scenic-sakidori/2026-12-08-round-07/inverse_october.geojson
+new file mode 100644
+index 000000000..beab165cb
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/inverse_october.geojson
+@@ -0,0 +1 @@
++{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"GeometryCollection","geometries":[{"type":"Polygon","coordinates":[[[139.91673681732306,35.62919649481697],[139.92474978267694,35.62919649481697],[139.92474978267694,35.62942145252492],[139.91673681732306,35.62942145252492],[139.91673681732306,35.62919649481697]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.62942145252492],[139.92474978267694,35.62942145252492],[139.92474978267694,35.62964641023287],[139.91673681732306,35.62964641023287],[139.91673681732306,35.62942145252492]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.62964641023287],[139.92474978267694,35.62964641023287],[139.92474978267694,35.62987136794082],[139.91673681732306,35.62987136794082],[139.91673681732306,35.62964641023287]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.62987136794082],[139.92474978267694,35.62987136794082],[139.92474978267694,35.63009632564878],[139.91673681732306,35.63009632564878],[139.91673681732306,35.62987136794082]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63009632564878],[139.92474978267694,35.63009632564878],[139.92474978267694,35.63032128335673],[139.91673681732306,35.63032128335673],[139.91673681732306,35.63009632564878]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63032128335673],[139.92474978267694,35.63032128335673],[139.92474978267694,35.63054624106468],[139.91673681732306,35.63054624106468],[139.91673681732306,35.63032128335673]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63054624106468],[139.92474978267694,35.63054624106468],[139.92474978267694,35.63077119877263],[139.91673681732306,35.63077119877263],[139.91673681732306,35.63054624106468]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63077119877263],[139.92474978267694,35.63077119877263],[139.92474978267694,35.63099615648058],[139.91673681732306,35.63099615648058],[139.91673681732306,35.63077119877263]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63099615648058],[139.92474978267694,35.63099615648058],[139.92474978267694,35.63122111418853],[139.91673681732306,35.63122111418853],[139.91673681732306,35.63099615648058]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63122111418853],[139.92474978267694,35.63122111418853],[139.92474978267694,35.631446071896484],[139.91673681732306,35.631446071896484],[139.91673681732306,35.63122111418853]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.631446071896484],[139.92474978267694,35.631446071896484],[139.92474978267694,35.63167102960443],[139.91673681732306,35.63167102960443],[139.91673681732306,35.631446071896484]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63167102960443],[139.92474978267694,35.63167102960443],[139.92474978267694,35.63189598731238],[139.91673681732306,35.63189598731238],[139.91673681732306,35.63167102960443]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63189598731238],[139.92474978267694,35.63189598731238],[139.92474978267694,35.63212094502033],[139.91673681732306,35.63212094502033],[139.91673681732306,35.63189598731238]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63212094502033],[139.92474978267694,35.63212094502033],[139.92474978267694,35.63234590272828],[139.91673681732306,35.63234590272828],[139.91673681732306,35.63212094502033]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63234590272828],[139.92474978267694,35.63234590272828],[139.92474978267694,35.63257086043623],[139.91673681732306,35.63257086043623],[139.91673681732306,35.63234590272828]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63257086043623],[139.92474978267694,35.63257086043623],[139.92474978267694,35.63279581814419],[139.91673681732306,35.63279581814419],[139.91673681732306,35.63257086043623]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63279581814419],[139.92474978267694,35.63279581814419],[139.92474978267694,35.63302077585214],[139.91673681732306,35.63302077585214],[139.91673681732306,35.63279581814419]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63302077585214],[139.92474978267694,35.63302077585214],[139.92474978267694,35.63324573356009],[139.91673681732306,35.63324573356009],[139.91673681732306,35.63302077585214]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63324573356009],[139.92474978267694,35.63324573356009],[139.92474978267694,35.63347069126804],[139.91673681732306,35.63347069126804],[139.91673681732306,35.63324573356009]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63347069126804],[139.92474978267694,35.63347069126804],[139.92474978267694,35.63369564897599],[139.91673681732306,35.63369564897599],[139.91673681732306,35.63347069126804]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63369564897599],[139.92474978267694,35.63369564897599],[139.92474978267694,35.633920606683944],[139.91673681732306,35.633920606683944],[139.91673681732306,35.63369564897599]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.633920606683944],[139.92474978267694,35.633920606683944],[139.92474978267694,35.63414556439189],[139.91673681732306,35.63414556439189],[139.91673681732306,35.633920606683944]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63414556439189],[139.92474978267694,35.63414556439189],[139.92474978267694,35.63437052209984],[139.91673681732306,35.63437052209984],[139.91673681732306,35.63414556439189]]]}]},"properties":{"case":"takasu_forecast","kind":"nominal","grid_m":25,"samples":667,"access":"unverified"}},{"type":"Feature","geometry":{"type":"GeometryCollection","geometries":[{"type":"Polygon","coordinates":[[[139.91673681732306,35.62919649481697],[139.92474978267694,35.62919649481697],[139.92474978267694,35.62942145252492],[139.91673681732306,35.62942145252492],[139.91673681732306,35.62919649481697]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.62942145252492],[139.92474978267694,35.62942145252492],[139.92474978267694,35.62964641023287],[139.91673681732306,35.62964641023287],[139.91673681732306,35.62942145252492]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.62964641023287],[139.92474978267694,35.62964641023287],[139.92474978267694,35.62987136794082],[139.91673681732306,35.62987136794082],[139.91673681732306,35.62964641023287]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.62987136794082],[139.92474978267694,35.62987136794082],[139.92474978267694,35.63009632564878],[139.91673681732306,35.63009632564878],[139.91673681732306,35.62987136794082]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63009632564878],[139.92474978267694,35.63009632564878],[139.92474978267694,35.63032128335673],[139.91673681732306,35.63032128335673],[139.91673681732306,35.63009632564878]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63032128335673],[139.92474978267694,35.63032128335673],[139.92474978267694,35.63054624106468],[139.91673681732306,35.63054624106468],[139.91673681732306,35.63032128335673]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63054624106468],[139.92474978267694,35.63054624106468],[139.92474978267694,35.63077119877263],[139.91673681732306,35.63077119877263],[139.91673681732306,35.63054624106468]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63077119877263],[139.92474978267694,35.63077119877263],[139.92474978267694,35.63099615648058],[139.91673681732306,35.63099615648058],[139.91673681732306,35.63077119877263]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63099615648058],[139.92474978267694,35.63099615648058],[139.92474978267694,35.63122111418853],[139.91673681732306,35.63122111418853],[139.91673681732306,35.63099615648058]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63122111418853],[139.92474978267694,35.63122111418853],[139.92474978267694,35.631446071896484],[139.91673681732306,35.631446071896484],[139.91673681732306,35.63122111418853]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.631446071896484],[139.92474978267694,35.631446071896484],[139.92474978267694,35.63167102960443],[139.91673681732306,35.63167102960443],[139.91673681732306,35.631446071896484]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63167102960443],[139.92474978267694,35.63167102960443],[139.92474978267694,35.63189598731238],[139.91673681732306,35.63189598731238],[139.91673681732306,35.63167102960443]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63189598731238],[139.92474978267694,35.63189598731238],[139.92474978267694,35.63212094502033],[139.91673681732306,35.63212094502033],[139.91673681732306,35.63189598731238]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63212094502033],[139.92474978267694,35.63212094502033],[139.92474978267694,35.63234590272828],[139.91673681732306,35.63234590272828],[139.91673681732306,35.63212094502033]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63234590272828],[139.92474978267694,35.63234590272828],[139.92474978267694,35.63257086043623],[139.91673681732306,35.63257086043623],[139.91673681732306,35.63234590272828]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63257086043623],[139.92474978267694,35.63257086043623],[139.92474978267694,35.63279581814419],[139.91673681732306,35.63279581814419],[139.91673681732306,35.63257086043623]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63279581814419],[139.92474978267694,35.63279581814419],[139.92474978267694,35.63302077585214],[139.91673681732306,35.63302077585214],[139.91673681732306,35.63279581814419]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63302077585214],[139.92474978267694,35.63302077585214],[139.92474978267694,35.63324573356009],[139.91673681732306,35.63324573356009],[139.91673681732306,35.63302077585214]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63324573356009],[139.92474978267694,35.63324573356009],[139.92474978267694,35.63347069126804],[139.91673681732306,35.63347069126804],[139.91673681732306,35.63324573356009]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63347069126804],[139.92474978267694,35.63347069126804],[139.92474978267694,35.63369564897599],[139.91673681732306,35.63369564897599],[139.91673681732306,35.63347069126804]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63369564897599],[139.92474978267694,35.63369564897599],[139.92474978267694,35.633920606683944],[139.91673681732306,35.633920606683944],[139.91673681732306,35.63369564897599]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.633920606683944],[139.92474978267694,35.633920606683944],[139.92474978267694,35.63414556439189],[139.91673681732306,35.63414556439189],[139.91673681732306,35.633920606683944]]]},{"type":"Polygon","coordinates":[[[139.91673681732306,35.63414556439189],[139.92474978267694,35.63414556439189],[139.92474978267694,35.63437052209984],[139.91673681732306,35.63437052209984],[139.91673681732306,35.63414556439189]]]}]},"properties":{"case":"takasu_forecast","kind":"sensitivity_union","grid_m":25,"samples":667,"access":"unverified"}},{"type":"Feature","geometry":{"type":"GeometryCollection","geometries":[{"type":"Polygon","coordinates":[[[139.9203288362748,35.63054624106468],[139.92088145457507,35.63054624106468],[139.92088145457507,35.63077119877263],[139.9203288362748,35.63077119877263],[139.9203288362748,35.63054624106468]]]},{"type":"Polygon","coordinates":[[[139.92088145457507,35.63077119877263],[139.92143407287534,35.63077119877263],[139.92143407287534,35.63099615648058],[139.92088145457507,35.63099615648058],[139.92088145457507,35.63077119877263]]]},{"type":"Polygon","coordinates":[[[139.9211577637252,35.63099615648058],[139.9219866911756,35.63099615648058],[139.9219866911756,35.63122111418853],[139.9211577637252,35.63122111418853],[139.9211577637252,35.63099615648058]]]},{"type":"Polygon","coordinates":[[[139.92060514542493,35.631446071896484],[139.92171038202545,35.631446071896484],[139.92171038202545,35.63167102960443],[139.92060514542493,35.63167102960443],[139.92060514542493,35.631446071896484]]]},{"type":"Polygon","coordinates":[[[139.92005252712465,35.63167102960443],[139.92060514542493,35.63167102960443],[139.92060514542493,35.63189598731238],[139.92005252712465,35.63189598731238],[139.92005252712465,35.63167102960443]]]},{"type":"Polygon","coordinates":[[[139.92005252712465,35.63189598731238],[139.9203288362748,35.63189598731238],[139.9203288362748,35.63212094502033],[139.92005252712465,35.63212094502033],[139.92005252712465,35.63189598731238]]]},{"type":"Polygon","coordinates":[[[139.91977621797454,35.63212094502033],[139.92005252712465,35.63212094502033],[139.92005252712465,35.63234590272828],[139.91977621797454,35.63234590272828],[139.91977621797454,35.63212094502033]]]}]},"properties":{"case":"takasu_forecast","kind":"near_aerial_traces","grid_m":25,"samples":15,"access":"unverified"}}]}
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/muse_crosswalk.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/muse_crosswalk.csv b/docs/research/scenic-sakidori/2026-12-08-round-07/muse_crosswalk.csv
+new file mode 100644
+index 000000000..861afca03
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/muse_crosswalk.csv
+@@ -0,0 +1,16 @@
++MuseID,WorkID,関係,差異・次の確認
++DF-001,SKY-0014,観賞区域と現象が重複,Museの試験点35.6335/139.8760とWorkの参考点35.625914/139.872945を別視点として保持。公表日と実撮影時刻を分ける
++DF-002,SKY-0018,観賞区域と現象が重複,公表時刻と写真・現場証跡は分けて保持。園内の撮影点は未確定
++DF-003,,名称一致未確認,茜浜緑道。公表日と園路の正確な視点を追加照合
++DF-004,,名称一致未確認,千葉ポートタワー。展望室か地上かで高さが異なる
++DF-005,,名称一致未確認,海ほたる屋上。運用・通行可否と視点を確認
++DF-006,SKY-0015,別の撮影区域,富津岬と大佐和海岸を統合しない
++DF-007,,名称一致未確認,鎌ケ谷市役所屋上。開放日時と視点を確認
++DF-008,,名称一致未確認,パノラマ台付近。撮影点未確定
++DF-009,,名称一致未確認,旭日丘湖岸。撮影点未確定
++DF-010,SKY-0074,観賞区域と現象が重複,平野湖畔ときらら前は同じ範囲候補。反射条件の有無は別欄
++DF-011,SKY-0075,観賞区域と現象が重複,長池湖畔の公表日時と駐車場等の代表点を分離
++PF-001,SKY-0039,同じ撮影記録,原本16:47:08で一致。湖西市内の位置は未確定。https://www.astroarts.co.jp/photo-gallery/photo/130016
++ST-001,SKY-0097,同じ撮影記録,Muse 18:46:46と原本18:46:06 に40秒差。Workの表記が原本と一致。都庁ライトアップは別時刻の比較明合成。https://www.astroarts.co.jp/photo-gallery/photo/133583
++ST-002,SKY-0114,同じ撮影記録,原本の19:20:39一致。低空雲で接触を撮れず。計算時刻は原本記載から確定不可
++DF-012,SKY-0116,同じ撮影記録,原本で2026-02-04 16:59:18と曽谷の高台を確認。塔・山の対象点と実視点は未確定。https://www.astroarts.co.jp/photo-gallery/photo/132605
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/muse_integration.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/muse_integration.md b/docs/research/scenic-sakidori/2026-12-08-round-07/muse_integration.md
+new file mode 100644
+index 000000000..3147a1bed
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/muse_integration.md
+@@ -0,0 +1,5 @@
++# Muse成果との照合
++
++指定された `docs/scenic-sakidori-registry` は GitHub のブランチ一覧に表示されず、コミットAPIで422。参照できた [main #464の候補台帳](https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/research/scenic-sakidori/candidate-registry.md) の15件を [照合表](muse_crosswalk.csv) に保持した。#464 の PR head a77fedc84 も取得し、台帳ファイルは main の収録版と差分なし。未取得の指定ブランチ独自差分は評価していない。
++
++統合案はランドマークの対象部位、視点または範囲、現象、撮影記録のIDを分離し、Muse IDとWork IDを別名として保存する。公表カレンダー・撮影・計算結果は出典ごとの観測レコードとする。視点の代理座標は撮影座標欄に昇格させず、同じ場所の同じ天体でも現象や視点が異なれば別レコードにする。時刻の差、合成、立入、測地系の履歴は採否とともに保持する。4件は区域重複、4件は写真同一または同一候補、1件は区域が別、6件は名称一致未確認。Museの15件をWork総数に一括加算しない。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/national_registry.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/national_registry.csv b/docs/research/scenic-sakidori/2026-12-08-round-07/national_registry.csv
+new file mode 100644
+index 000000000..277f69846
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/national_registry.csv
+@@ -0,0 +1,117 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0001,北海道,様似町,親子岩を望む海岸,親子岩,太陽,海食岩の間に沈む,,12～1月,C：公開観賞情報・同一視点での撮影の照合待ち,https://hokkaido-hidaka-kankonavi.com/facility/%E8%A6%AA%E5%AD%90%E5%B2%A9%E3%81%AB%E6%B2%88%E3%82%80%E5%A4%95%E6%97%A5/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L2
++SKY-0002,青森,弘前市,大森勝山遺跡,岩木山,太陽,山頂に沈む,,冬至頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://mutsushimpo.com/news/wwvn1tsr/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L3
++SKY-0003,青森,,津軽地方の水田付近,岩木山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://hirosaki.keizai.biz/photoflash/2372/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L4
++SKY-0004,岩手,盛岡市,道の駅たみっと付近,岩手山,太陽,山頂付近に沈む,,,D：未検証候補,https://michinoku-oku.com/tamitto_z7/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L5
++SKY-0005,宮城,加美町,鳴瀬川・田川合流部（あゆの里公園付近）,薬莱山,太陽,山頂に沈む,,春分のお彼岸、17～18時頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.town.kami.miyagi.jp/soshikikarasagasu/shoukoukankou/2469.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L6
++SKY-0006,宮城,,神割崎,神割崎の奇岩,太陽,割れ目から昇る,,2月中旬・10月下旬（各10日～2週間程度）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.m-kankou.jp/kamiwari-camp/archives/19819.html/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L7
++SKY-0007,秋田,男鹿市,潮瀬崎の岩場,ゴジラ岩,太陽,口元に重なる,,4月・10月頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.tohokukanko.jp/attractions/detail_1051.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L8
++SKY-0008,山形,鶴岡市,由良海岸,白山島・白山橋,太陽,島や橋と組み合わさる夕景候補,,,D：未検証候補,https://mokkedano.net/spot/30325,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L9
++SKY-0009,福島,福島市,浄土平・吾妻小富士周辺,吾妻小富士,月,火口縁との重なり候補,,,D：未検証候補,https://note.com/ryobunkobo/n/n9a274b8a4e92,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L10
++SKY-0010,茨城,筑西市,母子島遊水地,筑波山,太陽,山頂から昇る・水面反射,,2月・10月頃,B：撮影実績あり・視点または日時未確定,https://tripre.jp/archives/1207,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L11
++SKY-0011,栃木,日光市,中禅寺湖 千手ケ浜周辺,男体山,太陽,山頂から昇る,2026-06-01 05:25頃,,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/248224,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L12
++SKY-0012,,,仙人岳付近（県境・所属未確定）,浅間山,太陽,山頂中央から昇る,2024-01-09 朝,,B：撮影実績あり・視点または日時未確定,https://kazawa.jp/fieldnote/2024-01-11-08-34-30,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L13
++SKY-0013,埼玉,川口市,荒川土手,富士山,太陽,上縁が山頂ほぼ中央に沈む,2026-01-12 16:36:15,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/131476,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L14
++SKY-0014,千葉,浦安市,舞浜海岸遊歩道（東京ディズニーシー敷地外）,富士山・東京ゲートブリッジ,太陽,富士山頂＋橋を同一構図,2016-02（作例）；2025-10-23 16:45頃（地域取材）,10月・2月に作例と公開見通しあり,B：撮影実績あり・視点または日時未確定,https://chafuka.jp/mtfuji/gallery_ama/detail.html?CN=1946,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L15
++SKY-0015,千葉,富津市,大佐和海岸,富士山,月,パール富士,2014-02-16 06:31:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/19007,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L16
++SKY-0016,千葉,千葉市,千葉Cityベイエリア,富士山,太陽,山頂に沈む,,2026年10月（地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.chibacity-ta.or.jp/special/fuji/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L17
++SKY-0017,千葉,館山市,北条海岸,富士山,太陽,山頂に沈む,,5月・7月（市内、地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://maruchiba.jp/spot/detail_12110.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L18
++SKY-0018,千葉,船橋市,ふなばし三番瀬海浜公園,富士山,太陽,山頂に沈む,,10月27日 16:30～17:00頃（市の過去の案内）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.funabashi.lg.jp/funabashistyle/jp/past-topics/p065136.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L19
++SKY-0019,東京,江戸川区,葛西臨海公園,シンデレラ城,太陽,城と朝日が重なる,2025-11-24 朝・2024-12-01 朝,,B：撮影実績あり・視点または日時未確定,https://hrykosd.com/archives/14636,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L20
++SKY-0020,東京,文京区,文京シビックセンター展望ラウンジ,富士山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://bunkyo.keizai.biz/headline/554/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L21
++SKY-0021,東京,江戸川区,荒川河川敷,東京スカイツリー,月,アンテナ部分に満月が重なる,早朝,,B：撮影実績あり・視点または日時未確定,https://www.koba.photo/blog/46489.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L22
++SKY-0022,千葉,,県内のみ公表（スカイツリーと三日月）,東京スカイツリー,月,先端に三日月,4日 17:30頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://j-town.net/2024/11/07363735.html?p=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L23
++SKY-0023,,,東京タワーと満月（視点位置確認待ち）,東京タワー,月,塔身と満月,,,B：撮影実績あり・視点または日時未確定,https://nlab.itmedia.co.jp/cont/articles/3391493/amp/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L24
++SKY-0024,神奈川,寒川町,相模川・寒川取水堰周辺候補,大山（丹沢）,太陽,山頂に沈む,,夏至を挟む6月中旬～下旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.townnews.co.jp/0603/2026/06/17/841575.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L25
++SKY-0025,神奈川,秦野市,秦野市内（パール富士）,富士山,月,富士山に沈む,2013-09-20 05:34:20,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/15977,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L26
++SKY-0026,神奈川,秦野市,秦野市内（ダイヤモンド富士）,富士山,太陽,山頂に沈む,17:19頃,,B：撮影実績あり・視点または日時未確定,https://www.townnews.co.jp/0610/2024/09/27/752681.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L27
++SKY-0027,新潟,村上市,笹川流れ メガネ岩展望台,メガネ岩,太陽,岩穴・岩縁に重なる可能性,2017-11-10 夕方,,D：未検証候補,https://momokamera.exblog.jp/29641475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L28
++SKY-0028,富山,富山市,常願寺川左岸,剱岳付近の立山連峰の稜線,太陽,稜線から昇る,06:25（本文）,,B：撮影実績あり・視点または日時未確定,https://fleur.paradisia.jp/entry/2026/10/16/173139,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L29
++SKY-0029,石川,輪島市,曽々木海岸・窓岩ポケットパーク周辺,窓岩,太陽,岩穴の中に沈む,,春・秋（過去）,B：撮影実績あり・視点または日時未確定,https://monogatari.hokuriku-imageup.org/2020/10/04/%E8%BC%AA%E5%B3%B6%E5%B8%82%E6%9B%BD%E3%80%85%E6%9C%A8%E6%B5%B7%E5%B2%B8%E3%81%AE%E7%A5%9E%E7%A7%98%E3%80%82%E5%B2%A9%E3%81%AE%E9%96%93%E3%81%8B%E3%82%89%E3%80%81%E5%A4%AA%E9%99%BD%E3%81%8C%E9%A1%94/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L30
++SKY-0030,石川,羽咋郡志賀町,機具岩を望む海岸,機具岩,太陽,岩間への夕日の重なり候補,,,D：未検証候補,https://shika-guide.jp/spot/id/1166/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L31
++SKY-0031,福井,福井市,鉾島・鳥居周辺,鉾島神社の鳥居,太陽,鳥居と夕日、中心重なり未確認,,,D：未検証候補,https://www.tripadvisor.jp/LocationPhotoDirectLink-g298110-d13373166-i354517997-Hokojima-Fukui_Fukui_Prefecture_Hokuriku_Chubu.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L32
++SKY-0032,山梨,南巨摩郡富士川町,穂積・髙下の観賞区域,富士山,太陽,山頂から昇る,,冬至頃～元旦,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.yamanashi-kankou.jp/fujisan/tanosimo/daiamond_fuji/takaori.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L33
++SKY-0033,長野,松本市,松本市内（パール槍ヶ岳）,槍ヶ岳,月,山頂に沈む,2023-02-06 06:41:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/90925,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L34
++SKY-0034,長野,須坂市,峰の原高原サンセットテラス,槍ヶ岳,太陽,山頂に沈む,,11月上旬・2月上旬の数日,C：公開観賞情報・同一視点での撮影の照合待ち,https://db.go-nagano.net/topics_detail11/id%3D16274,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L35
++SKY-0035,岐阜,岐阜市,長良川河畔,岐阜城（金華山）,月,城の背後から昇る,17日 18:00頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://www.gifu-np.co.jp/articles/-/442265,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L36
++SKY-0036,岐阜,各務原市,ライン大橋の渡り口やや下流,犬山城,月,天守と月の重なりを狙った例,,,D：未検証候補,https://kakigon2000.blog.fc2.com/blog-entry-1350.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L37
++SKY-0037,静岡,富士宮市,田貫湖畔（東岸の撮影位置を要照合）,富士山,太陽,山頂から昇る・湖面反射,2012-04-24 06:04:16,4月・8月の下旬前後（出典参照）,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/7860,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L38
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,富士山頂付近から昇る,2013-09-19 18:29:32,,A：撮影実績・日時・公表視点,https://www.astroarts.co.jp/photo-gallery/photo/15687,計算可能,公開された視点を用いた条件付き計算。測地系未確認・再現正例にはしない,../2026-12-08/scenic_spots.csv#L39
++SKY-0039,静岡,湖西市,湖西市内（パール富士）,富士山,月,パール富士,2025-12-05 16:47:08,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/130016,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L40
++SKY-0040,三重,伊勢市,二見興玉神社境内・二見浦,夫婦岩・富士山,太陽,岩の間・遠方の富士山方向から昇る,,5～7月。富士山との構図は夏至前後（神社）,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/gallery/1993701,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L41
++SKY-0041,三重,松阪市,曽原町の海岸堤防,神島,月,島の横の海上から昇る,4月2日（本文表記）,,B：撮影実績あり（比較事例を含む）,https://yomotto.jp/kodomo-news/%E6%B0%B4%E5%B9%B3%E7%B7%9A%E3%80%81%E7%A5%9E%E5%B3%B6%E3%81%AE%E6%A8%AA%E3%81%AB%E6%BA%80%E6%9C%88%E3%80%80%E6%9D%BE%E9%98%AA%E3%81%8B%E3%82%89%E4%BC%8A%E5%8B%A2%E6%B9%BE%E5%8F%A3%E3%80%81%E6%92%AE/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L42
++SKY-0042,滋賀,高島市,鵜川 湖岸（観賞位置未確定）,白鬚神社湖中鳥居,月,月と鳥居の構図、接触未確認,,,D：未検証候補,https://www.artefactoryimages.com/35711752/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L43
++SKY-0043,京都,京都市,嵐山 渡月橋北東端,京都タワー,月,遠方の塔と同一構図、接触未確認,,,D：未検証候補,https://www.ilovekyoto.net/diary/2016/0524-togetsukyo-kyototower-red_full_moon/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L44
++SKY-0044,大阪,大阪市,四天王寺境内・石鳥居の東側,四天王寺の石鳥居,太陽,鳥居を通して見る落日,,春分・秋分の前後,B：撮影実績あり・視点または日時未確定,https://blog.osakanight.com/article/eid666.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L45
++SKY-0045,兵庫,神戸市,舞子公園・海上プロムナード付近,明石海峡大橋,太陽,橋のシルエットとの夕景候補,,,D：未検証候補,https://www.jb-honshi.co.jp/corp_index/news/pdf/2024/240710news-1.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L46
++SKY-0046,奈良,奈良市,平城宮跡,生駒山地・史跡,太陽,山稜に沈む夕日と史跡の構図候補,,,D：未検証候補,https://www.tailpiece.jp/camera/2551/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L47
++SKY-0047,和歌山,西牟婁郡白浜町,臨海浦側の海岸（円月島対岸）,円月島（高嶋）,太陽,海食洞の穴に沈む,,春・秋,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.nankishirahama.jp/spot/528/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L48
++SKY-0048,和歌山,西牟婁郡白浜町,富田川河口周辺,カラス岩,太陽,岩のくちばしに重なる,22日 18:15頃（本文表記）,春分・秋分頃,B：撮影実績あり・視点または日時未確定,https://wakayamashimpo.co.jp/2017/03/20170324_68536.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L49
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,山頂から昇る,,2月20日・10月22日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L50
++SKY-0050,鳥取,米子市,美保湾展望駐車場,大山（中国山地）,太陽,山頂から昇る,,1月8日・12月5日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L51
++SKY-0051,鳥取,米子市,日野川河口,大山（中国山地）,太陽,山頂から昇る,,1月11日・12月2日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L52
++SKY-0052,島根,出雲市,稲佐の浜,弁天島,太陽,島の頂上に沈む,,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/satorin555/entry-12985535879.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L53
++SKY-0053,岡山,総社市,備中国分寺周辺,備中国分寺五重塔,太陽,五重塔と夕景、重なりの位置未特定,,,D：未検証候補,https://www.okayama-kanko.jp/okatabi/138/page,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L54
++SKY-0054,広島,廿日市市,大野・宮島工業高校付近の展望台,弥山,太陽,山頂から昇る,,,B：撮影実績あり・視点または日時未確定,https://tabetainjya.com/archives/hatsukaichi2/post_1514/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L55
++SKY-0055,山口,下関市,角島灯台付近,角島灯台,太陽,灯台と夕景、円盤の接触未確認,2026-06-13 夕方,,D：未検証候補,https://minkara.carview.co.jp/userid/137031/blog/49151525/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L56
++SKY-0056,徳島,徳島市,徳島市沖合（海面蜃気楼の調査候補）,海の水平線,太陽,だるま朝日（大気屈折）,,,D：未検証候補,https://www.topics.or.jp/articles/-/7815,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L57
++SKY-0057,香川,丸亀市,宮池の池畔,飯野山（讃岐富士）,太陽,山頂から昇る・池面反射,,4月中旬・8月下旬の各約2週間,B：撮影実績あり・視点または日時未確定,https://www.coolkagawa.jp/news/entry-2533.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L58
++SKY-0058,愛媛,松山市,衣山 金比羅宮参道,石鎚山・松山城,太陽,山頂から昇る・城が同一構図,,,B：撮影実績あり・視点または日時未確定,https://matsuyama-guide.jp/?p=3859,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L59
++SKY-0059,愛媛,大洲市,綱掛岩対岸・海岸,綱掛岩と鳥居,太陽,鳥居の中央に沈む・光の道,,5月上旬との投稿,D：未検証候補,https://www.lemon8-app.com/daisuke_shotz.jp/7100730168863392262?region=jp,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L60
++SKY-0060,高知,宿毛市,宿毛湾周辺,海の水平線,太陽,だるま夕日（大気屈折）,,11月初旬～2月中旬（記事）,B：撮影実績あり（比較事例を含む）,https://news.webike.net/touring/281475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L61
++SKY-0061,福岡,福津市,宮地嶽神社 参道石段上,参道の軸・玄界灘,太陽,道路の延長線上に沈む,18日 17:30過ぎ（本文表記）,2月・10月,B：撮影実績あり・視点または日時未確定,https://rkb.jp/contents/202310/202310188345/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L62
++SKY-0062,福岡,福岡市,シーサイドももち海浜公園,福岡タワー,月,塔との構図、重なり位置要確認,,,D：未検証候補,https://ameblo.jp/mitsubachi0216/entry-12525020542.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L63
++SKY-0063,佐賀,藤津郡太良町,大魚神社の海中鳥居周辺,大魚神社の海中鳥居,太陽,朝日と鳥居の重なり候補,,,D：未検証候補,https://www.asobo-saga.jp/experiences/detail/77cdd864-c6d2-43d5-9b23-b352a48ac680,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L64
++SKY-0064,長崎,南松浦郡新上五島町,矢堅目の対岸,矢堅目（トトロ岩）,太陽,とがった岩に夕日が重なる,,,B：撮影実績あり・視点または日時未確定,https://www.nagasaki-tabinet.com/houjin/photo/3124,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L65
++SKY-0065,熊本,熊本市,熊本城を望む撮影地点（要特定）,熊本城,月,天守と中秋の名月の構図,2022-09-10 夜,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/oniondx/entry-12764088661.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L66
++SKY-0066,大分,佐伯市,豊後二見ヶ浦の陸側,豊後二見ヶ浦の夫婦岩,太陽,夫婦岩の間の中央から昇る,,3月上旬・10月上旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.visit-oita.jp/spots/detail/5832,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L67
++SKY-0067,宮崎,宮崎市,小松台西,霧島連山,太陽,山稜との夕景候補,2018-12-08 夕方,,D：未検証候補,https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L68
++SKY-0068,宮崎,宮崎市,青島周辺（弥生橋を望む地点）,弥生橋,月,橋上に満月を重ねる構想,2020-05-07（対象日）,,D：未検証候補,https://dareyami.pmiyazaki.com/sb.cgi?day=20200507,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L69
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,山頂付近に沈む,,12月中旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L70
++SKY-0070,鹿児島,垂水市,牛根麓付近,桜島,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/mbc/1126084?display=1,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L71
++SKY-0071,沖縄,南城市,玉城城跡 郭内から石門方向,玉城城跡の石門,太陽,城門から差し込む夏至の朝日,,夏至,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.kankou-nanjo.okinawa/tokusyu/tamagusuku_gusuku/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L72
++SKY-0072,群馬,吾妻郡長野原町,浅間牧場 天丸山山頂,浅間山,太陽,山頂に沈む,2019-11-01 15:50頃,11月1日と前後1日（主催者）,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/37974,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L73
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,山頂から昇る,2018-01-07 08:02:44,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/45143,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L74
++SKY-0074,山梨,南都留郡山中湖村,山中湖交流プラザきらら前・湖畔,富士山,太陽,山頂に沈む,,10月下旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://lake-yamanakako.com/feature/diamondfuji,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L75
++SKY-0075,山梨,南都留郡山中湖村,長池親水公園,富士山,太陽,山頂に沈む,,11月上旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://yamanakako.info/photo_diamond.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L76
++SKY-0076,滋賀,大津市,北小松水泳場,伊吹山・琵琶湖の魞漁・桟橋跡,太陽,山頂の近くから昇る,,,B：撮影実績あり（比較事例を含む）,https://shigaphotocon.biwako-visitors.jp/contestdetail?contest=2019&photo=645,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L77
++SKY-0077,奈良,桜井市,檜原神社 しめ縄の鳥居付近,二上山の馬の背・檜原神社の鳥居,太陽,二峰間の鞍部に沈む・鳥居内から撮影,2017-03-09 18:00過ぎ,春分・秋分頃（記事）,B：撮影実績あり・視点または日時未確定,https://sankei-nara-iga.jp/news/archives/13142,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L78
++SKY-0078,佐賀,唐津市,西の浜海水浴場付近,唐津城,月,天守背後から昇る観賞候補,,2025年中秋の名月前後の案内,C：公開観賞情報・同一視点での撮影の照合待ち,https://kbc.co.jp/wish/article/43339/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L79
++SKY-0079,沖縄,国頭郡本部町,備瀬・本部町西岸,伊江島の城山（タッチュー）,太陽,山頂への夕日の重なり候補,,,D：未検証候補,https://okinawanext.life/2026/06/18/%E6%B2%96%E7%B8%84%E3%81%AE%E7%B5%B6%E6%99%AF%EF%BC%81%E4%BC%8A%E6%B1%9F%E5%B3%B6%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E3%82%BF%E3%83%83%E3%83%81%E3%83%A5%E3%83%BC%E3%81%AE%E6%99%82/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L80
++SKY-0080,山形,酒田市,飛島・勝浦港周辺（観賞案内）,鳥海山,太陽,山頂から昇る,2024-10-18（飛島の写真）,2月22日・10月19日頃（勝浦港周辺）,B,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L2
++SKY-0081,秋田,にかほ市,JR上浜駅付近,鳥海山,太陽,山頂から昇る,,正月頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L3
++SKY-0082,秋田,にかほ市,象潟町洗釜付近,鳥海山,太陽,山頂から昇る,,冬至頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L4
++SKY-0083,愛媛,今治市,来島海峡第一大橋2P主塔塔頂（管理者同行事例）,来島海峡大橋の主塔列,太陽,主塔の中央に沈む,2019-01-21 夕方（現象）,冬至の前後約1か月に各1日,B,https://www.jb-honshi.co.jp/corp_index/corp_news/corp_news_2019/190122news-1-00,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L5
++SKY-0084,千葉,銚子市,犬吠埼周辺,犬吠埼灯台,月,点灯した灯台と中秋の名月が同一構図,,,B,https://love-love-chiba.jp/photo?pid=27396,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/nationwide_operations.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/nationwide_operations.md b/docs/research/scenic-sakidori/2026-12-08-round-07/nationwide_operations.md
+new file mode 100644
+index 000000000..cd199567c
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/nationwide_operations.md
+@@ -0,0 +1,16 @@
++# 全国運用の数量試算
++
++第7回30分方式の測定6組合計6.7986秒から、1視点×1天体×1年を平均1.1331秒とした。各ランドマークに空間索引後の候補視点16、太陽・月2を仮定。平均5窓/視点/年、1窓256バイト（出典参照・時刻・状態を持つ圧縮前の試算）。均質な補外で、実在候補の密度・遮蔽計算・索引作成・I/Oは含めない。
++
++| 登録ランドマーク | 年間ワーカー時間 | 年間候補容量（十進MB） | 計算のみの仮費用 USD |
++|---:|---:|---:|---:|
++| 100 | 1.01 | 2.05 | 0.06 |
++| 1,000 | 10.07 | 20.48 | 0.60 |
++| 10,000 | 100.72 | 204.80 | 6.04 |
++| 100,000 | 1,007.20 | 2,048.00 | 60.43 |
++
++仮計算単価は前回と同じ1GB・0.0000166667 USD/GB秒。月に対象の5%が座標・樹冠・アクセス更新で再計算となれば、各行の5%に相当する。10万件では年1回の全走査に加え、差分1回約50.36ワーカー時間・3.02 USD。実際のリージョン、実行制限、起動、保存、転送、気象データ契約は別途。候補検索の密度が変わると16視点の仮定が崩れる。 [料金参照](https://aws.amazon.com/lambda/pricing/)
++
++年間暦は時刻・天体の固定鍵で共有。第6回の1週間試験では地心ベクトル計算が3,024→336回。見かけ高度と月視差は視点ごとに適用。空間索引は県境ではなく測地距離で絞り、観賞方位の帯と交差する園路・展望点だけを精密計算。I/Oや遮蔽のキャッシュを含めた全体速度は未実測で、上表からさらなる高速化を差し引いていない。
++
++天体予測は年次保存、地物や通行条件変更時は影響セルだけ更新。気象は候補が現実に観賞可能であることの最終判定。候補日接近後に観賞方向の低層雲、視程、雨、必要時に風・潮位・交通を確認し、地域と有効時刻で束ねる。欠損・古い予報は判定保留。初期の気象API費は候補日あたりの地域・有効時刻の組数と再照会頻度で見積もる。既存の天体予定表の表示・月相、雨タイル・発表時刻・同地域の取得重複抑止を再利用する。雨が無いことを晴天や見通しとみなさない。 [第6回運用・データ費](../2026-12-08-round-06/operations.md) · [既存コード調査](../2026-12-08/existing_engine_reuse.md)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/photo_sensitivity.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/photo_sensitivity.csv b/docs/research/scenic-sakidori/2026-12-08-round-07/photo_sensitivity.csv
+new file mode 100644
+index 000000000..c85e91a35
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/photo_sensitivity.csv
+@@ -0,0 +1,43 @@
++case,scenario,JST,az_residual_deg,apparent_el_residual_deg,angular_gap_deg,disk_radius_deg,refraction_deg,geocentric_to_topocentric_deg
++maihama_2026,base,2026-02-18T17:13:55+09:00,0.1866264,0.1312945,0.2281253,0.2695864,0.3337907,0.0024681
++maihama_2026,time_plus30s,2026-02-18T17:14:25+09:00,0.2601303,0.0419331,0.2633963,0.2695863,0.3423913,
++maihama_2026,view_lon_plus0.00025deg,2026-02-18T17:13:55+09:00,0.1834249,0.1316168,0.2257036,0.2695864,0.3338076,
++maihama_2026,view_height_plus3m,2026-02-18T17:13:55+09:00,0.1866264,0.1328839,0.2290438,0.2695864,0.3337907,
++maihama_2026,target_height_plus10m,2026-02-18T17:13:55+09:00,0.1866265,0.1259998,0.2251196,0.2695864,0.3337907,
++maihama_2026,target_lon_plus0.00025deg,2026-02-18T17:13:55+09:00,0.1899761,0.1307929,0.2305867,0.2695864,0.3337907,
++maihama_2025,base,2025-10-23T16:45:00+09:00,0.3258643,0.0464464,0.3290416,0.2677998,0.3419477,0.0024518
++maihama_2025,time_plus30s,2025-10-23T16:45:30+09:00,0.399127,-0.0427735,0.4012777,0.2677998,0.3509043,
++maihama_2025,view_lon_plus0.00025deg,2025-10-23T16:45:00+09:00,0.3226627,0.0467692,0.3259198,0.2677998,0.3419652,
++maihama_2025,view_height_plus3m,2025-10-23T16:45:00+09:00,0.3258643,0.0480357,0.3292698,0.2677998,0.3419477,
++maihama_2025,target_height_plus10m,2025-10-23T16:45:00+09:00,0.3258644,0.0411516,0.3283358,0.2677998,0.3419477,
++maihama_2025,target_lon_plus0.00025deg,2025-10-23T16:45:00+09:00,0.329214,0.0459448,0.3322871,0.2677998,0.3419477,
++hirai_bridge_anchor,base,2024-02-12T19:04:40+09:00,-5.3884209,0.1019541,5.3012108,0.2770474,0.087402,0.9960118
++hirai_bridge_anchor,time_plus30s,2024-02-12T19:05:10+09:00,-5.3121082,0.0077194,5.2259604,0.2770387,0.0881476,
++hirai_bridge_anchor,view_lon_plus0.00025deg,2024-02-12T19:04:40+09:00,-5.426755,0.1673933,5.3411195,0.2770474,0.0874036,
++hirai_bridge_anchor,view_height_plus3m,2024-02-12T19:04:40+09:00,-5.3884209,0.1501442,5.3027634,0.2770474,0.087402,
++hirai_bridge_anchor,target_height_plus10m,2024-02-12T19:04:40+09:00,-5.3884209,-0.0585579,5.2991887,0.2770474,0.087402,
++hirai_bridge_anchor,target_lon_plus0.00025deg,2024-02-12T19:04:40+09:00,-5.3494289,0.0354894,5.2614376,0.2770474,0.087402,
++gifu_kinhabashi_anchor,base,2024-09-17T18:00:00+09:00,15.5101687,-6.0991154,16.5429207,0.277959,0.1887428,1.015321
++gifu_kinhabashi_anchor,time_plus30s,2024-09-17T18:00:30+09:00,15.5801831,-6.0050229,16.5718303,0.277968,0.1856489,
++gifu_kinhabashi_anchor,view_lon_plus0.00025deg,2024-09-17T18:00:00+09:00,15.5368088,-6.2272404,16.6126996,0.277959,0.1887364,
++gifu_kinhabashi_anchor,view_height_plus3m,2024-09-17T18:00:00+09:00,15.5101687,-6.0070537,16.5108875,0.277959,0.1887428,
++gifu_kinhabashi_anchor,target_height_plus10m,2024-09-17T18:00:00+09:00,15.5101687,-6.4055822,16.6526904,0.277959,0.1887428,
++gifu_kinhabashi_anchor,target_lon_plus0.00025deg,2024-09-17T18:00:00+09:00,15.4843361,-5.9738737,16.4755771,0.277959,0.1887428,
++tobishima_harbor_proxy,base,2024-10-18T06:15:00+09:00,2.9262304,0.5749622,2.9783332,0.2674341,0.2266719,0.002445
++tobishima_harbor_proxy,time_plus30s,2024-10-18T06:15:30+09:00,3.0066713,0.6643088,3.0751266,0.2674341,0.222553,
++tobishima_harbor_proxy,view_lon_plus0.00025deg,2024-10-18T06:15:00+09:00,2.9203668,0.5736823,2.9723385,0.2674341,0.2266635,
++tobishima_harbor_proxy,view_height_plus3m,2024-10-18T06:15:00+09:00,2.9262304,0.5788205,2.9790853,0.2674341,0.2266719,
++tobishima_harbor_proxy,target_height_plus10m,2024-10-18T06:15:00+09:00,2.9262303,0.5621058,2.9758618,0.2674341,0.2266719,
++tobishima_harbor_proxy,target_lon_plus0.00025deg,2024-10-18T06:15:00+09:00,2.932249,0.5764194,2.9845138,0.2674341,0.2266719,
++ashizuri_lighthouse_proxy,base,2018-09-23T18:00:00+09:00,-0.168938,0.5421328,0.5678445,0.2655344,0.4822154,0.002432
++ashizuri_lighthouse_proxy,time_plus30s,2018-09-23T18:00:30+09:00,-0.1014612,0.4524072,0.4636448,0.2655344,0.4977489,
++ashizuri_lighthouse_proxy,view_lon_plus0.00025deg,2018-09-23T18:00:00+09:00,-0.1688704,0.5420276,0.567724,0.2655344,0.4822459,
++ashizuri_lighthouse_proxy,view_height_plus3m,2018-09-23T18:00:00+09:00,-0.168938,0.5604688,0.5853757,0.2655344,0.4822154,
++ashizuri_lighthouse_proxy,target_height_plus10m,2018-09-23T18:00:00+09:00,-0.168938,0.4810129,0.5098164,0.2655344,0.4822154,
++ashizuri_lighthouse_proxy,target_lon_plus0.00025deg,2018-09-23T18:00:00+09:00,-0.1688704,0.5420583,0.5677533,0.2655344,0.4822154,
++asagiri_published_datum_unknown,base,2013-09-19T18:29:32+09:00,-1.1931784,-0.243144,1.1916476,0.2668636,0.0765105,0.9540451
++asagiri_published_datum_unknown,time_plus30s,2013-09-19T18:30:02+09:00,-1.1216509,-0.1447915,1.1059625,0.2668704,0.0759129,
++asagiri_published_datum_unknown,view_lon_plus0.00025deg,2013-09-19T18:29:32+09:00,-1.2074965,-0.2626877,1.209406,0.2668637,0.0765092,
++asagiri_published_datum_unknown,view_height_plus3m,2013-09-19T18:29:32+09:00,-1.1931784,-0.2311324,1.1892807,0.2668636,0.0765105,
++asagiri_published_datum_unknown,target_height_plus10m,2013-09-19T18:29:32+09:00,-1.1931784,-0.2831575,1.2003658,0.2668636,0.0765105,
++asagiri_published_datum_unknown,target_lon_plus0.00025deg,2013-09-19T18:29:32+09:00,-1.1787567,-0.2234595,1.173984,0.2668636,0.0765105,
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/precision_and_photos.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/precision_and_photos.md b/docs/research/scenic-sakidori/2026-12-08-round-07/precision_and_photos.md
+new file mode 100644
+index 000000000..3e8601e59
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/precision_and_photos.md
+@@ -0,0 +1,28 @@
++# 年間探索と撮影実績の検証
++
++## 2027年全日・2分格子との対照
++
++北海道の日和山灯台（仮想視点）、関東の高洲海浜公園（前回の園路標本）、中部の岐阜城（前回の試験用橋位置）を使用。2分格子、1分選別と5秒精密化を参照に、30分格子から同じ精密化を行い、成立時刻列を照合した。
++
++| 天体 | 参照の窓 | 見逃し | 余分な窓 | 参照内の最短観測幅 |
++|---|---:|---:|---:|---:|
++| 太陽 | 9 | 0/9 | 0/9 | 65秒 |
++| 月 | 7 | 0/7 | 0/7 | 45秒 |
++
++評価時間は単一環境の値で、[計算結果](annual_precision.csv) に保存。両方式が5秒格子を共有するため、同時に見逃す場合がある。全国の保証に用いない。
++
++さらに実暦から人工的な接触位置を作り、接触近傍を0.25秒で全走査。太陽の1.5秒幅は5秒格子の位相によって消失した。月でも軌道・時刻・位置の条件によって同種の問題が生じうる。今回の月の試験で最短6秒の窓は両位相で検出。負例では両格子とも成立点なし。仮想接触を全国の実地の見逃し率に外挿しない。候補区間で角距離余裕の極小を複数探索し、正負の境界を細分してから窓を出す方式を次の検証対象とする。 [人工接触データ](grazing.csv)
++
++## 撮影元と入力誤差
++
++方位差は天体−地物（真北基準）、高度差は天体の標準大気差適用後−地物仰角。視差は地心ベクトルと観測者ベクトル補正後の差。写真内でのピクセル測角・実撮影点との照合は未実施。時刻、視点水平位置、眼高、地物水平位置・高さを一要因ずつ変化させた。表の数値は観測に対する測角精度ではなく、ソース時刻または仮の時刻と入力位置の組での残差。
++
++| 記録 | 基準の方位差／高度差 | 角距離と判定 |
++|---|---|---|
++| 舞浜 2026年2月 | +0.187°／+0.131° | 0.228°、半径0.270°以内。秒まで公表された撮影時刻、視点は独立資料の参考点 |
++| 平井大橋 2024年2月 | −5.388°／+0.102° | 5.301°、施設ピンでは原本の先端接触を再現しない。実視点を再特定する |
++| 岐阜城 2024年9月 | +15.510°／−6.099° | 16.543°、候補時刻と別作例の橋を試験入力にした結果。観測誤差の推定には使わない |
++| 朝霧高原 2013年9月 | −1.193°／−0.243° | 1.192°、測地系未公表の撮影点を用いた条件付き結果 |
++| サンシャイン60 2021年8月 | 算出なし | 19:20:39 JSTは低空の雲から出た後の写真の時刻。計画した接触の実測値は欠損 |
++
++月の地心→測心差は基準3事例で約0.95～1.02°、半径約0.27°より大きい。太陽の同差は約0.0024°。標準大気差の見かけ高度差は試験例で約0.08～0.48°。座標や高さの摂動値は測定誤差の確率分布を表さない。写真の原本にある接触・非接触・雲の結果を独立ラベルで保持する。 [全摂動結果](photo_sensitivity.csv) · [過去の視点根拠](../2026-12-08-round-03/viewpoint_evidence.csv) · [雲で計画構図を撮れなかった写真](https://www.astroarts.co.jp/photo-gallery/photo/73878)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/prefecture_progress.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/prefecture_progress.csv b/docs/research/scenic-sakidori/2026-12-08-round-07/prefecture_progress.csv
+new file mode 100644
+index 000000000..3572440e0
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/prefecture_progress.csv
+@@ -0,0 +1,48 @@
++都道府県,追加検索語,公開検索の到達先（候補根拠に使わない）,第7回の到達,次の作業
++北海道,北海道 灯台 夕日 先端 撮影 写真,https://www.youtube.com/watch?v=qk5vBio50GQ,旧道庁の窓を通る光を追跡,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++青森,青森 山頂 日の出 山頂から 撮影 写真,https://aomori-tourism.com/photos/detail_2046.html,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++岩手,岩手 城 月 天守 重なる 撮影 写真,https://www.youtube.com/watch?v=Cvnc4h2ep_c,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++宮城,宮城 橋 主塔 夕日 撮影 写真,https://www.thr.mlit.go.jp/minamisanriku/gaiyo/pdf/R6_gyoumugaiyou_all_print%20.pdf#page=1,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++秋田,秋田 鳥居 月 日の出 撮影 写真,https://www.artefactoryimages.com/29542632/,写真原本査読。鳥居と日の出。円盤と鳥居の接触は保留,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++山形,山形 岩穴 隙間 朝日 撮影 写真,https://www.youtube.com/watch?v=3lGmEMz4a7I,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++福島,福島 タワー 満月 重なる 撮影 写真,https://nlab.itmedia.co.jp/cont/articles/3391493/amp/,猫魔ヶ岳側の記録を追跡。撮影点時刻は保留,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++茨城,茨城 灯台 夕日 先端 撮影 写真,https://kanifilm.com/oarai/,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++栃木,栃木 山頂 日の出 山頂から 撮影 写真,,男体山の月没連続写真を比較候補に追跡,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++群馬,群馬 城 月 天守 重なる 撮影 写真,https://dl.ndl.go.jp/view/prepareDownload?contentNo=1&itemId=info%3Andljp%2Fpid%2F9999036#page=1,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++埼玉,埼玉 橋 主塔 夕日 撮影 写真,https://www.city.koshigaya.saitama.jp/kurashi_shisei/kurashi/sumai/keikan/files/08.sitenba_.pdf#page=35,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++千葉,千葉 鳥居 月 日の出 撮影 写真,https://photozou.jp/photo/show/3230499/261252763,曽谷の高台の原本を確認。撮影時刻確定・撮影点保留,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++東京,東京 岩穴 隙間 朝日 撮影 写真,,サンシャイン60の低空雲事例を追跡,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++神奈川,神奈川 タワー 満月 重なる 撮影 写真,https://www.hoshi-club-yokohama.org/%E6%98%9F%E2%98%86%E3%82%AF%E3%83%A9%E3%83%96%E6%A8%AA%E6%B5%9C-%E3%83%95%E3%82%A9%E3%83%88%E3%82%B5%E3%83%BC%E3%82%AF%E3%83%AB-%E3%82%AA%E3%83%BC%E3%83%AD%E3%83%A9-%E5%90%88%E5%90%8C%E5%86%99/,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++新潟,新潟 灯台 夕日 先端 撮影 写真,https://www.nvcb.or.jp/feature/yuuhi,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++富山,富山 山頂 日の出 山頂から 撮影 写真,https://www.tripadvisor.jp/Attraction_Review-g311426-d1407507-Reviews-or50-Amaharashi_Coast-Takaoka_Toyama_Prefecture_Hokuriku_Chubu.html,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++石川,石川 城 月 天守 重なる 撮影 写真,https://www.city.gifu.lg.jp/_res/projects/default_project/_page_/001/029/296/r6omotenashi.pdf#page=2,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++福井,福井 橋 主塔 夕日 撮影 写真,,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++山梨,山梨 鳥居 月 日の出 撮影 写真,https://www.youtube.com/watch?v=t5AHO3K9l-0,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++長野,長野 岩穴 隙間 朝日 撮影 写真,,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++岐阜,岐阜 タワー 満月 重なる 撮影 写真,https://g-mediacosmos.jp/lib/event/2023/02/post_995.html,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++静岡,静岡 灯台 夕日 先端 撮影 写真,https://www.city.omaezaki.shizuoka.jp/kanko/watch_goaround/todai.html,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++愛知,愛知 山頂 日の出 山頂から 撮影 写真,https://www.env.go.jp/park/content/000128306.pdf#page=17,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++三重,三重 城 月 天守 重なる 撮影 写真,,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++滋賀,滋賀 橋 主塔 夕日 撮影 写真,https://www.kobelco-wire.com/products/pdf/cables-for-suspended-structures.pdf#page=3,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++京都,京都 鳥居 月 日の出 撮影 写真,https://www.pexels.com/ja-jp/photo/20535877/,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++大阪,大阪 岩穴 隙間 朝日 撮影 写真,,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++兵庫,兵庫 タワー 満月 重なる 撮影 写真,https://www.kobe-np.co.jp/news/sougou/202012/0013906468.shtml,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++奈良,奈良 灯台 夕日 先端 撮影 写真,https://www.library.pref.nara.jp/supporter/2024kikaku/gallery/B0%E5%A4%A7%E5%88%A4%EF%BC%BFCaption.pdf#page=4,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++和歌山,和歌山 山頂 日の出 山頂から 撮影 写真,,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++鳥取,鳥取 城 月 天守 重なる 撮影 写真,https://www.youtube.com/watch?v=0d6S5jRjXIM,米子市の観賞情報を追加,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++島根,島根 橋 主塔 夕日 撮影 写真,https://www.kankou-shimane.com/destination/85227,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++岡山,岡山 鳥居 月 日の出 撮影 写真,https://grapee.jp/1430787,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++広島,広島 岩穴 隙間 朝日 撮影 写真,,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++山口,山口 タワー 満月 重なる 撮影 写真,https://kazu2631.blog85.fc2.com/?cat=91,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++徳島,徳島 灯台 夕日 先端 撮影 写真,https://nonbirito.net/nihon/edge16new.html,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++香川,香川 山頂 日の出 山頂から 撮影 写真,https://www.youtube.com/watch?v=1xeye5IlhQg,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++愛媛,愛媛 城 月 天守 重なる 撮影 写真,https://www.city.uwajima.ehime.jp/site/uwajima-jo/ujoushashin.html,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++高知,高知 橋 主塔 夕日 撮影 写真,https://kochi-travel.com/?p=4848,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++福岡,福岡 鳥居 月 日の出 撮影 写真,https://f-lpg.com/cms/wp-content/uploads/2025/08/595038f7056a20410246c53a02c42d36.pdf#page=10,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++佐賀,佐賀 岩穴 隙間 朝日 撮影 写真,,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++長崎,長崎 タワー 満月 重なる 撮影 写真,https://kazu2631.blog85.fc2.com/?cat=91,国交省の橋梁写真を追跡。月の位置関係は保留,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++熊本,熊本 灯台 夕日 先端 撮影 写真,https://kumamoto-guide.mom/kumamoto-phototrip/,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++大分,大分 山頂 日の出 山頂から 撮影 写真,https://www.city.oita.oita.jp/o243/hikemttakasaki.html,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++宮崎,宮崎 城 月 天守 重なる 撮影 写真,https://kojodan.jp/castle/227/photo/165154.html,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++鹿児島,鹿児島 橋 主塔 夕日 撮影 写真,https://kanko-minamisatsuma.jp/spot/7563/,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
++沖縄,沖縄 鳥居 月 日の出 撮影 写真,https://hinode.pics/user/765/post/7236,公開ウェブ索引を確認。新規の撮影原本は未採用,市町村・対象部位別に追加検索し、撮影元・視点・日時・公共性を照合
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/preflight.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/preflight.json b/docs/research/scenic-sakidori/2026-12-08-round-07/preflight.json
+new file mode 100644
+index 000000000..52a8f55a3
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/preflight.json
+@@ -0,0 +1,217 @@
++{
++  "schema_version": 1,
++  "repository": "miyazaki1016/emergencyalert",
++  "task": "絶景のさきどり 第7回 第6回25d2a03 110件の継承、47都道府県写真、30分粗探索対高精度計算、太陽月の精度、撮影実績、公共空間の逆算、全国規模費用、Muse候補台帳照合。研究ブランチのみ。",
++  "task_sha256": "5411fd854bb88bd0564c18d0952290568bea22e0b6388f1290c514f9b5c5517a",
++  "paths": [],
++  "history_generated_at": "2026-12-08T11:51:46.733725+00:00",
++  "history_revision": "b11cd3623dc33939d8099db238eab1499173a950",
++  "checked_at": "2026-12-08T12:44:50.878512+00:00",
++  "coverage": {
++    "prs": 337,
++    "pr_cases": 337,
++    "branches": 131,
++    "errors": [],
++    "api_calls": 15
++  },
++  "status": "NO_STRONG_MATCH",
++  "problems": [],
++  "required_ids": [],
++  "unresolved": [],
++  "decisions": [],
++  "candidates": [
++    {
++      "id": "pr-252",
++      "title": "さきどりトップに250m・1kmの全国大雨カードと雨雲再生を追加 (#209)",
++      "score": 14.72,
++      "review_required": false,
++      "matched_concepts": [
++        "全国雨量"
++      ],
++      "matched_paths": [],
++      "matched_terms": [
++        "30分",
++        "7都",
++        "7都道",
++        "47都",
++        "道府",
++        "都道",
++        "道府県",
++        "都道府",
++        "府県",
++        "きど",
++        "どり",
++        "さきど"
++      ],
++      "summary": "雨量判定・予測・全国候補抽出に関する変更／開発資産の把握・引継ぎ・レビューを支援する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "merged",
++      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-252.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/252",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/app/components/NationalHeavyRainForecast.tsx",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/app/components/national-heavy-rain-forecast.module.css",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/docs/DEVELOPMENT_LEDGER.md",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/docs/NATIONAL_FORECAST_HOME_209.md",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/docs/sql/national-rain-forecast-snapshot.sql",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/lib/weather/rain/nationalForecastRadar.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/lib/weather/rain/nationalForecastSnapshot.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/lib/weather/rain/nationalForecastSnapshot.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/scripts/national-heavy-rain-scan.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/scripts/render-national-rain-mp4.ts"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873943792"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873943692"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873867134"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872920914"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872796257"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872698004"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872486990"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872486964"
++        }
++      ]
++    },
++    {
++      "id": "pr-210",
++      "title": "固定版N03の全国大雨予報をさきどりトップに接続",
++      "score": 14.0,
++      "review_required": false,
++      "matched_concepts": [
++        "全国雨量"
++      ],
++      "matched_paths": [],
++      "matched_terms": [
++        "47都",
++        "7都",
++        "7都道",
++        "道府",
++        "道府県",
++        "都道",
++        "都道府",
++        "府県",
++        "きど",
++        "さき",
++        "さきど",
++        "どり"
++      ],
++      "summary": "雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "open",
++      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-210.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/210",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/app/api/rain/national-forecast/route.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/app/api/rain/national-worker/route.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/app/components/NationalHeavyRainForecast.tsx",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/app/page.tsx",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/lib/weather/rain/nationalForecastSnapshot.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/lib/weather/rain/nationalForecastSnapshot.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/scripts/national-rain-fixed-n03.ts"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "CI",
++          "head_sha": "1bd934d87180f2d6125d0edff5af7caa0917261a",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43221088261"
++        },
++        {
++          "name": ".github/workflows/national-forecast-lowzoom-proof.yml",
++          "head_sha": "1bd934d87180f2d6125d0edff5af7caa0917261a",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43221080293"
++        },
++        {
++          "name": ".github/workflows/n03-administrative-area-proof.yml",
++          "head_sha": "1bd934d87180f2d6125d0edff5af7caa0917261a",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43221078336"
++        }
++      ]
++    }
++  ],
++  "vision_candidates": [
++    {
++      "id": "VISION-003",
++      "title": "全国30分以内30mm/h以上の予報と公式雨雲動画",
++      "source": "main",
++      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L8",
++      "labels": [
++        "ユーザー確定事項"
++      ],
++      "detail": "確定 ／ 製品憲章 §2-B、[PR #59](https://github.com/miyazaki1016/emergencyalert/pull/59)",
++      "history": [
++        {
++          "case": "pr-59",
++          "kind": "研究"
++        }
++      ]
++    },
++    {
++      "id": "VISION-021",
++      "title": "暮らしを見守り、いいことをさきどりする",
++      "source": "main",
++      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L26",
++      "labels": [
++        "検討中"
++      ],
++      "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
++      "history": []
++    }
++  ],
++  "notice": "類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。"
++}
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-07/validate_r7.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-07/validate_r7.py b/docs/research/scenic-sakidori/2026-12-08-round-07/validate_r7.py
+new file mode 100644
+index 000000000..ac69a258a
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-07/validate_r7.py
+@@ -0,0 +1,121 @@
++"""Round 7 research replay. Astronomy Engine 2.1.19."""
++import csv
++from datetime import datetime, timedelta, timezone
++from pathlib import Path
++import sys
++from time import perf_counter
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parent
++R6 = ROOT / "2026-12-08-round-06"
++R5 = ROOT / "2026-12-08-round-05"
++R3 = ROOT / "2026-12-08-round-03"
++sys.path.insert(0, str(R6))
++from annual_scan import a, scan, observer_for, iso
++from scenic_round3_calc import angles, calculate, gap
++
++REPLAY = {"北海道", "関東", "中部"}
++
++
++def dicts(path):
++    with path.open() as stream:
++        return list(csv.DictReader(stream))
++
++
++def annual(out):
++    results = []
++    for r in dicts(R6 / "annual_inputs.csv"):
++        if r["region"] not in REPLAY:
++            continue
++        target = tuple(float(r[k]) for k in ("lat", "lon", "height_m"))
++        observer = observer_for(r["observer_rule"], *target[:2])
++        for body in (a.Body.Sun, a.Body.Moon):
++            start = perf_counter()
++            reference, _, _ = scan(observer, target, body, 120)
++            middle = perf_counter()
++            coarse, samples, _ = scan(observer, target, body, 1800)
++            finish = perf_counter()
++            ref_set = {tuple(e) for e in reference}
++            coarse_set = {tuple(e) for e in coarse}
++            width = [e[-1] - e[0] for e in reference]
++            results.append([r["region"],body.name,len(reference),len(coarse),len(ref_set-coarse_set),
++                            len(coarse_set-ref_set),min(width,default=""),len(samples),round(middle-start,4),round(finish-middle,4)])
++            print(r["region"],body.name,flush=True)
++    write(out/"annual_precision.csv",["region","body","reference","coarse","missed_window","extra_window","min_span_s","coarse_evals","reference_s","coarse_s"],results)
++
++
++def write(path, header, rows):
++    with path.open("w") as stream:
++        w=csv.writer(stream,lineterminator="\n")
++        w.writerow(header)
++        w.writerows(rows)
++
++
++def obs_point(row,prefix):
++    return tuple(float(row[prefix+k]) for k in ("lat","lon","h"))
++
++
++def photo(out):
++    rows = []
++    for r in dicts(R3 / "scenic_round3_inputs.csv"):
++        if r["case"] == "hirai_mathematical_candidate":
++            continue
++        when = datetime.fromisoformat(r["start"])
++        delta = datetime.fromisoformat(r["end"]) - when
++        when += delta / 2
++        observer = obs_point(r,"o")
++        target = obs_point(r,"t")
++        body = getattr(a.Body,r["body"])
++        time = a.Time.Parse(when.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"))
++        o = a.Observer(*observer)
++        geovector = a.RotateVector(a.Rotation_EQJ_EQD(time),a.GeoVector(body,time,True))
++        geo = a.EquatorFromVector(geovector)
++        geoh = a.Horizon(time,o,geo.ra,geo.dec,a.Refraction.Airless)
++        nominal = calculate(r["case"],observer,target,when,body)
++        az,el,sky_az,sky_el,apparent,radius,_,distance = nominal[-8:]
++        for label, site, landmark, timestamp in (
++            ("base",observer,target,when),
++            ("time_plus30s",observer,target,when+timedelta(seconds=30)),
++            ("view_lon_plus0.00025deg",(observer[0],observer[1]+0.00025,observer[2]),target,when),
++            ("view_height_plus3m",(*observer[:2],observer[2]+3),target,when),
++            ("target_height_plus10m",observer,(*target[:2],target[2]+10),when),
++            ("target_lon_plus0.00025deg",observer,(target[0],target[1]+0.00025,target[2]),when),
++        ):
++            n=calculate(r["case"],site,landmark,timestamp,body)
++            az,el,sky_az,sky_el,apparent,radius,_,distance=n[-8:]
++            values = [(sky_az-az+180)%360-180,apparent-el,distance,radius,apparent-sky_el,
++                      gap(geoh.azimuth,geoh.altitude,sky_az,sky_el) if label=="base" else None]
++            rows.append([r["case"],label,timestamp.isoformat(),*[round(v,7) if v is not None else "" for v in values]])
++    write(out/"photo_sensitivity.csv",["case","scenario","JST","az_residual_deg","apparent_el_residual_deg",
++          "angular_gap_deg","disk_radius_deg","refraction_deg","geocentric_to_topocentric_deg"],rows)
++
++
++def inverse(out):
++    points = dicts(R5/"takasu_park_dem.csv")
++    candidates = [r for r in dicts(R6/"annual_events.csv") if r["region"]=="関東" and r["body"]=="Sun" and "-10-" in r["best_jst"]]
++    assert len(candidates)==1
++    middle = datetime.fromisoformat(candidates[0]["best_jst"])
++    rows = []
++    target = (35.360833,138.7275,3776)
++    for r in points:
++        view = float(r["lat"]),float(r["lon"]),float(r["ground_m"])+1.6
++        matched=[]
++        for second in range(-240,241,5):
++            t=middle+timedelta(seconds=second)
++            x=calculate("takasu_october",view,target,t,a.Body.Sun)
++            if x[-1]<=x[-3]:
++                matched.append(second)
++        if matched:
++            assert len(matched)==(matched[-1]-matched[0])//5+1 and abs(matched[0])<240 and abs(matched[-1])<240
++            first,last=matched[0],matched[-1]
++            rows.append([r["sample"],*view,(middle+timedelta(seconds=first)).isoformat(),
++                         (middle+timedelta(seconds=last)).isoformat(),last-first])
++    write(out/"discovery_takasu_october.csv",["view_id","lat","lon","eye_m","first_jst","last_jst","duration_s"],rows)
++
++
++if __name__=="__main__":
++    out=Path(sys.argv[1])
++    out.mkdir(exist_ok=True,parents=True)
++    photo(out)
++    inverse(out)
++    annual(out)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/candidate_delta.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/candidate_delta.csv b/docs/research/scenic-sakidori/2026-12-08-round-08/candidate_delta.csv
+new file mode 100644
+index 000000000..c5ecbd8a8
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/candidate_delta.csv
+@@ -0,0 +1,8 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0117,宮城,仙台市,マーブルロードおおまち（通りの範囲）,街路と建物間の開口,太陽,通りの奥に沈むセンダイヘンジ,2024-10-13（仙台市天文台の撮影日）,,B,https://www.sendai-astro.jp/news/2024/10/post-402.html,条件不足,撮影秒と具体視点・建物の開口形状未確認,candidate_delta.csv#L2
++SKY-0118,大阪,堺市,旧堺燈台前の視点範囲,旧堺燈台,太陽,灯台を背後から照らす夕景,,,B（比較）,https://www.pref.osaka.lg.jp/o130170/kenshi_kikaku/viewspotosakaproject/viewspot-s-sakai1.html,計算対象外,対象位置34.583523/135.459154は燈台。円盤の接触と視点位置を未確認,candidate_delta.csv#L3
++SKY-0119,神奈川,足柄上郡松田町,シダンゴ山の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,3月10日・10月2日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,公表DMSと標高を用いた条件付き計算。測地系・撮影・現況未確認,matsuda_inputs.csv#L2
++SKY-0120,神奈川,足柄上郡松田町,最明寺史跡公園の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,3月27日・9月16日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,公表DMSと標高を用いた条件付き計算。測地系・撮影・現況未確認,matsuda_inputs.csv#L3
++SKY-0121,神奈川,足柄上郡松田町,松田山の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,3月29日・9月14日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,公表DMSと標高を用いた条件付き計算。測地系・撮影・現況未確認,matsuda_inputs.csv#L4
++SKY-0122,神奈川,足柄上郡松田町,西平畑公園の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,4月1日・9月10日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,公表DMSと標高を用いた条件付き計算。測地系・撮影・現況未確認,matsuda_inputs.csv#L5
++SKY-0123,神奈川,足柄上郡松田町,三角堤公園の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,4月6日・9月5日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,公表DMSと標高を用いた条件付き計算。測地系・撮影・現況未確認,matsuda_inputs.csv#L6
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/contact.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/contact.py b/docs/research/scenic-sakidori/2026-12-08-round-08/contact.py
+new file mode 100644
+index 000000000..300aedf47
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/contact.py
+@@ -0,0 +1,69 @@
++"""Research interval screening and local root refinement."""
++import math
++
++
++def minimum(f, left, right, tolerance=1e-5):
++    ratio=(math.sqrt(5)-1)/2
++    x=right-ratio*(right-left)
++    y=left+ratio*(right-left)
++    fx,fy=f(x),f(y)
++    while right-left>tolerance:
++        if fx<fy:
++            right,y,fy=y,x,fx
++            x=right-ratio*(right-left)
++            fx=f(x)
++        else:
++            left,x,fx=x,y,fy
++            y=left+ratio*(right-left)
++            fy=f(y)
++    return min((left,x,y,right),key=f)
++
++
++def boundary(f, outside, inside):
++    while abs(outside-inside)>1e-5:
++        mid=(inside+outside)/2
++        if f(mid)<=0:
++            inside=mid
++        else:
++            outside=mid
++    return (outside+inside)/2
++
++
++def contacts(function, begin, end, speed, leaf=2.0, epsilon=1e-10):
++    """Assume speed bounds variation, and one minimum per retained local cluster."""
++    cache={}
++    def f(t):
++        if t not in cache:
++            cache[t]=function(t)
++        return cache[t]
++
++    def partition(left,right):
++        a,b=f(left),f(right)
++        radius=speed*(right-left)/2
++        if min(a,b)>radius+epsilon:
++            return
++        if right-left<=leaf or max(a,b)<-radius:
++            yield left,right
++        else:
++            mid=(left+right)/2
++            yield from partition(left,mid)
++            yield from partition(mid,right)
++
++    clusters=[]
++    for left,right in partition(begin,end):
++        if clusters and clusters[-1][1]==left:
++            clusters[-1]=(clusters[-1][0],right)
++        else:
++            clusters.append((left,right))
++    windows=[]
++    for left,right in clusters:
++        t=minimum(f,left,right)
++        if f(t)>epsilon:
++            continue
++        if f(t)>=-epsilon:
++            windows.append((t,t,"tangent_within_tolerance"))
++        else:
++            first=left if f(left)<=0 else boundary(f,left,t)
++            last=right if f(right)<=0 else boundary(f,right,t)
++            windows.append((first,last,"interval"))
++    return windows,len(cache)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/continuous_validation.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/continuous_validation.md b/docs/research/scenic-sakidori/2026-12-08-round-08/continuous_validation.md
+new file mode 100644
+index 000000000..d9d0d5fe8
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/continuous_validation.md
+@@ -0,0 +1,18 @@
++# 連続時間の接触探索
++
++天体中心（太陽・月の測心見かけ座標）とランドマークの対象点の角距離から視半径を引き、連続量 f(t) を定義。f<0 は対象点が円盤内。f=0 は境界。測心視差と標準大気差を既存計算から継承。座標差の方位折返しには角距離を使用。
++
++1. 区間の両端と角変化率の仮定 L を用い、どの内点も近い端点まで半区間以下であることから、両端が L×半幅を超えて正なら候補外。負側の同様の判定で円盤内と見なせる区間は分割を省く。その他は2秒以下まで適応分割。
++2. 残った連結区間ごとに黄金分割で極小を求める。端点が両方正でも極小を試す。極小が許容差 1e-10 度以内なら接線候補、負なら極小を内側として左右で二分法。求根停止幅1e-5秒は数値反復条件で、観賞時刻の物理的精度を表さない。
++3. L はモデルの試験値で、実暦の試験では0.012度/秒。符号制約は L が対象区間全体で有効な場合に限る。1つの連結区間に複数極小が残ると黄金分割で別の窓を見逃し得る。地平線近傍・見かけの屈折、見かけの対象形状の切替は別検証。誤差のある境界を結果の確定に使わない。
++
++| 天体 | 正例 | 5秒格子の見逃し | 適応探索の見逃し | 両方式の誤検出 |
++|---|---:|---:|---:|---:|
++| 太陽 | 17 | 6（35.3%） | 0 | 0/2 |
++| 月 | 17 | 6（35.3%） | 0 | 0/2 |
++
++解析形では接線、0.5・1.5・5・30・180秒と非成立を試し、二つの格子位相を比較。別に実暦から人工的な照準を作り、接線から30秒までを含む。参照は真値既知の解析形と0.01秒格子。実暦を使った人工接線は極小値を基準に閾値を設定したため、観測の独立検証には使わない。適応探索の端点は解析形で3マイクロ秒以内、人工照準の0.01秒参照に対し0.01秒以内。試験ケースの固定5秒格子を全国の見逃し率と扱わない。
++
++実暦・人工照準の各5例の処理時間は太陽で固定格子約0.006秒、適応約0.030秒、密参照約3.05秒。月で約0.007秒、0.036秒、3.91秒。適応の評価数は太陽574回、月586回、密参照は各62,505回。計算環境由来の秒数は参考。外形の不規則な対象・低空の屈折変化・複数窓に対しては、累積傾斜上限と極小候補の数を検証し、通過幅を確定できない区間を品質欄に残す。
++
++実ランドマークの試験は高洲の2季と昼間の月、および飛島の公開位置に基づく代理入力。各代表点の0.05秒全走査に対し端点差は最大0.042秒。写った写真の再現精度や立ち入りの保証とは別に管理する。 [人工試験](synthetic.csv) · [処理時間](timing.csv) · [実ランドマークの計算結果](field_windows.csv)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/experiment.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/experiment.py b/docs/research/scenic-sakidori/2026-12-08-round-08/experiment.py
+new file mode 100644
+index 000000000..282415c7b
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/experiment.py
+@@ -0,0 +1,127 @@
++"""Replay artificial-duration and real-landmark geometry experiments."""
++import math
++from pathlib import Path
++import sys
++from time import perf_counter
++
++from contact import contacts,minimum
++
++HERE=Path(__file__).resolve().parent
++ROOT=HERE.parent
++sys.path.insert(0,str(ROOT/"2026-12-08-round-07"))
++from grazing import OBSERVER, TIMES, position
++from validate_r7 import a,angles,gap,dicts,write
++
++DURATIONS=(0,0.5,1.5,5,30,180)
++
++
++def sample(f,start,end,step):
++    matches=[]
++    for i in range(round((end-start)/step)+1):
++        t=start+i*step
++        if f(t)<=0:
++            matches.append(t)
++    return matches
++
++
++def artificial():
++    output=[]
++    performance=[]
++    for name, date in TIMES.items():
++        body=getattr(a.Body,name)
++        epoch=a.Time.Parse(date)
++        az,el,r=position(body,epoch)
++        for phase in (0.0,2.5):
++            for duration in (*DURATIONS,-1):
++                # Phase shifts the grid relative to a smooth synthetic touch.
++                # The window centre and exact width are known analytically.
++                velocity=0.004
++                impact=r if duration==0 else r+0.0001 if duration<0 else math.sqrt(r*r-(velocity*duration/2)**2) if velocity*duration/2<r else 0
++                scale=velocity if duration<=30 else 2*math.sqrt(r*r-(0.6*r)**2)/duration
++                if duration>30:
++                    impact=0.6*r
++                def f(t):
++                    return math.hypot(scale*(t-phase),impact)-r
++                before=perf_counter()
++                fixed=sample(f,-120,120,5)
++                mid=perf_counter()
++                found, evaluations=contacts(f,-120,120,0.006)
++                adaptive=perf_counter()
++                reference=sample(f,-120,120,0.01)
++                after=perf_counter()
++                first,last,state=found[0] if found else (None,None,"none")
++                expected=duration>=0
++                assert bool(reference)==expected
++                output.append([name,"analytic",phase,duration,int(expected),int(bool(fixed)),int(bool(found)),state,evaluations,len(reference),
++                               "" if first is None else round(first-(phase-duration/2),6),
++                               "" if last is None else round(last-(phase+duration/2),6)])
++                performance.append([name,"analytic",phase,duration,49,evaluations,24001,
++                                    round(mid-before,7),round(adaptive-mid,7),round(after-adaptive,7)])
++
++        # An artificial aim near an actual apparent ephemeris. Offset each
++        # function vertically so its minimum has a known sign or tangency.
++        az2,el2,_=position(body,epoch.AddDays(1/86400))
++        co=math.cos(math.radians(el))
++        vx=((az2-az+180)%360-180)*co
++        vy=el2-el
++        speed=math.hypot(vx,vy)
++        aim=(az-vy/speed*r/co,el+vx/speed*r)
++        def raw(t):
++            x,y,radius=position(body,epoch.AddDays(t/86400))
++            return gap(*aim,x,y)-radius
++        center=minimum(raw,-30,30)
++        floor=raw(center)
++        for duration in (0,0.5,1.5,5,30):
++            threshold=(raw(center-duration/2)+raw(center+duration/2))/2 if duration else floor
++            def f(t): return raw(t)-threshold
++            before=perf_counter()
++            fixed=sample(f,center-62.5,center+62.5,5)
++            mid=perf_counter()
++            found,evaluations=contacts(f,center-62.5,center+62.5,0.012)
++            adaptive=perf_counter()
++            # The injected tangent uses the independent local minimizer output.
++            den=sample(f,center-62.5,center+62.5,0.01)
++            after=perf_counter()
++            first,last,state=found[0] if found else (None,None,"none")
++            output.append([name,"ephemeris_synthetic",2.5,duration,1,int(bool(fixed)),int(bool(found)),state,evaluations,len(den),
++                           "" if first is None else round(first-min(den),6),"" if last is None else round(last-max(den),6)])
++            performance.append([name,"ephemeris_synthetic",2.5,duration,26,evaluations,12501,
++                                round(mid-before,7),round(adaptive-mid,7),round(after-adaptive,7)])
++    return output,performance
++
++
++def physical():
++    result=[]
++    points=dicts(ROOT/"2026-12-08-round-05"/"takasu_park_dem.csv")
++    cases=[("takasu_february","Sun","2027-02-18T08:14:45Z",points,(35.360833,138.7275,3776)),
++           ("takasu_october","Sun","2027-10-24T07:45:05Z",points,(35.360833,138.7275,3776)),
++           ("takasu_moon_daytime","Moon","2027-10-28T06:30:35Z",points[:1],(35.360833,138.7275,3776)),
++           ("tobishima_port_proxy","Sun","2027-10-13T21:06:00Z",[{"sample":"port_proxy","lat":"39.1848","lon":"139.5467","ground_m":"2.4"}],(39.099444,140.048889,2236))]
++    for label,name,when,views,target in cases:
++        for row in views:
++            view=(float(row["lat"]),float(row["lon"]),float(row["ground_m"])+1.6)
++            observer=a.Observer(*view)
++            epoch=a.Time.Parse(when)
++            aim=angles(view,target)
++            def f(t):
++                ts=epoch.AddDays(t/86400)
++                body=getattr(a.Body,name)
++                eq=a.Equator(body,ts,observer,True,True)
++                sky=a.Horizon(ts,observer,eq.ra,eq.dec,a.Refraction.Normal)
++                radius=math.degrees(math.asin((695700 if name=="Sun" else 1737.4)/(149597870.7*eq.dist)))
++                return gap(*aim,sky.azimuth,sky.altitude)-radius
++            windows,count=contacts(f,-240,240,0.012)
++            for first,last,status in windows:
++                reference=sample(f,-240,240,0.05) if row["sample"] in ("1","port_proxy") else []
++                result.append([label,row["sample"],when,round(first,4),round(last,4),round(last-first,4),status,count,
++                               round(first-reference[0],5) if reference else "",round(last-reference[-1],5) if reference else ""])
++    return result
++
++
++if __name__=="__main__":
++    out=Path(sys.argv[1])
++    out.mkdir(parents=True,exist_ok=True)
++    examples,performance=artificial()
++    write(out/"synthetic.csv",["body","model","phase_s","nominal_span_s","reference_detected","fixed_detected","adaptive_detected","state","evals","dense_hits","start_delta_s","end_delta_s"],examples)
++    write(out/"timing.csv",["body","model","phase_s","span_s","fixed_evals","adaptive_evals","reference_evals","fixed_seconds","adaptive_seconds","reference_seconds"],performance)
++    write(out/"field_windows.csv",["case","view","center_utc","first_offset_s","last_offset_s","duration_s","status","evaluations","dense_start_delta_s","dense_end_delta_s"],physical())
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/field_and_quality.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/field_and_quality.md b/docs/research/scenic-sakidori/2026-12-08-round-08/field_and_quality.md
+new file mode 100644
+index 000000000..9c6323c8d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/field_and_quality.md
+@@ -0,0 +1,21 @@
++# 重点地点・台帳品質
++
++## 高洲と飛島
++
++| 対象 | 2027年の名目計算幅（JST・概ね秒） | 公開資料照合・保留 |
++|---|---|---|
++| 高洲2月18日 | 17:13:35～17:16:05。園内側の40標本のいずれか。各地点約139～141秒 | 浦安市の公園は終日利用可。案内図と既存航空写真の園内側トレース・地盤高標本を比較。海側・車道・駐車場は園内側トレースの計算に含めず |
++| 高洲10月24日 | 16:43:55～16:46:23。園内側の40標本のいずれか。各地点約134～139秒 | 2月と同じ視線の一部を利用。夏以降の葉の量、工作物の追加、公園設備の高さは画像・DEMのみでは確定不能 |
++| 飛島10月14日 | 勝浦港の代理点で06:05:27～06:07:32。点の名目地盤高と眼高は仮定 | 県管理の飛島漁港区域に勝浦港等を含む。航空写真と港の概略図で防波堤・岸壁を区別した。実際の撮影場所・開放境界・高さ・鳥海方向の港湾設備は保留 |
++
++高洲では園路標本と同じ西南西の視線を2季に利用。前回取得した地形標本では遮蔽を検出しなかった区間があり、欠測と地表外の高さが残る。園内の植生、街灯等の工作物、施設建物を標高面の一部と仮定しない。駐車場と個別施設の利用時間、当日の臨時の通行制限は管理者案内に従う。現地で40点すべての通行可・見通しを確認していない。 [市の施設案内](https://www.city.urayasu.lg.jp/shisetsu/kouen/1005634.html) · [市の公園ガイドマップ](https://www.city.urayasu.lg.jp/shisei/keikaku/joho/1022110/1025892/1025896/1022353.html) · [航空写真トレース・DEM](../2026-12-08-round-05/takasu_and_forecast.md)
++
++飛島では県の航空写真・施設配置と市の島内マップをつき合わせた。防波堤・船舶や貨物を扱う岸壁・海面は公開観賞候補から外し、崩落で閉鎖の舘岩も除外。漁港区域の指定資料から一般歩行者の立入境界線は復元できず、残存セルを「可」に昇格させていない。港代表座標を今回の観賞可能地点に指定しない。 [山形県の漁港航空写真・概略図](https://www.pref.yamagata.jp/documents/6676/r5yamagatanogyokou.pdf#page=4) · [山形県の漁港施設利用回答](https://www200.pref.yamagata.jp/020026/kensei/joho/kocho/namanokoe/2026nen/5gatsu/0810220.html) · [酒田市ガイドマップ](https://www.city.sakata.lg.jp/sangyo/kotsu/teikisen/tobishimasyokai/map.html) · [舘岩の閉鎖](https://sakata-kankou.com/spot/30027)
++
++## 47都道府県と座標品質
++
++全47県に追加の公開索引検索を行い、狙った語と到達先を保存。索引結果には別地域や無関係なページも混ざるため、原本精査が完了した県数とみなさない。条件不足の個別照合を優先し、撮影日・対象位置・資料の識別、公開・撮影・計算時刻と合成の区別を改善。旧堺燈台の府資料にある緯度経度は燈台自体の位置で、画像を撮った人の位置ではない。
++
++第7回116行から第8回123行へ。条件付き計算可能1→6、条件不足106→106、対象外9→11。増えた計算可能5件は松田町の公表シミュレーション点で、確定撮影点に昇格した既存候補は0。SKY-0111は既存SKY-0049と同じ原本・同じ現象の広域索引と判定し対象外へ移行。識別子を残したため台帳は123行、当該1組をまとめれば122件相当。
++
++松田は公表座標・標高を現行研究に転用した比較入力。測地系、撮影実績、2027年の現地条件は未確認。公表の日付に2027年を仮置きした前後14日・前後45分のうち、公表日±2日の走査は0窓、拡張期間では全5地点で合計15窓。公表日との差は成立例で3～10日。カシミール3Dの原資料と研究側の剣ヶ峯点接触にはモデル・前提の差があり、差の原因を特定するまで案内に使わない。 [広報まつだ](https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1) · [入力](matsuda_inputs.csv) · [計算結果](matsuda_results.csv) · [原本調査差分](quality_updates.csv)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/field_windows.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/field_windows.csv b/docs/research/scenic-sakidori/2026-12-08-round-08/field_windows.csv
+new file mode 100644
+index 000000000..bf905032e
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/field_windows.csv
+@@ -0,0 +1,83 @@
++case,view,center_utc,first_offset_s,last_offset_s,duration_s,status,evaluations,dense_start_delta_s,dense_end_delta_s
++takasu_february,1,2027-02-18T08:14:45Z,-70.4593,70.0548,140.5141,interval,130,-0.00931,0.00482
++takasu_february,2,2027-02-18T08:14:45Z,-70.1478,70.3921,140.5399,interval,130,,
++takasu_february,3,2027-02-18T08:14:45Z,-69.8328,70.7281,140.5609,interval,131,,
++takasu_february,4,2027-02-18T08:14:45Z,-69.4836,71.0933,140.5769,interval,132,,
++takasu_february,5,2027-02-18T08:14:45Z,-69.1701,71.4187,140.5887,interval,132,,
++takasu_february,6,2027-02-18T08:14:45Z,-68.7846,71.8122,140.5968,interval,130,,
++takasu_february,7,2027-02-18T08:14:45Z,-68.3927,72.2053,140.598,interval,130,,
++takasu_february,8,2027-02-18T08:14:45Z,-67.9702,72.6233,140.5935,interval,131,,
++takasu_february,9,2027-02-18T08:14:45Z,-67.5556,73.0266,140.5822,interval,133,,
++takasu_february,10,2027-02-18T08:14:45Z,-67.1397,73.4246,140.5643,interval,132,,
++takasu_february,11,2027-02-18T08:14:45Z,-66.7247,73.8151,140.5398,interval,132,,
++takasu_february,12,2027-02-18T08:14:45Z,-66.2934,74.2162,140.5096,interval,131,,
++takasu_february,13,2027-02-18T08:14:45Z,-65.9554,74.5272,140.4826,interval,131,,
++takasu_february,14,2027-02-18T08:14:45Z,-65.6214,74.8299,140.4513,interval,132,,
++takasu_february,15,2027-02-18T08:14:45Z,-65.2777,75.1394,140.4171,interval,131,,
++takasu_february,16,2027-02-18T08:14:45Z,-64.9284,75.4514,140.3798,interval,131,,
++takasu_february,17,2027-02-18T08:14:45Z,-64.5735,75.7659,140.3394,interval,131,,
++takasu_february,18,2027-02-18T08:14:45Z,-64.235,76.0579,140.293,interval,131,,
++takasu_february,19,2027-02-18T08:14:45Z,-63.8813,76.3634,140.2447,interval,132,,
++takasu_february,20,2027-02-18T08:14:45Z,-63.5287,76.6637,140.1924,interval,133,,
++takasu_february,21,2027-02-18T08:14:45Z,-63.1722,76.9646,140.1367,interval,132,,
++takasu_february,22,2027-02-18T08:14:45Z,-62.9151,77.1801,140.0952,interval,132,,
++takasu_february,23,2027-02-18T08:14:45Z,-62.6598,77.3915,140.0513,interval,131,,
++takasu_february,24,2027-02-18T08:14:45Z,-62.3972,77.6096,140.0069,interval,131,,
++takasu_february,25,2027-02-18T08:14:45Z,-62.1317,77.8292,139.9609,interval,131,,
++takasu_february,26,2027-02-18T08:14:45Z,-61.8757,78.0355,139.9112,interval,131,,
++takasu_february,27,2027-02-18T08:14:45Z,-61.6159,78.2443,139.8602,interval,131,,
++takasu_february,28,2027-02-18T08:14:45Z,-61.3533,78.4544,139.8077,interval,131,,
++takasu_february,29,2027-02-18T08:14:45Z,-61.089,78.6646,139.7536,interval,131,,
++takasu_february,30,2027-02-18T08:14:45Z,-60.8292,78.8672,139.6964,interval,131,,
++takasu_february,31,2027-02-18T08:14:45Z,-60.5658,79.0722,139.638,interval,131,,
++takasu_february,32,2027-02-18T08:14:45Z,-60.2932,79.2865,139.5797,interval,131,,
++takasu_february,33,2027-02-18T08:14:45Z,-60.018,79.5022,139.5202,interval,130,,
++takasu_february,34,2027-02-18T08:14:45Z,-59.7463,79.7114,139.4577,interval,130,,
++takasu_february,35,2027-02-18T08:14:45Z,-59.624,79.81,139.434,interval,130,,
++takasu_february,36,2027-02-18T08:14:45Z,-59.5052,79.9039,139.4091,interval,130,,
++takasu_february,37,2027-02-18T08:14:45Z,-59.3934,79.9885,139.3819,interval,130,,
++takasu_february,38,2027-02-18T08:14:45Z,-59.2761,80.0798,139.356,interval,130,,
++takasu_february,39,2027-02-18T08:14:45Z,-59.1614,80.1675,139.329,interval,130,,
++takasu_february,40,2027-02-18T08:14:45Z,-59.0447,80.2574,139.3022,interval,130,,
++takasu_october,1,2027-10-24T07:45:05Z,-69.6918,69.2322,138.9239,interval,131,-0.0418,0.03215
++takasu_october,2,2027-10-24T07:45:05Z,-69.3228,69.5111,138.8338,interval,132,,
++takasu_october,3,2027-10-24T07:45:05Z,-68.9504,69.7887,138.739,interval,130,,
++takasu_october,4,2027-10-24T07:45:05Z,-68.5472,70.0993,138.6465,interval,131,,
++takasu_october,5,2027-10-24T07:45:05Z,-68.1754,70.3653,138.5407,interval,131,,
++takasu_october,6,2027-10-24T07:45:05Z,-67.7204,70.6882,138.4085,interval,132,,
++takasu_october,7,2027-10-24T07:45:05Z,-67.2591,71.0108,138.2699,interval,132,,
++takasu_october,8,2027-10-24T07:45:05Z,-66.7702,71.3615,138.1318,interval,132,,
++takasu_october,9,2027-10-24T07:45:05Z,-66.2878,71.6961,137.9839,interval,131,,
++takasu_october,10,2027-10-24T07:45:05Z,-65.8037,72.0249,137.8286,interval,132,,
++takasu_october,11,2027-10-24T07:45:05Z,-65.3198,72.3455,137.6653,interval,131,,
++takasu_october,12,2027-10-24T07:45:05Z,-64.821,72.6782,137.4992,interval,131,,
++takasu_october,13,2027-10-24T07:45:05Z,-64.4314,72.9368,137.3682,interval,133,,
++takasu_october,14,2027-10-24T07:45:05Z,-64.0449,73.1864,137.2313,interval,133,,
++takasu_october,15,2027-10-24T07:45:05Z,-63.6496,73.4436,137.0932,interval,133,,
++takasu_october,16,2027-10-24T07:45:05Z,-63.249,73.7037,136.9527,interval,132,,
++takasu_october,17,2027-10-24T07:45:05Z,-62.8432,73.9667,136.8099,interval,131,,
++takasu_october,18,2027-10-24T07:45:05Z,-62.4514,74.2046,136.656,interval,131,,
++takasu_october,19,2027-10-24T07:45:05Z,-62.0458,74.4577,136.5035,interval,132,,
++takasu_october,20,2027-10-24T07:45:05Z,-61.6409,74.7051,136.346,interval,132,,
++takasu_october,21,2027-10-24T07:45:05Z,-61.2322,74.953,136.1852,interval,131,,
++takasu_october,22,2027-10-24T07:45:05Z,-60.938,75.131,136.069,interval,131,,
++takasu_october,23,2027-10-24T07:45:05Z,-60.6451,75.3044,135.9495,interval,131,,
++takasu_october,24,2027-10-24T07:45:05Z,-60.3457,75.4853,135.8311,interval,131,,
++takasu_october,25,2027-10-24T07:45:05Z,-60.0436,75.6679,135.7115,interval,131,,
++takasu_october,26,2027-10-24T07:45:05Z,-59.7495,75.8357,135.5852,interval,131,,
++takasu_october,27,2027-10-24T07:45:05Z,-59.4519,76.0062,135.4581,interval,131,,
++takasu_october,28,2027-10-24T07:45:05Z,-59.1517,76.1783,135.33,interval,131,,
++takasu_october,29,2027-10-24T07:45:05Z,-58.8498,76.3505,135.2003,interval,131,,
++takasu_october,30,2027-10-24T07:45:05Z,-58.5515,76.5142,135.0658,interval,133,,
++takasu_october,31,2027-10-24T07:45:05Z,-58.25,76.6806,134.9306,interval,133,,
++takasu_october,32,2027-10-24T07:45:05Z,-57.9403,76.8575,134.7977,interval,133,,
++takasu_october,33,2027-10-24T07:45:05Z,-57.6282,77.0358,134.664,interval,132,,
++takasu_october,34,2027-10-24T07:45:05Z,-57.3189,77.2069,134.5257,interval,132,,
++takasu_october,35,2027-10-24T07:45:05Z,-57.1822,77.2912,134.4734,interval,133,,
++takasu_october,36,2027-10-24T07:45:05Z,-57.0487,77.3702,134.4188,interval,133,,
++takasu_october,37,2027-10-24T07:45:05Z,-56.921,77.4388,134.3598,interval,132,,
++takasu_october,38,2027-10-24T07:45:05Z,-56.7886,77.5149,134.3036,interval,132,,
++takasu_october,39,2027-10-24T07:45:05Z,-56.6585,77.587,134.2455,interval,132,,
++takasu_october,40,2027-10-24T07:45:05Z,-56.5265,77.6615,134.1881,interval,132,,
++takasu_moon_daytime,1,2027-10-28T06:30:35Z,-26.3022,25.0768,51.3789,interval,148,-0.00215,0.02677
++tobishima_port_proxy,port_proxy,2027-10-13T21:06:00Z,-33.2373,92.051,125.2883,interval,133,-0.03731,0.00104
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/matsuda.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda.py b/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda.py
+new file mode 100644
+index 000000000..8f15dfe71
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda.py
+@@ -0,0 +1,39 @@
++"""Check public simulation coordinates against 2027 geometry."""
++from datetime import datetime,timedelta,timezone
++from pathlib import Path
++import sys
++
++from contact import contacts, minimum
++from experiment import HERE,a,dicts,write
++from scenic_round3_calc import calculate
++
++TARGET=(35.360833,138.7275,3776)
++JST=timezone(timedelta(hours=9))
++
++def dms(row,prefix):
++    deg,minute,second=(float(row[prefix+"_"+k]) for k in ("deg","min","sec"))
++    return deg+minute/60+second/3600
++
++def run():
++    for row in dicts(HERE/"matsuda_inputs.csv"):
++        observer=dms(row,"lat"),dms(row,"lon"),float(row["ground_m"])+1.6
++        for suffix in ("a","b"):
++            epoch=datetime.fromisoformat("2027-"+row["month_day_"+suffix]+"T"+row["jst_"+suffix]).replace(tzinfo=JST)
++            for day in range(-14,15):
++                t0=epoch+timedelta(days=day)
++                def f(seconds):
++                    out=calculate(row["id"],observer,TARGET,t0+timedelta(seconds=seconds),a.Body.Sun)
++                    return out[-1]-out[-3]
++                events,_=contacts(f,-2700,2700,0.012)
++                best=minimum(f,-2700,2700)
++                margin=round(f(best),6)
++                if events:
++                    for first,last,status in events:
++                        iso=lambda x:(t0+timedelta(seconds=round(x,3))).isoformat(timespec="milliseconds")
++                        yield [row["id"],round(observer[0],8),round(observer[1],8),observer[2],epoch.isoformat(),day,iso(first),iso(last),status,margin]
++                else:
++                    yield [row["id"],round(observer[0],8),round(observer[1],8),observer[2],epoch.isoformat(),day,"","","none_in_test_range",margin]
++
++if __name__=="__main__":
++    write(Path(sys.argv[1]),["id","lat_dms_decimal","lon_dms_decimal","observer_height_model_m",
++         "reference_calendar_in_2027","date_offset","first_jst_model","last_jst_model","status","min_gap_minus_disk_radius_deg"],run())
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_inputs.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_inputs.csv b/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_inputs.csv
+new file mode 100644
+index 000000000..8178535e7
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_inputs.csv
+@@ -0,0 +1,6 @@
++id,site,lat_deg,lat_min,lat_sec,lon_deg,lon_min,lon_sec,ground_m,month_day_a,jst_a,month_day_b,jst_b
++SKY-0119,シダンゴ山の公表モデル点,35,25,18.39,139,05,07.16,482,03-10,17:15:40,10-02,16:57:50
++SKY-0120,最明寺史跡公園の公表モデル点,35,22,29.07,139,06,12.66,180,03-27,17:30:20,09-16,17:19:20
++SKY-0121,松田山の公表モデル点,35,22,31.41,139,06,08.16,252,03-29,17:32:00,09-14,17:22:20
++SKY-0122,西平畑公園の公表モデル点,35,22,08.72,139,05,50.71,116,04-01,17:32:10,09-10,17:25:50
++SKY-0123,三角堤公園の公表モデル点,35,21,47.63,139,05,41.15,89,04-06,17:35:10,09-05,17:31:40
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_results.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_results.csv b/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_results.csv
+new file mode 100644
+index 000000000..363932d5d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/matsuda_results.csv
+@@ -0,0 +1,291 @@
++id,lat_dms_decimal,lon_dms_decimal,observer_height_model_m,reference_calendar_in_2027,date_offset,first_jst_model,last_jst_model,status,min_gap_minus_disk_radius_deg
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-14,,,none_in_test_range,2.901871
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-13,,,none_in_test_range,2.536985
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-12,,,none_in_test_range,2.169419
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-11,,,none_in_test_range,1.799318
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-10,,,none_in_test_range,1.426822
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-9,,,none_in_test_range,1.052073
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-8,,,none_in_test_range,0.675205
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-7,,,none_in_test_range,0.296355
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-6,2027-03-04T17:09:56.735+09:00,2027-03-04T17:11:32.571+09:00,interval,-0.084343
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-5,2027-03-05T17:09:45.061+09:00,2027-03-05T17:11:13.889+09:00,interval,-0.070586
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-4,,,none_in_test_range,0.313556
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-3,,,none_in_test_range,0.699159
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-2,,,none_in_test_range,1.086098
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,-1,,,none_in_test_range,1.47425
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,0,,,none_in_test_range,1.863494
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,1,,,none_in_test_range,2.253709
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,2,,,none_in_test_range,2.644778
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,3,,,none_in_test_range,3.036582
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,4,,,none_in_test_range,3.429007
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,5,,,none_in_test_range,3.821938
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,6,,,none_in_test_range,4.215264
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,7,,,none_in_test_range,4.608873
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,8,,,none_in_test_range,5.002661
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,9,,,none_in_test_range,5.396521
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,10,,,none_in_test_range,5.790353
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,11,,,none_in_test_range,6.184059
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,12,,,none_in_test_range,6.577541
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,13,,,none_in_test_range,6.970705
++SKY-0119,35.421775,139.08532222,483.6,2027-03-10T17:15:40+09:00,14,,,none_in_test_range,7.363457
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-14,,,none_in_test_range,7.899533
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-13,,,none_in_test_range,7.513524
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-12,,,none_in_test_range,7.126952
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-11,,,none_in_test_range,6.739907
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-10,,,none_in_test_range,6.352484
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-9,,,none_in_test_range,5.964779
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-8,,,none_in_test_range,5.576892
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-7,,,none_in_test_range,5.188923
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-6,,,none_in_test_range,4.800975
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-5,,,none_in_test_range,4.413153
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-4,,,none_in_test_range,4.025561
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-3,,,none_in_test_range,3.638304
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-2,,,none_in_test_range,3.251491
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,-1,,,none_in_test_range,2.865229
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,0,,,none_in_test_range,2.479627
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,1,,,none_in_test_range,2.094795
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,2,,,none_in_test_range,1.710845
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,3,,,none_in_test_range,1.327889
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,4,,,none_in_test_range,0.946043
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,5,,,none_in_test_range,0.565421
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,6,,,none_in_test_range,0.186139
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,7,2027-10-09T16:45:17.329+09:00,2027-10-09T16:47:22.652+09:00,interval,-0.191688
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,8,,,none_in_test_range,0.034351
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,9,,,none_in_test_range,0.408763
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,10,,,none_in_test_range,0.781372
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,11,,,none_in_test_range,1.15206
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,12,,,none_in_test_range,1.52071
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,13,,,none_in_test_range,1.887201
++SKY-0119,35.421775,139.08532222,483.6,2027-10-02T16:57:50+09:00,14,,,none_in_test_range,2.251409
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-14,,,none_in_test_range,3.934531
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-13,,,none_in_test_range,3.54623
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-12,,,none_in_test_range,3.157036
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-11,,,none_in_test_range,2.767109
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-10,,,none_in_test_range,2.376601
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-9,,,none_in_test_range,1.985654
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-8,,,none_in_test_range,1.594402
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-7,,,none_in_test_range,1.202973
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-6,,,none_in_test_range,0.811489
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-5,,,none_in_test_range,0.420064
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-4,,,none_in_test_range,0.028811
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-3,2027-03-24T17:24:37.397+09:00,2027-03-24T17:26:38.956+09:00,interval,-0.172446
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-2,,,none_in_test_range,0.218293
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,-1,,,none_in_test_range,0.60854
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,0,,,none_in_test_range,0.998188
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,1,,,none_in_test_range,1.387132
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,2,,,none_in_test_range,1.775265
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,3,,,none_in_test_range,2.16248
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,4,,,none_in_test_range,2.548667
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,5,,,none_in_test_range,2.93372
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,6,,,none_in_test_range,3.317531
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,7,,,none_in_test_range,3.699991
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,8,,,none_in_test_range,4.080994
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,9,,,none_in_test_range,4.460435
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,10,,,none_in_test_range,4.838207
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,11,,,none_in_test_range,5.214207
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,12,,,none_in_test_range,5.58833
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,13,,,none_in_test_range,5.960472
++SKY-0120,35.37474167,139.10351667,181.6,2027-03-27T17:30:20+09:00,14,,,none_in_test_range,6.330531
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-14,,,none_in_test_range,6.365332
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-13,,,none_in_test_range,6.000855
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-12,,,none_in_test_range,5.634399
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-11,,,none_in_test_range,5.266062
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-10,,,none_in_test_range,4.89594
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-9,,,none_in_test_range,4.524132
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-8,,,none_in_test_range,4.150737
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-7,,,none_in_test_range,3.775852
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-6,,,none_in_test_range,3.399574
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-5,,,none_in_test_range,3.022
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-4,,,none_in_test_range,2.643224
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-3,,,none_in_test_range,2.263341
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-2,,,none_in_test_range,1.882442
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,-1,,,none_in_test_range,1.500619
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,0,,,none_in_test_range,1.117964
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,1,,,none_in_test_range,0.734569
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,2,,,none_in_test_range,0.350528
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,3,2027-09-19T17:12:38.239+09:00,2027-09-19T17:13:41.464+09:00,interval,-0.034062
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,4,2027-09-20T17:11:57.477+09:00,2027-09-20T17:13:42.693+09:00,interval,-0.111478
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,5,,,none_in_test_range,0.273767
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,6,,,none_in_test_range,0.65925
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,7,,,none_in_test_range,1.04486
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,8,,,none_in_test_range,1.430481
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,9,,,none_in_test_range,1.815991
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,10,,,none_in_test_range,2.201264
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,11,,,none_in_test_range,2.58617
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,12,,,none_in_test_range,2.970573
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,13,,,none_in_test_range,3.354331
++SKY-0120,35.37474167,139.10351667,181.6,2027-09-16T17:19:20+09:00,14,,,none_in_test_range,3.737294
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-14,,,none_in_test_range,2.993654
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-13,,,none_in_test_range,2.603732
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-12,,,none_in_test_range,2.213228
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-11,,,none_in_test_range,1.822286
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-10,,,none_in_test_range,1.431038
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-9,,,none_in_test_range,1.039613
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-8,,,none_in_test_range,0.648132
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-7,,,none_in_test_range,0.256711
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-6,2027-03-23T17:25:03.159+09:00,2027-03-23T17:26:56.140+09:00,interval,-0.134539
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-5,2027-03-24T17:25:22.787+09:00,2027-03-24T17:25:56.415+09:00,interval,-0.009099
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-4,,,none_in_test_range,0.381638
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-3,,,none_in_test_range,0.771882
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-2,,,none_in_test_range,1.161528
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,-1,,,none_in_test_range,1.55047
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,0,,,none_in_test_range,1.938601
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,1,,,none_in_test_range,2.325813
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,2,,,none_in_test_range,2.711999
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,3,,,none_in_test_range,3.097051
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,4,,,none_in_test_range,3.480859
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,5,,,none_in_test_range,3.863318
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,6,,,none_in_test_range,4.24432
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,7,,,none_in_test_range,4.623759
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,8,,,none_in_test_range,5.00153
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,9,,,none_in_test_range,5.377529
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,10,,,none_in_test_range,5.751651
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,11,,,none_in_test_range,6.123792
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,12,,,none_in_test_range,6.49385
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,13,,,none_in_test_range,6.861722
++SKY-0121,35.37539167,139.10226667,253.6,2027-03-29T17:32:00+09:00,14,,,none_in_test_range,7.227305
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-14,,,none_in_test_range,7.251263
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-13,,,none_in_test_range,6.891036
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-12,,,none_in_test_range,6.528636
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-11,,,none_in_test_range,6.164161
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-10,,,none_in_test_range,5.797706
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-9,,,none_in_test_range,5.429369
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-8,,,none_in_test_range,5.059248
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-7,,,none_in_test_range,4.687442
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-6,,,none_in_test_range,4.314048
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-5,,,none_in_test_range,3.939164
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-4,,,none_in_test_range,3.562888
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-3,,,none_in_test_range,3.185316
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-2,,,none_in_test_range,2.806542
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,-1,,,none_in_test_range,2.42666
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,0,,,none_in_test_range,2.045763
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,1,,,none_in_test_range,1.663942
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,2,,,none_in_test_range,1.281289
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,3,,,none_in_test_range,0.897897
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,4,,,none_in_test_range,0.513858
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,5,,,none_in_test_range,0.129271
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,6,2027-09-20T17:11:47.097+09:00,2027-09-20T17:13:56.125+09:00,interval,-0.255767
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,7,,,none_in_test_range,0.110428
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,8,,,none_in_test_range,0.495908
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,9,,,none_in_test_range,0.881514
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,10,,,none_in_test_range,1.267131
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,11,,,none_in_test_range,1.652636
++SKY-0121,35.37539167,139.10226667,253.6,2027-09-14T17:22:20+09:00,12,,,none_in_test_range,2.037905
++SKY-0121,35.37539167,139.10226667,253.6,2027-0
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/muse_proposal.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/muse_proposal.md b/docs/research/scenic-sakidori/2026-12-08-round-08/muse_proposal.md
+new file mode 100644
+index 000000000..367984750
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/muse_proposal.md
+@@ -0,0 +1,7 @@
++# Muse原本との再照合・修正提案
++
++取得時のmainは02b4fe4c38404698391d21f648f34f5ccfc527ec。PR #464の保存head a77fedc8432e00fea8a62b6df06402fa46ee748d とmain収録版の対象ファイルは差分なし。双方のST-001は2026-02-03 18:46:46。撮影者の原本 #133583 は2026-02-03 18:46:06 JST。差はMuse記載が40秒遅い。
++
++統合時はST-001とSKY-0097を同じ原本の別IDとして保持し、撮影時刻を18:46:06 JSTに修正する案。以前の時刻と差異理由を履歴に残す。原本の撮影欄は東京都府中市、本文は多摩川南岸。座標確定には使わない。月が中央に来る前のカットと、数分前の都庁ライトアップを比較明合成した構図なので、塔・庁舎・月が同時に接触した証拠としては扱わない。作業は研究ブランチの提案に限った。
++
++[PR #464](https://github.com/miyazaki1016/emergencyalert/pull/464) · [mainの台帳](https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/research/scenic-sakidori/candidate-registry.md) · [撮影原本](https://www.astroarts.co.jp/photo-gallery/photo/133583)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/national_registry.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/national_registry.csv b/docs/research/scenic-sakidori/2026-12-08-round-08/national_registry.csv
+new file mode 100644
+index 000000000..c603febbf
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/national_registry.csv
+@@ -0,0 +1,124 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0001,北海道,様似町,親子岩を望む海岸,親子岩,太陽,海食岩の間に沈む,,12～1月,C：公開観賞情報・同一視点での撮影の照合待ち,https://hokkaido-hidaka-kankonavi.com/facility/%E8%A6%AA%E5%AD%90%E5%B2%A9%E3%81%AB%E6%B2%88%E3%82%80%E5%A4%95%E6%97%A5/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L2
++SKY-0002,青森,弘前市,大森勝山遺跡,岩木山,太陽,山頂に沈む,,冬至頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://mutsushimpo.com/news/wwvn1tsr/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L3
++SKY-0003,青森,,津軽地方の水田付近,岩木山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://hirosaki.keizai.biz/photoflash/2372/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L4
++SKY-0004,岩手,盛岡市,道の駅たみっと付近,岩手山,太陽,山頂付近に沈む,,,D：未検証候補,https://michinoku-oku.com/tamitto_z7/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L5
++SKY-0005,宮城,加美町,鳴瀬川・田川合流部（あゆの里公園付近）,薬莱山,太陽,山頂に沈む,,春分のお彼岸、17～18時頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.town.kami.miyagi.jp/soshikikarasagasu/shoukoukankou/2469.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L6
++SKY-0006,宮城,,神割崎,神割崎の奇岩,太陽,割れ目から昇る,,2月中旬・10月下旬（各10日～2週間程度）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.m-kankou.jp/kamiwari-camp/archives/19819.html/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L7
++SKY-0007,秋田,男鹿市,潮瀬崎の岩場,ゴジラ岩,太陽,口元に重なる,,4月・10月頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.tohokukanko.jp/attractions/detail_1051.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L8
++SKY-0008,山形,鶴岡市,由良海岸,白山島・白山橋,太陽,島や橋と組み合わさる夕景候補,,,D：未検証候補,https://mokkedano.net/spot/30325,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L9
++SKY-0009,福島,福島市,浄土平・吾妻小富士周辺,吾妻小富士,月,火口縁との重なり候補,,,D：未検証候補,https://note.com/ryobunkobo/n/n9a274b8a4e92,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L10
++SKY-0010,茨城,筑西市,母子島遊水地,筑波山,太陽,山頂から昇る・水面反射,,2月・10月頃,B：撮影実績あり・視点または日時未確定,https://tripre.jp/archives/1207,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L11
++SKY-0011,栃木,日光市,中禅寺湖 千手ケ浜周辺,男体山,太陽,山頂から昇る,2026-06-01 05:25頃,,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/248224,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L12
++SKY-0012,,,仙人岳付近（県境・所属未確定）,浅間山,太陽,山頂中央から昇る,2024-01-09 朝,,B：撮影実績あり・視点または日時未確定,https://kazawa.jp/fieldnote/2024-01-11-08-34-30,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L13
++SKY-0013,埼玉,川口市,荒川土手,富士山,太陽,上縁が山頂ほぼ中央に沈む,2026-01-12 16:36:15,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/131476,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L14
++SKY-0014,千葉,浦安市,舞浜海岸遊歩道（東京ディズニーシー敷地外）,富士山・東京ゲートブリッジ,太陽,富士山頂＋橋を同一構図,2016-02（作例）；2025-10-23 16:45頃（地域取材）,10月・2月に作例と公開見通しあり,B：撮影実績あり・視点または日時未確定,https://chafuka.jp/mtfuji/gallery_ama/detail.html?CN=1946,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L15
++SKY-0015,千葉,富津市,大佐和海岸,富士山,月,パール富士,2014-02-16 06:31:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/19007,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L16
++SKY-0016,千葉,千葉市,千葉Cityベイエリア,富士山,太陽,山頂に沈む,,2026年10月（地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.chibacity-ta.or.jp/special/fuji/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L17
++SKY-0017,千葉,館山市,北条海岸,富士山,太陽,山頂に沈む,,5月・7月（市内、地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://maruchiba.jp/spot/detail_12110.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L18
++SKY-0018,千葉,船橋市,ふなばし三番瀬海浜公園,富士山,太陽,山頂に沈む,,10月27日 16:30～17:00頃（市の過去の案内）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.funabashi.lg.jp/funabashistyle/jp/past-topics/p065136.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L19
++SKY-0019,東京,江戸川区,葛西臨海公園,シンデレラ城,太陽,城と朝日が重なる,2025-11-24 朝・2024-12-01 朝,,B：撮影実績あり・視点または日時未確定,https://hrykosd.com/archives/14636,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L20
++SKY-0020,東京,文京区,文京シビックセンター展望ラウンジ,富士山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://bunkyo.keizai.biz/headline/554/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L21
++SKY-0021,東京,江戸川区,荒川河川敷,東京スカイツリー,月,アンテナ部分に満月が重なる,早朝,,B：撮影実績あり・視点または日時未確定,https://www.koba.photo/blog/46489.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L22
++SKY-0022,千葉,,県内のみ公表（スカイツリーと三日月）,東京スカイツリー,月,先端に三日月,4日 17:30頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://j-town.net/2024/11/07363735.html?p=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L23
++SKY-0023,,,東京タワーと満月（視点位置確認待ち）,東京タワー,月,塔身と満月,,,B：撮影実績あり・視点または日時未確定,https://nlab.itmedia.co.jp/cont/articles/3391493/amp/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L24
++SKY-0024,神奈川,寒川町,相模川・寒川取水堰周辺候補,大山（丹沢）,太陽,山頂に沈む,,夏至を挟む6月中旬～下旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.townnews.co.jp/0603/2026/06/17/841575.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L25
++SKY-0025,神奈川,秦野市,秦野市内（パール富士）,富士山,月,富士山に沈む,2013-09-20 05:34:20,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/15977,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L26
++SKY-0026,神奈川,秦野市,秦野市内（ダイヤモンド富士）,富士山,太陽,山頂に沈む,17:19頃,,B：撮影実績あり・視点または日時未確定,https://www.townnews.co.jp/0610/2024/09/27/752681.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L27
++SKY-0027,新潟,村上市,笹川流れ メガネ岩展望台,メガネ岩,太陽,岩穴・岩縁に重なる可能性,2017-11-10 夕方,,D：未検証候補,https://momokamera.exblog.jp/29641475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L28
++SKY-0028,富山,富山市,常願寺川左岸,剱岳付近の立山連峰の稜線,太陽,稜線から昇る,06:25（本文）,,B：撮影実績あり・視点または日時未確定,https://fleur.paradisia.jp/entry/2026/10/16/173139,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L29
++SKY-0029,石川,輪島市,曽々木海岸・窓岩ポケットパーク周辺,窓岩,太陽,岩穴の中に沈む,,春・秋（過去）,B：撮影実績あり・視点または日時未確定,https://monogatari.hokuriku-imageup.org/2020/10/04/%E8%BC%AA%E5%B3%B6%E5%B8%82%E6%9B%BD%E3%80%85%E6%9C%A8%E6%B5%B7%E5%B2%B8%E3%81%AE%E7%A5%9E%E7%A7%98%E3%80%82%E5%B2%A9%E3%81%AE%E9%96%93%E3%81%8B%E3%82%89%E3%80%81%E5%A4%AA%E9%99%BD%E3%81%8C%E9%A1%94/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L30
++SKY-0030,石川,羽咋郡志賀町,機具岩を望む海岸,機具岩,太陽,岩間への夕日の重なり候補,,,D：未検証候補,https://shika-guide.jp/spot/id/1166/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L31
++SKY-0031,福井,福井市,鉾島・鳥居周辺,鉾島神社の鳥居,太陽,鳥居と夕日、中心重なり未確認,,,D：未検証候補,https://www.tripadvisor.jp/LocationPhotoDirectLink-g298110-d13373166-i354517997-Hokojima-Fukui_Fukui_Prefecture_Hokuriku_Chubu.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L32
++SKY-0032,山梨,南巨摩郡富士川町,穂積・髙下の観賞区域,富士山,太陽,山頂から昇る,,冬至頃～元旦,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.yamanashi-kankou.jp/fujisan/tanosimo/daiamond_fuji/takaori.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L33
++SKY-0033,長野,松本市,松本市内（パール槍ヶ岳）,槍ヶ岳,月,山頂に沈む,2023-02-06 06:41:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/90925,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L34
++SKY-0034,長野,須坂市,峰の原高原サンセットテラス,槍ヶ岳,太陽,山頂に沈む,,11月上旬・2月上旬の数日,C：公開観賞情報・同一視点での撮影の照合待ち,https://db.go-nagano.net/topics_detail11/id%3D16274,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L35
++SKY-0035,岐阜,岐阜市,長良川河畔,岐阜城（金華山）,月,城の背後から昇る,17日 18:00頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://www.gifu-np.co.jp/articles/-/442265,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L36
++SKY-0036,岐阜,各務原市,ライン大橋の渡り口やや下流,犬山城,月,天守と月の重なりを狙った例,,,D：未検証候補,https://kakigon2000.blog.fc2.com/blog-entry-1350.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L37
++SKY-0037,静岡,富士宮市,田貫湖畔（東岸の撮影位置を要照合）,富士山,太陽,山頂から昇る・湖面反射,2012-04-24 06:04:16,4月・8月の下旬前後（出典参照）,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/7860,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L38
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,富士山頂付近から昇る,2013-09-19 18:29:32,,A：撮影実績・日時・公表視点,https://www.astroarts.co.jp/photo-gallery/photo/15687,計算可能,公開された視点を用いた条件付き計算。測地系未確認・再現正例にはしない,../2026-12-08/scenic_spots.csv#L39
++SKY-0039,静岡,湖西市,湖西市内（パール富士）,富士山,月,パール富士,2025-12-05 16:47:08,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/130016,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L40
++SKY-0040,三重,伊勢市,二見興玉神社境内・二見浦,夫婦岩・富士山,太陽,岩の間・遠方の富士山方向から昇る,,5～7月。富士山との構図は夏至前後（神社）,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/gallery/1993701,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L41
++SKY-0041,三重,松阪市,曽原町の海岸堤防,神島,月,島の横の海上から昇る,4月2日（本文表記）,,B：撮影実績あり（比較事例を含む）,https://yomotto.jp/kodomo-news/%E6%B0%B4%E5%B9%B3%E7%B7%9A%E3%80%81%E7%A5%9E%E5%B3%B6%E3%81%AE%E6%A8%AA%E3%81%AB%E6%BA%80%E6%9C%88%E3%80%80%E6%9D%BE%E9%98%AA%E3%81%8B%E3%82%89%E4%BC%8A%E5%8B%A2%E6%B9%BE%E5%8F%A3%E3%80%81%E6%92%AE/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L42
++SKY-0042,滋賀,高島市,鵜川 湖岸（観賞位置未確定）,白鬚神社湖中鳥居,月,月と鳥居の構図、接触未確認,,,D：未検証候補,https://www.artefactoryimages.com/35711752/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L43
++SKY-0043,京都,京都市,嵐山 渡月橋北東端,京都タワー,月,遠方の塔と同一構図、接触未確認,,,D：未検証候補,https://www.ilovekyoto.net/diary/2016/0524-togetsukyo-kyototower-red_full_moon/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L44
++SKY-0044,大阪,大阪市,四天王寺境内・石鳥居の東側,四天王寺の石鳥居,太陽,鳥居を通して見る落日,,春分・秋分の前後,B：撮影実績あり・視点または日時未確定,https://blog.osakanight.com/article/eid666.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L45
++SKY-0045,兵庫,神戸市,舞子公園・海上プロムナード付近,明石海峡大橋,太陽,橋のシルエットとの夕景候補,,,D：未検証候補,https://www.jb-honshi.co.jp/corp_index/news/pdf/2024/240710news-1.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L46
++SKY-0046,奈良,奈良市,平城宮跡,生駒山地・史跡,太陽,山稜に沈む夕日と史跡の構図候補,,,D：未検証候補,https://www.tailpiece.jp/camera/2551/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L47
++SKY-0047,和歌山,西牟婁郡白浜町,臨海浦側の海岸（円月島対岸）,円月島（高嶋）,太陽,海食洞の穴に沈む,,春・秋,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.nankishirahama.jp/spot/528/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L48
++SKY-0048,和歌山,西牟婁郡白浜町,富田川河口周辺,カラス岩,太陽,岩のくちばしに重なる,22日 18:15頃（本文表記）,春分・秋分頃,B：撮影実績あり・視点または日時未確定,https://wakayamashimpo.co.jp/2017/03/20170324_68536.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L49
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,山頂から昇る,,2月20日・10月22日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L50
++SKY-0050,鳥取,米子市,美保湾展望駐車場,大山（中国山地）,太陽,山頂から昇る,,1月8日・12月5日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L51
++SKY-0051,鳥取,米子市,日野川河口,大山（中国山地）,太陽,山頂から昇る,,1月11日・12月2日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L52
++SKY-0052,島根,出雲市,稲佐の浜,弁天島,太陽,島の頂上に沈む,,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/satorin555/entry-12985535879.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L53
++SKY-0053,岡山,総社市,備中国分寺周辺,備中国分寺五重塔,太陽,五重塔と夕景、重なりの位置未特定,,,D：未検証候補,https://www.okayama-kanko.jp/okatabi/138/page,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L54
++SKY-0054,広島,廿日市市,大野・宮島工業高校付近の展望台,弥山,太陽,山頂から昇る,,,B：撮影実績あり・視点または日時未確定,https://tabetainjya.com/archives/hatsukaichi2/post_1514/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L55
++SKY-0055,山口,下関市,角島灯台付近,角島灯台,太陽,灯台と夕景、円盤の接触未確認,2026-06-13 夕方,,D：未検証候補,https://minkara.carview.co.jp/userid/137031/blog/49151525/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L56
++SKY-0056,徳島,徳島市,徳島市沖合（海面蜃気楼の調査候補）,海の水平線,太陽,だるま朝日（大気屈折）,,,D：未検証候補,https://www.topics.or.jp/articles/-/7815,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L57
++SKY-0057,香川,丸亀市,宮池の池畔,飯野山（讃岐富士）,太陽,山頂から昇る・池面反射,,4月中旬・8月下旬の各約2週間,B：撮影実績あり・視点または日時未確定,https://www.coolkagawa.jp/news/entry-2533.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L58
++SKY-0058,愛媛,松山市,衣山 金比羅宮参道,石鎚山・松山城,太陽,山頂から昇る・城が同一構図,,,B：撮影実績あり・視点または日時未確定,https://matsuyama-guide.jp/?p=3859,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L59
++SKY-0059,愛媛,大洲市,綱掛岩対岸・海岸,綱掛岩と鳥居,太陽,鳥居の中央に沈む・光の道,,5月上旬との投稿,D：未検証候補,https://www.lemon8-app.com/daisuke_shotz.jp/7100730168863392262?region=jp,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L60
++SKY-0060,高知,宿毛市,宿毛湾周辺,海の水平線,太陽,だるま夕日（大気屈折）,,11月初旬～2月中旬（記事）,B：撮影実績あり（比較事例を含む）,https://news.webike.net/touring/281475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L61
++SKY-0061,福岡,福津市,宮地嶽神社 参道石段上,参道の軸・玄界灘,太陽,道路の延長線上に沈む,18日 17:30過ぎ（本文表記）,2月・10月,B：撮影実績あり・視点または日時未確定,https://rkb.jp/contents/202310/202310188345/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L62
++SKY-0062,福岡,福岡市,シーサイドももち海浜公園,福岡タワー,月,塔との構図、重なり位置要確認,,,D：未検証候補,https://ameblo.jp/mitsubachi0216/entry-12525020542.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L63
++SKY-0063,佐賀,藤津郡太良町,大魚神社の海中鳥居周辺,大魚神社の海中鳥居,太陽,朝日と鳥居の重なり候補,,,D：未検証候補,https://www.asobo-saga.jp/experiences/detail/77cdd864-c6d2-43d5-9b23-b352a48ac680,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L64
++SKY-0064,長崎,南松浦郡新上五島町,矢堅目の対岸,矢堅目（トトロ岩）,太陽,とがった岩に夕日が重なる,,,B：撮影実績あり・視点または日時未確定,https://www.nagasaki-tabinet.com/houjin/photo/3124,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L65
++SKY-0065,熊本,熊本市,熊本城を望む撮影地点（要特定）,熊本城,月,天守と中秋の名月の構図,2022-09-10 夜,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/oniondx/entry-12764088661.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L66
++SKY-0066,大分,佐伯市,豊後二見ヶ浦の陸側,豊後二見ヶ浦の夫婦岩,太陽,夫婦岩の間の中央から昇る,,3月上旬・10月上旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.visit-oita.jp/spots/detail/5832,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L67
++SKY-0067,宮崎,宮崎市,小松台西,霧島連山,太陽,山稜との夕景候補,2018-12-08 夕方,,D：未検証候補,https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L68
++SKY-0068,宮崎,宮崎市,青島周辺（弥生橋を望む地点）,弥生橋,月,橋上に満月を重ねる構想,2020-05-07（対象日）,,D：未検証候補,https://dareyami.pmiyazaki.com/sb.cgi?day=20200507,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L69
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,山頂付近に沈む,,12月中旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L70
++SKY-0070,鹿児島,垂水市,牛根麓付近,桜島,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/mbc/1126084?display=1,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L71
++SKY-0071,沖縄,南城市,玉城城跡 郭内から石門方向,玉城城跡の石門,太陽,城門から差し込む夏至の朝日,,夏至,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.kankou-nanjo.okinawa/tokusyu/tamagusuku_gusuku/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L72
++SKY-0072,群馬,吾妻郡長野原町,浅間牧場 天丸山山頂,浅間山,太陽,山頂に沈む,2019-11-01 15:50頃,11月1日と前後1日（主催者）,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/37974,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L73
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,山頂から昇る,2018-01-07 08:02:44,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/45143,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L74
++SKY-0074,山梨,南都留郡山中湖村,山中湖交流プラザきらら前・湖畔,富士山,太陽,山頂に沈む,,10月下旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://lake-yamanakako.com/feature/diamondfuji,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L75
++SKY-0075,山梨,南都留郡山中湖村,長池親水公園,富士山,太陽,山頂に沈む,,11月上旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://yamanakako.info/photo_diamond.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L76
++SKY-0076,滋賀,大津市,北小松水泳場,伊吹山・琵琶湖の魞漁・桟橋跡,太陽,山頂の近くから昇る,,,B：撮影実績あり（比較事例を含む）,https://shigaphotocon.biwako-visitors.jp/contestdetail?contest=2019&photo=645,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L77
++SKY-0077,奈良,桜井市,檜原神社 しめ縄の鳥居付近,二上山の馬の背・檜原神社の鳥居,太陽,二峰間の鞍部に沈む・鳥居内から撮影,2017-03-09 18:00過ぎ,春分・秋分頃（記事）,B：撮影実績あり・視点または日時未確定,https://sankei-nara-iga.jp/news/archives/13142,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L78
++SKY-0078,佐賀,唐津市,西の浜海水浴場付近,唐津城,月,天守背後から昇る観賞候補,,2025年中秋の名月前後の案内,C：公開観賞情報・同一視点での撮影の照合待ち,https://kbc.co.jp/wish/article/43339/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L79
++SKY-0079,沖縄,国頭郡本部町,備瀬・本部町西岸,伊江島の城山（タッチュー）,太陽,山頂への夕日の重なり候補,,,D：未検証候補,https://okinawanext.life/2026/06/18/%E6%B2%96%E7%B8%84%E3%81%AE%E7%B5%B6%E6%99%AF%EF%BC%81%E4%BC%8A%E6%B1%9F%E5%B3%B6%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E3%82%BF%E3%83%83%E3%83%81%E3%83%A5%E3%83%BC%E3%81%AE%E6%99%82/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L80
++SKY-0080,山形,酒田市,飛島・勝浦港周辺（観賞案内）,鳥海山,太陽,山頂から昇る,2024-10-18（飛島の写真）,2月22日・10月19日頃（勝浦港周辺）,B,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L2
++SKY-0081,秋田,にかほ市,JR上浜駅付近,鳥海山,太陽,山頂から昇る,,正月頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L3
++SKY-0082,秋田,にかほ市,象潟町洗釜付近,鳥海山,太陽,山頂から昇る,,冬至頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L4
++SKY-0083,愛媛,今治市,来島海峡第一大橋2P主塔塔頂（管理者同行事例）,来島海峡大橋の主塔列,太陽,主塔の中央に沈む,2019-01-21 夕方（現象）,冬至の前後約1か月に各1日,B,https://www.jb-honshi.co.jp/corp_index/corp_news/corp_news_2019/190122news-1-00,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L5
++SKY-0084,千葉,銚子市,犬吠埼周辺,犬吠埼灯台,月,点灯した灯台と中秋の名月が同一構図,,,B,https://love-love-chiba.jp/photo?pid=27396,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/prefecture_progress.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/prefecture_progress.csv b/docs/research/scenic-sakidori/2026-12-08-round-08/prefecture_progress.csv
+new file mode 100644
+index 000000000..b88efae4a
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/prefecture_progress.csv
+@@ -0,0 +1,48 @@
++都道府県,検索語,索引先（証拠採用とは別）,第8回の到達
++北海道,北海道 ダイヤモンド 山頂 朝日 観光 撮影地点,https://matsuyama-guide.jp/?p=3859,公開索引を確認。撮影原本の個別精査を継続
++青森,青森 月 天守 撮影日時 観光 撮影地点,https://www.hirosakipark.jp/camera.html,公開索引を確認。撮影原本の個別精査を継続
++岩手,岩手 灯台 太陽 日没 写真 観光 撮影地点,https://www.thr.mlit.go.jp/road/fukkou/content/mkproject/aomori/data/R4_hashikami.pdf#page=2,公開索引を確認。撮影原本の個別精査を継続
++宮城,宮城 岩穴 夕日 写真 観光 撮影地点,https://newsdig.tbs.co.jp/articles/tbc/1502565?display=1,マーブルロードおおまちの撮影原本を追加
++秋田,秋田 橋 満月 撮影 観光 撮影地点,https://www.thr.mlit.go.jp/akita/branch_office/barajima/12yuuhisupotto/yuuhisupotto.pdf#page=1,公開索引を確認。撮影原本の個別精査を継続
++山形,山形 鳥居 朝日 写真 観光 撮影地点,https://www.kankou.yamagata.yamagata.jp/db/cgi-bin/search/search.cgi?d01=10109816482378&panel=detail,飛島漁港の公表資料・立入条件を照合
++福島,福島 ダイヤモンド 山頂 朝日 観光 撮影地点,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html,公開索引を確認。撮影原本の個別精査を継続
++茨城,茨城 月 天守 撮影日時 観光 撮影地点,https://journey-photo.com/spots/hirasawa,公開索引を確認。撮影原本の個別精査を継続
++栃木,栃木 灯台 太陽 日没 写真 観光 撮影地点,https://www.pref.tochigi.lg.jp/c05/pref/kouhou/photolibrary/,公開索引を確認。撮影原本の個別精査を継続
++群馬,群馬 岩穴 夕日 写真 観光 撮影地点,https://www.pref.gunma.jp/page/1173.html,公開索引を確認。撮影原本の個別精査を継続
++埼玉,埼玉 橋 満月 撮影 観光 撮影地点,https://www.city.kawagoe.saitama.jp/locationlibrary/location/068.html,公開索引を確認。撮影原本の個別精査を継続
++千葉,千葉 鳥居 朝日 写真 観光 撮影地点,https://chiba-parkstory.com/park/43,浦安市公園案内・既存園路標本を照合
++東京,東京 ダイヤモンド 山頂 朝日 観光 撮影地点,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html,多摩川作例の40秒差と合成を再照合
++神奈川,神奈川 月 天守 撮影日時 観光 撮影地点,https://www.nippon.com/ja/articles/-/7708,松田町公表の5モデル点を追加・2027年計算を追試
++新潟,新潟 灯台 太陽 日没 写真 観光 撮影地点,https://www.nvcb.or.jp/course/detail_10.html,公開索引を確認。撮影原本の個別精査を継続
++富山,富山 岩穴 夕日 写真 観光 撮影地点,https://www.info-toyama.com/articles/kanako-toyama-photospot,公開索引を確認。撮影原本の個別精査を継続
++石川,石川 橋 満月 撮影 観光 撮影地点,https://www.hot-ishikawa.jp/spot/detail_4710.html,公開索引を確認。撮影原本の個別精査を継続
++福井,福井 鳥居 朝日 写真 観光 撮影地点,https://nij.nikon.com/nicostop/entry/local/fukui/2022/01/19/1,公開索引を確認。撮影原本の個別精査を継続
++山梨,山梨 ダイヤモンド 山頂 朝日 観光 撮影地点,https://www.yamanashi-kankou.jp/fujisan/tanosimo/daiamond_fuji/index.html,公開索引を確認。撮影原本の個別精査を継続
++長野,長野 月 天守 撮影日時 観光 撮影地点,https://livejapan.com/ja/in-tokyo/in-pref-nagano/in-nagano-suburbs/article-a0004582/,公開索引を確認。撮影原本の個別精査を継続
++岐阜,岐阜 灯台 太陽 日没 写真 観光 撮影地点,https://gifucity.tokyocameraclub.com/photospots/theme01.html,公開索引を確認。撮影原本の個別精査を継続
++静岡,静岡 岩穴 夕日 写真 観光 撮影地点,,朝霧高原の撮影原本を再確認
++愛知,愛知 橋 満月 撮影 観光 撮影地点,https://film.pref.aichi.jp/location/detail/461,公開索引を確認。撮影原本の個別精査を継続
++三重,三重 鳥居 朝日 写真 観光 撮影地点,https://www.town.meiwa.mie.jp/material/files/group/10/gaido.pdf#page=10,公開索引を確認。撮影原本の個別精査を継続
++滋賀,滋賀 ダイヤモンド 山頂 朝日 観光 撮影地点,https://www.pref.shiga.lg.jp/ra00/549.html,公開索引を確認。撮影原本の個別精査を継続
++京都,京都 月 天守 撮影日時 観光 撮影地点,https://ja.kyoto.travel/support/film/maps/m/432,公開索引を確認。撮影原本の個別精査を継続
++大阪,大阪 灯台 太陽 日没 写真 観光 撮影地点,https://www.pref.osaka.lg.jp/o130170/kenshi_kikaku/viewspotosakaproject/viewspot-s-sakai1.html,旧堺燈台の夕景資料と対象位置を追加
++兵庫,兵庫 岩穴 夕日 写真 観光 撮影地点,https://kobe.travel.coocan.jp/sunset/,公開索引を確認。撮影原本の個別精査を継続
++奈良,奈良 橋 満月 撮影 観光 撮影地点,https://nara-fc.pref.nara.jp/wp-content/uploads/2026/01/nfc_panf.pdf#page=1,公開索引を確認。撮影原本の個別精査を継続
++和歌山,和歌山 鳥居 朝日 写真 観光 撮影地点,https://www.pakutaso.com/20220813231post-42091.html,公開索引を確認。撮影原本の個別精査を継続
++鳥取,鳥取 ダイヤモンド 山頂 朝日 観光 撮影地点,https://www.fnn.jp/articles/-/1138023,米子城天守跡と米子市周辺の重複範囲を整理
++島根,島根 月 天守 撮影日時 観光 撮影地点,https://www.kankou-shimane.com/loca/location/671,公開索引を確認。撮影原本の個別精査を継続
++岡山,岡山 灯台 太陽 日没 写真 観光 撮影地点,https://www.city.okayama.jp/webkouhoushi/cmsfiles/contents/0000082/82390/P32.pdf#page=1,公開索引を確認。撮影原本の個別精査を継続
++広島,広島 岩穴 夕日 写真 観光 撮影地点,https://www.hiroshima-keikan.jp/detail.php?id=63,公開索引を確認。撮影原本の個別精査を継続
++山口,山口 橋 満月 撮影 観光 撮影地点,https://jl-db.nfaj.go.jp/location/350200015/,公開索引を確認。撮影原本の個別精査を継続
++徳島,徳島 鳥居 朝日 写真 観光 撮影地点,https://www.asahi-mullion.com/column/article/artrip/2058,公開索引を確認。撮影原本の個別精査を継続
++香川,香川 ダイヤモンド 山頂 朝日 観光 撮影地点,https://matsuyama-guide.jp/?p=3859,公開索引を確認。撮影原本の個別精査を継続
++愛媛,愛媛 月 天守 撮影日時 観光 撮影地点,https://www.city.matsuyama.ehime.jp/kanko/kankoguide/shitestukoen/matsuyamajyo/shitsumon.html,石鎚・松山城の既存事例を再確認
++高知,高知 灯台 太陽 日没 写真 観光 撮影地点,https://www.city.kochi.kochi.jp/site/kanko/kochilighthouse.html,公開索引を確認。撮影原本の個別精査を継続
++福岡,福岡 岩穴 夕日 写真 観光 撮影地点,https://www.i-fukuoka.jp/leisure/ranking/snsspot-ranking.html,公開索引を確認。撮影原本の個別精査を継続
++佐賀,佐賀 橋 満月 撮影 観光 撮影地点,https://saga-fc.jp/frmDetail.aspx?id=315&langid=,公開索引を確認。撮影原本の個別精査を継続
++長崎,長崎 鳥居 朝日 写真 観光 撮影地点,https://www.nagasaki-gaigo.ac.jp/memory-hunting/suwa/,公開索引を確認。撮影原本の個別精査を継続
++熊本,熊本 ダイヤモンド 山頂 朝日 観光 撮影地点,https://www.renew.city.aso.kumamoto.jp/tourism/brochure/ogidake_hiking/,公開索引を確認。撮影原本の個別精査を継続
++大分,大分 月 天守 撮影日時 観光 撮影地点,https://rojico.com/ja-JP/blog/oita-funai-castle-travel-guide/,公開索引を確認。撮影原本の個別精査を継続
++宮崎,宮崎 灯台 太陽 日没 写真 観光 撮影地点,https://www.miyazaki-city.tourism.or.jp/feature/miyazaki_spot,公開索引を確認。撮影原本の個別精査を継続
++鹿児島,鹿児島 岩穴 夕日 写真 観光 撮影地点,https://www.vill.yamato.lg.jp/kikaku/shisetsu/kanko-spot/003.html,公開索引を確認。撮影原本の個別精査を継続
++沖縄,沖縄 橋 満月 撮影 観光 撮影地点,https://www.okinawastory.jp/news/tourism/4451,公開索引を確認。撮影原本の個別精査を継続
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/preflight.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/preflight.json b/docs/research/scenic-sakidori/2026-12-08-round-08/preflight.json
+new file mode 100644
+index 000000000..4151b7f9c
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/preflight.json
+@@ -0,0 +1,128 @@
++{
++  "schema_version": 1,
++  "repository": "miyazaki1016/emergencyalert",
++  "task": "絶景のさきどり 第8回 第7回3ffbd79 116件の継承、連続時間探索と求根、47都道府県の品質、高洲と飛島、登録仕様、Muse PR464の撮影時刻差。研究ブランチのみ。",
++  "task_sha256": "67a2649a0bfdafc4b69f1ce286250db8925b4d070a7c2deff9d8593e7fa87f71",
++  "paths": [],
++  "history_generated_at": "2026-12-08T11:51:46.733725+00:00",
++  "history_revision": "b11cd3623dc33939d8099db238eab1499173a950",
++  "checked_at": "2026-12-08T13:20:10.219653+00:00",
++  "coverage": {
++    "prs": 337,
++    "pr_cases": 337,
++    "branches": 131,
++    "errors": [],
++    "api_calls": 15
++  },
++  "status": "REVIEW_RECORDED",
++  "problems": [],
++  "required_ids": [
++    "pr-464"
++  ],
++  "unresolved": [],
++  "decisions": [
++    {
++      "id": "pr-464",
++      "decision": "extend",
++      "reason": "PRの15件と舞浜の近似試算を原本で確認。研究ブランチ116件の続きとして短い接触の探索と現況、撮影時刻の修正提案を追加する。台帳原本には書き込まない。",
++      "evidence": "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
++    }
++  ],
++  "candidates": [
++    {
++      "id": "pr-464",
++      "title": "絶景のさきどり候補台帳（基礎調査）を docs/research/scenic-sakidori に登録",
++      "score": 87.46,
++      "review_required": true,
++      "matched_concepts": [],
++      "matched_paths": [],
++      "matched_terms": [
++        "撮影",
++        "絶景の",
++        "景のさ",
++        "絶景",
++        "第7",
++        "景の",
++        "のさき",
++        "のさ",
++        "さきど",
++        "きどり",
++        "さき",
++        "どり"
++      ],
++      "summary": "開発資産の把握・引継ぎ・レビューを支援する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "merged",
++      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-464.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/464",
++        "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940102"
++        },
++        {
++          "name": "CI",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940063"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940184"
++        },
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018931122"
++        },
++        {
++          "name": "CI",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022218976"
++        },
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219238"
++        },
++        {
++          "name": "Ledger facts proposal PR (review required)",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219128"
++        }
++      ]
++    }
++  ],
++  "vision_candidates": [
++    {
++      "id": "VISION-021",
++      "title": "暮らしを見守り、いいことをさきどりする",
++      "source": "main",
++      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L26",
++      "labels": [
++        "検討中"
++      ],
++      "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
++      "history": []
++    }
++  ],
++  "notice": "類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。"
++}
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/quality_updates.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/quality_updates.csv b/docs/research/scenic-sakidori/2026-12-08-round-08/quality_updates.csv
+new file mode 100644
+index 000000000..e949ca72f
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/quality_updates.csv
+@@ -0,0 +1,9 @@
++管理ID,確認内容,閲覧根拠,残る不足
++SKY-0038,撮影時刻と掲載地点・標高条件を再確認,https://www.astroarts.co.jp/photo-gallery/photo/15687,測地系未公表と写真位置の残差
++SKY-0049,観賞区域は米子城天守跡と公表。天守台の案内を再照合,https://www.city.yonago.lg.jp/43167.htm,天守台の案内位置とシャッター位置を分離
++SKY-0111,同じ米子市公式URL・同じ現象。区域の範囲が広い検索用行,https://www.city.yonago.lg.jp/43167.htm,独立撮影が出るまでSKY-0049の関連行として保持
++SKY-0058,写真掲載元が衣山の金比羅宮参道と記載,https://matsuyama-guide.jp/?p=3859,掲載日を撮影日へ転記せず。立ち位置・時計時刻保留
++SKY-0080,勝浦港を写真位置に昇格せずに県の漁港区域説明と照合,https://www.pref.yamagata.jp/documents/6676/r5yamagatanogyokou.pdf#page=4,写真撮影地点・港内の通行境界・標高
++SKY-0097,2026-02-03 18:46:06 JST・都庁の比較明合成を再確認,https://www.astroarts.co.jp/photo-gallery/photo/133583,シャッター位置と接触の成立条件
++SKY-0114,2021-08-23 19:20:39 JSTは雲から出た後の写真,https://www.astroarts.co.jp/photo-gallery/photo/73878,計画した接触時刻と窓位置
++SKY-0116,市川市曽谷・2026-02-04 16:59:18 JSTを確認。関連作例も同地点群,https://www.astroarts.co.jp/photo-gallery/photo/132605,両ランドマークの遮蔽・正確な視点
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/registry_r8.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/registry_r8.py b/docs/research/scenic-sakidori/2026-12-08-round-08/registry_r8.py
+new file mode 100644
+index 000000000..ead253be9
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/registry_r8.py
+@@ -0,0 +1,30 @@
++"""Extend the round-seven lookup while retaining stable IDs."""
++import csv
++from pathlib import Path
++import sys
++
++HERE=Path(__file__).resolve().parent
++PREV=HERE.parent/"2026-12-08-round-07"/"national_registry.csv"
++
++def build(path):
++    with PREV.open() as source:
++        reader=csv.DictReader(source)
++        fields=reader.fieldnames
++        old=list(reader)
++    for row in old:
++        url=row["完全な原資料行"]
++        if not url.startswith("../"):
++            row["完全な原資料行"]="../2026-12-08-round-07/"+url
++        if row["管理ID"]=="SKY-0111":
++            row["計算分類"]="計算対象外"
++            row["分類理由"]="SKY-0049と同一原本・現象。米子市周辺の広域索引として保持"
++    with (HERE/"candidate_delta.csv").open() as source:
++        rows=old+list(csv.DictReader(source))
++    assert [r["管理ID"] for r in rows]==[f"SKY-{i:04}" for i in range(1,124)]
++    with path.open("w") as stream:
++        writer=csv.DictWriter(stream,fields,lineterminator="\n")
++        writer.writeheader()
++        writer.writerows(rows)
++
++if __name__=="__main__":
++    build(Path(sys.argv[1]))
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/registry_spec.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/registry_spec.md b/docs/research/scenic-sakidori/2026-12-08-round-08/registry_spec.md
+new file mode 100644
+index 000000000..e5e0b057b
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/registry_spec.md
+@@ -0,0 +1,16 @@
++# 登録方式の研究仕様案
++
++目的は利用者の今いる場所と行ける時間を起点に、観賞可能な機会を見つけること。ランドマーク座標、観賞場所、撮影の証跡、予測を独立した記録にする。
++
++| 記録 | 主な項目 | 接続 |
++|---|---|---|
++| ランドマーク | 永続ID・名称・対象部位・水平/垂直基準・形状・精度・有効日・出典 | 1ランドマークに複数部位 |
++| 観賞地点 | 永続ID・点/区間/ポリゴン・標高と眼高帯・座標誤差・アクセス・管理者 | ランドマークと多対多。代表座標は用途を明記 |
++| 天体現象 | 天体組・接触/重なり/開口通過・位相・必要明度・暦版・使用した角条件 | 条件の版で予測を追跡 |
++| 撮影実績 | 原本URL・撮影日時と精度・投稿時刻・視点候補・対象部位・方角・画角・合成・成功/不成立理由・確認者 | 写真の権利と位置の精度は別。転載は個別に判定 |
++| 予測結果 | 対象部位/現象/視点範囲・窓の両端と誤差・モデル版・地形版・推定難度 | 解像度、撮影実績照合、再計算キーを保存 |
++| 観賞可能性・安全 | 施設開放・通行境界・遮蔽・気象・潮位・観賞時刻を別判定、根拠日・失効日・未確認項目 | 通行や見通しの根拠を確認できた範囲だけ案内の判定へ |
++
++対象部位の形状候補。山頂は頂点・稜線、城は屋根棟・天守のシルエット、タワーはアンテナ先端と展望部、橋は主塔・橋脚軸・桁の遮蔽面、鳥居は開口の四辺と奥行き、灯台は灯火・塔頂・面、岩穴は入口/出口の輪郭と内壁の遮蔽。点・曲線・面・開口を区別し、観賞方向から見た投影を計算する。形の細部が不明な場合は対象点としての近似に明記。
++
++発見は対象部位から天体の逆方位と見かけ高度の帯を地表に投影し、公園・遊歩道・展望施設と空間交差させる。距離・高さ・角度で粗選別し、精密計算で短い窓と視点許容範囲を評価する。DEM・建物・樹木の遮蔽判定と、開放、危険区域や潮位の判定を独立に扱う。候補時間が近づいた段階で雲、風、視程を照合する。地形と光路の不確かさは窓に付与。研究上の仕様であり、DBスキーマ、API、実装の確定は別の判断とする。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/resume.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/resume.md b/docs/research/scenic-sakidori/2026-12-08-round-08/resume.md
+new file mode 100644
+index 000000000..d1a19b3d4
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/resume.md
+@@ -0,0 +1,20 @@
++# 第8回 中断・復帰記録
++
++起点3ffbd796f44114bedb62593a4a52b1cd3616500cは研究ブランチ取得時のHEADと一致。最新main 02b4fe4c38404698391d21f648f34f5ccfc527ecのAGENTS・履歴索引・開発台帳・VISION-021・製品憲章・WORK_RESUME、第7回の116行、コード、検証・復帰資料を取得。着手前照合はPR #464原本を評価してREVIEW_RECORDED。 [照合出力](preflight.json)
++
++- [更新台帳](national_registry.csv) · [47県追加検索](prefecture_progress.csv) · [品質・重点地点](field_and_quality.md)
++- [連続探索の結果](continuous_validation.md) · [登録方式](registry_spec.md) · [Muse差異と修正案](muse_proposal.md)
++
++次は接触候補区間の複数極小と0.5秒未満の境界の安定性、低高度の屈折・形状切替、松田町公表値と現行計算の日付差の原因を検証。既存候補のカメラ位置、視点標高・対象部位を引き続き補完。高洲は園路の工作物と秋の樹冠、飛島は管理者の通行可能境界を取得するまで案内保留。現地確認済み新規候補は0。
++
++## 再現
++
++Python 3.12、astronomy-engine==2.1.19。第3～7回フォルダーを同じ親に置き、本ディレクトリから実行。
++
++~~~sh
++python experiment.py /tmp/scenic-r8
++python matsuda.py /tmp/scenic-r8/matsuda_results.csv
++python registry_r8.py /tmp/scenic-r8/national_registry.csv
++~~~
++
++synthetic.csv、field_windows.csv、matsuda_results.csv、national_registry.csvをバイト比較。timing.csvは秒数3列を除き比較。調査・研究ブランチの範囲内で作業。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/synthetic.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/synthetic.csv b/docs/research/scenic-sakidori/2026-12-08-round-08/synthetic.csv
+new file mode 100644
+index 000000000..be854a96f
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/synthetic.csv
+@@ -0,0 +1,39 @@
++body,model,phase_s,nominal_span_s,reference_detected,fixed_detected,adaptive_detected,state,evals,dense_hits,start_delta_s,end_delta_s
++Sun,analytic,0.0,0,1,1,1,tangent_within_tolerance,72,1,-2e-06,-2e-06
++Sun,analytic,0.0,0.5,1,1,1,interval,114,51,-2e-06,-2e-06
++Sun,analytic,0.0,1.5,1,1,1,interval,114,151,-1e-06,-3e-06
++Sun,analytic,0.0,5,1,1,1,interval,114,501,-3e-06,-0.0
++Sun,analytic,0.0,30,1,1,1,interval,121,3001,-0.0,1e-06
++Sun,analytic,0.0,180,1,1,1,interval,124,18001,-1e-06,1e-06
++Sun,analytic,0.0,-1,0,0,0,none,72,0,,
++Sun,analytic,2.5,0,1,0,1,tangent_within_tolerance,73,1,-0.0,-0.0
++Sun,analytic,2.5,0.5,1,0,1,interval,115,51,-1e-06,2e-06
++Sun,analytic,2.5,1.5,1,0,1,interval,115,151,-2e-06,-1e-06
++Sun,analytic,2.5,5,1,1,1,interval,115,501,-2e-06,3e-06
++Sun,analytic,2.5,30,1,1,1,interval,122,3001,-2e-06,2e-06
++Sun,analytic,2.5,180,1,1,1,interval,124,18001,-1e-06,2e-06
++Sun,analytic,2.5,-1,0,0,0,none,73,0,,
++Sun,ephemeris_synthetic,2.5,0,1,0,1,tangent_within_tolerance,79,1,-0.000109,-0.000109
++Sun,ephemeris_synthetic,2.5,0.5,1,0,1,interval,123,50,-6.7e-05,0.009933
++Sun,ephemeris_synthetic,2.5,1.5,1,0,1,interval,123,150,-4.5e-05,0.009952
++Sun,ephemeris_synthetic,2.5,5,1,1,1,interval,123,500,-0.009795,0.000206
++Sun,ephemeris_synthetic,2.5,30,1,1,1,interval,126,3000,-0.000133,0.009902
++Moon,analytic,0.0,0,1,1,1,tangent_within_tolerance,74,1,-2e-06,-2e-06
++Moon,analytic,0.0,0.5,1,1,1,interval,116,51,-2e-06,-2e-06
++Moon,analytic,0.0,1.5,1,1,1,interval,116,151,-1e-06,-3e-06
++Moon,analytic,0.0,5,1,1,1,interval,116,501,-3e-06,-0.0
++Moon,analytic,0.0,30,1,1,1,interval,121,3001,-0.0,1e-06
++Moon,analytic,0.0,180,1,1,1,interval,124,18001,-1e-06,1e-06
++Moon,analytic,0.0,-1,0,0,0,none,74,0,,
++Moon,analytic,2.5,0,1,0,1,tangent_within_tolerance,73,1,-0.0,-0.0
++Moon,analytic,2.5,0.5,1,0,1,interval,115,51,-1e-06,2e-06
++Moon,analytic,2.5,1.5,1,0,1,interval,116,151,-2e-06,-1e-06
++Moon,analytic,2.5,5,1,1,1,interval,116,501,-2e-06,3e-06
++Moon,analytic,2.5,30,1,1,1,interval,122,3001,-2e-06,2e-06
++Moon,analytic,2.5,180,1,1,1,interval,124,18001,-1e-06,2e-06
++Moon,analytic,2.5,-1,0,0,0,none,73,0,,
++Moon,ephemeris_synthetic,2.5,0,1,0,1,tangent_within_tolerance,81,1,-5.3e-05,-5.3e-05
++Moon,ephemeris_synthetic,2.5,0.5,1,0,1,interval,125,50,-0.000211,0.009787
++Moon,ephemeris_synthetic,2.5,1.5,1,0,1,interval,125,150,-0.000212,0.009785
++Moon,ephemeris_synthetic,2.5,5,1,1,1,interval,125,500,-0.000216,0.009785
++Moon,ephemeris_synthetic,2.5,30,1,1,1,interval,130,3000,-0.00026,0.009742
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-08/timing.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-08/timing.csv b/docs/research/scenic-sakidori/2026-12-08-round-08/timing.csv
+new file mode 100644
+index 000000000..26ff80368
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-08/timing.csv
+@@ -0,0 +1,39 @@
++body,model,phase_s,span_s,fixed_evals,adaptive_evals,reference_evals,fixed_seconds,adaptive_seconds,reference_seconds
++Sun,analytic,0.0,0,49,72,24001,1.21e-05,8.72e-05,0.0079694
++Sun,analytic,0.0,0.5,49,114,24001,1.02e-05,0.0001293,0.0079822
++Sun,analytic,0.0,1.5,49,114,24001,1.05e-05,0.0001227,0.0080014
++Sun,analytic,0.0,5,49,114,24001,1.08e-05,0.0001302,0.0070664
++Sun,analytic,0.0,30,49,121,24001,1.1e-05,0.0001047,0.0095048
++Sun,analytic,0.0,180,49,124,24001,1.38e-05,0.0001162,0.0110169
++Sun,analytic,0.0,-1,49,72,24001,1.73e-05,0.0001679,0.0067445
++Sun,analytic,2.5,0,49,73,24001,1.16e-05,8.66e-05,0.0046598
++Sun,analytic,2.5,0.5,49,115,24001,1.08e-05,8.7e-05,0.0051461
++Sun,analytic,2.5,1.5,49,115,24001,1.38e-05,0.0001394,0.0052894
++Sun,analytic,2.5,5,49,115,24001,1.04e-05,8.54e-05,0.0042384
++Sun,analytic,2.5,30,49,122,24001,1.03e-05,8.69e-05,0.0045309
++Sun,analytic,2.5,180,49,124,24001,1.36e-05,0.0002656,0.0054482
++Sun,analytic,2.5,-1,49,73,24001,1.14e-05,6.93e-05,0.0051356
++Sun,ephemeris_synthetic,2.5,0,26,79,12501,0.001427,0.0046334,0.6922941
++Sun,ephemeris_synthetic,2.5,0.5,26,123,12501,0.0010952,0.0061288,0.601124
++Sun,ephemeris_synthetic,2.5,1.5,26,123,12501,0.001095,0.0052117,0.5556675
++Sun,ephemeris_synthetic,2.5,5,26,123,12501,0.0011151,0.00832,0.5842589
++Sun,ephemeris_synthetic,2.5,30,26,126,12501,0.0010909,0.0053817,0.6141786
++Moon,analytic,0.0,0,49,74,24001,1.26e-05,6.84e-05,0.004104
++Moon,analytic,0.0,0.5,49,116,24001,9.8e-06,8.02e-05,0.0044716
++Moon,analytic,0.0,1.5,49,116,24001,1.47e-05,0.0001326,0.0049885
++Moon,analytic,0.0,5,49,116,24001,1e-05,9.35e-05,0.0043264
++Moon,analytic,0.0,30,49,121,24001,1.02e-05,8.3e-05,0.0041955
++Moon,analytic,0.0,180,49,124,24001,1.09e-05,0.0001223,0.0065214
++Moon,analytic,0.0,-1,49,74,24001,1.11e-05,8.94e-05,0.0048011
++Moon,analytic,2.5,0,49,73,24001,9.7e-06,6.42e-05,0.0049432
++Moon,analytic,2.5,0.5,49,115,24001,1.01e-05,8.28e-05,0.0042117
++Moon,analytic,2.5,1.5,49,116,24001,9.9e-06,7.92e-05,0.007323
++Moon,analytic,2.5,5,49,116,24001,1.05e-05,0.000123,0.0059764
++Moon,analytic,2.5,30,49,122,24001,9.7e-06,0.0001624,0.0055649
++Moon,analytic,2.5,180,49,124,24001,1.25e-05,8.76e-05,0.0050552
++Moon,analytic,2.5,-1,49,73,24001,9.9e-06,6.44e-05,0.0046377
++Moon,ephemeris_synthetic,2.5,0,26,81,12501,0.0013807,0.0053944,0.8603242
++Moon,ephemeris_synthetic,2.5,0.5,26,125,12501,0.0013909,0.0069053,0.7928257
++Moon,ephemeris_synthetic,2.5,1.5,26,125,12501,0.0013944,0.0084738,0.7465647
++Moon,ephemeris_synthetic,2.5,5,26,125,12501,0.0015464,0.0075684,0.7642348
++Moon,ephemeris_synthetic,2.5,30,26,130,12501,0.0015248,0.0078151,0.7488769
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/analysis.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/analysis.md b/docs/research/scenic-sakidori/2026-12-08-round-09/analysis.md
+new file mode 100644
+index 000000000..793419aba
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/analysis.md
+@@ -0,0 +1,32 @@
++# 複数極小と松田町の公表日の検証
++
++## 適応探索
++
++第8回は残った連結区間を一つの極小で扱った。第9回は連結区間をまとめず、角距離−視半径の正負が変化し得る区間を適応分割し、各葉・隣接標本で局所極小を探してから正負の境界を個別に求根する。両端に接触を含む場合は探索境界で切り詰め、接線候補はゼロ長の別状態にする。終了条件は葉の時間幅0.02秒、境界求根の区間幅1e-5秒、接線判定許容差1e-10度。正当な傾き上界 L がある場合、幅 h の区間は端点から Lh/2 の変動を見込んで枝刈りする。葉の中に未分解の複数極小があれば見逃し得るため、残存葉を集計し、対象輪郭や低空屈折が急変する場合は未解決としてさらに分割する。求根幅は正負で挟めた連続な境界の反復誤差で、物理誤差と接線時刻の誤差を含まない。
++
++太陽・月それぞれの傾きで8シナリオ。近接した3窓、0.048秒幅、接線、探索開始・終了時刻の接触、区間外へ続く窓、非接触を含めた。解析上の端点と1ms密走査を参照。接線の真値は解析式から得た。
++
++| 条件 | 真値 | 第8回方式の一致 | 第9回方式の一致 | 余分な窓 | 第9回／密走査 |
++|---|---:|---:|---:|---:|---:|
++| 太陽モデル | 17 | 8 | 17 | 0 | 約0.017／0.285秒 |
++| 月モデル | 17 | 8 | 17 | 0 | 約0.018／0.287秒 |
++
++一致判定は解析真値の両端から0.02秒以内の一対一対応。今回の最大端点差は4.6マイクロ秒。非接触だけの試験は各天体1シナリオ、混在試験には非接触点も含む。試験が全34件一致でも実地の検出率には換算しない。 [探索コード](multi_contact.py) · [全試験](stress.csv)
++
++## 松田町の5地点
++
++広報PDFの表示と本文を照合し、5地点のDMS・標高・2季の月日と時刻の対応は第8回入力と一致。資料の時刻はカシミール3Dによる公表シミュレーションで、試算の対象年、測地系、眼高、山頂の細かな形状と接触閾値は記載を確認できなかった。広報の「富士山の山頂付近」には幅があり、国交省の定義資料も参照したが、国交省の基準を松田町のソフト設定と同一と仮定しない。 [広報原本](https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf) · [国交省の定義](https://www.ktr.mlit.go.jp/chiiki/chiiki00000112.html)
++
++同一座標を使い、目安時刻±45分・公表日の前後14日で各日の角距離極小を比較。座標と標高の掲載値を保持して一因子ずつ変更した。公表日0日の円盤接触は、基準・感度のいずれのシナリオでも0/10。基準の最接近日は春に3～8日早く、秋に4～10日遅い。円盤が接する日全体では3～10日差。公表日には視半径を差し引いても約1.00～3.37°の隔たりが残った。
++
++| 検証項目 | 個別試験と結果 |
++|---|---|
++| 座標・標高・観賞範囲 | 視点を東西南北に各250m、地表高を±10m。最接近日は最大1日動いた。測地系の変換量や現地範囲は未取得で、この試験は感度に限る |
++| 参照年 | 年不明のため2000・2008・2012・2026・2028年を2027年と比較。最接近日の変動は最大1日 |
++| 山頂基準 | 剣ヶ峯の試験基準から緯度1秒・高さ1mを個別に変更。最接近日は移動しなかった。元ソフトがどの頂点を指定したかは未確認 |
++| 山頂の見かけ形状 | 目標方位・高度を個別に±0.3°。最接近日は最大1日。実測した稜線輪郭を使った試験は残る |
++| 中心・外縁 | 中心との角距離0.01°以内と円盤接触を比較。中心条件では成立日が減る。最接近日の差はこの試験で0日 |
++| 大気差と曲率 | 空気差を無効化、または曲率を含まない仰角に変更。各要因の最接近日の変動は最大1日 |
++| 日没と山頂接触 | 基準の最接近日における地平線の日没は山頂への最接近から約30～34分後。日没と山頂接触を同じ時刻として計算しない |
++
++座標・年・幾何・ソフト設定の組み合わせや、資料が参照した地形・稜線・地図版の差は未解決。試験値を合わせ込まず、公表値と再計算値を別欄として保管する。次回確認は当時の設定・元地形・投影図の入手と、現地の視線・撮影実績での照合。 [210組の再計算](matsuda_sensitivity.csv) · [計算コード](matsuda_sensitivity.py)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/build_registry.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/build_registry.py b/docs/research/scenic-sakidori/2026-12-08-round-09/build_registry.py
+new file mode 100644
+index 000000000..5236277bf
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/build_registry.py
+@@ -0,0 +1,26 @@
++import csv
++from pathlib import Path
++import sys
++
++HERE=Path(__file__).resolve().parent
++PREV=HERE.parent/"2026-12-08-round-08"
++
++def build(output):
++    with (PREV/"national_registry.csv").open() as f:
++        records=csv.DictReader(f)
++        fields=records.fieldnames
++        rows=list(records)
++    for row in rows:
++        url=row["完全な原資料行"]
++        if not url.startswith("../"):
++            row["完全な原資料行"]=f"../{PREV.name}/{url}"
++    with (HERE/"candidate_delta.csv").open() as f:
++        rows.extend(csv.DictReader(f))
++    assert [r["管理ID"] for r in rows]==[f"SKY-{i:04}" for i in range(1,126)]
++    with output.open("w") as f:
++        w=csv.DictWriter(f,fields,lineterminator="\n")
++        w.writeheader()
++        w.writerows(rows)
++
++if __name__=="__main__":
++    build(Path(sys.argv[1]))
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/candidate_delta.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/candidate_delta.csv b/docs/research/scenic-sakidori/2026-12-08-round-09/candidate_delta.csv
+new file mode 100644
+index 000000000..3b3d8b41b
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/candidate_delta.csv
+@@ -0,0 +1,3 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0124,石川,加賀市,加佐ノ岬付近（撮影位置未同定）,加佐岬灯台,太陽,灯台と夕日の同一構図,2015-03-14（登録2015-03-15）,,B,https://shizenjin.net/photo/pid_1426351442D46752P26009_div1_0.html,条件不足,円盤と灯台の接触位置・撮影時刻・視点不明,candidate_delta.csv#L2
++SKY-0125,三重,志摩市,賢島大橋周辺（橋上の立ち位置未同定）,英虞湾の島影・水平線,太陽,夕日と湾の同一構図,,冬（観光協会の案内）,B（比較）,https://www.iseshima-kanko.jp/reporter/kashikojimaohashi,計算対象外,橋は観賞側。円盤が背景の固定部位に接する記録は未確認,candidate_delta.csv#L3
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/discovery.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/discovery.csv b/docs/research/scenic-sakidori/2026-12-08-round-09/discovery.csv
+new file mode 100644
+index 000000000..0fba12415
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/discovery.csv
+@@ -0,0 +1,23 @@
++id,body,first_jst_model,last_jst_model,width_s,status
++D01,Sun,2027-04-09T06:22:50.726000+09:00,2027-04-09T06:24:01.208000+09:00,70.482,interval
++D01,Sun,2027-04-10T06:22:16.401000+09:00,2027-04-10T06:24:04.070000+09:00,107.669,interval
++D01,Sun,2027-09-03T06:20:23.669000+09:00,2027-09-03T06:22:08.959000+09:00,105.29,interval
++D01,Sun,2027-09-04T06:20:18.443000+09:00,2027-09-04T06:21:33.744000+09:00,75.301,interval
++D01,Moon,2027-02-11T09:36:43.288000+09:00,2027-02-11T09:37:34.691000+09:00,51.403,interval
++D01,Moon,2027-12-18T22:50:58.244000+09:00,2027-12-18T22:53:08.959000+09:00,130.716,interval
++D02,Sun,2027-06-03T17:45:02.880000+09:00,2027-06-03T17:46:53.783000+09:00,110.904,interval
++D02,Sun,2027-06-04T17:45:00.510000+09:00,2027-06-04T17:47:16.220000+09:00,135.71,interval
++D02,Sun,2027-06-05T17:45:13.519000+09:00,2027-06-05T17:47:23.988000+09:00,130.469,interval
++D02,Sun,2027-06-06T17:45:41.228000+09:00,2027-06-06T17:47:17.718000+09:00,96.491,interval
++D02,Sun,2027-07-06T17:52:04.886000+09:00,2027-07-06T17:53:06.163000+09:00,61.278,interval
++D02,Sun,2027-07-07T17:51:46.432000+09:00,2027-07-07T17:53:44.769000+09:00,118.338,interval
++D02,Sun,2027-07-08T17:51:47.225000+09:00,2027-07-08T17:54:03.354000+09:00,136.129,interval
++D02,Sun,2027-07-09T17:52:00.954000+09:00,2027-07-09T17:54:08.186000+09:00,127.232,interval
++D02,Sun,2027-07-10T17:52:35.430000+09:00,2027-07-10T17:53:51.416000+09:00,75.986,interval
++D02,Moon,2027-01-18T01:00:49.643000+09:00,2027-01-18T01:03:03.822000+09:00,134.179,interval
++D02,Moon,2027-04-09T19:39:47.813000+09:00,2027-04-09T19:40:39.376000+09:00,51.563,interval
++D02,Moon,2027-06-03T16:09:22.403000+09:00,2027-06-03T16:11:32.803000+09:00,130.4,interval
++D02,Moon,2027-06-07T20:22:41.732000+09:00,2027-06-07T20:24:50.783000+09:00,129.051,interval
++D02,Moon,2027-08-01T16:45:57.821000+09:00,2027-08-01T16:48:21.393000+09:00,143.572,interval
++D03,Sun,,,,none_on_coarse_model
++D03,Moon,,,,none_on_coarse_model
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/discovery.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/discovery.py b/docs/research/scenic-sakidori/2026-12-08-round-09/discovery.py
+new file mode 100644
+index 000000000..3b6baf731
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/discovery.py
+@@ -0,0 +1,43 @@
++"""Year-long screening of public facility anchors; geometric models only."""
++import csv
++from pathlib import Path
++import sys
++
++from multi_contact import search
++
++HERE=Path(__file__).resolve().parent
++ROOT=HERE.parent
++sys.path.insert(0,str(ROOT/"2026-12-08-round-06"))
++from annual_scan import a,scan,iso,BASE_TIME
++from scenic_round3_calc import angles,gap
++import math
++
++
++def run():
++    with (HERE/"discovery_inputs.csv").open() as stream:
++        for r in csv.DictReader(stream):
++            o=tuple(float(r[f"o{k}"]) for k in ("lat","lon","h"))
++            target=tuple(float(r[f"t{k}"]) for k in ("lat","lon","h"))
++            az,el=angles(o,target)
++            observer=a.Observer(*o)
++            for body in (a.Body.Sun,a.Body.Moon):
++                found,_,_=scan(o,target,body,1800)
++                def margin(t):
++                    time=BASE_TIME.AddDays(t/86400)
++                    eq=a.Equator(body,time,observer,True,True)
++                    pos=a.Horizon(time,observer,eq.ra,eq.dec,a.Refraction.Normal)
++                    radius=math.degrees(math.asin((695700 if body==a.Body.Sun else 1737.4)/(149597870.7*eq.dist)))
++                    return gap(az,el,pos.azimuth,pos.altitude)-radius
++                if not found:
++                    yield [r["id"],body.name,"","","","none_on_coarse_model"]
++                for event in found:
++                    windows,_,_=search(margin,max(0,event[0]-15),min(365*86400,event[-1]+15),0.012)
++                    for first,last,state in windows:
++                        yield [r["id"],body.name,iso(round(first,3)),iso(round(last,3)),round(last-first,3),state]
++
++
++if __name__=="__main__":
++    with Path(sys.argv[1]).open("w") as stream:
++        w=csv.writer(stream,lineterminator="\n")
++        w.writerow(["id","body","first_jst_model","last_jst_model","width_s","status"])
++        w.writerows(run())
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/discovery_and_field.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/discovery_and_field.md b/docs/research/scenic-sakidori/2026-12-08-round-09/discovery_and_field.md
+new file mode 100644
+index 000000000..87b4160e8
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/discovery_and_field.md
+@@ -0,0 +1,21 @@
++# 新規発見・公開空間の追加照合
++
++## 予測と原本
++
++2027年の年間粗探索を、第6～8回の計算に接続し、第9回方式で候補窓を精密化。天王寺公園の地図代表点から通天閣の塔身高103mをモデル化した位置で、太陽9・月5窓を抽出。例えば2027年6月3日17:45ごろ。施設代表点、地盤を仮定した値、塔身部位を含む試験のため、最適観賞地点・高さ・路面の通行・遮蔽や実績は未確認。岐阜城は第3・6回の金華橋近傍の代理入力を対照に太陽4・月2窓。明石海峡大橋は舞子公園の参考座標と仮想橋塔を組にし、太陽・月ともこのモデルでは窓なし。正確な主塔を使った橋全体の結論は未確定。 [モデル入力](discovery_inputs.csv) · [窓の結果](discovery.csv) · [通天閣の文化財資料](https://kunishitei.bunka.go.jp/heritage/detail/101/00005702) · [天王寺公園の位置](https://www.navitime.co.jp/poi?spot=02301-1900009) · [通天閣の参考座標](https://geoshape.ex.nii.ac.jp/nrct-poi/resource/28/280000221900.html)
++
++| 形状 | 検証段階 |
++|---|---|
++| 山 | 桜島北岳の気象庁座標・標高、霧島市観光の中茶屋公園を照合。公園の具体的な立ち位置を未特定のため新しい観賞時刻は保留 |
++| 城・タワー・橋 | 上記の通り対象点のモデルを試験。近い建造物は観賞地点の数mの違いでも方向が動くため、次は部位と歩行可能範囲を測る |
++| 鳥居 | 白鬚神社は高島市が指定展望台を案内し国道横断を禁止。開口形状・視点の座標が不足し、正確な通過時刻は未計算 |
++| 灯台 | 日御碕灯台は文化庁の座標・塔高まで確認。一般の視点高さと塔頂・灯火部の区別が必要。石川の加佐岬灯台は2015-03-14撮影と投稿者原本で確認し、円盤接触と撮影位置は保留 |
++| 岩穴 | 円月島は白浜町が洞門の存在を示す。入口／出口の輪郭と海岸の観賞位置が不足。島の代表点から通過時刻を作らない |
++
++[桜島](https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html) · [中茶屋公園](https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/) · [白鬚神社](https://www.city.takashima.lg.jp/soshiki/bunkasports/bunkazaika/1/1/666.html) · [日御碕灯台](https://www.bunka.go.jp/kindai/todai/015/index.html) · [円月島](https://www.town.shirahama.wakayama.jp/soshiki/kanko/kanko/sitahamachojiosite/1640246036790.html)
++
++## 高洲・飛島
++
++高洲は第8回の園内側40点と浦安市公式公園・園路の情報を再照合。2月と10月の園路候補は維持。一般開放の情報と、当該座標の地物・眺望の確認は分ける。地形DEMの欠測・工作物・樹冠、正確な園路幅の追加データは取得できなかった。富士方向で南西に当たる視線上の水面・車道は観賞範囲から外した。 [浦安市の案内](https://www.city.urayasu.lg.jp/shisetsu/kouen/1005634.html) · [第8回の現場記録](../2026-12-08-round-08/field_and_quality.md)
++
++飛島は酒田市のとびしまマリンプラザが8:30開館で、港代理点の計算窓06:05ごろに屋内施設は使えないことを確認。敷地外通路は別の立入境界となるため、早朝の外部通路を可と推定しない。防波堤・作業岸壁・舘岩閉鎖区域・海面は案内対象外。島内の夜間・早朝の移動経路と遮蔽・定期船を含む到達性は未確認。 [酒田市の施設案内](https://www.city.sakata.lg.jp/sangyo/kanko/rejyashisetsu/marine_plaza.html) · [第8回の港湾資料](../2026-12-08-round-08/field_and_quality.md)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/discovery_inputs.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/discovery_inputs.csv b/docs/research/scenic-sakidori/2026-12-08-round-09/discovery_inputs.csv
+new file mode 100644
+index 000000000..1324857b1
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/discovery_inputs.csv
+@@ -0,0 +1,4 @@
++id,category,target,view,olat,olon,oh,tlat,tlon,th,input_status
++D01,城,岐阜城,金華橋の参考域,35.433333,136.762139,15,35.433927,136.782034,344,第3回試験点・橋の歩行位置と天守の対象部位は未確認
++D02,タワー,通天閣,天王寺公園の施設参考点,34.651426,135.510425,20,34.652499,135.506306,123,公開地図代表点と塔高103m・仮定地盤20m
++D03,橋,明石海峡大橋,舞子公園の施設参考点,34.63013,135.03823,5,34.605,135.021,298.3,公園代表点・第6回の仮想橋塔位置
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.csv b/docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.csv
+new file mode 100644
+index 000000000..b4d90e2e7
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.csv
+@@ -0,0 +1,211 @@
++id,season,scenario,published_month_day_time_in_test_year,aim_az_deg,aim_el_deg,published_day_best_margin_deg,best_day_offset,contact_day_offsets,best_jst,best_margin_deg,almanac_horizon_set_minus_peak_best_s
++SKY-0119,a,base,2027-03-10T17:15:40+09:00,258.3543602,5.5118047,1.863494,-6,-6 -5,2027-03-04T17:10:44+09:00,-0.0843431,1809.8
++SKY-0119,a,year_2000,2000-03-10T17:15:40+09:00,258.3543602,5.5118047,2.073305,-6,-6,2000-03-04T17:10:38+09:00,-0.2469184,1846.8
++SKY-0119,a,year_2008,2008-03-10T17:15:40+09:00,258.3543602,5.5118047,2.101305,-6,-6,2008-03-04T17:10:38+09:00,-0.2199172,1851.7
++SKY-0119,a,year_2012,2012-03-10T17:15:40+09:00,258.3543602,5.5118047,2.11064,-6,-6,2012-03-04T17:10:35+09:00,-0.208883,1853.7
++SKY-0119,a,year_2026,2026-03-10T17:15:40+09:00,258.3543602,5.5118047,1.95443,-6,-6,2026-03-04T17:10:40+09:00,-0.1749077,1826.1
++SKY-0119,a,year_2028,2028-03-10T17:15:40+09:00,258.3543602,5.5118047,2.158929,-6,-6,2028-03-04T17:10:33+09:00,-0.1621254,1862.1
++SKY-0119,a,north_250m,2027-03-10T17:15:40+09:00,257.9332004,5.5029003,2.202723,-6,-7 -6,2027-03-04T17:09:44+09:00,-0.1146619,1870.3
++SKY-0119,a,south_250m,2027-03-10T17:15:40+09:00,258.7767999,5.5204218,1.523206,-5,-5 -4,2027-03-05T17:11:30+09:00,-0.1271156,1817.9
++SKY-0119,a,east_250m,2027-03-10T17:15:40+09:00,258.4424887,5.4694806,1.81903,-5,-6 -5,2027-03-05T17:10:50+09:00,-0.1148284,1857.2
++SKY-0119,a,west_250m,2027-03-10T17:15:40+09:00,258.2649327,5.5547223,1.90861,-6,-6 -5,2027-03-04T17:10:23+09:00,-0.1291836,1831.4
++SKY-0119,a,ground_up_10m,2027-03-10T17:15:40+09:00,258.3543602,5.4947179,1.873798,-6,-6 -5,2027-03-04T17:10:47+09:00,-0.0946907,1806.3
++SKY-0119,a,ground_down_10m,2027-03-10T17:15:40+09:00,258.3543602,5.5288905,1.85319,-5,-6 -5,2027-03-05T17:10:26+09:00,-0.0809243,1881.9
++SKY-0119,a,summit_lat_minus_1arcsec,2027-03-10T17:15:40+09:00,258.3023245,5.5107017,1.905474,-6,-6 -5,2027-03-04T17:10:37+09:00,-0.1262274,1817.3
++SKY-0119,a,summit_height_minus_1m,2027-03-10T17:15:40+09:00,258.3543603,5.510097,1.864524,-6,-6 -5,2027-03-04T17:10:44+09:00,-0.0853773,1809.5
++SKY-0119,a,shape_az_plus_0.3deg,2027-03-10T17:15:40+09:00,258.6543602,5.5118047,1.62524,-5,-5,2027-03-05T17:11:13+09:00,-0.2289724,1834.2
++SKY-0119,a,shape_az_minus_0.3deg,2027-03-10T17:15:40+09:00,258.0543602,5.5118047,2.101643,-6,-6,2027-03-04T17:10:00+09:00,-0.2155487,1854.1
++SKY-0119,a,shape_el_plus_0.3deg,2027-03-10T17:15:40+09:00,258.3543602,5.8118047,1.682562,-5,-5,2027-03-05T17:09:31+09:00,-0.2521008,1936.9
++SKY-0119,a,shape_el_minus_0.3deg,2027-03-10T17:15:40+09:00,258.3543602,5.2118047,2.044399,-6,-6,2027-03-04T17:11:43+09:00,-0.2660356,1751.3
++SKY-0119,a,center_within_0.01deg,2027-03-10T17:15:40+09:00,258.3543602,5.5118047,2.121818,-6,,2027-03-04T17:10:44+09:00,0.1743982,1809.8
++SKY-0119,a,no_refraction,2027-03-10T17:15:40+09:00,258.3543602,5.5118047,1.787093,-5,-5,2027-03-05T17:10:00+09:00,-0.1602807,1907.1
++SKY-0119,a,flat_earth,2027-03-10T17:15:40+09:00,258.3543602,5.6683403,1.76909,-5,-5,2027-03-05T17:09:58+09:00,-0.1652996,1908.9
++SKY-0119,b,base,2027-10-02T16:57:50+09:00,258.3543602,5.5118047,2.479627,7,7,2027-10-09T16:46:19+09:00,-0.191688,1852.9
++SKY-0119,b,year_2000,2000-10-02T16:57:50+09:00,258.3543602,5.5118047,2.276926,7,6 7,2000-10-09T16:46:11+09:00,-0.1431263,1817.4
++SKY-0119,b,year_2008,2008-10-02T16:57:50+09:00,258.3543602,5.5118047,2.249568,7,6 7,2008-10-09T16:46:10+09:00,-0.1161335,1812.5
++SKY-0119,b,year_2012,2012-10-02T16:57:50+09:00,258.3543602,5.5118047,2.237213,7,6 7,2012-10-09T16:46:09+09:00,-0.1051909,1810.6
++SKY-0119,b,year_2026,2026-10-02T16:57:50+09:00,258.3543602,5.5118047,2.386552,7,7,2026-10-09T16:46:16+09:00,-0.2506672,1836.6
++SKY-0119,b,year_2028,2028-10-02T16:57:50+09:00,258.3543602,5.5118047,2.187799,6,6 7,2028-10-08T16:46:22+09:00,-0.0993467,1869.3
++SKY-0119,b,north_250m,2027-10-02T16:57:50+09:00,257.9332004,5.5029003,2.819535,8,8,2027-10-10T16:45:05+09:00,-0.2289852,1845.9
++SKY-0119,b,south_250m,2027-10-02T16:57:50+09:00,258.7767999,5.5204218,2.138648,6,6 7,2027-10-08T16:47:35+09:00,-0.1541403,1859.9
++SKY-0119,b,east_250m,2027-10-02T16:57:50+09:00,258.4424887,5.4694806,2.434927,7,7,2027-10-09T16:46:40+09:00,-0.2360934,1831.6
++SKY-0119,b,west_250m,2027-10-02T16:57:50+09:00,258.2649327,5.5547223,2.524981,7,7 8,2027-10-09T16:45:59+09:00,-0.146625,1874.4
++SKY-0119,b,ground_up_10m,2027-10-02T16:57:50+09:00,258.3543602,5.4947179,2.489893,7,7,2027-10-09T16:46:23+09:00,-0.1813757,1849.4
++SKY-0119,b,ground_down_10m,2027-10-02T16:57:50+09:00,258.3543602,5.5288905,2.469361,7,7,2027-10-09T16:46:16+09:00,-0.2019995,1856.4
++SKY-0119,b,summit_lat_minus_1arcsec,2027-10-02T16:57:50+09:00,258.3023245,5.5107017,2.521692,7,7 8,2027-10-09T16:46:12+09:00,-0.1497246,1860.3
++SKY-0119,b,summit_height_minus_1m,2027-10-02T16:57:50+09:00,258.3543603,5.510097,2.480653,7,7,2027-10-09T16:46:20+09:00,-0.1906573,1852.5
++SKY-0119,b,shape_az_plus_0.3deg,2027-10-02T16:57:50+09:00,258.6543602,5.5118047,2.240869,7,6 7,2027-10-09T16:47:04+09:00,-0.1036109,1808.7
++SKY-0119,b,shape_az_minus_0.3deg,2027-10-02T16:57:50+09:00,258.0543602,5.5118047,2.718274,8,8,2027-10-10T16:45:21+09:00,-0.2035906,1829.8
++SKY-0119,b,shape_el_plus_0.3deg,2027-10-02T16:57:50+09:00,258.3543602,5.8118047,2.299358,7,7,2027-10-09T16:45:21+09:00,-0.1607015,1911.4
++SKY-0119,b,shape_el_minus_0.3deg,2027-10-02T16:57:50+09:00,258.3543602,5.2118047,2.65986,8,7 8,2027-10-10T16:47:04+09:00,-0.1468808,1726.9
++SKY-0119,b,center_within_0.01deg,2027-10-02T16:57:50+09:00,258.3543602,5.5118047,2.7358,7,,2027-10-09T16:46:19+09:00,0.06503,1852.9
++SKY-0119,b,no_refraction,2027-10-02T16:57:50+09:00,258.3543602,5.5118047,2.406885,7,7,2027-10-09T16:45:50+09:00,-0.2513214,1882.1
++SKY-0119,b,flat_earth,2027-10-02T16:57:50+09:00,258.3543602,5.6683403,2.38557,7,7,2027-10-09T16:45:49+09:00,-0.2472784,1883.4
++SKY-0120,a,base,2027-03-27T17:30:20+09:00,267.5232044,5.8432874,0.998188,-3,-3,2027-03-24T17:25:38+09:00,-0.1724457,1938.0
++SKY-0120,a,year_2000,2000-03-27T17:30:20+09:00,267.5232044,5.8432874,1.205594,-4,-4,2000-03-23T17:25:47+09:00,-0.1797739,1905.7
++SKY-0120,a,year_2008,2008-03-27T17:30:20+09:00,267.5232044,5.8432874,1.234709,-4,-4,2008-03-23T17:25:47+09:00,-0.2090151,1910.9
++SKY-0120,a,year_2012,2012-03-27T17:30:20+09:00,267.5232044,5.8432874,1.245519,-4,-4,2012-03-23T17:25:45+09:00,-0.2190585,1912.7
++SKY-0120,a,year_2026,2026-03-27T17:30:20+09:00,267.5232044,5.8432874,1.091065,-3,-4 -3,2026-03-24T17:25:32+09:00,-0.079486,1954.4
++SKY-0120,a,year_2028,2028-03-27T17:30:20+09:00,267.5232044,5.8432874,1.293741,-4,-4,2028-03-23T17:25:42+09:00,-0.2673027,1921.2
++SKY-0120,a,north_250m,2027-03-27T17:30:20+09:00,267.1056816,5.8412,1.335395,-4,-4,2027-03-23T17:24:59+09:00,-0.2268531,1927.9
++SKY-0120,a,south_250m,2027-03-27T17:30:20+09:00,267.9409905,5.8450515,0.660879,-2,-3 -2,2027-03-25T17:26:17+09:00,-0.1187764,1947.9
++SKY-0120,a,east_250m,2027-03-27T17:30:20+09:00,267.542778,5.798961,1.008442,-3,-3,2027-03-24T17:25:49+09:00,-0.1621203,1926.5
++SKY-0120,a,west_250m,2027-03-27T17:30:20+09:00,267.5033544,5.8882424,0.98779,-3,-3,2027-03-24T17:25:27+09:00,-0.1829158,1949.6
++SKY-0120,a,ground_up_10m,2027-03-27T17:30:20+09:00,267.5232044,5.8267202,1.007914,-3,-3,2027-03-24T17:25:41+09:00,-0.1627003,1934.6
++SKY-0120,a,ground_down_10m,2027-03-27T17:30:20+09:00,267.5232044,5.8598536,0.988464,-3,-3,2027-03-24T17:25:34+09:00,-0.1821902,1941.4
++SKY-0120,a,summit_lat_minus_1arcsec,2027-03-27T17:30:20+09:00,267.471642,5.8430263,1.039868,-3,-4 -3,2027-03-24T17:25:30+09:00,-0.1308106,1945.3
++SKY-0120,a,summit_height_minus_1m,2027-03-27T17:30:20+09:00,267.5232044,5.8416317,0.99916,-3,-3,2027-03-24T17:25:38+09:00,-0.1714718,1937.6
++SKY-0120,a,shape_az_plus_0.3deg,2027-03-27T17:30:20+09:00,267.8232044,5.8432874,0.756561,-3,-3 -2,2027-03-24T17:26:20+09:00,-0.1208053,1895.3
++SKY-0120,a,shape_az_minus_0.3deg,2027-03-27T17:30:20+09:00,267.2232044,5.8432874,1.239783,-4,-4,2027-03-23T17:25:15+09:00,-0.2124261,1911.6
++SKY-0120,a,shape_el_plus_0.3deg,2027-03-27T17:30:20+09:00,267.5232044,6.1432874,0.822143,-3,-3,2027-03-24T17:24:39+09:00,-0.1857656,1997.0
++SKY-0120,a,shape_el_minus_0.3deg,2027-03-27T17:30:20+09:00,267.5232044,5.5432874,1.174351,-4,-4,2027-03-23T17:26:57+09:00,-0.1478798,1809.7
++SKY-0120,a,center_within_0.01deg,2027-03-27T17:30:20+09:00,267.5232044,5.8432874,1.255261,-3,,2027-03-24T17:25:38+09:00,0.0848582,1938.0
++SKY-0120,a,no_refraction,2027-03-27T17:30:20+09:00,267.5232044,5.8432874,0.921777,-3,-3,2027-03-24T17:25:10+09:00,-0.2564203,1966.0
++SKY-0120,a,flat_earth,2027-03-27T17:30:20+09:00,267.5232044,6.0052405,0.903137,-3,-3,2027-03-24T17:25:06+09:00,-0.266918,1969.8
++SKY-0120,b,base,2027-09-16T17:19:20+09:00,267.5232044,5.8432874,1.117964,4,3 4,2027-09-20T17:12:50+09:00,-0.1114777,1890.5
++SKY-0120,b,year_2000,2000-09-16T17:19:20+09:00,267.5232044,5.8432874,0.918357,3,3,2000-09-19T17:12:57+09:00,-0.2349852,1922.9
++SKY-0120,b,year_2008,2008-09-16T17:19:20+09:00,267.5232044,5.8432874,0.890555,3,3,2008-09-19T17:12:56+09:00,-0.2627736,1918.0
++SKY-0120,b,year_2012,2012-09-16T17:19:20+09:00,267.5232044,5.8432874,0.8765,3,3,2012-09-19T17:12:57+09:00,-0.25305,1915.4
++SKY-0120,b,year_2026,2026-09-16T17:19:20+09:00,267.5232044,5.8432874,1.023942,3,3 4,2026-09-19T17:13:06+09:00,-0.1291198,1941.5
++SKY-0120,b,year_2028,2028-09-16T17:19:20+09:00,267.5232044,5.8432874,0.827643,3,3,2028-09-19T17:12:55+09:00,-0.204051,1906.8
++SKY-0120,b,north_250m,2027-09-16T17:19:20+09:00,267.1056816,5.8412,1.455725,4,4 5,2027-09-20T17:11:51+09:00,-0.0818023,1949.4
++SKY-0120,b,south_250m,2027-09-16T17:19:20+09:00,267.9409905,5.8450515,0.780097,3,3,2027-09-19T17:14:08+09:00,-0.1588643,1899.3
++SKY-0120,b,east_250m,2027-09-16T17:19:20+09:00,267.542778,5.798961,1.128115,4,3 4,2027-09-20T17:13:00+09:00,-0.1217233,1879.0
++SKY-0120,b,west_250m,2027-09-16T17:19:20+09:00,267.5033544,5.8882424,1.10767,4,3 4,2027-09-20T17:12:39+09:00,-0.1010889,1902.2
++SKY-0120,b,ground_up_10m,2027-09-16T17:19:20+09:00,267.5232044,5.8267202,1.127658,4,3 4,2027-09-20T17:12:53+09:00,-0.1211988,1887.1
++SKY-0120,b,ground_down_10m,2027-09-16T17:19:20+09:00,267.5232044,5.8598536,1.10827,4,3 4,2027-09-20T17:12:46+09:00,-0.1017576,1893.9
++SKY-0120,b,summit_lat_minus_1arcsec,2027-09-16T17:19:20+09:00,267.471642,5.8430263,1.159712,4,4,2027-09-20T17:12:42+09:00,-0.1531671,1897.8
++SKY-0120,b,summit_height_minus_1m,2027-09-16T17:19:20+09:00,267.5232044,5.8416317,1.118933,4,3 4,2027-09-20T17:12:50+09:00,-0.1124492,1890.2
++SKY-0120,b,shape_az_plus_0.3deg,2027-09-16T17:19:20+09:00,267.8232044,5.8432874,0.875935,3,3,2027-09-19T17:13:52+09:00,-0.2546011,1915.7
++SKY-0120,b,shape_az_minus_0.3deg,2027-09-16T17:19:20+09:00,267.2232044,5.8432874,1.35996,4,4,2027-09-20T17:12:07+09:00,-0.177444,1933.1
++SKY-0120,b,shape_el_plus_0.3deg,2027-09-16T17:19:20+09:00,267.5232044,6.1432874,0.942476,3,3,2027-09-19T17:12:10+09:00,-0.2098828,2017.3
++SKY-0120,b,shape_el_minus_0.3deg,2027-09-16T17:19:20+09:00,267.5232044,5.5432874,1.293568,4,4,2027-09-20T17:13:49+09:00,-0.2429989,1831.3
++SKY-0120,b,center_within_0.01deg,2027-09-16T17:19:20+09:00,267.5232044,5.8432874,1.37297,4,,2027-09-20T17:12:50+09:00,0.1438123,1890.5
++SKY-0120,b,no_refraction,2027-09-16T17:19:20+09:00,267.5232044,5.8432874,1.042451,3,3 4,2027-09-19T17:12:42+09:00,-0.1168372,1985.7
++SKY-0120,b,flat_earth,2027-09-16T17:19:20+09:00,267.5232044,6.0052405,1.023214,3,3 4,2027-09-19T17:12:37+09:00,-0.1289948,1990.1
++SKY-0121,a,base,2027-03-29T17:32:00+09:00,267.3931601,5.7433524,1.938601,-6,-6 -5,2027-03-23T17:25:59+09:00,-0.1345395,1866.5
++SKY-0121,a,year_2000,2000-03-29T17:32:00+09:00,267.3931601,5.7433524,2.145017,-6,-6,2000-03-23T17:25:49+09:00,-0.1914875,1903.4
++SKY-0121,a,year_2008,2008-03-29T17:32:00+09:00,267.3931601,5.7433524,2.174007,-6,-6,2008-03-23T17:25:49+09:00,-0.1622506,1908.6
++SKY-0121,a,year_2012,2012-03-29T17:32:00+09:00,267.3931601,5.7433524,2.184881,-6,-6,2012-03-23T17:25:46+09:00,-0.1521933,1910.4
++SKY-0121,a,year_2026,2026-03-29T17:32:00+09:00,267.3931601,5.7433524,2.030984,-6,-6,2026-03-23T17:25:53+09:00,-0.2272993,1883.0
++SKY-0121,a,year_2028,2028-03-29T17:32:00+09:00,267.3931601,5.7433524,2.233102,-6,-7 -6,2028-03-23T17:25:44+09:00,-0.1039629,1918.9
++SKY-0121,a,north_250m,2027-03-29T17:32:00+09:00,266.9743364,5.7411919,2.277087,-7,-7 -6,2027-03-22T17:25:20+09:00,-0.0809419,1856.6
++SKY-0121,a,south_250m,2027-03-29T17:32:00+09:00,267.8122626,5.7451929,1.599983,-5,-5,2027-03-24T17:26:38+09:00,-0.1874742,1876.4
++SKY-0121,a,east_250m,2027-03-29T17:32:00+09:00,267.4137381,5.6996073,1.947675,-6,-6,2027-03-23T17:26:10+09:00,-0.1437523,1855.0
++SKY-0121,a,west_250m,2027-03-29T17:32:00+09:00,267.3722899,5.7877198,1.929398,-6,-6 -5,2027-03-23T17:25:48+09:00,-0.1251981,1878.2
++SKY-0121,a,ground_up_10m,2027-03-29T17:32:00+09:00,267.3931601,5.7267258,1.948353,-6,-6,2027-03-23T17:26:02+09:00,-0.1443313,1863.1
++SKY-0121,a,ground_down_10m,2027-03-29T17:32:00+09:00,267.3931601,5.7599781,1.928849,-6,-6 -5,2027-03-23T17:25:56+09:00,-0.1247487,1870.0
++SKY-0121,a,summit_lat_minus_1arcsec,2027-03-29T17:32:00+09:00,267.3414366,5.7430824,1.98044,-6,-6,2027-03-23T17:25:52+09:00,-0.1762913,1873.9
++SKY-0121,a,summit_height_minus_1m,2027-03-29T17:32:00+09:00,267.3931601,5.7416907,1.939576,-6,-6 -5,2027-03-23T17:25:59+09:00,-0.1355181,1866.2
++SKY-0121,a,shape_az_plus_0.3deg,2027-03-29T17:32:00+09:00,267.6931601,5.7433524,1.696829,-5,-5,2027-03-24T17:26:22+09:00,-0.2504536,1893.0
++SKY-0121,a,shape_az_minus_0.3deg,2027-03-29T17:32:00+09:00,267.0931601,5.7433524,2.180334,-6,-6,2027-03-23T17:25:16+09:00,-0.1589859,1909.3
++SKY-0121,a,shape_el_plus_0.3deg,2027-03-29T17:32:00+09:00,267.3931601,6.0433524,1.762684,-5,-5,2027-03-24T17:24:40+09:00,-0.1855578,1994.7
++SKY-0121,a,shape_el_minus_0.3deg,2027-03-29T17:32:00+09:00,267.3931601,5.4433524,2.114619,-6,-6,2027-03-23T17:26:58+09:00,-0.2234705,1807.5
++SKY-0121,a,center_within_0.01deg,2027-03-29T17:32:00+09:00,267.3931601,5.7433524,2.195517,-6,,2027-03-23T17:25:59+09:00,0.1228407,1866.5
++SKY-0121,a,no_refraction,2027-03-29T17:32:00+09:00,267.3931601,5.7433524,1.866506,-5,-6 -5,2027-03-24T17:25:11+09:00,-0.0931265,1963.4
++SKY-0121,a,flat_earth,2027-03-29T17:32:00+09:00,267.3931601,5.9047004,1.843976,-5,-6 -5,2027-03-24T17:25:07+09:00,-0.1040202,1967.4
++SKY-0121,b,base,2027-09-14T17:22:20+09:00,267.3931601,5.7433524,2.045763,6,6,2027-09-20T17:12:51+09:00,-0.2557666,1888.1
++SKY-0121,b,year_2000,2000-09-14T17:22:20+09:00,267.3931601,5.7433524,1.847211,6,5 6,2000-09-20T17:12:39+09:00,-0.0736703,1852.7
++SKY-0121,b,year_2008,2008-09-14T17:22:20+09:00,267.3931601,5.7433524,1.819495,5,5 6,2008-09-19T17:12:57+09:00,-0.0994391,1915.7
++SKY-0121,b,year_2012,2012-09-14T17:22:20+09:00,267.3931601,5.7433524,1.805975,5,5 6,2012-09-19T17:12:58+09:00,-0.1141554,1913.1
++SKY-0121,b,year_2026,2026-09-14T17:22:20+09:00,267.3931601,5.7433524,1.952707,6,6,2026-09-20T17:12:48+09:00,-0.1795982,1871.4
++SKY-0121,b,year_2028,2028-09-14T17:22:20+09:00,267.3931601,5.7433524,1.757205,5,5,2028-09-19T17:12:56+09:00,-0.1631486,1904.4
++SKY-0121,b,north_250m,2027-09-14T17:22:20+09:00,266.9743364,5.7411919,2.384794,7,7,2027-09-21T17:11:32+09:00,-0.2278177,1879.4
++SKY-0121,b,south_250m,2027-09-14T17:22:20+09:00,267.8122626,5.7451929,1.706598,5,5,2027-09-19T17:14:10+09:00,-0.2093446,1896.8
++SKY-0121,b,east_250m,2027-09-14T17:22:20+09:00,267.4137381,5.6996073,2.054736,6,6,2027-09-20T17:13:02+09:00,-0.2466622,1876.6
++SKY-0121,b,west_250m,2027-09-14T17:22:20+09:00,267.3722899,5.7877198,2.036663,6,6,2027-09-20T17:12:40+09:00,-0.2649981,1899.8
++SKY-0121,b,ground_up_10m,2027-09-14T17:22:20+09:00,267.3931601,5.7267258,2.055485,6,6,2027-09-20T17:12:54+09:00,-0.2460071,1884.7
++SKY-0121,b,ground_down_10m,2027-09-14T17:22:20+09:00,267.3931601,5.7599781,2.036041,6,6,2027-09-20T17:12:48+09:00,-0.265055,1891.6
++SKY-0121,b,summit_lat_minus_1arcsec,2027-09-14T17:22:20+09:00,267.3414366,5.7430824,2.087669,6,6,2027-09-20T17:12:44+09:00,-0.2139424,1895.4
++SKY-0121,b,summit_height_minus_1m,2027-09-14T17:22:20+09:00,267.3931601,5.7416907,2.046734,6,6,2027-09-20T17:12:51+09:00,-0.2547912,1887.8
++SKY-0121,b,shape_az_plus_0.3deg,2027-09-14T17:22:20+09:00,267.6931601,5.7433524,1.803597,5,5 6,2027-09-19T17:13:53+09:00,-0.1125021,1913.3
++SKY-0121,b,shape_az_minus_0.3deg,2027-09-14T17:22:20+09:00,267.0931601,5.7433524,2.287888,7,6 7,2027-09-21T17:11:49+09:00,-0.1311239,1862.9
++SKY-0121,b,shape_el_plus_0.3deg,2027-09-14T17:22:20+09:00,267.3931601,6.0433524,1.870393,6,5 6,2027-09-20T17:11:52+09:00,-0.098798,1947.2
++SKY-0121,b,shape_el_minus_0.3deg,2027-09-14T17:22:20+09:00,267.3931601,5.4433524,2.221232,6,6 7,2027-09-20T17:13:50+09:00,-0.079603,1829.0
++SKY-0121,b,center_within_0.01deg,2027-09-14T17:22:20+09:00,267.3931601,5.7433524,2.300627,6,6,2027-09-20T17:12:51+09:00,-0.0004766,1888.1
++SKY-0121,b,no_refraction,2027-09-14T17:22:20+09:00,267.3931601,5.7433524,1.974406,6,6,2027-09-20T17:12:22+09:00,-0.1892569,1917.0
++SKY-0121,b,flat_earth,2027-09-14T17:22:20+09:00,267.3931601,5.9047004,1.951432,6,6,2027-09-20T17:12:19+09:00,-0.1801296,1919.9
++SKY-0122,a,base,2027-04-01T17:32:10+09:00,268.5463673,6.0554596,1.984856,-6,-6,2027-03-26T17:26:43+09:00,-0.1949949,1973.3
++SKY-0122,a,year_2000,2000-04-01T17:32:10+09:00,268.5463673,6.0554596,2.189257,-6,-7 -6,2000-03-26T17:26:32+09:00,-0.131603,2010.0
++SKY-0122,a,year_2008,2008-04-01T17:32:10+09:00,268.5463673,6.0554596,2.218023,-6,-7 -6,2008-03-26T17:26:32+09:00,-0.1024527,2015.2
++SKY-0122,a,year_2012,2012-04-01T17:32:10+09:00,268.5463673,6.0554596,2.228514,-6,-7 -6,2012-03-26T17:26:30+09:00,-0.0917692,2017.0
++SKY-0122,a,year_2026,2026-04-01T17:32:10+09:00,268.5463673,6.0554596,2.07586,-6,-6,2026-03-26T17:26:37+09:00,-0.246367,1989.7
++SKY-0122,a,year_2028,2028-04-01T17:32:10+09:00,268.
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.py b/docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.py
+new file mode 100644
+index 000000000..5160aa513
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/matsuda_sensitivity.py
+@@ -0,0 +1,85 @@
++"""One-factor sensitivity, no fitting to the published date."""
++import csv
++from datetime import datetime,timedelta,timezone
++import math
++from pathlib import Path
++import sys
++
++from multi_contact import minimum
++
++ROOT=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(ROOT/"2026-12-08-round-03"))
++from scenic_round3_calc import a,angles,gap
++
++TARGET=(35.360833,138.727500,3776)
++JST=timezone(timedelta(hours=9))
++SCENARIOS=["base","year_2000","year_2008","year_2012","year_2026","year_2028",
++           "north_250m","south_250m","east_250m","west_250m","ground_up_10m","ground_down_10m",
++           "summit_lat_minus_1arcsec","summit_height_minus_1m","shape_az_plus_0.3deg","shape_az_minus_0.3deg",
++           "shape_el_plus_0.3deg","shape_el_minus_0.3deg","center_within_0.01deg","no_refraction","flat_earth"]
++
++
++def dms(row,p):
++    return sum(float(row[p+"_"+k])/n for k,n in zip(("deg","min","sec"),(1,60,3600)))
++
++
++def evaluate(row,season,scenario):
++    lat,lon=dms(row,"lat"),dms(row,"lon")
++    target=TARGET
++    height=float(row["ground_m"])+1.6
++    north=250/111132
++    east=250/(111320*math.cos(math.radians(lat)))
++    if scenario=="north_250m":lat+=north
++    if scenario=="south_250m":lat-=north
++    if scenario=="east_250m":lon+=east
++    if scenario=="west_250m":lon-=east
++    if scenario=="ground_up_10m":height+=10
++    if scenario=="ground_down_10m":height-=10
++    if scenario=="summit_lat_minus_1arcsec":target=(target[0]-1/3600,*target[1:])
++    if scenario=="summit_height_minus_1m":target=(*target[:2],target[2]-1)
++    az,el=angles((lat,lon,height),target)
++    if scenario=="flat_earth":
++        meters=math.hypot((lat-target[0])*111132,(lon-target[1])*111320*math.cos(math.radians((lat+target[0])/2)))
++        el=math.degrees(math.atan2(target[2]-height,meters))
++    if scenario=="shape_az_plus_0.3deg":az+=0.3
++    if scenario=="shape_az_minus_0.3deg":az-=0.3
++    if scenario=="shape_el_plus_0.3deg":el+=0.3
++    if scenario=="shape_el_minus_0.3deg":el-=0.3
++    refraction=a.Refraction.Airless if scenario=="no_refraction" else a.Refraction.Normal
++    year=int(scenario.split("_")[1]) if scenario.startswith("year_") else 2027
++    center=datetime.fromisoformat(f"{year}-"+row["month_day_"+season]+"T"+row["jst_"+season]).replace(tzinfo=JST)
++    reference=a.Time.Parse(center.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
++    observer=a.Observer(lat,lon,height)
++    def margin(epoch,second):
++        t=epoch.AddDays(second/86400)
++        eq=a.Equator(a.Body.Sun,t,observer,True,True)
++        sun=a.Horizon(t,observer,eq.ra,eq.dec,refraction)
++        radius=0.01 if scenario=="center_within_0.01deg" else math.degrees(math.asin(695700/(149597870.7*eq.dist)))
++        return gap(az,el,sun.azimuth,sun.altitude)-radius
++    dates=[]
++    for day in range(-14,15):
++        epoch=reference.AddDays(day)
++        f=lambda t: margin(epoch,t)
++        sec=minimum(f,-2700,2700,0.02)
++        dates.append((f(sec),day,sec))
++    value,day,second=min(dates)
++    match_days=[str(d) for v,d,_ in dates if v<=0]
++    best=(center+timedelta(days=day,seconds=second)).isoformat(timespec="seconds")
++    sunset=a.SearchRiseSet(a.Body.Sun,observer,a.Direction.Set,reference.AddDays(day-0.25),0.5)
++    sunset_delta=round((sunset.ut-reference.ut-day)*86400-second,1) if sunset else ""
++    return [row["id"],season,scenario,center.isoformat(),round(az,7),round(el,7),round(dates[14][0],6),day,
++            " ".join(match_days),best,round(value,7),sunset_delta]
++
++
++if __name__=="__main__":
++    with (ROOT/"2026-12-08-round-08"/"matsuda_inputs.csv").open() as f:
++        rows=list(csv.DictReader(f))
++    with Path(sys.argv[1]).open("w") as f:
++        w=csv.writer(f,lineterminator="\n")
++        w.writerow(["id","season","scenario","published_month_day_time_in_test_year","aim_az_deg","aim_el_deg",
++                    "published_day_best_margin_deg","best_day_offset","contact_day_offsets","best_jst","best_margin_deg",
++                    "almanac_horizon_set_minus_peak_best_s"])
++        for row in rows:
++            for season in ("a","b"):
++                for scenario in SCENARIOS:
++                    w.writerow(evaluate(row,season,scenario))
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/multi_contact.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/multi_contact.py b/docs/research/scenic-sakidori/2026-12-08-round-09/multi_contact.py
+new file mode 100644
+index 000000000..a16fa299f
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/multi_contact.py
+@@ -0,0 +1,73 @@
++"""Research only. Sign enclosures require a valid Lipschitz bound."""
++from pathlib import Path
++import sys
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"2026-12-08-round-08"))
++from contact import minimum,boundary
++
++
++def search(function, start, stop, slope_bound, resolution=0.02, epsilon=1e-10):
++    if not start<stop or min(slope_bound,resolution,epsilon)<=0:
++        raise ValueError("invalid domain or tolerance")
++    cache={}
++    def f(t):
++        if t not in cache:
++            cache[t]=function(t)
++        return cache[t]
++
++    leaves=[]
++    def visit(a,b):
++        fa,fb=f(a),f(b)
++        radius=slope_bound*(b-a)/2
++        if min(fa,fb)>radius+epsilon:
++            return
++        if max(fa,fb)<-radius-epsilon:
++            return
++        if b-a<=resolution:
++            leaves.append((a,b))
++            return
++        mid=(a+b)/2
++        visit(a,mid)
++        visit(mid,b)
++    visit(start,stop)
++
++    # Optimize each unresolved leaf; there is no single minimizer for a cluster.
++    brackets=[]
++    for left,right in leaves:
++        mid=(left+right)/2
++        if f(mid)<=min(f(left),f(right)) and min(f(left),f(right))>=-epsilon:
++            brackets.append((left,right))
++    pre=sorted(cache)
++    for left,mid,right in zip(pre,pre[1:],pre[2:]):
++        if (right-left<=2*resolution and -epsilon<=f(mid)<=min(f(left),f(right))
++                and (f(mid)<f(left) or f(mid)<f(right))):
++            brackets.append((left,right))
++    for left,right in brackets:
++        t=minimum(f,left,right)
++        f(t)
++
++    xs=sorted(cache)
++    windows=[]
++    inside=None
++    for i,t in enumerate(xs):
++        negative=f(t)<-epsilon
++        if negative and inside is None:
++            inside=start if i==0 else boundary(f,xs[i-1],t) if f(xs[i-1])>0 else xs[i-1]
++        if inside is not None and (not negative or i==len(xs)-1):
++            end= t if negative or f(t)<=0 else boundary(f,t,xs[i-1])
++            windows.append((inside,end,"interval"))
++            inside=None
++    # Separate zero-duration or numerically indistinguishable local approaches.
++    possible=[]
++    for i,t in enumerate(xs):
++        if abs(f(t))>epsilon or any(a-resolution<=t<=b+resolution for a,b,_ in windows):
++            continue
++        if i and f(t)>f(xs[i-1]) or i+1<len(xs) and f(t)>f(xs[i+1]):
++            continue
++        if possible and t-possible[-1]<=resolution:
++            if abs(f(t))<abs(f(possible[-1])):
++                possible[-1]=t
++        else:
++            possible.append(t)
++    windows.extend((t,t,"tangent_candidate") for t in possible)
++    return sorted(windows),len(cache),len(leaves)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/national_registry.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/national_registry.csv b/docs/research/scenic-sakidori/2026-12-08-round-09/national_registry.csv
+new file mode 100644
+index 000000000..9fdef99a3
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/national_registry.csv
+@@ -0,0 +1,126 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0001,北海道,様似町,親子岩を望む海岸,親子岩,太陽,海食岩の間に沈む,,12～1月,C：公開観賞情報・同一視点での撮影の照合待ち,https://hokkaido-hidaka-kankonavi.com/facility/%E8%A6%AA%E5%AD%90%E5%B2%A9%E3%81%AB%E6%B2%88%E3%82%80%E5%A4%95%E6%97%A5/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L2
++SKY-0002,青森,弘前市,大森勝山遺跡,岩木山,太陽,山頂に沈む,,冬至頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://mutsushimpo.com/news/wwvn1tsr/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L3
++SKY-0003,青森,,津軽地方の水田付近,岩木山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://hirosaki.keizai.biz/photoflash/2372/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L4
++SKY-0004,岩手,盛岡市,道の駅たみっと付近,岩手山,太陽,山頂付近に沈む,,,D：未検証候補,https://michinoku-oku.com/tamitto_z7/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L5
++SKY-0005,宮城,加美町,鳴瀬川・田川合流部（あゆの里公園付近）,薬莱山,太陽,山頂に沈む,,春分のお彼岸、17～18時頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.town.kami.miyagi.jp/soshikikarasagasu/shoukoukankou/2469.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L6
++SKY-0006,宮城,,神割崎,神割崎の奇岩,太陽,割れ目から昇る,,2月中旬・10月下旬（各10日～2週間程度）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.m-kankou.jp/kamiwari-camp/archives/19819.html/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L7
++SKY-0007,秋田,男鹿市,潮瀬崎の岩場,ゴジラ岩,太陽,口元に重なる,,4月・10月頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.tohokukanko.jp/attractions/detail_1051.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L8
++SKY-0008,山形,鶴岡市,由良海岸,白山島・白山橋,太陽,島や橋と組み合わさる夕景候補,,,D：未検証候補,https://mokkedano.net/spot/30325,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L9
++SKY-0009,福島,福島市,浄土平・吾妻小富士周辺,吾妻小富士,月,火口縁との重なり候補,,,D：未検証候補,https://note.com/ryobunkobo/n/n9a274b8a4e92,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L10
++SKY-0010,茨城,筑西市,母子島遊水地,筑波山,太陽,山頂から昇る・水面反射,,2月・10月頃,B：撮影実績あり・視点または日時未確定,https://tripre.jp/archives/1207,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L11
++SKY-0011,栃木,日光市,中禅寺湖 千手ケ浜周辺,男体山,太陽,山頂から昇る,2026-06-01 05:25頃,,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/248224,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L12
++SKY-0012,,,仙人岳付近（県境・所属未確定）,浅間山,太陽,山頂中央から昇る,2024-01-09 朝,,B：撮影実績あり・視点または日時未確定,https://kazawa.jp/fieldnote/2024-01-11-08-34-30,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L13
++SKY-0013,埼玉,川口市,荒川土手,富士山,太陽,上縁が山頂ほぼ中央に沈む,2026-01-12 16:36:15,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/131476,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L14
++SKY-0014,千葉,浦安市,舞浜海岸遊歩道（東京ディズニーシー敷地外）,富士山・東京ゲートブリッジ,太陽,富士山頂＋橋を同一構図,2016-02（作例）；2025-10-23 16:45頃（地域取材）,10月・2月に作例と公開見通しあり,B：撮影実績あり・視点または日時未確定,https://chafuka.jp/mtfuji/gallery_ama/detail.html?CN=1946,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L15
++SKY-0015,千葉,富津市,大佐和海岸,富士山,月,パール富士,2014-02-16 06:31:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/19007,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L16
++SKY-0016,千葉,千葉市,千葉Cityベイエリア,富士山,太陽,山頂に沈む,,2026年10月（地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.chibacity-ta.or.jp/special/fuji/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L17
++SKY-0017,千葉,館山市,北条海岸,富士山,太陽,山頂に沈む,,5月・7月（市内、地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://maruchiba.jp/spot/detail_12110.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L18
++SKY-0018,千葉,船橋市,ふなばし三番瀬海浜公園,富士山,太陽,山頂に沈む,,10月27日 16:30～17:00頃（市の過去の案内）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.funabashi.lg.jp/funabashistyle/jp/past-topics/p065136.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L19
++SKY-0019,東京,江戸川区,葛西臨海公園,シンデレラ城,太陽,城と朝日が重なる,2025-11-24 朝・2024-12-01 朝,,B：撮影実績あり・視点または日時未確定,https://hrykosd.com/archives/14636,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L20
++SKY-0020,東京,文京区,文京シビックセンター展望ラウンジ,富士山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://bunkyo.keizai.biz/headline/554/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L21
++SKY-0021,東京,江戸川区,荒川河川敷,東京スカイツリー,月,アンテナ部分に満月が重なる,早朝,,B：撮影実績あり・視点または日時未確定,https://www.koba.photo/blog/46489.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L22
++SKY-0022,千葉,,県内のみ公表（スカイツリーと三日月）,東京スカイツリー,月,先端に三日月,4日 17:30頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://j-town.net/2024/11/07363735.html?p=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L23
++SKY-0023,,,東京タワーと満月（視点位置確認待ち）,東京タワー,月,塔身と満月,,,B：撮影実績あり・視点または日時未確定,https://nlab.itmedia.co.jp/cont/articles/3391493/amp/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L24
++SKY-0024,神奈川,寒川町,相模川・寒川取水堰周辺候補,大山（丹沢）,太陽,山頂に沈む,,夏至を挟む6月中旬～下旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.townnews.co.jp/0603/2026/06/17/841575.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L25
++SKY-0025,神奈川,秦野市,秦野市内（パール富士）,富士山,月,富士山に沈む,2013-09-20 05:34:20,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/15977,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L26
++SKY-0026,神奈川,秦野市,秦野市内（ダイヤモンド富士）,富士山,太陽,山頂に沈む,17:19頃,,B：撮影実績あり・視点または日時未確定,https://www.townnews.co.jp/0610/2024/09/27/752681.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L27
++SKY-0027,新潟,村上市,笹川流れ メガネ岩展望台,メガネ岩,太陽,岩穴・岩縁に重なる可能性,2017-11-10 夕方,,D：未検証候補,https://momokamera.exblog.jp/29641475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L28
++SKY-0028,富山,富山市,常願寺川左岸,剱岳付近の立山連峰の稜線,太陽,稜線から昇る,06:25（本文）,,B：撮影実績あり・視点または日時未確定,https://fleur.paradisia.jp/entry/2026/10/16/173139,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L29
++SKY-0029,石川,輪島市,曽々木海岸・窓岩ポケットパーク周辺,窓岩,太陽,岩穴の中に沈む,,春・秋（過去）,B：撮影実績あり・視点または日時未確定,https://monogatari.hokuriku-imageup.org/2020/10/04/%E8%BC%AA%E5%B3%B6%E5%B8%82%E6%9B%BD%E3%80%85%E6%9C%A8%E6%B5%B7%E5%B2%B8%E3%81%AE%E7%A5%9E%E7%A7%98%E3%80%82%E5%B2%A9%E3%81%AE%E9%96%93%E3%81%8B%E3%82%89%E3%80%81%E5%A4%AA%E9%99%BD%E3%81%8C%E9%A1%94/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L30
++SKY-0030,石川,羽咋郡志賀町,機具岩を望む海岸,機具岩,太陽,岩間への夕日の重なり候補,,,D：未検証候補,https://shika-guide.jp/spot/id/1166/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L31
++SKY-0031,福井,福井市,鉾島・鳥居周辺,鉾島神社の鳥居,太陽,鳥居と夕日、中心重なり未確認,,,D：未検証候補,https://www.tripadvisor.jp/LocationPhotoDirectLink-g298110-d13373166-i354517997-Hokojima-Fukui_Fukui_Prefecture_Hokuriku_Chubu.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L32
++SKY-0032,山梨,南巨摩郡富士川町,穂積・髙下の観賞区域,富士山,太陽,山頂から昇る,,冬至頃～元旦,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.yamanashi-kankou.jp/fujisan/tanosimo/daiamond_fuji/takaori.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L33
++SKY-0033,長野,松本市,松本市内（パール槍ヶ岳）,槍ヶ岳,月,山頂に沈む,2023-02-06 06:41:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/90925,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L34
++SKY-0034,長野,須坂市,峰の原高原サンセットテラス,槍ヶ岳,太陽,山頂に沈む,,11月上旬・2月上旬の数日,C：公開観賞情報・同一視点での撮影の照合待ち,https://db.go-nagano.net/topics_detail11/id%3D16274,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L35
++SKY-0035,岐阜,岐阜市,長良川河畔,岐阜城（金華山）,月,城の背後から昇る,17日 18:00頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://www.gifu-np.co.jp/articles/-/442265,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L36
++SKY-0036,岐阜,各務原市,ライン大橋の渡り口やや下流,犬山城,月,天守と月の重なりを狙った例,,,D：未検証候補,https://kakigon2000.blog.fc2.com/blog-entry-1350.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L37
++SKY-0037,静岡,富士宮市,田貫湖畔（東岸の撮影位置を要照合）,富士山,太陽,山頂から昇る・湖面反射,2012-04-24 06:04:16,4月・8月の下旬前後（出典参照）,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/7860,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L38
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,富士山頂付近から昇る,2013-09-19 18:29:32,,A：撮影実績・日時・公表視点,https://www.astroarts.co.jp/photo-gallery/photo/15687,計算可能,公開された視点を用いた条件付き計算。測地系未確認・再現正例にはしない,../2026-12-08/scenic_spots.csv#L39
++SKY-0039,静岡,湖西市,湖西市内（パール富士）,富士山,月,パール富士,2025-12-05 16:47:08,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/130016,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L40
++SKY-0040,三重,伊勢市,二見興玉神社境内・二見浦,夫婦岩・富士山,太陽,岩の間・遠方の富士山方向から昇る,,5～7月。富士山との構図は夏至前後（神社）,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/gallery/1993701,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L41
++SKY-0041,三重,松阪市,曽原町の海岸堤防,神島,月,島の横の海上から昇る,4月2日（本文表記）,,B：撮影実績あり（比較事例を含む）,https://yomotto.jp/kodomo-news/%E6%B0%B4%E5%B9%B3%E7%B7%9A%E3%80%81%E7%A5%9E%E5%B3%B6%E3%81%AE%E6%A8%AA%E3%81%AB%E6%BA%80%E6%9C%88%E3%80%80%E6%9D%BE%E9%98%AA%E3%81%8B%E3%82%89%E4%BC%8A%E5%8B%A2%E6%B9%BE%E5%8F%A3%E3%80%81%E6%92%AE/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L42
++SKY-0042,滋賀,高島市,鵜川 湖岸（観賞位置未確定）,白鬚神社湖中鳥居,月,月と鳥居の構図、接触未確認,,,D：未検証候補,https://www.artefactoryimages.com/35711752/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L43
++SKY-0043,京都,京都市,嵐山 渡月橋北東端,京都タワー,月,遠方の塔と同一構図、接触未確認,,,D：未検証候補,https://www.ilovekyoto.net/diary/2016/0524-togetsukyo-kyototower-red_full_moon/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L44
++SKY-0044,大阪,大阪市,四天王寺境内・石鳥居の東側,四天王寺の石鳥居,太陽,鳥居を通して見る落日,,春分・秋分の前後,B：撮影実績あり・視点または日時未確定,https://blog.osakanight.com/article/eid666.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L45
++SKY-0045,兵庫,神戸市,舞子公園・海上プロムナード付近,明石海峡大橋,太陽,橋のシルエットとの夕景候補,,,D：未検証候補,https://www.jb-honshi.co.jp/corp_index/news/pdf/2024/240710news-1.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L46
++SKY-0046,奈良,奈良市,平城宮跡,生駒山地・史跡,太陽,山稜に沈む夕日と史跡の構図候補,,,D：未検証候補,https://www.tailpiece.jp/camera/2551/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L47
++SKY-0047,和歌山,西牟婁郡白浜町,臨海浦側の海岸（円月島対岸）,円月島（高嶋）,太陽,海食洞の穴に沈む,,春・秋,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.nankishirahama.jp/spot/528/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L48
++SKY-0048,和歌山,西牟婁郡白浜町,富田川河口周辺,カラス岩,太陽,岩のくちばしに重なる,22日 18:15頃（本文表記）,春分・秋分頃,B：撮影実績あり・視点または日時未確定,https://wakayamashimpo.co.jp/2017/03/20170324_68536.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L49
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,山頂から昇る,,2月20日・10月22日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L50
++SKY-0050,鳥取,米子市,美保湾展望駐車場,大山（中国山地）,太陽,山頂から昇る,,1月8日・12月5日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L51
++SKY-0051,鳥取,米子市,日野川河口,大山（中国山地）,太陽,山頂から昇る,,1月11日・12月2日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L52
++SKY-0052,島根,出雲市,稲佐の浜,弁天島,太陽,島の頂上に沈む,,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/satorin555/entry-12985535879.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L53
++SKY-0053,岡山,総社市,備中国分寺周辺,備中国分寺五重塔,太陽,五重塔と夕景、重なりの位置未特定,,,D：未検証候補,https://www.okayama-kanko.jp/okatabi/138/page,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L54
++SKY-0054,広島,廿日市市,大野・宮島工業高校付近の展望台,弥山,太陽,山頂から昇る,,,B：撮影実績あり・視点または日時未確定,https://tabetainjya.com/archives/hatsukaichi2/post_1514/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L55
++SKY-0055,山口,下関市,角島灯台付近,角島灯台,太陽,灯台と夕景、円盤の接触未確認,2026-06-13 夕方,,D：未検証候補,https://minkara.carview.co.jp/userid/137031/blog/49151525/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L56
++SKY-0056,徳島,徳島市,徳島市沖合（海面蜃気楼の調査候補）,海の水平線,太陽,だるま朝日（大気屈折）,,,D：未検証候補,https://www.topics.or.jp/articles/-/7815,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L57
++SKY-0057,香川,丸亀市,宮池の池畔,飯野山（讃岐富士）,太陽,山頂から昇る・池面反射,,4月中旬・8月下旬の各約2週間,B：撮影実績あり・視点または日時未確定,https://www.coolkagawa.jp/news/entry-2533.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L58
++SKY-0058,愛媛,松山市,衣山 金比羅宮参道,石鎚山・松山城,太陽,山頂から昇る・城が同一構図,,,B：撮影実績あり・視点または日時未確定,https://matsuyama-guide.jp/?p=3859,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L59
++SKY-0059,愛媛,大洲市,綱掛岩対岸・海岸,綱掛岩と鳥居,太陽,鳥居の中央に沈む・光の道,,5月上旬との投稿,D：未検証候補,https://www.lemon8-app.com/daisuke_shotz.jp/7100730168863392262?region=jp,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L60
++SKY-0060,高知,宿毛市,宿毛湾周辺,海の水平線,太陽,だるま夕日（大気屈折）,,11月初旬～2月中旬（記事）,B：撮影実績あり（比較事例を含む）,https://news.webike.net/touring/281475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L61
++SKY-0061,福岡,福津市,宮地嶽神社 参道石段上,参道の軸・玄界灘,太陽,道路の延長線上に沈む,18日 17:30過ぎ（本文表記）,2月・10月,B：撮影実績あり・視点または日時未確定,https://rkb.jp/contents/202310/202310188345/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L62
++SKY-0062,福岡,福岡市,シーサイドももち海浜公園,福岡タワー,月,塔との構図、重なり位置要確認,,,D：未検証候補,https://ameblo.jp/mitsubachi0216/entry-12525020542.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L63
++SKY-0063,佐賀,藤津郡太良町,大魚神社の海中鳥居周辺,大魚神社の海中鳥居,太陽,朝日と鳥居の重なり候補,,,D：未検証候補,https://www.asobo-saga.jp/experiences/detail/77cdd864-c6d2-43d5-9b23-b352a48ac680,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L64
++SKY-0064,長崎,南松浦郡新上五島町,矢堅目の対岸,矢堅目（トトロ岩）,太陽,とがった岩に夕日が重なる,,,B：撮影実績あり・視点または日時未確定,https://www.nagasaki-tabinet.com/houjin/photo/3124,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L65
++SKY-0065,熊本,熊本市,熊本城を望む撮影地点（要特定）,熊本城,月,天守と中秋の名月の構図,2022-09-10 夜,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/oniondx/entry-12764088661.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L66
++SKY-0066,大分,佐伯市,豊後二見ヶ浦の陸側,豊後二見ヶ浦の夫婦岩,太陽,夫婦岩の間の中央から昇る,,3月上旬・10月上旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.visit-oita.jp/spots/detail/5832,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L67
++SKY-0067,宮崎,宮崎市,小松台西,霧島連山,太陽,山稜との夕景候補,2018-12-08 夕方,,D：未検証候補,https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L68
++SKY-0068,宮崎,宮崎市,青島周辺（弥生橋を望む地点）,弥生橋,月,橋上に満月を重ねる構想,2020-05-07（対象日）,,D：未検証候補,https://dareyami.pmiyazaki.com/sb.cgi?day=20200507,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L69
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,山頂付近に沈む,,12月中旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L70
++SKY-0070,鹿児島,垂水市,牛根麓付近,桜島,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/mbc/1126084?display=1,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L71
++SKY-0071,沖縄,南城市,玉城城跡 郭内から石門方向,玉城城跡の石門,太陽,城門から差し込む夏至の朝日,,夏至,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.kankou-nanjo.okinawa/tokusyu/tamagusuku_gusuku/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L72
++SKY-0072,群馬,吾妻郡長野原町,浅間牧場 天丸山山頂,浅間山,太陽,山頂に沈む,2019-11-01 15:50頃,11月1日と前後1日（主催者）,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/37974,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L73
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,山頂から昇る,2018-01-07 08:02:44,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/45143,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L74
++SKY-0074,山梨,南都留郡山中湖村,山中湖交流プラザきらら前・湖畔,富士山,太陽,山頂に沈む,,10月下旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://lake-yamanakako.com/feature/diamondfuji,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L75
++SKY-0075,山梨,南都留郡山中湖村,長池親水公園,富士山,太陽,山頂に沈む,,11月上旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://yamanakako.info/photo_diamond.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L76
++SKY-0076,滋賀,大津市,北小松水泳場,伊吹山・琵琶湖の魞漁・桟橋跡,太陽,山頂の近くから昇る,,,B：撮影実績あり（比較事例を含む）,https://shigaphotocon.biwako-visitors.jp/contestdetail?contest=2019&photo=645,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L77
++SKY-0077,奈良,桜井市,檜原神社 しめ縄の鳥居付近,二上山の馬の背・檜原神社の鳥居,太陽,二峰間の鞍部に沈む・鳥居内から撮影,2017-03-09 18:00過ぎ,春分・秋分頃（記事）,B：撮影実績あり・視点または日時未確定,https://sankei-nara-iga.jp/news/archives/13142,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L78
++SKY-0078,佐賀,唐津市,西の浜海水浴場付近,唐津城,月,天守背後から昇る観賞候補,,2025年中秋の名月前後の案内,C：公開観賞情報・同一視点での撮影の照合待ち,https://kbc.co.jp/wish/article/43339/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L79
++SKY-0079,沖縄,国頭郡本部町,備瀬・本部町西岸,伊江島の城山（タッチュー）,太陽,山頂への夕日の重なり候補,,,D：未検証候補,https://okinawanext.life/2026/06/18/%E6%B2%96%E7%B8%84%E3%81%AE%E7%B5%B6%E6%99%AF%EF%BC%81%E4%BC%8A%E6%B1%9F%E5%B3%B6%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E3%82%BF%E3%83%83%E3%83%81%E3%83%A5%E3%83%BC%E3%81%AE%E6%99%82/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L80
++SKY-0080,山形,酒田市,飛島・勝浦港周辺（観賞案内）,鳥海山,太陽,山頂から昇る,2024-10-18（飛島の写真）,2月22日・10月19日頃（勝浦港周辺）,B,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L2
++SKY-0081,秋田,にかほ市,JR上浜駅付近,鳥海山,太陽,山頂から昇る,,正月頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L3
++SKY-0082,秋田,にかほ市,象潟町洗釜付近,鳥海山,太陽,山頂から昇る,,冬至頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L4
++SKY-0083,愛媛,今治市,来島海峡第一大橋2P主塔塔頂（管理者同行事例）,来島海峡大橋の主塔列,太陽,主塔の中央に沈む,2019-01-21 夕方（現象）,冬至の前後約1か月に各1日,B,https://www.jb-honshi.co.jp/corp_index/corp_news/corp_news_2019/190122news-1-00,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L5
++SKY-0084,千葉,銚子市,犬吠埼周辺,犬吠埼灯台,月,点灯した灯台と中秋の名月が同一構図,,,B,https://love-love-chiba.jp/photo?pid=27396,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/prefecture_progress.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/prefecture_progress.csv b/docs/research/scenic-sakidori/2026-12-08-round-09/prefecture_progress.csv
+new file mode 100644
+index 000000000..5bde944c1
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/prefecture_progress.csv
+@@ -0,0 +1,48 @@
++都道府県,追加検索語,索引先（採用根拠とは別）,取得,到達点
++北海道,北海道 夕日 山頂 写真 撮影 日時,https://asahidake.hokkaido.jp/archives/blog/11208,取得,公開索引を確認。個別原本の採用は保留
++青森,青森 灯台 太陽 重なる 撮影,https://www.youtube.com/watch?v=f0m0c625kjg,取得,公開索引を確認。個別原本の採用は保留
++岩手,岩手 月 城 天守 写真 日付,https://www.city.morioka.iwate.jp/kankou/kankou/1037106/rekishi/1009470/1043068/1043069.html,取得,公開索引を確認。個別原本の採用は保留
++宮城,宮城 橋 太陽 夕日 撮影日,https://www.youtube.com/watch?v=sSltSWDfBug,取得,公開索引を確認。個別原本の採用は保留
++秋田,秋田 鳥居 朝日 岩 穴 撮影,,取得,公開索引を確認。個別原本の採用は保留
++山形,山形 夕日 山頂 写真 撮影 日時,https://news.livedoor.com/article/detail/32639238/,取得,飛島施設の開館時間を確認
++福島,福島 灯台 太陽 重なる 撮影,https://www.youtube.com/watch?v=r_AS2v3PhEk,取得,公開索引を確認。個別原本の採用は保留
++茨城,茨城 月 城 天守 写真 日付,https://journey-photo.com/spots/kasama-castle,取得,公開索引を確認。個別原本の採用は保留
++栃木,栃木 橋 太陽 夕日 撮影日,https://www.tochigi-film.jp/navi/result.php?lid=389,取得,公開索引を確認。個別原本の採用は保留
++群馬,群馬 鳥居 朝日 岩 穴 撮影,https://www.maebashi-cvb.com/spot/8658,取得,公開索引を確認。個別原本の採用は保留
++埼玉,埼玉 夕日 山頂 写真 撮影 日時,https://dg1217.seesaa.net/article/519749727.html,取得,公開索引を確認。個別原本の採用は保留
++千葉,千葉 灯台 太陽 重なる 撮影,https://maruchiba.jp/spot/detail_10356.html,取得,高洲の公共施設案内を再確認
++東京,東京 月 城 天守 写真 日付,https://www.library.metro.tokyo.lg.jp/collection/features/digital_showcase/055/01/,取得,公開索引を確認。個別原本の採用は保留
++神奈川,神奈川 橋 太陽 夕日 撮影日,https://www.photorait.net/studio/200171/experience/122841,取得,松田町5地点と原図を再照合
++新潟,新潟 鳥居 朝日 岩 穴 撮影,https://hitoritabikenkyu.com/%E3%80%90%E6%96%B0%E6%BD%9F%E3%80%91%E6%B5%B7%E4%B8%8A%E3%81%AE%E5%B2%A9%E3%81%AE%E4%B8%8A%E3%81%AB%E3%81%A1%E3%81%A3%E3%81%93%E3%81%84%E9%B3%A5%E5%B1%85%EF%BC%81%E6%A4%BF%E5%B0%BE%E5%BC%81%E5%A4%A9/,取得,公開索引を確認。個別原本の採用は保留
++富山,富山 夕日 山頂 写真 撮影 日時,https://www.youtube.com/watch?v=CrxiU7I5E_Q,取得,公開索引を確認。個別原本の採用は保留
++石川,石川 灯台 太陽 重なる 撮影,https://shizenjin.net/photo/pid_1426351442D46752P26009_div1_0.html,取得,撮影原本の撮影日を確認
++福井,福井 月 城 天守 写真 日付,https://www.pref.fukui.lg.jp/doc/sokou/tyousa_d/fil/008.pdf#page=1,取得,公開索引を確認。個別原本の採用は保留
++山梨,山梨 橋 太陽 夕日 撮影日,https://www.yamanashi-kankou.jp/viewpoint/pub/pvp070.html,取得,公開索引を確認。個別原本の採用は保留
++長野,長野 鳥居 朝日 岩 穴 撮影,https://d-commons.net/uedagaku/%3Ciframeuedagaku/takuya2001uedagakuuedagakuuedagaku/ShinshuAl1sa?c=&s=%E5%8F%82%E9%81%93,取得,公開索引を確認。個別原本の採用は保留
++岐阜,岐阜 夕日 山頂 写真 撮影 日時,https://gifucity.tokyocameraclub.com/photospots/theme01.html,取得,金華橋の試験視点を再利用
++静岡,静岡 灯台 太陽 重なる 撮影,https://tabiyomi.yomiuri-ryokou.co.jp/article/004152.html,取得,公開索引を確認。個別原本の採用は保留
++愛知,愛知 月 城 天守 写真 日付,https://www.nagoyajo.city.nagoya.jp/save/tenshu_information/tenshukakubukai05-shiryo%28H29.08.29%29.pdf#page=8,取得,公開索引を確認。個別原本の採用は保留
++三重,三重 橋 太陽 夕日 撮影日,https://www.iseshima-kanko.jp/reporter/kashikojimaohashi,取得,観光協会の撮影記事を確認
++滋賀,滋賀 鳥居 朝日 岩 穴 撮影,https://note.com/lprferno/n/n3fa6b544f5cc,取得,白鬚神社の指定展望台と横断禁止を確認
++京都,京都 夕日 山頂 写真 撮影 日時,https://www.kyoto-kankou.or.jp/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MTMwNzksInB1ciI6ImJsb2JfaWQifX0%3D--77c17cb54f85d99dcaaaae4db40054316f3848b2/181.pdf#page=3,取得,公開索引を確認。個別原本の採用は保留
++大阪,大阪 灯台 太陽 重なる 撮影,https://taiyounotou-expo70.jp/guide/,取得,通天閣と天王寺公園の参考位置を照合
++兵庫,兵庫 月 城 天守 写真 日付,https://www.hyogo-tourism.jp/files/pdf/guidebook/2023ss.pdf#page=14,取得,橋梁・舞子公園の代表位置を照合
++奈良,奈良 橋 太陽 夕日 撮影日,https://yamatoji.nara-kankou.or.jp/contents/images/vk1ta2ba19/c997c31065ac8484cd41ca52490686e9.pdf#page=12,取得,公開索引を確認。個別原本の採用は保留
++和歌山,和歌山 鳥居 朝日 岩 穴 撮影,https://getnavi.jp/capa/guide/taki_takinohai/,取得,円月島の洞門を確認。立体形状は保留
++鳥取,鳥取 夕日 山頂 写真 撮影 日時,https://www.town-kofu.jp/user/filer_public/63/8c/638c10b9-7b68-4532-b7ef-142b4b04a05b/xie-zhen-matsupu.pdf#page=1,取得,公開索引を確認。個別原本の採用は保留
++島根,島根 灯台 太陽 重なる 撮影,https://jl-db.nfaj.go.jp/location/320300021/,取得,灯台の寸法と地物座標を確認
++岡山,岡山 月 城 天守 写真 日付,https://tabi.jtb.or.jp/res/330040-,取得,公開索引を確認。個別原本の採用は保留
++広島,広島 橋 太陽 夕日 撮影日,https://jl-db.nfaj.go.jp/location/340100091/,取得,公開索引を確認。個別原本の採用は保留
++山口,山口 鳥居 朝日 岩 穴 撮影,https://yamaguchi-tourism.jp/blog/detail_38.html,取得,公開索引を確認。個別原本の採用は保留
++徳島,徳島 夕日 山頂 写真 撮影 日時,https://rulesphotogallery.com/blog/index-1051.html,取得,公開索引を確認。個別原本の採用は保留
++香川,香川 灯台 太陽 重なる 撮影,https://www.kaiho.mlit.go.jp/06kanku/onetapview/onetapviewindex.html,取得,公開索引を確認。個別原本の採用は保留
++愛媛,愛媛 月 城 天守 写真 日付,https://www.city.uwajima.ehime.jp/site/uwajima-jo/ujoushashin.html,取得,公開索引を確認。個別原本の採用は保留
++高知,高知 橋 太陽 夕日 撮影日,https://select333.com/tei-harbor-kadoukyo/,取得,公開索引を確認。個別原本の採用は保留
++福岡,福岡 鳥居 朝日 岩 穴 撮影,https://www.youtube.com/watch?v=eRssWUkVz6M,取得,公開索引を確認。個別原本の採用は保留
++佐賀,佐賀 夕日 山頂 写真 撮影 日時,https://www.sasebo99.com/downloads/media/2112.pdf#page=2,取得,公開索引を確認。個別原本の採用は保留
++長崎,長崎 灯台 太陽 重なる 撮影,https://jl-db.nfaj.go.jp/location/420110116/,取得,公開索引を確認。個別原本の採用は保留
++熊本,熊本 月 城 天守 写真 日付,https://kumamoto-guide.jp/galleries/,取得,公開索引を確認。個別原本の採用は保留
++大分,大分 橋 太陽 夕日 撮影日,https://yamamichi-studio.com/ozai-disney/,取得,公開索引を確認。個別原本の採用は保留
++宮崎,宮崎 鳥居 朝日 岩 穴 撮影,,取得,公開索引を確認。個別原本の採用は保留
++鹿児島,鹿児島 夕日 山頂 写真 撮影 日時,https://newsdig.tbs.co.jp/articles/mbc/1126084?display=1,取得,桜島・中茶屋公園は登録済み候補と照合
++沖縄,沖縄 灯台 太陽 重なる 撮影,https://www.fukei-okinawa.jp/archive/00003794/,取得,公開索引を確認。個別原本の採用は保留
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/preflight.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/preflight.json b/docs/research/scenic-sakidori/2026-12-08-round-09/preflight.json
+new file mode 100644
+index 000000000..14523c4b0
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/preflight.json
+@@ -0,0 +1,682 @@
++{
++  "schema_version": 1,
++  "repository": "miyazaki1016/emergencyalert",
++  "task": "絶景のさきどり 第9回 dfdf654継承 複数極小境界の連続探索 松田町の公表日比較 全国品質 非富士山 高洲飛島 案内基準 PR464研究ブランチのみ",
++  "task_sha256": "cf76297759d36b15db3f76d318b15c0ee7d1c8568288a55ab11efcc7cdec8f9d",
++  "paths": [],
++  "history_generated_at": "2026-12-08T11:51:46.733725+00:00",
++  "history_revision": "b11cd3623dc33939d8099db238eab1499173a950",
++  "checked_at": "2026-12-08T13:33:50.000523+00:00",
++  "coverage": {
++    "prs": 337,
++    "pr_cases": 337,
++    "branches": 131,
++    "errors": [],
++    "api_calls": 15
++  },
++  "status": "REVIEW_RECORDED",
++  "problems": [],
++  "required_ids": [
++    "pr-464"
++  ],
++  "unresolved": [],
++  "decisions": [
++    {
++      "id": "pr-464",
++      "decision": "extend",
++      "reason": "PRの15件と舞浜の近似試算を原本で確認。研究ブランチ123行の続きとして複数極小、松田の差異、案内基準を追加する。台帳原本には書き込まない。",
++      "evidence": "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
++    }
++  ],
++  "candidates": [
++    {
++      "id": "pr-464",
++      "title": "絶景のさきどり候補台帳（基礎調査）を docs/research/scenic-sakidori に登録",
++      "score": 88.08,
++      "review_required": true,
++      "matched_concepts": [],
++      "matched_paths": [],
++      "matched_terms": [
++        "の公表",
++        "公表日",
++        "表日",
++        "公表",
++        "絶景",
++        "景のさ",
++        "富士",
++        "絶景の",
++        "景の",
++        "のさ",
++        "のさき",
++        "どり"
++      ],
++      "summary": "開発資産の把握・引継ぎ・レビューを支援する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "merged",
++      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-464.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/464",
++        "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940102"
++        },
++        {
++          "name": "CI",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940063"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940184"
++        },
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018931122"
++        },
++        {
++          "name": "CI",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022218976"
++        },
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219238"
++        },
++        {
++          "name": "Ledger facts proposal PR (review required)",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219128"
++        }
++      ]
++    },
++    {
++      "id": "pr-251",
++      "title": "全国30mm/h大雨予報とMYアメふる監視の5分起動をActionsへ移行 (#250)",
++      "score": 21.64,
++      "review_required": false,
++      "matched_concepts": [
++        "全国雨量",
++        "比較検証"
++      ],
++      "matched_paths": [],
++      "matched_terms": [
++        "複数",
++        "基準",
++        "65",
++        "全国",
++        "64",
++        "のみ"
++      ],
++      "summary": "全国30mm/h大雨予報とMYアメふる監視の5分起動をGitHub Actionsへ移行",
++      "conclusion": "PR #243のLRPM・全画素走査と現行watch-rainを再利用。全国予報は6フレーム完走と基準時刻から10分未満を保存条件とする。30mm/h閾値と最高階級のローカル検証、保存SQL、監視呼出しの模擬検証を実施。本番相当の複数枠と通知動作の受入は残課題。",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "merged",
++      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-251.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/251",
++        "https://github.com/miyazaki1016/emergencyalert/issues/250",
++        "https://github.com/miyazaki1016/emergencyalert/blob/feat/rain-actions-schedule-250/docs/NATIONAL_RAIN_ACTIONS_250.md",
++        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/.github/workflows/ci.yml",
++        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/.github/workflows/my-rain-watch-schedule.yml",
++        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/.github/workflows/national-heavy-rain-schedule.yml",
++        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/app/api/rain/national-forecast/route.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/docs/DEVELOPMENT_LEDGER.md",
++        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/docs/NATIONAL_RAIN_ACTIONS_250.md",
++        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/docs/sql/national-rain-forecast-snapshot.sql",
++        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/docs/work-history/curated.json"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873827853"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873827890"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852375457"
++        },
++        {
++          "name": "CI",
++          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852199653"
++        },
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852199775"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852199649"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852199713"
++        }
++      ]
++    },
++    {
++      "id": "pr-217",
++      "title": "[Draft] 1mm/h全国雨域検証の独立スキャナ（Issue #216）",
++      "score": 21.02,
++      "review_required": false,
++      "matched_concepts": [
++        "全国雨量",
++        "比較検証"
++      ],
++      "matched_paths": [],
++      "matched_terms": [
++        "連続",
++        "基準",
++        "54",
++        "ラン",
++        "46",
++        "全国",
++        "のみ"
++      ],
++      "summary": "雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "open",
++      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-217.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/217",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/.github/workflows/jma-light-rain-proof.yml",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/.github/workflows/light-rain-bluesky-issue-219.yml",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/.github/workflows/light-rain-nationwide-n03-acquisition.yml",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/.github/workflows/light-rain-official-n03-proof.yml",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainAdministrativeAreas.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainBlueskyDelivery.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainBlueskyDelivery.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainMunicipalities.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainMunicipalities.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainN03LocalProof.test.ts"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43648047050"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835586"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835606"
++        },
++        {
++          "name": "Official N03 light rain proof (read-only)",
++          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835627"
++        },
++        {
++          "name": "CI",
++          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835613"
++        },
++        {
++          "name": "Nationwide official N03 acquisition and audit (read-only)",
++          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835654"
++        },
++        {
++          "name": "Issue 219 one-time Bluesky forecast",
++          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
++          "conclusion": "skipped",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602826728"
++        }
++      ]
++    },
++    {
++      "id": "pr-181",
++      "title": "fix: exhaustive z4 heavy-rain scan and fail-closed missing tiles (PR #62 evidence)",
++      "score": 20.72,
++      "review_required": false,
++      "matched_concepts": [
++        "全国雨量",
++        "比較検証"
++      ],
++      "matched_paths": [],
++      "matched_terms": [
++        "研究",
++        "全国"
++      ],
++      "summary": "PR #62の見逃し実測を受け、全国z4候補抽出を全画素にし欠損を雨なしにしない修正案。",
++      "conclusion": "PR #59をベースとする未統合案。PR #62の研究根拠を再測定からやり直す前に参照する。MY Pushの通知処理へ同じ変更を適用したと推定しない。受入テストとmainへの統合はこの案件の最新状態で確認。",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "open",
++      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-181.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/181",
++        "https://github.com/miyazaki1016/emergencyalert/pull/62",
++        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/app/api/rain/national-preview/route.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/app/api/rain/national-preview/route.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/app/api/rain/national-queue/route.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/app/api/rain/national-queue/route.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/docs/NATIONAL_Z4_STRIDE_EVIDENCE_20261109.md"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": ".github/workflows/n03-administrative-area-proof.yml",
++          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43210567125"
++        },
++        {
++          "name": ".github/workflows/national-forecast-lowzoom-proof.yml",
++          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43210565057"
++        },
++        {
++          "name": "CI",
++          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/42583678808"
++        },
++        {
++          "name": ".github/workflows/national-forecast-lowzoom-proof.yml",
++          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/42583672587"
++        },
++        {
++          "name": ".github/workflows/n03-administrative-area-proof.yml",
++          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/42583671100"
++        }
++      ]
++    },
++    {
++      "id": "pr-59",
++      "title": "Add nationwide heavy-rain scan proof",
++      "score": 20.64,
++      "review_required": false,
++      "matched_concepts": [
++        "全国雨量",
++        "比較検証"
++      ],
++      "matched_paths": [],
++      "matched_terms": [
++        "基準",
++        "54",
++        "全国",
++        "のみ"
++      ],
++      "summary": "全国大雨候補から詳細タイル・自治体照合へ進む処理と、N03分割・キャッシュ・負荷を検証。",
++      "conclusion": "readiness資料は代表4県83照合ケースを定義し、座標と穴を保った自治体コード順序の一致を受入条件とする。128MiB想定の復号済み幾何LRUは採用せず、32MiBの符号化バイトLRUを実証用に採用。岩手の最大不可分要素4.13MiBに対し1MiBは梱包目標であり絶対上限ではない。HTTP遅延80/250msと帯域8/2MiB/sは仮定で、本番Storage実測ではない。JMA PNGは合成、DB RPCはスタブ。スケジューラ・スループットの受入は未完了。",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "open",
++      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-59.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/59",
++        "https://github.com/miyazaki1016/emergencyalert/blob/feat/national-heavy-rain-preview/docs/NATIONAL_RAIN_READINESS_PROOF.md",
++        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/publication_criteria.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/publication_criteria.md b/docs/research/scenic-sakidori/2026-12-08-round-09/publication_criteria.md
+new file mode 100644
+index 000000000..493aa5b8c
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/publication_criteria.md
+@@ -0,0 +1,12 @@
++# 観賞案内の判定基準案
++
++| 区分 | 必要な証拠 | 表示対象 |
++|---|---|---|
++| 幾何学的な成立候補 | 測地基準と高さの明示、天体・部位・日時・空間範囲、探索の誤差、暦版 | 研究用候補 |
++| 観賞可能性を確認した候補 | 地図・管理者資料・可能なら新しい視界証拠で、通行できる範囲、時間帯、見通しを確認。DEM欠測や樹冠は保留 | 裏づけた区間だけを次の確認へ |
++| 現地検証済み候補 | 現地の位置・日時・写真・視界・足元・通行状況の記録。接触失敗や時刻差も保存 | 当時の検証結果を付記 |
++| 公開案内可能候補 | 時刻に有効なアクセス、管理者ルール、安全、遮蔽、立ち位置、気象の有効期限、スケジュールを確認。誤差を含む案内幅を表示できる | 利用者が到達可能な地点・時間に限り掲載 |
++
++位置や高さの測定誤差から対象の方位・仰角を再計算し、天体位置計算のモデル差、地平線付近の屈折、円盤半径、対象部位の輪郭を別に揺らす。短い接線接触では分母の角変化が小さく、単一の「角度誤差÷速度」で時間幅を保証できない。複数の摂動で窓が消える場合は「条件次第」か保留。候補内で地形・建物・樹木の高さと対象方向を確認し、不明箇所を視界良好と扱わない。低い雲、視程、雨、風、潮位、明るさ、交通は有効期限付きの別記録。立入不可や危険区域は表示対象から除く。
++
++一般の案内は「17:15ごろ」「観賞区間のいずれかで前後数分」とし、最早・最遅の外接幅と実際に各地点で続く幅を区別する。早めに着ける交通・閉園時刻の情報を添える。精密な予測秒は研究ログだけに維持。条件変化がある場合、参考情報と当日案内の表示自体を切り替える。第9回の公開案内可能候補は0。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/resume.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/resume.md b/docs/research/scenic-sakidori/2026-12-08-round-09/resume.md
+new file mode 100644
+index 000000000..8fbe2adc6
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/resume.md
+@@ -0,0 +1,32 @@
++# 第9回 中断・復帰記録
++
++起点 dfdf654af9ae8d4ce32e261d34f460cb5dc19808 が研究ブランチ取得時のHEADと一致。第8回19ファイルと台帳123行を取得。main 02b4fe4c38404698391d21f648f34f5ccfc527ecのAGENTS、開発履歴索引・台帳、VISION-021と製品憲章、WORK_RESUMEを確認。PR #464の登録と舞浜の近似試算を再利用する判断を記録し着手前照合はREVIEW_RECORDED。 [照合](preflight.json)
++
++| 集計 | 第8回 | 第9回 |
++|---|---:|---:|
++| 台帳行数 | 123 | 125 |
++| 既知の重複を除いた候補数 | 122 | 124 |
++| 条件付き計算可能 | 6 | 6 |
++| 条件不足 | 106 | 107 |
++| 計算対象外（比較・既知の重複など） | 11 | 12 |
++| 公開案内可能 | 0 | 0 |
++
++既知の重複はSKY-0049とSKY-0111。47県の検索語と取得結果を保存。個別原本精査の完了件数とは区別する。1件は撮影日を確認した同一構図、1件は比較資料として追加。既存の撮影視点を新たに確定した例は0。
++
++[台帳](national_registry.csv) · [47県進捗](prefecture_progress.csv) · [精度と松田町](analysis.md) · [発見と重点地点](discovery_and_field.md) · [公開案内基準](publication_criteria.md)
++
++次は松田町の当時の地図・カシミール3D設定・稜線と現地観測の照合。通天閣は公園の実際の立ち位置とビル遮蔽、飛島は港の早朝通行境界、高洲は樹冠と工作物を確認する。複数極小の探索は、所定の傾き上界が取れない形状切替や低空の屈折、未解決葉を縮めた際の安定性を検証する。県別の撮影元と測定可能な公開場所の原本調査は続く。
++
++## 再現
++
++Python 3.12とastronomy-engine==2.1.19。既存研究を同じ親階層に配置し、このディレクトリから実行。
++
++~~~sh
++mkdir -p /tmp/scenic-r9
++python stress.py /tmp/scenic-r9/stress.csv
++python matsuda_sensitivity.py /tmp/scenic-r9/matsuda_sensitivity.csv
++python discovery.py /tmp/scenic-r9/discovery.csv
++python build_registry.py /tmp/scenic-r9/national_registry.csv
++~~~
++
++stress.csvは末尾の計測時間2列を除いて比較。その他は保存版とバイト比較。保存先は研究専用ブランチ。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/stress.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/stress.csv b/docs/research/scenic-sakidori/2026-12-08-round-09/stress.csv
+new file mode 100644
+index 000000000..dfc0e4948
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/stress.csv
+@@ -0,0 +1,17 @@
++body,case,truth,new,misses,false,old_hits,evaluations,ambiguous_leaves,dense_negative_samples,max_endpoint_error_s,old_evaluations,adaptive_s,dense_s
++Sun,separated,2,2,0,0,2,895,250,4998,3.7e-06,178,0.002933,0.033696
++Sun,neighbors,3,3,0,0,0,526,153,817,3.1e-06,101,0.001303,0.042248
++Sun,short,2,2,0,0,1,797,236,366,3.3e-06,104,0.003934,0.031509
++Sun,boundary,2,2,0,0,2,401,118,0,0.0,91,0.001028,0.032599
++Sun,clipped,2,2,0,0,2,434,128,980,2.6e-06,125,0.001077,0.029132
++Sun,tangencies,3,3,0,0,1,875,263,339,2.2e-06,66,0.002421,0.039979
++Sun,near_miss,0,0,0,0,0,729,230,0,0.0,63,0.001896,0.028943
++Sun,mixed,3,3,0,0,0,894,259,718,4.6e-06,109,0.002835,0.046761
++Moon,separated,2,2,0,0,2,924,262,4998,3.7e-06,180,0.002369,0.031777
++Moon,neighbors,3,3,0,0,0,540,157,817,3.1e-06,101,0.001411,0.040151
++Moon,short,2,2,0,0,1,823,244,366,3.3e-06,104,0.002129,0.030683
++Moon,boundary,2,2,0,0,2,413,122,0,0.0,91,0.00113,0.030308
++Moon,clipped,2,2,0,0,2,447,132,980,2.6e-06,125,0.001299,0.030841
++Moon,tangencies,3,3,0,0,1,903,273,339,2.2e-06,110,0.00388,0.040112
++Moon,near_miss,0,0,0,0,0,750,239,0,0.0,63,0.003023,0.035668
++Moon,mixed,3,3,0,0,0,918,267,718,4.6e-06,67,0.00267,0.047754
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-09/stress.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-09/stress.py b/docs/research/scenic-sakidori/2026-12-08-round-09/stress.py
+new file mode 100644
+index 000000000..110314c99
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-09/stress.py
+@@ -0,0 +1,58 @@
++"""Analytic truth plus independent 1 ms reference; synthetic Sun/Moon scales."""
++import csv
++import math
++from pathlib import Path
++import sys
++from time import perf_counter
++
++from multi_contact import search
++from contact import contacts
++
++CASES=[
++ ("separated",[(8.123,1.0),(29.789,1.5)]),
++ ("neighbors",[(13.131,0.13),(13.493,0.16),(13.801,0.12)]),
++ ("short",[(21.417,0.024),(32.371,0.16)]),
++ ("boundary",[(0,0),(40,0)]),
++ ("clipped",[(0,0.55),(40,0.43)]),
++ ("tangencies",[(11.137,0),(11.691,0),(24.491,0.17)]),
++ ("near_miss",[(19.133,-0.17),(23.105,-0.25)]),
++ ("mixed",[(9.982,0.24),(10.251,0),(10.471,0.12),(25.651,-0.22)]),
++]
++
++
++def rows():
++    for body,speed in (("Sun",0.0041),("Moon",0.0038)):
++        radius=0.27
++        for label,features in CASES:
++            def f(x):
++                return min(math.hypot(speed*(x-c),math.hypot(radius,speed*w) if w<0
++                                      else math.sqrt(radius*radius-(speed*w)**2))-radius for c,w in features)
++            truth=[(max(0,c-w),min(40,c+w)) for c,w in features if w>=0]
++            before=perf_counter()
++            dense=[i/1000 for i in range(40001) if f(i/1000)<-1e-10]
++            middle=perf_counter()
++            new,calls,unresolved=search(f,0,40,speed)
++            end=perf_counter()
++            old,old_calls=contacts(f,0,40,speed)
++            matches=set()
++            false=0
++            worst=0.0
++            for a,b,_ in new:
++                options=[(max(abs(a-c),abs(b-d)),i) for i,(c,d) in enumerate(truth) if i not in matches]
++                error,index=min(options,default=(math.inf,-1))
++                if error<0.02:
++                    matches.add(index)
++                    worst=max(worst,error)
++                else:
++                    false+=1
++            old_hits=sum(any(max(abs(a-c),abs(b-d))<0.02 for a,b,_ in old) for c,d in truth)
++            yield [body,label,len(truth),len(new),len(truth)-len(matches),false,old_hits,calls,unresolved,
++                   len(dense),round(worst,7),old_calls,round(end-middle,6),round(middle-before,6)]
++
++
++if __name__=="__main__":
++    with Path(sys.argv[1]).open("w") as stream:
++        w=csv.writer(stream,lineterminator="\n")
++        w.writerow(["body","case","truth","new","misses","false","old_hits","evaluations","ambiguous_leaves",
++                    "dense_negative_samples","max_endpoint_error_s","old_evaluations","adaptive_s","dense_s"])
++        w.writerows(rows())
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/candidate_delta.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/candidate_delta.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/candidate_delta.csv
+new file mode 100644
+index 000000000..88b3743e6
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/candidate_delta.csv
+@@ -0,0 +1,2 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0126,福岡,朝倉郡東峰村,岩屋キャンプ場入口付近の岩屋神社参道,岩屋神社一の鳥居,太陽,開口と参道の軸に重なる夕日,東峰村広報2025年3月号表紙。撮影日・時刻未記載,2月中旬と10月下旬の夕方,B,https://vill.toho-info.com/2025/03/07/d8f297e5577f488a2b14646a5ce66380.pdf#page=1,条件不足,立ち位置の座標・開口形状・通行可能幅と日付別の運用未確定,candidate_delta.csv#L2
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/dem_manifest.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/dem_manifest.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/dem_manifest.csv
+new file mode 100644
+index 000000000..2f1e860f1
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/dem_manifest.csv
+@@ -0,0 +1,10 @@
++x,y,sha256,bytes
++14504,6468,a8da7e5d5b4dafe6ad77bb5d23141fee048f82655a8cb190dbec82f6b6d95653,524288
++14504,6469,d61b1313aee74330f93158429515bbe9cb91eb6e6964b0e897146ef5e178c2e5,524288
++14504,6470,a4aff365090c19a9019fba15386b76631cbe5dca6b11417b0934e01743f0cc3e,524288
++14505,6468,b927b8c70eceeceee5c138a502d6fcb006785abe7a67178fc4fd0513f02f24e4,524288
++14505,6469,e4888a3832a0211cbea1e45dba4f4147664ff8015aabc69258531c0ecda88c33,524288
++14505,6470,e57882bdd981c6cb8c27f07cedd2f8160e4ec2824ad5b675a129485ee8a60512,524288
++14506,6468,1ec2d0c92ecbc1b739ac2cd868b7c6ebaec9acf69989c88812bdd8d18f54cc21,524288
++14506,6469,99a72e200d4ece5bb2cebf85042686637a55648c72f4931e15876c218a3decbe,524288
++14506,6470,869b1279428e823712833323509752fb2337f6636dc5b9c11460ad86fea81956,524288
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/field_review.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/field_review.md b/docs/research/scenic-sakidori/2026-12-08-round-10/field_review.md
+new file mode 100644
+index 000000000..5cc14bf69
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/field_review.md
+@@ -0,0 +1,13 @@
++# 重点3地域の航空写真・公開案内照合
++
++第9回の計算座標を地理院シームレス空中写真のズーム17に投影し、管理者の公開資料と照らし合わせた。撮影年月と葉の状態が現況に一致するかは未確認。
++
++| 地点 | 写真・公開資料の照合 | 判定と残る確認 |
++|---|---|---|
++| 高洲海浜公園 | 園路北西部の試験点は周回園路の角付近。園路南西側に連続する樹木帯、西側に建物と車道、園内に設備とみられる地物がある。西南西への視線付近に植生帯。市の公園案内は終日開放 | 園内側40点を継承。水面・車道・駐車区画は候補外。春秋の樹冠・工作物の実高と園路の臨時閉鎖を現地確認する |
++| 飛島・勝浦港 | 代理点は施設・通路と岸壁の近傍。建物、岸壁、港内の構造物と外側の防波堤を画像で区別。市資料のマリンプラザは8:30開館で06:05ごろの計算窓に利用不可 | 作業岸壁・防波堤・舘岩閉鎖区域・海面を除外。早朝の外部通路の管理境界と鳥海山方向の設備・視界は未確認 |
++| 天王寺公園・通天閣 | 公園代表点は画像南東部の建物・樹木が混在する側。芝生上の実視点とは同定せず。大阪市はPLATEAUを公開、対象光路上の建物実高は未取得。てんしばの案内は7～22時 | 代表点へてんしばの開放時間を外挿しない。歩行可能な視点と建物・樹木の光路を照合するまでは案内保留 |
++
++- 高洲。 [地理院写真](https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116479/51635.jpg) · [浦安市](https://www.city.urayasu.lg.jp/shisetsu/kouen/1005634.html)
++- 飛島。 [地理院写真](https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116343/50006.jpg) · [酒田市](https://www.city.sakata.lg.jp/sangyo/kanko/rejyashisetsu/marine_plaza.html) · [舘岩](https://sakata-kankou.com/spot/30027)
++- 天王寺。 [地理院写真](https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/114873/52071.jpg) · [てんしば](https://tennoji-park.jp/) · [第9回試験点](../2026-12-08-round-09/discovery_inputs.csv)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/gap_audit.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/gap_audit.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/gap_audit.csv
+new file mode 100644
+index 000000000..d9578915e
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/gap_audit.csv
+@@ -0,0 +1,108 @@
++管理ID,都道府県,撮影日時,視点座標,視点標高,対象部位,公開条件,優先順
++SKY-0001,北海道,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0002,青森,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0003,青森,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0004,岩手,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0005,宮城,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0006,宮城,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0007,秋田,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0008,山形,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0009,福島,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0010,茨城,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0011,栃木,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0012,,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0013,埼玉,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0014,千葉,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0015,千葉,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0016,千葉,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0017,千葉,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0018,千葉,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,個別判定資料を照合,優先
++SKY-0019,東京,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0020,東京,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0021,東京,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0022,千葉,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0023,,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0024,神奈川,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0025,神奈川,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0026,神奈川,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0027,新潟,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0028,富山,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0029,石川,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0030,石川,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0031,福井,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0032,山梨,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0033,長野,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0034,長野,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0035,岐阜,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0036,岐阜,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0037,静岡,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0039,静岡,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0040,三重,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,個別判定資料を照合,優先
++SKY-0041,三重,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0042,滋賀,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0043,京都,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0044,大阪,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0045,兵庫,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0046,奈良,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0047,和歌山,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,個別判定資料を照合,優先
++SKY-0048,和歌山,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0049,鳥取,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,個別判定資料を照合,優先
++SKY-0050,鳥取,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0051,鳥取,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0052,島根,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0053,岡山,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0054,広島,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0055,山口,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0056,徳島,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0057,香川,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0058,愛媛,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0059,愛媛,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0060,高知,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0061,福岡,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0062,福岡,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0063,佐賀,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0064,長崎,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0065,熊本,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0066,大分,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0067,宮崎,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0068,宮崎,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0069,鹿児島,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,個別判定資料を照合,優先
++SKY-0070,鹿児島,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0071,沖縄,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0072,群馬,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0073,山梨,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,立入・安全・視界の根拠照合待ち,継続
++SKY-0074,山梨,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,個別判定資料を照合,優先
++SKY-0075,山梨,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象点あり・形状別確認,個別判定資料を照合,優先
++SKY-0076,滋賀,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0077,奈良,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0078,佐賀,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0079,沖縄,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0080,山形,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,個別判定資料を照合,優先
++SKY-0081,秋田,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0082,秋田,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0083,愛媛,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0084,千葉,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0085,福島,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0086,京都,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0087,和歌山,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0088,北海道,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0089,愛知,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0090,高知,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0091,高知,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0092,山口,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0093,岐阜,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0094,岐阜,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0095,東京,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0098,茨城,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0099,大阪,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0100,,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0101,岩手,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0102,和歌山,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0103,福岡,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0106,岩手,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0107,福井,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0109,,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0110,三重,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,個別判定資料を照合,優先
++SKY-0116,千葉,原本表記要照合,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0117,宮城,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
++SKY-0124,石川,秒時刻なし・未判定,撮影点WGS84欄不足,視点標高不足,対象部位座標・形状不足,立入・安全・視界の根拠照合待ち,継続
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/national_registry.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/national_registry.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/national_registry.csv
+new file mode 100644
+index 000000000..bdd364b23
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/national_registry.csv
+@@ -0,0 +1,127 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0001,北海道,様似町,親子岩を望む海岸,親子岩,太陽,海食岩の間に沈む,,12～1月,C：公開観賞情報・同一視点での撮影の照合待ち,https://hokkaido-hidaka-kankonavi.com/facility/%E8%A6%AA%E5%AD%90%E5%B2%A9%E3%81%AB%E6%B2%88%E3%82%80%E5%A4%95%E6%97%A5/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L2
++SKY-0002,青森,弘前市,大森勝山遺跡,岩木山,太陽,山頂に沈む,,冬至頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://mutsushimpo.com/news/wwvn1tsr/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L3
++SKY-0003,青森,,津軽地方の水田付近,岩木山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://hirosaki.keizai.biz/photoflash/2372/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L4
++SKY-0004,岩手,盛岡市,道の駅たみっと付近,岩手山,太陽,山頂付近に沈む,,,D：未検証候補,https://michinoku-oku.com/tamitto_z7/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L5
++SKY-0005,宮城,加美町,鳴瀬川・田川合流部（あゆの里公園付近）,薬莱山,太陽,山頂に沈む,,春分のお彼岸、17～18時頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.town.kami.miyagi.jp/soshikikarasagasu/shoukoukankou/2469.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L6
++SKY-0006,宮城,,神割崎,神割崎の奇岩,太陽,割れ目から昇る,,2月中旬・10月下旬（各10日～2週間程度）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.m-kankou.jp/kamiwari-camp/archives/19819.html/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L7
++SKY-0007,秋田,男鹿市,潮瀬崎の岩場,ゴジラ岩,太陽,口元に重なる,,4月・10月頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.tohokukanko.jp/attractions/detail_1051.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L8
++SKY-0008,山形,鶴岡市,由良海岸,白山島・白山橋,太陽,島や橋と組み合わさる夕景候補,,,D：未検証候補,https://mokkedano.net/spot/30325,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L9
++SKY-0009,福島,福島市,浄土平・吾妻小富士周辺,吾妻小富士,月,火口縁との重なり候補,,,D：未検証候補,https://note.com/ryobunkobo/n/n9a274b8a4e92,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L10
++SKY-0010,茨城,筑西市,母子島遊水地,筑波山,太陽,山頂から昇る・水面反射,,2月・10月頃,B：撮影実績あり・視点または日時未確定,https://tripre.jp/archives/1207,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L11
++SKY-0011,栃木,日光市,中禅寺湖 千手ケ浜周辺,男体山,太陽,山頂から昇る,2026-06-01 05:25頃,,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/248224,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L12
++SKY-0012,,,仙人岳付近（県境・所属未確定）,浅間山,太陽,山頂中央から昇る,2024-01-09 朝,,B：撮影実績あり・視点または日時未確定,https://kazawa.jp/fieldnote/2024-01-11-08-34-30,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L13
++SKY-0013,埼玉,川口市,荒川土手,富士山,太陽,上縁が山頂ほぼ中央に沈む,2026-01-12 16:36:15,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/131476,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L14
++SKY-0014,千葉,浦安市,舞浜海岸遊歩道（東京ディズニーシー敷地外）,富士山・東京ゲートブリッジ,太陽,富士山頂＋橋を同一構図,2016-02（作例）；2025-10-23 16:45頃（地域取材）,10月・2月に作例と公開見通しあり,B：撮影実績あり・視点または日時未確定,https://chafuka.jp/mtfuji/gallery_ama/detail.html?CN=1946,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L15
++SKY-0015,千葉,富津市,大佐和海岸,富士山,月,パール富士,2014-02-16 06:31:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/19007,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L16
++SKY-0016,千葉,千葉市,千葉Cityベイエリア,富士山,太陽,山頂に沈む,,2026年10月（地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.chibacity-ta.or.jp/special/fuji/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L17
++SKY-0017,千葉,館山市,北条海岸,富士山,太陽,山頂に沈む,,5月・7月（市内、地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://maruchiba.jp/spot/detail_12110.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L18
++SKY-0018,千葉,船橋市,ふなばし三番瀬海浜公園,富士山,太陽,山頂に沈む,,10月27日 16:30～17:00頃（市の過去の案内）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.funabashi.lg.jp/funabashistyle/jp/past-topics/p065136.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L19
++SKY-0019,東京,江戸川区,葛西臨海公園,シンデレラ城,太陽,城と朝日が重なる,2025-11-24 朝・2024-12-01 朝,,B：撮影実績あり・視点または日時未確定,https://hrykosd.com/archives/14636,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L20
++SKY-0020,東京,文京区,文京シビックセンター展望ラウンジ,富士山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://bunkyo.keizai.biz/headline/554/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L21
++SKY-0021,東京,江戸川区,荒川河川敷,東京スカイツリー,月,アンテナ部分に満月が重なる,早朝,,B：撮影実績あり・視点または日時未確定,https://www.koba.photo/blog/46489.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L22
++SKY-0022,千葉,,県内のみ公表（スカイツリーと三日月）,東京スカイツリー,月,先端に三日月,4日 17:30頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://j-town.net/2024/11/07363735.html?p=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L23
++SKY-0023,,,東京タワーと満月（視点位置確認待ち）,東京タワー,月,塔身と満月,,,B：撮影実績あり・視点または日時未確定,https://nlab.itmedia.co.jp/cont/articles/3391493/amp/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L24
++SKY-0024,神奈川,寒川町,相模川・寒川取水堰周辺候補,大山（丹沢）,太陽,山頂に沈む,,夏至を挟む6月中旬～下旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.townnews.co.jp/0603/2026/06/17/841575.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L25
++SKY-0025,神奈川,秦野市,秦野市内（パール富士）,富士山,月,富士山に沈む,2013-09-20 05:34:20,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/15977,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L26
++SKY-0026,神奈川,秦野市,秦野市内（ダイヤモンド富士）,富士山,太陽,山頂に沈む,17:19頃,,B：撮影実績あり・視点または日時未確定,https://www.townnews.co.jp/0610/2024/09/27/752681.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L27
++SKY-0027,新潟,村上市,笹川流れ メガネ岩展望台,メガネ岩,太陽,岩穴・岩縁に重なる可能性,2017-11-10 夕方,,D：未検証候補,https://momokamera.exblog.jp/29641475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L28
++SKY-0028,富山,富山市,常願寺川左岸,剱岳付近の立山連峰の稜線,太陽,稜線から昇る,06:25（本文）,,B：撮影実績あり・視点または日時未確定,https://fleur.paradisia.jp/entry/2026/10/16/173139,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L29
++SKY-0029,石川,輪島市,曽々木海岸・窓岩ポケットパーク周辺,窓岩,太陽,岩穴の中に沈む,,春・秋（過去）,B：撮影実績あり・視点または日時未確定,https://monogatari.hokuriku-imageup.org/2020/10/04/%E8%BC%AA%E5%B3%B6%E5%B8%82%E6%9B%BD%E3%80%85%E6%9C%A8%E6%B5%B7%E5%B2%B8%E3%81%AE%E7%A5%9E%E7%A7%98%E3%80%82%E5%B2%A9%E3%81%AE%E9%96%93%E3%81%8B%E3%82%89%E3%80%81%E5%A4%AA%E9%99%BD%E3%81%8C%E9%A1%94/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L30
++SKY-0030,石川,羽咋郡志賀町,機具岩を望む海岸,機具岩,太陽,岩間への夕日の重なり候補,,,D：未検証候補,https://shika-guide.jp/spot/id/1166/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L31
++SKY-0031,福井,福井市,鉾島・鳥居周辺,鉾島神社の鳥居,太陽,鳥居と夕日、中心重なり未確認,,,D：未検証候補,https://www.tripadvisor.jp/LocationPhotoDirectLink-g298110-d13373166-i354517997-Hokojima-Fukui_Fukui_Prefecture_Hokuriku_Chubu.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L32
++SKY-0032,山梨,南巨摩郡富士川町,穂積・髙下の観賞区域,富士山,太陽,山頂から昇る,,冬至頃～元旦,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.yamanashi-kankou.jp/fujisan/tanosimo/daiamond_fuji/takaori.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L33
++SKY-0033,長野,松本市,松本市内（パール槍ヶ岳）,槍ヶ岳,月,山頂に沈む,2023-02-06 06:41:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/90925,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L34
++SKY-0034,長野,須坂市,峰の原高原サンセットテラス,槍ヶ岳,太陽,山頂に沈む,,11月上旬・2月上旬の数日,C：公開観賞情報・同一視点での撮影の照合待ち,https://db.go-nagano.net/topics_detail11/id%3D16274,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L35
++SKY-0035,岐阜,岐阜市,長良川河畔,岐阜城（金華山）,月,城の背後から昇る,17日 18:00頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://www.gifu-np.co.jp/articles/-/442265,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L36
++SKY-0036,岐阜,各務原市,ライン大橋の渡り口やや下流,犬山城,月,天守と月の重なりを狙った例,,,D：未検証候補,https://kakigon2000.blog.fc2.com/blog-entry-1350.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L37
++SKY-0037,静岡,富士宮市,田貫湖畔（東岸の撮影位置を要照合）,富士山,太陽,山頂から昇る・湖面反射,2012-04-24 06:04:16,4月・8月の下旬前後（出典参照）,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/7860,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L38
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,富士山頂付近から昇る,2013-09-19 18:29:32,,A：撮影実績・日時・公表視点,https://www.astroarts.co.jp/photo-gallery/photo/15687,計算可能,公開された視点を用いた条件付き計算。測地系未確認・再現正例にはしない,../2026-12-08/scenic_spots.csv#L39
++SKY-0039,静岡,湖西市,湖西市内（パール富士）,富士山,月,パール富士,2025-12-05 16:47:08,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/130016,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L40
++SKY-0040,三重,伊勢市,二見興玉神社境内・二見浦,夫婦岩・富士山,太陽,岩の間・遠方の富士山方向から昇る,,5～7月。富士山との構図は夏至前後（神社）,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/gallery/1993701,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L41
++SKY-0041,三重,松阪市,曽原町の海岸堤防,神島,月,島の横の海上から昇る,4月2日（本文表記）,,B：撮影実績あり（比較事例を含む）,https://yomotto.jp/kodomo-news/%E6%B0%B4%E5%B9%B3%E7%B7%9A%E3%80%81%E7%A5%9E%E5%B3%B6%E3%81%AE%E6%A8%AA%E3%81%AB%E6%BA%80%E6%9C%88%E3%80%80%E6%9D%BE%E9%98%AA%E3%81%8B%E3%82%89%E4%BC%8A%E5%8B%A2%E6%B9%BE%E5%8F%A3%E3%80%81%E6%92%AE/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L42
++SKY-0042,滋賀,高島市,鵜川 湖岸（観賞位置未確定）,白鬚神社湖中鳥居,月,月と鳥居の構図、接触未確認,,,D：未検証候補,https://www.artefactoryimages.com/35711752/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L43
++SKY-0043,京都,京都市,嵐山 渡月橋北東端,京都タワー,月,遠方の塔と同一構図、接触未確認,,,D：未検証候補,https://www.ilovekyoto.net/diary/2016/0524-togetsukyo-kyototower-red_full_moon/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L44
++SKY-0044,大阪,大阪市,四天王寺境内・石鳥居の東側,四天王寺の石鳥居,太陽,鳥居を通して見る落日,,春分・秋分の前後,B：撮影実績あり・視点または日時未確定,https://blog.osakanight.com/article/eid666.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L45
++SKY-0045,兵庫,神戸市,舞子公園・海上プロムナード付近,明石海峡大橋,太陽,橋のシルエットとの夕景候補,,,D：未検証候補,https://www.jb-honshi.co.jp/corp_index/news/pdf/2024/240710news-1.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L46
++SKY-0046,奈良,奈良市,平城宮跡,生駒山地・史跡,太陽,山稜に沈む夕日と史跡の構図候補,,,D：未検証候補,https://www.tailpiece.jp/camera/2551/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L47
++SKY-0047,和歌山,西牟婁郡白浜町,臨海浦側の海岸（円月島対岸）,円月島（高嶋）,太陽,海食洞の穴に沈む,,春・秋,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.nankishirahama.jp/spot/528/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L48
++SKY-0048,和歌山,西牟婁郡白浜町,富田川河口周辺,カラス岩,太陽,岩のくちばしに重なる,22日 18:15頃（本文表記）,春分・秋分頃,B：撮影実績あり・視点または日時未確定,https://wakayamashimpo.co.jp/2017/03/20170324_68536.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L49
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,山頂から昇る,2026-02-21（公式写真。07:15は記事の観望目安）,2月20日・10月22日頃,B・公式観望実績,https://www.city.yonago.lg.jp/43167.htm,計算可能,天守台の範囲のモデル座標・標高と大山の標高点。実撮影点未確定。公表案内は季節・場所のみ可,public_review.csv#L2
++SKY-0050,鳥取,米子市,美保湾展望駐車場,大山（中国山地）,太陽,山頂から昇る,,1月8日・12月5日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L51
++SKY-0051,鳥取,米子市,日野川河口,大山（中国山地）,太陽,山頂から昇る,,1月11日・12月2日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L52
++SKY-0052,島根,出雲市,稲佐の浜,弁天島,太陽,島の頂上に沈む,,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/satorin555/entry-12985535879.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L53
++SKY-0053,岡山,総社市,備中国分寺周辺,備中国分寺五重塔,太陽,五重塔と夕景、重なりの位置未特定,,,D：未検証候補,https://www.okayama-kanko.jp/okatabi/138/page,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L54
++SKY-0054,広島,廿日市市,大野・宮島工業高校付近の展望台,弥山,太陽,山頂から昇る,,,B：撮影実績あり・視点または日時未確定,https://tabetainjya.com/archives/hatsukaichi2/post_1514/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L55
++SKY-0055,山口,下関市,角島灯台付近,角島灯台,太陽,灯台と夕景、円盤の接触未確認,2026-06-13 夕方,,D：未検証候補,https://minkara.carview.co.jp/userid/137031/blog/49151525/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L56
++SKY-0056,徳島,徳島市,徳島市沖合（海面蜃気楼の調査候補）,海の水平線,太陽,だるま朝日（大気屈折）,,,D：未検証候補,https://www.topics.or.jp/articles/-/7815,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L57
++SKY-0057,香川,丸亀市,宮池の池畔,飯野山（讃岐富士）,太陽,山頂から昇る・池面反射,,4月中旬・8月下旬の各約2週間,B：撮影実績あり・視点または日時未確定,https://www.coolkagawa.jp/news/entry-2533.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L58
++SKY-0058,愛媛,松山市,衣山 金比羅宮参道,石鎚山・松山城,太陽,山頂から昇る・城が同一構図,,,B：撮影実績あり・視点または日時未確定,https://matsuyama-guide.jp/?p=3859,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L59
++SKY-0059,愛媛,大洲市,綱掛岩対岸・海岸,綱掛岩と鳥居,太陽,鳥居の中央に沈む・光の道,,5月上旬との投稿,D：未検証候補,https://www.lemon8-app.com/daisuke_shotz.jp/7100730168863392262?region=jp,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L60
++SKY-0060,高知,宿毛市,宿毛湾周辺,海の水平線,太陽,だるま夕日（大気屈折）,,11月初旬～2月中旬（記事）,B：撮影実績あり（比較事例を含む）,https://news.webike.net/touring/281475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L61
++SKY-0061,福岡,福津市,宮地嶽神社 参道石段上,参道の軸・玄界灘,太陽,道路の延長線上に沈む,18日 17:30過ぎ（本文表記）,2月・10月,B：撮影実績あり・視点または日時未確定,https://rkb.jp/contents/202310/202310188345/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L62
++SKY-0062,福岡,福岡市,シーサイドももち海浜公園,福岡タワー,月,塔との構図、重なり位置要確認,,,D：未検証候補,https://ameblo.jp/mitsubachi0216/entry-12525020542.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L63
++SKY-0063,佐賀,藤津郡太良町,大魚神社の海中鳥居周辺,大魚神社の海中鳥居,太陽,朝日と鳥居の重なり候補,,,D：未検証候補,https://www.asobo-saga.jp/experiences/detail/77cdd864-c6d2-43d5-9b23-b352a48ac680,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L64
++SKY-0064,長崎,南松浦郡新上五島町,矢堅目の対岸,矢堅目（トトロ岩）,太陽,とがった岩に夕日が重なる,,,B：撮影実績あり・視点または日時未確定,https://www.nagasaki-tabinet.com/houjin/photo/3124,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L65
++SKY-0065,熊本,熊本市,熊本城を望む撮影地点（要特定）,熊本城,月,天守と中秋の名月の構図,2022-09-10 夜,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/oniondx/entry-12764088661.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L66
++SKY-0066,大分,佐伯市,豊後二見ヶ浦の陸側,豊後二見ヶ浦の夫婦岩,太陽,夫婦岩の間の中央から昇る,,3月上旬・10月上旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.visit-oita.jp/spots/detail/5832,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L67
++SKY-0067,宮崎,宮崎市,小松台西,霧島連山,太陽,山稜との夕景候補,2018-12-08 夕方,,D：未検証候補,https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L68
++SKY-0068,宮崎,宮崎市,青島周辺（弥生橋を望む地点）,弥生橋,月,橋上に満月を重ねる構想,2020-05-07（対象日）,,D：未検証候補,https://dareyami.pmiyazaki.com/sb.cgi?day=20200507,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L69
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,山頂付近に沈む,,12月中旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L70
++SKY-0070,鹿児島,垂水市,牛根麓付近,桜島,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/mbc/1126084?display=1,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L71
++SKY-0071,沖縄,南城市,玉城城跡 郭内から石門方向,玉城城跡の石門,太陽,城門から差し込む夏至の朝日,,夏至,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.kankou-nanjo.okinawa/tokusyu/tamagusuku_gusuku/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L72
++SKY-0072,群馬,吾妻郡長野原町,浅間牧場 天丸山山頂,浅間山,太陽,山頂に沈む,2019-11-01 15:50頃,11月1日と前後1日（主催者）,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/37974,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L73
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,山頂から昇る,2018-01-07 08:02:44,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/45143,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L74
++SKY-0074,山梨,南都留郡山中湖村,山中湖交流プラザきらら前・湖畔,富士山,太陽,山頂に沈む,,10月下旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://lake-yamanakako.com/feature/diamondfuji,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L75
++SKY-0075,山梨,南都留郡山中湖村,長池親水公園,富士山,太陽,山頂に沈む,,11月上旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://yamanakako.info/photo_diamond.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L76
++SKY-0076,滋賀,大津市,北小松水泳場,伊吹山・琵琶湖の魞漁・桟橋跡,太陽,山頂の近くから昇る,,,B：撮影実績あり（比較事例を含む）,https://shigaphotocon.biwako-visitors.jp/contestdetail?contest=2019&photo=645,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L77
++SKY-0077,奈良,桜井市,檜原神社 しめ縄の鳥居付近,二上山の馬の背・檜原神社の鳥居,太陽,二峰間の鞍部に沈む・鳥居内から撮影,2017-03-09 18:00過ぎ,春分・秋分頃（記事）,B：撮影実績あり・視点または日時未確定,https://sankei-nara-iga.jp/news/archives/13142,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L78
++SKY-0078,佐賀,唐津市,西の浜海水浴場付近,唐津城,月,天守背後から昇る観賞候補,,2025年中秋の名月前後の案内,C：公開観賞情報・同一視点での撮影の照合待ち,https://kbc.co.jp/wish/article/43339/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L79
++SKY-0079,沖縄,国頭郡本部町,備瀬・本部町西岸,伊江島の城山（タッチュー）,太陽,山頂への夕日の重なり候補,,,D：未検証候補,https://okinawanext.life/2026/06/18/%E6%B2%96%E7%B8%84%E3%81%AE%E7%B5%B6%E6%99%AF%EF%BC%81%E4%BC%8A%E6%B1%9F%E5%B3%B6%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E3%82%BF%E3%83%83%E3%83%81%E3%83%A5%E3%83%BC%E3%81%AE%E6%99%82/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L80
++SKY-0080,山形,酒田市,飛島・勝浦港周辺（観賞案内）,鳥海山,太陽,山頂から昇る,2024-10-18（飛島の写真）,2月22日・10月19日頃（勝浦港周辺）,B,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L2
++SKY-0081,秋田,にかほ市,JR上浜駅付近,鳥海山,太陽,山頂から昇る,,正月頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L3
++SKY-0082,秋田,にかほ市,象潟町洗釜付近,鳥海山,太陽,山頂から昇る,,冬至頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L4
++SKY-0083,愛媛,今治市,来島海峡第一大橋2P主塔塔頂（管理者同行事例）,来島海峡大橋の主塔列,太陽,主塔の中央に沈む,2019-01-21 夕方（現象）,冬至の前後約1か月に各1日,B,https://www.jb-honshi.co.jp/corp_index/corp_news/corp_news_2019/190122news-1-00,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L5
++SKY-0084,千葉,銚子市,犬吠埼周辺,犬吠埼灯台,月,点灯した灯台と中秋の名月が同一構図,,,B,https://love-love-chiba.jp/photo?pid=27396,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/prefecture_progress.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/prefecture_progress.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/prefecture_progress.csv
+new file mode 100644
+index 000000000..74f3ec311
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/prefecture_progress.csv
+@@ -0,0 +1,48 @@
++都道府県,追加検索語,索引先（採用根拠とは別）,取得,到達点
++北海道,北海道 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html,取得,公開索引を確認。個別原本の採用は保留
++青森,青森 灯台 夕日 時刻 展望 自治体 観光,https://toudai.occf.or.jp/column/view-lighthouse-list/,取得,公開索引を確認。個別原本の採用は保留
++岩手,岩手 城 満月 撮影 実績 自治体 観光,https://www.youtube.com/watch?v=Cvnc4h2ep_c,取得,公開索引を確認。個別原本の採用は保留
++宮城,宮城 橋 太陽 夕日 展望 自治体 観光,https://www.miyagi-kankou.or.jp/kakikomi/detail.php?id=20904,取得,公開索引を確認。個別原本の採用は保留
++秋田,秋田 鳥居 岩穴 朝日 観賞 自治体 観光,https://www.forest-akita.jp/data/field/kan-bun/kankyobunka.html,取得,公開索引を確認。個別原本の採用は保留
++山形,山形 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://yamagatakanko.com/attractions/detail_7507.html,取得,飛島の漁港部・早朝条件を画像照合
++福島,福島 灯台 夕日 時刻 展望 自治体 観光,https://www.iwaki-city-callcenter.jp/faq/detail.aspx?id=3300,取得,公開索引を確認。個別原本の採用は保留
++茨城,茨城 城 満月 撮影 実績 自治体 観光,https://www.ibarakiguide.jp/ibaraki-fc/data/doc/1759189632_doc_5_0.pdf#page=1,取得,公開索引を確認。個別原本の採用は保留
++栃木,栃木 橋 太陽 夕日 展望 自治体 観光,https://www.tochigiji.or.jp/spot/s11162,取得,公開索引を確認。個別原本の採用は保留
++群馬,群馬 鳥居 岩穴 朝日 観賞 自治体 観光,https://www.maebashi-cvb.com/spot/8658,取得,公開索引を確認。個別原本の採用は保留
++埼玉,埼玉 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html?from=singlemessage&isappinstalled=0,取得,公開索引を確認。個別原本の採用は保留
++千葉,千葉 灯台 夕日 時刻 展望 自治体 観光,https://www.chiba-porttower.com/,取得,高洲航空写真と三番瀬の観望失敗記録を照合
++東京,東京 城 満月 撮影 実績 自治体 観光,https://www.city.komae.tokyo.jp/index.cfm/45%2C0%2C346%2C3058%2Chtml,取得,公開索引を確認。個別原本の採用は保留
++神奈川,神奈川 橋 太陽 夕日 展望 自治体 観光,https://www.kanagawa-kankou.or.jp/kanagawayokohamadc/spot/587,取得,松田町5地点のDEM稜線を再計算
++新潟,新潟 鳥居 岩穴 朝日 観賞 自治体 観光,https://niigata-kankou.or.jp/spot/detail_7409.html,取得,公開索引を確認。個別原本の採用は保留
++富山,富山 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html,取得,公開索引を確認。個別原本の採用は保留
++石川,石川 灯台 夕日 時刻 展望 自治体 観光,https://www.hot-ishikawa.jp/spot/detail_21876.html,取得,公開索引を確認。個別原本の採用は保留
++福井,福井 城 満月 撮影 実績 自治体 観光,https://fuku-iro.jp/feature/detail_285.html,取得,公開索引を確認。個別原本の採用は保留
++山梨,山梨 橋 太陽 夕日 展望 自治体 観光,https://www.hokuto-kanko.jp/spot/yatsugatake_kogen_bridge/,取得,観光協会の撮影案内図と施設開放資料を照会
++長野,長野 鳥居 岩穴 朝日 観賞 自治体 観光,https://www.nagano-cvb.or.jp/modules/sightseeing/page/80,取得,公開索引を確認。個別原本の採用は保留
++岐阜,岐阜 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://www.kankou-gifu.jp/kyouiku/spot/detail_923.html,取得,公開索引を確認。個別原本の採用は保留
++静岡,静岡 灯台 夕日 時刻 展望 自治体 観光,https://www.city.omaezaki.shizuoka.jp/kanko/watch_goaround/capepark.html,取得,公開索引を確認。個別原本の採用は保留
++愛知,愛知 城 満月 撮影 実績 自治体 観光,https://www.nagoyajo.city.nagoya.jp/info/application/,取得,公開索引を確認。個別原本の採用は保留
++三重,三重 橋 太陽 夕日 展望 自治体 観光,https://www.pref.mie.lg.jp/TOPICS/m0040100090.htm,取得,二見興玉神社の公式撮影目印まで照合
++滋賀,滋賀 鳥居 岩穴 朝日 観賞 自治体 観光,,取得,公開索引を確認。個別原本の採用は保留
++京都,京都 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html,取得,公開索引を確認。個別原本の採用は保留
++大阪,大阪 灯台 夕日 時刻 展望 自治体 観光,https://www.pref.osaka.lg.jp/o130350/nishiosaka/shore/light-up.html,取得,天王寺公園微地形・施設開放と3D資料を照会
++兵庫,兵庫 城 満月 撮影 実績 自治体 観光,https://www.kobe-np.co.jp/news/himeji/202409/0018169365.shtml,取得,公開索引を確認。個別原本の採用は保留
++奈良,奈良 橋 太陽 夕日 展望 自治体 観光,https://www.pref.nara.lg.jp/n094/46466.html,取得,公開索引を確認。個別原本の採用は保留
++和歌山,和歌山 鳥居 岩穴 朝日 観賞 自治体 観光,https://www.wakayama-kanko.or.jp/spots/detail_580.html,取得,円月島の季節と対岸の観賞情報を照会
++鳥取,鳥取 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://yonagocastle.com/superb-view/diamond-daisen/,取得,米子城跡の観望範囲・実績・開放・過去中止を確認
++島根,島根 灯台 夕日 時刻 展望 自治体 観光,https://www.pref.shimane.lg.jp/infra/nature/shizen/shimane/shimane_kouen/kokuritu_kokutei/daisen-oki/shimane-hantou-tobu/jizosaki.html,取得,公開索引を確認。個別原本の採用は保留
++岡山,岡山 城 満月 撮影 実績 自治体 観光,https://www.city.okayama.jp/kankou/0000044729.html,取得,公開索引を確認。個別原本の採用は保留
++広島,広島 橋 太陽 夕日 展望 自治体 観光,https://dive-hiroshima.com/explore/2614/,取得,公開索引を確認。個別原本の採用は保留
++山口,山口 鳥居 岩穴 朝日 観賞 自治体 観光,https://yamaguchi-tourism.jp/course/detail_22.html,取得,公開索引を確認。個別原本の採用は保留
++徳島,徳島 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://www.awanavi.jp/archives/spot/2537,取得,公開索引を確認。個別原本の採用は保留
++香川,香川 灯台 夕日 時刻 展望 自治体 観光,https://www.my-kagawa.jp/night,取得,公開索引を確認。個別原本の採用は保留
++愛媛,愛媛 城 満月 撮影 実績 自治体 観光,https://www.city.matsuyama.ehime.jp/shisei/keikaku/gyosei/kaikakuhoushin.files/daiichiji_jikkoukeikaku_jisseki.pdf#page=111,取得,公開索引を確認。個別原本の採用は保留
++高知,高知 橋 太陽 夕日 展望 自治体 観光,https://www.city.kochi.kochi.jp/site/kanko/godaisan.html,取得,公開索引を確認。個別原本の採用は保留
++福岡,福岡 鳥居 岩穴 朝日 観賞 自治体 観光,https://www.crossroadfukuoka.jp/spot/16955,取得,東峰村広報の撮影写真と観光協会案内を追加
++佐賀,佐賀 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html,取得,公開索引を確認。個別原本の採用は保留
++長崎,長崎 灯台 夕日 時刻 展望 自治体 観光,https://www.at-nagasaki.jp/spot/61056,取得,公開索引を確認。個別原本の採用は保留
++熊本,熊本 城 満月 撮影 実績 自治体 観光,https://kumamoto-guide.jp/film/production/detail/42,取得,公開索引を確認。個別原本の採用は保留
++大分,大分 橋 太陽 夕日 展望 自治体 観光,https://www.visit-oita.jp/spots/detail/6085,取得,公開索引を確認。個別原本の採用は保留
++宮崎,宮崎 鳥居 岩穴 朝日 観賞 自治体 観光,https://www.kanko-miyazaki.jp/spot/1019,取得,公開索引を確認。個別原本の採用は保留
++鹿児島,鹿児島 ダイヤモンド 山頂 日の出 観賞 自治体 観光,https://www.city-kirishima.jp/kyodo/citypromotion/diamondsakurajima.html,取得,中茶屋公園の撮影実績と霧島市案内を照合
++沖縄,沖縄 灯台 夕日 時刻 展望 自治体 観光,,取得,公開索引を確認。個別原本の採用は保留
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/preflight.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/preflight.json b/docs/research/scenic-sakidori/2026-12-08-round-10/preflight.json
+new file mode 100644
+index 000000000..e617476f2
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/preflight.json
+@@ -0,0 +1,380 @@
++{
++  "schema_version": 1,
++  "repository": "miyazaki1016/emergencyalert",
++  "task": "絶景のさきどり 第10回 5bb610b継承 全国125行 公式公開案内の根拠 松田町稜線 高洲飛島通天閣 形状接触 安全な案内仕様 PR464 研究ブランチのみ",
++  "task_sha256": "57597a367e0aeb853d9517aecd8f644f8bbc6119b10d16d23216cc9230e00ace",
++  "paths": [],
++  "history_generated_at": "2026-12-08T11:51:46.733725+00:00",
++  "history_revision": "b11cd3623dc33939d8099db238eab1499173a950",
++  "checked_at": "2026-12-08T13:43:33.290327+00:00",
++  "coverage": {
++    "prs": 337,
++    "pr_cases": 337,
++    "branches": 131,
++    "errors": [],
++    "api_calls": 15
++  },
++  "status": "REVIEW_RECORDED",
++  "problems": [],
++  "required_ids": [
++    "pr-464"
++  ],
++  "unresolved": [],
++  "decisions": [
++    {
++      "id": "pr-464",
++      "decision": "extend",
++      "reason": "PRの15件と舞浜の近似試算を原本で確認。研究ブランチ125行から公式案内、形状、稜線比較を追加を追加する。台帳原本には書き込まない。",
++      "evidence": "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
++    }
++  ],
++  "candidates": [
++    {
++      "id": "pr-464",
++      "title": "絶景のさきどり候補台帳（基礎調査）を docs/research/scenic-sakidori に登録",
++      "score": 87.94,
++      "review_required": true,
++      "matched_concepts": [],
++      "matched_paths": [],
++      "matched_terms": [
++        "絶景の",
++        "景のさ",
++        "絶景",
++        "景の",
++        "のさき",
++        "のさ",
++        "の根拠",
++        "の根",
++        "きどり",
++        "さき",
++        "どり",
++        "さきど"
++      ],
++      "summary": "開発資産の把握・引継ぎ・レビューを支援する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "merged",
++      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-464.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/464",
++        "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940102"
++        },
++        {
++          "name": "CI",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940063"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940184"
++        },
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018931122"
++        },
++        {
++          "name": "CI",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022218976"
++        },
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219238"
++        },
++        {
++          "name": "Ledger facts proposal PR (review required)",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219128"
++        }
++      ]
++    },
++    {
++      "id": "pr-252",
++      "title": "さきどりトップに250m・1kmの全国大雨カードと雨雲再生を追加 (#209)",
++      "score": 14.62,
++      "review_required": false,
++      "matched_concepts": [
++        "全国雨量"
++      ],
++      "matched_paths": [],
++      "matched_terms": [
++        "の根拠",
++        "の根",
++        "きどり",
++        "さき",
++        "どり",
++        "さきど",
++        "きど",
++        "根拠",
++        "ブラ",
++        "研究",
++        "公開",
++        "全国"
++      ],
++      "summary": "雨量判定・予測・全国候補抽出に関する変更／開発資産の把握・引継ぎ・レビューを支援する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "merged",
++      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-252.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/252",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/app/components/NationalHeavyRainForecast.tsx",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/app/components/national-heavy-rain-forecast.module.css",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/docs/DEVELOPMENT_LEDGER.md",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/docs/NATIONAL_FORECAST_HOME_209.md",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/docs/sql/national-rain-forecast-snapshot.sql",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/lib/weather/rain/nationalForecastRadar.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/lib/weather/rain/nationalForecastSnapshot.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/lib/weather/rain/nationalForecastSnapshot.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/scripts/national-heavy-rain-scan.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/scripts/render-national-rain-mp4.ts"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873943792"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873943692"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873867134"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872920914"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872796257"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872698004"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872486990"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872486964"
++        }
++      ]
++    },
++    {
++      "id": "pr-211",
++      "title": "さきどりのトップにアメふるの全国大雨予報を表示",
++      "score": 13.9,
++      "review_required": false,
++      "matched_concepts": [
++        "全国雨量"
++      ],
++      "matched_paths": [],
++      "matched_terms": [
++        "きどり",
++        "さき",
++        "どり",
++        "さきど",
++        "きど",
++        "継承",
++        "根拠",
++        "安全",
++        "公開",
++        "全国",
++        "64",
++        "10"
++      ],
++      "summary": "雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "merged",
++      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-211.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/211",
++        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/app/api/rain/national-forecast/route.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/app/components/NationalHeavyRainForecast.tsx",
++        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/app/layout.tsx",
++        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/app/page.tsx",
++        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/lib/weather/rain/nationalForecastSnapshot.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/lib/weather/rain/nationalForecastSnapshot.ts"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213424990"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213424992"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213359036"
++        },
++        {
++          "name": "CI",
++          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213051763"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213051532"
++        },
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213051535"
++        }
++      ]
++    },
++    {
++      "id": "pr-210",
++      "title": "固定版N03の全国大雨予報をさきどりトップに接続",
++      "score": 13.6,
++      "review_required": false,
++      "matched_concepts": [
++        "全国雨量"
++      ],
++      "matched_paths": [],
++      "matched_terms": [
++        "きどり",
++        "さき",
++        "どり",
++        "さきど",
++        "きど",
++        "安全",
++        "公開",
++        "全国",
++        "64",
++        "10"
++      ],
++      "summary": "雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "open",
++      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-210.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/210",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/app/api/rain/national-forecast/route.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/app/api/rain/national-worker/route.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/app/components/NationalHeavyRainForecast.tsx",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/app/page.tsx",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/lib/weather/rain/nationalForecastSnapshot.test.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/lib/weather/rain/nationalForecastSnapshot.ts",
++        "https://github.com/miyazaki1016/emergencyalert/blob/1bd934d87180f2d6125d0edff5af7caa0917261a/scripts/national-rain-fixed-n03.ts"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "CI",
++          "head_sha": "1bd934d87180f2d6125d0edff5af7caa0917261a",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43221088261"
++        },
++        {
++          "name": ".github/workflows/national-forecast-lowzoom-proof.yml",
++          "head_sha": "1bd934d87180f2d6125d0edff5af7caa0917261a",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43221080293"
++        },
++        {
++          "name": ".github/workflows/n03-administrative-area-proof.yml",
++          "head_sha": "1bd934d87180f2d6125d0edff5af7caa0917261a",
++          "conclusion": "failure",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43221078336"
++        }
++      ]
++    }
++  ],
++  "vision_candidates": [
++    {
++      "id": "VISION-020",
++      "title": "正式公開前の通知配信安全性検証",
++      "source": "main",
++      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L25",
++      "labels": [
++        "検討中"
++      ],
++      "detail": "歴史的必須方針・現行要照合 ／ M-022、M-024、Issue #64。現行対策の証拠確認待ち",
++      "history": []
++    },
++    {
++      "id": "VISION-021",
++      "title": "暮らしを見守り、いいことをさきどりする",
++      "source": "main",
++      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L26",
++      "labels": [
++        "検討中"
++      ],
++      "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
++      "history": []
++    }
++  ],
++  "notice": "類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。"
++}
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/public_and_quality.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/public_and_quality.md b/docs/research/scenic-sakidori/2026-12-08-round-10/public_and_quality.md
+new file mode 100644
+index 000000000..8657b6527
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/public_and_quality.md
+@@ -0,0 +1,9 @@
++# 公開案内の確保と全国台帳
++
++案内可能としたのは**米子城跡天守台の場所と季節の紹介1件**。市の公式観望場所・案内図、県観光の終日開放と交通、2026年2月21日の公式写真と観望会報告を同じ場所に接続できた。2月20日頃・10月22日頃の季節案内に限る。2026年秋の観望会は荒天で中止され、今回、開催や特定日時を案内可能な候補は0件。指定登城路と天守台の公開面に限定し、石垣縁・閉鎖路を除外。JR米子駅から頂上まで徒歩約30分、登城口から約15分が案内値。暗い時間帯の石段は足元を照らし、天候・臨時規制を出発前に公式案内で確認する。市の2026年1月の安全確認と通行規制解除も照合した。
++
++天守台付近の北緯35.42495・東経133.32446は航空写真上の概算案内点。立ち位置を一点に誘導せず、市の案内図の公開面を使う。市の天守台は標高約90m。点モデルは眼高1.6mを仮定し、大山剣ヶ峰（35°22′16″、133°32′46″、1729m）への東南東約106°を計算。2026年2月21日の記事の07:15は予定時刻。計算上の07:12～07:14ごろとは差があり、撮影秒・立ち位置・稜線の違いは未解決。2027年の候補時刻は研究CSVに保持した。 [米子市](https://www.city.yonago.lg.jp/43167.htm) · [市の案内図](https://www.city.yonago.lg.jp/secure/51088/yonagojo2025.pdf) · [2026年秋の中止](https://www.city.yonago.lg.jp/item/62821.htm) · [航空写真](https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/228155/103455.jpg) · [幾何検証](yonago.csv)
++
++47県の公開索引検索を追加。既存条件不足107件の欄を監査し、撮影視点WGS84と標高欄の不足107件、対象点の座標欄不足88件、秒までの時刻表記を原本確認できそうな入力10件を分類。元台帳欄の有無に基づく分類で、原本内に数値が存在しないことは示さない。9件を優先に設定。新規の岩屋神社は村広報の撮影と観光協会の観賞情報を収録したが、狭い参道の立ち位置と通行可能範囲を保留。
++
++125行→126行、重複1組を除いて124→125候補。条件付き計算可能6→7、条件不足107→107、対象外12→12。公開案内可能0→1（場所と季節）、日時指定0、当方が現地確認した例0。 [全国台帳](national_registry.csv) · [不足分類](gap_audit.csv) · [47都道府県進捗](prefecture_progress.csv) · [候補別の根拠](public_review.csv)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/public_review.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/public_review.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/public_review.csv
+new file mode 100644
+index 000000000..81e3cc2ce
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/public_review.csv
+@@ -0,0 +1,7 @@
++ID,観賞地点,案内判定,範囲と座標,実績・条件,根拠
++SKY-0049,米子城跡天守台,公開案内可能（場所・季節のみ）,天守台の公開面と指定登城路。35.42495 133.32446は航空写真の概算案内点,2026-02-21公式撮影。県観光掲載は終日開放。2月20日頃・10月22日頃の目安。日別の開催と臨時規制は確認が必要,https://www.city.yonago.lg.jp/43167.htm https://yonagocastle.com/superb-view/diamond-daisen/
++SKY-0126,東峰村 岩屋神社の光の道,保留,キャンプ場入口付近の参道。視点と開口未測,村広報に写真あり。撮影場所が狭く日別の通行・滞留範囲未確認,https://vill.toho-info.com/2025/03/07/d8f297e5577f488a2b14646a5ce66380.pdf#page=1 https://www.crossroadfukuoka.jp/spot/16955
++SKY-0040;SKY-0110,二見興玉神社の夫婦岩,保留,富士見橋の擬宝珠が公式撮影目印。日時別の足元は未測,協会に日の出と月の出の写真。三脚で事前に場所確保不可。早朝通行と安全な動線を継続確認,https://ise-kanko.jp/focus/sunrisemoonrise/
++SKY-0069,中茶屋公園のダイヤモンド桜島,保留,駐車場近くの公園内。視点座標・地盤高は未特定,市公式に稜線に沈む時期と景観写真。撮影者の公園内の位置・通行範囲と混雑条件は未確定,https://www.city-kirishima.jp/kyodo/citypromotion/diamondsakurajima.html
++SKY-0018,ふなばし三番瀬,保留,海浜公園内の公表範囲。撮影位置は未特定,市の原本で2026-02-14に雲で見られなかった実績。屋外の開放と成功記録を継続照合,https://www.city.funabashi.lg.jp/shisei/kouhou/011/02/01/p144762.html https://www.sambanze.jp/information/info_park.html
++SKY-0074,山中湖きらら・平野湖畔,保留,観光協会の撮影地図の範囲,観光協会の季節案内あり。湖岸と施設の開放を分けて確認,https://lake-yamanakako.com/feature/diamondfuji
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/registry_r10.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/registry_r10.py b/docs/research/scenic-sakidori/2026-12-08-round-10/registry_r10.py
+new file mode 100644
+index 000000000..9191dc7c3
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/registry_r10.py
+@@ -0,0 +1,68 @@
++"""Keep the nationwide registry stable and audit the 107 inherited gaps."""
++import csv
++from pathlib import Path
++import re
++import sys
++
++HERE=Path(__file__).resolve().parent
++PREV=HERE.parent/"2026-12-08-round-09"
++PRIORITY={"SKY-0018","SKY-0040","SKY-0047","SKY-0049","SKY-0069","SKY-0074","SKY-0075","SKY-0080","SKY-0110"}
++
++
++def source_for(row):
++    path,_,line=row["完全な原資料行"].partition("#L")
++    with (PREV/path).open(encoding="utf-8-sig") as f:
++        data=list(csv.DictReader(f))
++    return data[int(line)-2]
++
++
++def statuses(row):
++    src=source_for(row)
++    time=row["撮影日時・注記"]
++    exact=bool(re.search(r"\d{4}[-/]\d\d?[-/]\d\d?.*\d\d?:\d\d:\d\d",time))
++    if any(x in time for x in ("不明","未確認","推定","頃")):
++        exact=False
++    coord=bool(src.get("観賞地点緯度_WGS84") and src.get("観賞地点経度_WGS84"))
++    target=bool(src.get("ランドマーク緯度") and src.get("ランドマーク経度"))
++    height=bool(src.get("観賞地点標高_m") or src.get("観賞標高"))
++    return [
++        "原本表記要照合" if exact else "秒時刻なし・未判定",
++        "座標値あり・役割要照合" if coord else "撮影点WGS84欄不足",
++        "標高値あり・基準要照合" if height else "視点標高不足",
++        "対象点あり・形状別確認" if target else "対象部位座標・形状不足",
++        "個別判定資料を照合" if row["管理ID"] in PRIORITY else "立入・安全・視界の根拠照合待ち",
++    ]
++
++
++def run(out):
++    with (PREV/"national_registry.csv").open() as f:
++        r=csv.DictReader(f)
++        fields=r.fieldnames
++        records=list(r)
++    review=[]
++    for row in records:
++        sid=row["管理ID"]
++        if row["計算分類"]=="条件不足":
++            review.append([sid,row["都道府県"],*statuses(row),"優先" if sid in PRIORITY else "継続"])
++        url=row["完全な原資料行"]
++        if not url.startswith("../"):
++            row["完全な原資料行"]=f"../{PREV.name}/{url}"
++        if sid=="SKY-0049":
++            row.update({"確度":"B・公式観望実績","撮影日時・注記":"2026-02-21（公式写真。07:15は記事の観望目安）",
++                        "計算分類":"計算可能","分類理由":"天守台の範囲のモデル座標・標高と大山の標高点。実撮影点未確定。公表案内は季節・場所のみ可"})
++            row["完全な原資料行"]="public_review.csv#L2"
++    assert len(review)==107
++    with (HERE/"candidate_delta.csv").open() as f:
++        records.extend(csv.DictReader(f))
++    assert len({r["管理ID"] for r in records})==126
++    with (out/"national_registry.csv").open("w") as f:
++        w=csv.DictWriter(f,fields,lineterminator="\n")
++        w.writeheader()
++        w.writerows(records)
++    with (out/"gap_audit.csv").open("w") as f:
++        w=csv.writer(f,lineterminator="\n")
++        w.writerow(["管理ID","都道府県","撮影日時","視点座標","視点標高","対象部位","公開条件","優先順"])
++        w.writerows(review)
++
++if __name__=="__main__":
++    run(Path(sys.argv[1]))
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/resume.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/resume.md b/docs/research/scenic-sakidori/2026-12-08-round-10/resume.md
+new file mode 100644
+index 000000000..631f66a8e
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/resume.md
+@@ -0,0 +1,21 @@
++# 第10回 中断・復帰記録
++
++起点5bb610b1ae7e5d876841520672807a9245dc6ae9は研究ブランチ取得時HEADと一致。第9回の台帳125行・コード・再現記録、最新main 02b4fe4c38404698391d21f648f34f5ccfc527ec のAGENTS、履歴索引・台帳、VISION-021、製品憲章、WORK_RESUMEを確認。PR #464の既存候補群を引き継いでREVIEW_RECORDED。 [照合](preflight.json)
++
++[全国台帳と案内判定](public_and_quality.md) · [重点3地域](field_review.md) · [稜線と形状](shape_and_matsuda.md) · [案内仕様](visitor_spec.md)
++
++次は米子の最新の開放状況・交通・イベント日と、天守台での山の見かけの対象位置を確かめる。松田町の当時の測地系・カシミール3D設定と、稜線と山頂のどの部分を観賞対象としたかは未解決。東峰村の鳥居は道路と参道の立入範囲、高洲は樹冠と工作物、飛島は早朝の通行境界、天王寺は芝生と展望方向の建物実高を確認。今回の保存先は研究専用ブランチ。
++
++## 再現
++
++Python 3.12、astronomy-engine==2.1.19。前回までの研究フォルダーを同じ親に置く。標高タイルのURLは https://cyberjapandata.gsi.go.jp/xyz/dem/14/{x}/{y}.txt。dem_manifest.csvの9枚を x_y.txt で保存、SHA-256一致を確認して任意でプロファイルを再生成できる。取得できない場合も保存済みプロファイルを比較入力として再現可能。
++
++~~~sh
++mkdir -p /tmp/scenic-r10
++python ridge.py profile /tmp/scenic-r10 ridge_profile.csv
++python shape.py /tmp/scenic-r10/shape.csv
++python yonago.py /tmp/scenic-r10/yonago.csv
++python registry_r10.py /tmp/scenic-r10
++~~~
++
++出力CSVはバイト比較。元標高タイルが取得できる場合は `python ridge.py <入力ディレクトリ> /tmp/scenic-r10` で稜線も比較。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/ridge.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/ridge.py b/docs/research/scenic-sakidori/2026-12-08-round-10/ridge.py
+new file mode 100644
+index 000000000..b5333e2eb
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/ridge.py
+@@ -0,0 +1,140 @@
++"""GSI elevation raster to an approximate local Fuji skyline; research only."""
++import csv
++from datetime import datetime,timedelta,timezone
++import hashlib
++import math
++from pathlib import Path
++import sys
++
++HERE=Path(__file__).resolve().parent
++ROOT=HERE.parent
++sys.path.insert(0,str(ROOT/"2026-12-08-round-09"))
++sys.path.insert(0,str(ROOT/"2026-12-08-round-03"))
++from multi_contact import minimum
++from scenic_round3_calc import a,angles,gap
++from matsuda_sensitivity import TARGET,dms,JST
++
++BIN=0.05
++
++
++def raster(directory):
++    points=[]
++    manifest=[]
++    for path in sorted(directory.glob("*.txt")):
++        x,y=map(int,path.stem.split("_"))
++        content=path.read_bytes()
++        manifest.append([x,y,hashlib.sha256(content).hexdigest(),len(content)])
++        rows=content.decode().splitlines()
++        if len(rows)!=256:
++            raise ValueError(path)
++        for j,row in enumerate(rows):
++            values=row.split(",")
++            if len(values)!=256:
++                raise ValueError(path)
++            lat=math.degrees(math.atan(math.sinh(math.pi*(1-2*(y+(j+0.5)/256)/16384))))
++            for i,v in enumerate(values):
++                lon=(x+(i+0.5)/256)/16384*360-180
++                if v!="e" and v!="" and float(v)>2300:
++                    if math.hypot((lat-TARGET[0])*111132,(lon-TARGET[1])*90730)<3000:
++                        points.append((lat,lon,float(v)))
++    return points,manifest
++
++
++def write(out,header,rows):
++    with out.open("w") as f:
++        w=csv.writer(f,lineterminator="\n")
++        w.writerow(header)
++        w.writerows(rows)
++
++
++def profiles(directory,out):
++    points,manifest=raster(directory)
++    assert len(manifest)==9 and points
++    write(out/"dem_manifest.csv",["x","y","sha256","bytes"],manifest)
++    outputs=[]
++    for r in inputs():
++        observer=view(r)
++        center,_=angles(observer,TARGET)
++        bins={}
++        for point in points:
++            az,el=angles(observer,point)
++            delta=(az-center+180)%360-180
++            if abs(delta)<=1.8:
++                key=round(delta/BIN)
++                if key not in bins or el>bins[key][1]:
++                    bins[key]=(delta,el,*point)
++        outputs.extend([r["id"],k,*[round(v,8) for v in bins[k]]] for k in sorted(bins))
++    write(out/"ridge_profile.csv",["id","bin","az_offset_deg","el_deg","lat","lon","h_dem_m"],outputs)
++
++
++def inputs():
++    with (ROOT/"2026-12-08-round-08"/"matsuda_inputs.csv").open() as f:
++        return list(csv.DictReader(f))
++
++
++def view(row):
++    return dms(row,"lat"),dms(row,"lon"),float(row["ground_m"])+1.6
++
++
++def segment_distance(x,y,p,q):
++    u,v=q[0]-p[0],q[1]-p[1]
++    s=max(0,min(1,((x-p[0])*u+(y-p[1])*v)/(u*u+v*v))) if u or v else 0
++    return math.hypot(x-p[0]-s*u,y-p[1]-s*v)
++
++
++def compare(profile_path,out):
++    with profile_path.open() as f:
++        data=list(csv.DictReader(f))
++    result=[]
++    for r in inputs():
++        observer=view(r)
++        az,el=angles(observer,TARGET)
++        o=a.Observer(*observer)
++        scale=math.cos(math.radians(el))
++        selected=[(int(z["bin"]),float(z["az_offset_deg"])*scale,float(z["el_deg"]))
++                  for z in data if z["id"]==r["id"]]
++        segments=[(p[1:],q[1:]) for p,q in zip(selected,selected[1:]) if q[0]==p[0]+1]
++        for season in ("a","b"):
++            local=datetime.fromisoformat("2027-"+r["month_day_"+season]+"T"+r["jst_"+season]).replace(tzinfo=JST)
++            base=a.Time.Parse(local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
++            for day in range(-14,15):
++                epoch=base.AddDays(day)
++                cache={}
++                def sun(t):
++                    if t not in cache:
++                        dt=epoch.AddDays(t/86400)
++                        eq=a.Equator(a.Body.Sun,dt,o,True,True)
++                        sky=a.Horizon(dt,o,eq.ra,eq.dec,a.Refraction.Normal)
++                        radius=math.degrees(math.asin(695700/(149597870.7*eq.dist)))
++                        cache[t]=(sky.azimuth,sky.altitude,radius)
++                    return cache[t]
++                def point(t):
++                    x,y,radius=sun(t)
++                    return gap(az,el,x,y)-radius
++                def ridge(t):
++                    x,y,radius=sun(t)
++                    x=((x-az+180)%360-180)*scale
++                    return min(segment_distance(x,y,p,q) for p,q in segments)-radius
++                sample=list(range(-2700,2701,30))
++                def best(f):
++                    v=[f(t) for t in sample]
++                    pairs=[(v[0],sample[0]),(v[-1],sample[-1])]
++                    for i in range(1,len(v)-1):
++                        if v[i]<=min(v[i-1],v[i+1]):
++                            t=minimum(f,sample[i-1],sample[i+1],0.05)
++                            pairs.append((f(t),t))
++                    return min(pairs)
++                p,pt=best(point)
++                g,gt=best(ridge)
++                result.append([r["id"],season,day,len(segments),round(p,6),round(g,6),round(pt,2),round(gt,2)])
++    write(out/"ridge_compare.csv",["id","season","day_offset","segments","point_margin_deg","ridge_margin_deg","point_offset_s","ridge_offset_s"],result)
++
++
++if __name__=="__main__":
++    output=Path(sys.argv[2])
++    output.mkdir(parents=True,exist_ok=True)
++    if sys.argv[1]=="profile":
++        compare(Path(sys.argv[3]),output)
++    else:
++        profiles(Path(sys.argv[1]),output)
++        compare(output/"ridge_profile.csv",output)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/ridge_compare.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/ridge_compare.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/ridge_compare.csv
+new file mode 100644
+index 000000000..1e29df57c
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/ridge_compare.csv
+@@ -0,0 +1,291 @@
++id,season,day_offset,segments,point_margin_deg,ridge_margin_deg,point_offset_s,ridge_offset_s
++SKY-0119,a,-14,72,2.901871,1.039655,-181.67,-303.92
++SKY-0119,a,-13,72,2.536985,0.674615,-195.35,-316.3
++SKY-0119,a,-12,72,2.169419,0.3069,-209.1,-328.93
++SKY-0119,a,-11,72,1.799318,-0.063358,-223.0,-341.8
++SKY-0119,a,-10,72,1.426822,-0.269012,-237.05,-347.3
++SKY-0119,a,-9,72,1.052073,-0.268944,-251.29,-343.02
++SKY-0119,a,-8,72,0.675205,-0.268865,-265.75,-336.2
++SKY-0119,a,-7,72,0.296355,-0.268807,-280.44,-336.17
++SKY-0119,a,-6,72,-0.084343,-0.268738,-295.36,-332.49
++SKY-0119,a,-5,72,-0.070586,-0.26867,-310.54,-286.56
++SKY-0119,a,-4,72,0.313556,-0.268591,-325.96,-218.95
++SKY-0119,a,-3,72,0.699159,-0.268533,-341.65,-129.92
++SKY-0119,a,-2,72,1.086098,-0.111558,-357.58,-25.04
++SKY-0119,a,-1,72,1.47425,0.275755,-373.79,-41.82
++SKY-0119,a,0,72,1.863494,0.66432,-390.23,-58.77
++SKY-0119,a,1,72,2.253709,1.054016,-406.92,-75.92
++SKY-0119,a,2,72,2.644778,1.444724,-423.84,-93.25
++SKY-0119,a,3,72,3.036582,1.836326,-440.99,-110.75
++SKY-0119,a,4,72,3.429007,2.228706,-458.38,-128.42
++SKY-0119,a,5,72,3.821938,2.621752,-475.96,-146.26
++SKY-0119,a,6,72,4.215264,3.015352,-493.73,-164.25
++SKY-0119,a,7,72,4.608873,3.409399,-511.67,-182.37
++SKY-0119,a,8,72,5.002661,3.803786,-529.78,-200.64
++SKY-0119,a,9,72,5.396521,4.198411,-548.03,-218.99
++SKY-0119,a,10,72,5.790353,4.593176,-566.39,-237.42
++SKY-0119,a,11,72,6.184059,4.987982,-584.87,-255.95
++SKY-0119,a,12,72,6.577541,5.382736,-603.42,-274.5
++SKY-0119,a,13,72,6.970705,5.777345,-622.03,-293.09
++SKY-0119,a,14,72,7.363457,6.171716,-640.68,-311.68
++SKY-0119,b,-14,72,7.899533,6.707309,-293.36,35.2
++SKY-0119,b,-13,72,7.513524,6.319464,-314.54,13.9
++SKY-0119,b,-12,72,7.126952,5.931227,-335.65,-7.29
++SKY-0119,b,-11,72,6.739907,5.54269,-356.65,-28.33
++SKY-0119,b,-10,72,6.352484,5.153942,-377.51,-49.2
++SKY-0119,b,-9,72,5.964779,4.765081,-398.23,-69.89
++SKY-0119,b,-8,72,5.576892,4.376202,-418.77,-90.39
++SKY-0119,b,-7,72,5.188923,3.987404,-439.11,-110.65
++SKY-0119,b,-6,72,4.800975,3.598789,-459.24,-130.64
++SKY-0119,b,-5,72,4.413153,3.210459,-479.12,-150.37
++SKY-0119,b,-4,72,4.025561,2.822517,-498.73,-169.79
++SKY-0119,b,-3,72,3.638304,2.435068,-518.06,-188.87
++SKY-0119,b,-2,72,3.251491,2.048217,-537.06,-207.61
++SKY-0119,b,-1,72,2.865229,1.662072,-555.74,-225.97
++SKY-0119,b,0,72,2.479627,1.27674,-574.06,-243.92
++SKY-0119,b,1,72,2.094795,0.892333,-592.0,-261.45
++SKY-0119,b,2,72,1.710845,0.508962,-609.52,-278.5
++SKY-0119,b,3,72,1.327889,0.126741,-626.62,-295.07
++SKY-0119,b,4,72,0.946043,-0.254213,-643.24,-311.09
++SKY-0119,b,5,72,0.565421,-0.26656,-659.38,-510.39
++SKY-0119,b,6,72,0.186139,-0.266624,-674.99,-591.85
++SKY-0119,b,7,72,-0.191688,-0.266716,-690.03,-684.44
++SKY-0119,b,8,72,0.034351,-0.266792,-704.47,-750.68
++SKY-0119,b,9,72,0.408763,-0.266868,-718.28,-775.83
++SKY-0119,b,10,72,0.781372,-0.266942,-731.39,-805.78
++SKY-0119,b,11,72,1.15206,-0.267022,-743.77,-839.13
++SKY-0119,b,12,72,1.52071,-0.267104,-755.36,-868.76
++SKY-0119,b,13,72,1.887201,0.023552,-766.09,-884.14
++SKY-0119,b,14,72,2.251409,0.38791,-775.9,-894.97
++SKY-0120,a,-14,72,3.934531,2.03506,-52.73,-157.75
++SKY-0120,a,-13,72,3.54623,1.646855,-74.77,-178.21
++SKY-0120,a,-12,72,3.157036,1.25777,-96.42,-198.5
++SKY-0120,a,-11,72,2.767109,0.867948,-117.75,-218.63
++SKY-0120,a,-10,72,2.376601,0.477527,-138.83,-238.66
++SKY-0120,a,-9,72,1.985654,0.086634,-159.69,-258.6
++SKY-0120,a,-8,72,1.594402,-0.267663,-180.38,-277.21
++SKY-0120,a,-7,72,1.202973,-0.26759,-200.92,-281.12
++SKY-0120,a,-6,72,0.811489,-0.26751,-221.34,-284.44
++SKY-0120,a,-5,72,0.420064,-0.267424,-241.63,-286.67
++SKY-0120,a,-4,72,0.028811,-0.267369,-261.8,-300.23
++SKY-0120,a,-3,72,-0.172446,-0.267281,-281.85,-267.31
++SKY-0120,a,-2,72,0.218293,-0.267216,-301.77,-225.21
++SKY-0120,a,-1,72,0.60854,-0.267146,-321.58,-165.36
++SKY-0120,a,0,72,0.998188,-0.237312,-341.26,-21.58
++SKY-0120,a,1,72,1.387132,0.15086,-360.78,-41.63
++SKY-0120,a,2,72,1.775265,0.538378,-380.18,-61.47
++SKY-0120,a,3,72,2.16248,0.925133,-399.39,-81.09
++SKY-0120,a,4,72,2.548667,1.311015,-418.44,-100.5
++SKY-0120,a,5,72,2.93372,1.695914,-437.3,-119.66
++SKY-0120,a,6,72,3.317531,2.079721,-455.98,-138.6
++SKY-0120,a,7,72,3.699991,2.462327,-474.45,-157.29
++SKY-0120,a,8,72,4.080994,2.843626,-492.71,-175.72
++SKY-0120,a,9,72,4.460435,3.22351,-510.75,-193.89
++SKY-0120,a,10,72,4.838207,3.601875,-528.54,-211.8
++SKY-0120,a,11,72,5.214207,3.978615,-546.09,-229.43
++SKY-0120,a,12,72,5.58833,4.353625,-563.39,-246.76
++SKY-0120,a,13,72,5.960472,4.726802,-580.43,-263.81
++SKY-0120,a,14,72,6.330531,5.098042,-597.18,-280.52
++SKY-0120,b,-14,72,6.365332,5.130264,-30.11,285.96
++SKY-0120,b,-13,72,6.000855,4.764596,-49.04,266.99
++SKY-0120,b,-12,72,5.634399,4.397091,-68.22,247.8
++SKY-0120,b,-11,72,5.266062,4.027848,-87.63,228.43
++SKY-0120,b,-10,72,4.89594,3.656964,-107.23,208.88
++SKY-0120,b,-9,72,4.524132,3.284539,-127.04,189.18
++SKY-0120,b,-8,72,4.150737,2.910669,-147.01,169.33
++SKY-0120,b,-7,72,3.775852,2.535455,-167.12,149.39
++SKY-0120,b,-6,72,3.399574,2.158993,-187.36,129.35
++SKY-0120,b,-5,72,3.022,1.78138,-207.68,109.26
++SKY-0120,b,-4,72,2.643224,1.402711,-228.08,89.16
++SKY-0120,b,-3,72,2.263341,1.023082,-248.52,69.05
++SKY-0120,b,-2,72,1.882442,0.642586,-268.96,48.97
++SKY-0120,b,-1,72,1.500619,0.261316,-289.39,28.99
++SKY-0120,b,0,72,1.117964,-0.120635,-309.75,9.12
++SKY-0120,b,1,72,0.734569,-0.265058,-330.02,-120.3
++SKY-0120,b,2,72,0.350528,-0.265145,-350.18,-239.95
++SKY-0120,b,3,72,-0.034062,-0.265215,-370.15,-342.14
++SKY-0120,b,4,72,-0.111478,-0.265278,-389.93,-414.05
++SKY-0120,b,5,72,0.273767,-0.265335,-409.46,-449.53
++SKY-0120,b,6,72,0.65925,-0.265428,-428.7,-484.84
++SKY-0120,b,7,72,1.04486,-0.265485,-447.6,-518.06
++SKY-0120,b,8,72,1.430481,-0.265576,-466.12,-555.3
++SKY-0120,b,9,72,1.815991,-0.083899,-484.17,-581.69
++SKY-0120,b,10,72,2.201264,0.301331,-501.74,-600.09
++SKY-0120,b,11,72,2.58617,0.686157,-518.72,-618.05
++SKY-0120,b,12,72,2.970573,1.070455,-535.06,-635.48
++SKY-0120,b,13,72,3.354331,1.454096,-550.64,-652.3
++SKY-0120,b,14,72,3.737294,1.836946,-565.38,-668.48
++SKY-0121,a,-14,72,2.993654,1.092932,-195.28,-296.62
++SKY-0121,a,-13,72,2.603732,0.703075,-216.57,-316.74
++SKY-0121,a,-12,72,2.213228,0.312618,-237.59,-336.73
++SKY-0121,a,-11,72,1.822286,-0.078311,-258.41,-356.63
++SKY-0121,a,-10,72,1.431038,-0.267671,-279.08,-369.65
++SKY-0121,a,-9,72,1.039613,-0.2676,-299.59,-370.97
++SKY-0121,a,-8,72,0.648132,-0.267504,-319.96,-375.41
++SKY-0121,a,-7,72,0.256711,-0.267447,-340.22,-380.99
++SKY-0121,a,-6,72,-0.134539,-0.267359,-360.37,-382.46
++SKY-0121,a,-5,72,-0.009099,-0.2673,-380.41,-348.96
++SKY-0121,a,-4,72,0.381638,-0.267219,-400.31,-282.94
++SKY-0121,a,-3,72,0.771882,-0.267147,-420.09,-193.5
++SKY-0121,a,-2,72,1.161528,-0.076291,-439.76,-119.05
++SKY-0121,a,-1,72,1.55047,0.311917,-459.27,-139.09
++SKY-0121,a,0,72,1.938601,0.699471,-478.64,-158.9
++SKY-0121,a,1,72,2.325813,1.086263,-497.85,-178.5
++SKY-0121,a,2,72,2.711999,1.472181,-516.88,-197.88
++SKY-0121,a,3,72,3.097051,1.857117,-535.75,-217.04
++SKY-0121,a,4,72,3.480859,2.24096,-554.4,-235.95
++SKY-0121,a,5,72,3.863318,2.623603,-572.86,-254.63
++SKY-0121,a,6,72,4.24432,3.004939,-591.13,-273.05
++SKY-0121,a,7,72,4.623759,3.38486,-609.15,-291.21
++SKY-0121,a,8,72,5.00153,3.763261,-626.94,-309.1
++SKY-0121,a,9,72,5.377529,4.140038,-644.47,-326.71
++SKY-0121,a,10,72,5.751651,4.515084,-661.76,-344.03
++SKY-0121,a,11,72,6.123792,4.888298,-678.78,-361.06
++SKY-0121,a,12,72,6.49385,5.259574,-695.53,-377.77
++SKY-0121,a,13,72,6.861722,5.628809,-711.99,-394.17
++SKY-0121,a,14,72,7.227305,5.995901,-728.15,-410.22
++SKY-0121,b,-14,72,7.251263,6.017284,-171.3,146.06
++SKY-0121,b,-13,72,6.891036,5.655545,-189.71,127.55
++SKY-0121,b,-12,72,6.528636,5.291775,-208.38,108.8
++SKY-0121,b,-11,72,6.164161,4.926071,-227.32,89.82
++SKY-0121,b,-10,72,5.797706,4.558531,-246.51,70.61
++SKY-0121,b,-9,72,5.429369,4.189252,-265.92,51.22
++SKY-0121,b,-8,72,5.059248,3.818332,-285.54,31.66
++SKY-0121,b,-7,72,4.687442,3.44587,-305.36,11.94
++SKY-0121,b,-6,72,4.314048,3.071965,-325.33,-7.92
++SKY-0121,b,-5,72,3.939164,2.696714,-345.46,-27.87
++SKY-0121,b,-4,72,3.562888,2.320216,-365.69,-47.92
++SKY-0121,b,-3,72,3.185316,1.942567,-386.03,-68.01
++SKY-0121,b,-2,72,2.806542,1.563863,-406.43,-88.15
++SKY-0121,b,-1,72,2.42666,1.184197,-426.88,-108.28
++SKY-0121,b,0,72,2.045763,0.803665,-447.34,-128.36
++SKY-0121,b,1,72,1.663942,0.422359,-467.78,-148.37
++SKY-0121,b,2,72,1.281289,0.040374,-488.16,-168.27
++SKY-0121,b,3,72,0.897897,-0.265072,-508.45,-223.87
++SKY-0121,b,4,72,0.513858,-0.265139,-528.62,-389.32
++SKY-0121,b,5,72,0.129271,-0.265217,-548.62,-488.45
++SKY-0121,b,6,72,-0.255767,-0.265289,-568.42,-572.62
++SKY-0121,b,7,72,0.110428,-0.265353,-587.97,-627.78
++SKY-0121,b,8,72,0.495908,-0.265415,-607.22,-656.21
++SKY-0121,b,9,72,0.881514,-0.265501,-626.16,-691.67
++SKY-0121,b,10,72,1.267131,-0.265576,-644.7,-727.81
++SKY-0121,b,11,72,1.652636,-0.248842,-662.79,-759.62
++SKY-0121,b,12,72,2.037905,0.136424,-680.39,-778.05
++SKY-0121,b,13,72,2.422806,0.521285,-697.41,-796.04
++SKY-0121,b,14,72,2.807204,0.905618,-713.8,-813.5
++SKY-0122,a,-14,72,2.930898,1.031921,-161.42,-261.21
++SKY-0122,a,-13,72,2.5401,0.641297,-182.77,-281.54
++SKY-0122,a,-12,72,2.149078,0.25041,-203.88,-301.77
++SKY-0122,a,-11,72,1.757959,-0.140622,-224.8,-321.89
++SKY-0122,a,-10,72,1.366864,-0.267424,-245.53,-332.88
++SKY-0122,a,-9,72,0.97591,-0.267362,-266.09,-334.93
++SKY-0122,a,-8,72,0.585209,-0.267301,-286.48,-340.04
++SKY-0122,a,-7,72,0.194871,-0.267213,-306.72,-346.46
++SKY-0122,a,-6,72,-0.194995,-0.267148,-326.79,-343.34
++SKY-0122,a,-5,72,0.050137,-0.267052,-346.71,-306.29
++SKY-0122,a,-4,72,0.438891,-0.266976,-366.46,-241.37
++SKY-0122,a,-3,72,0.826849,-0.266909,-386.05,-144.83
++SKY-0122,a,-2,72,1.213902,-0.032432,-405.44,-88.69
++SKY-0122,a,-1,72,1.599941,0.352979,-424.65,-108.34
++SKY-0122,a,0,72,1.984856,0.73742,-443.66,-127.75
++SKY-0122,a,1,72,2.368539,1.120778,-462.48,-146.89
++SKY-0122,a,2,72,2.75088,1.502945,-481.07,-165.79
++SKY-0122,a,3,72,3.131773,1.883813,-499.43,-184.4
++SKY-0122,a,4,72,3.51111,2.263272,-517.57,-202.75
++SKY-0122,a,5,72,3.888786,2.641217,-535.46,-220.82
++SKY-0122,a,6,72,4.264695,3.017542,-553.1,-238.6
++SKY-0122,a,7,72,4.638733,3.392141,-570.47,-256.09
++SKY-0122,a,8,72,5.010797,3.764911,-587.57,-273.26
++SKY-0122,a,9,72,5.380781,4.135746,-604.39,-290.12
++SKY-0122,a,10,72,5.748583,4.504544,-620.91,-306.67
++SKY-0122,a,11,72,6.114102,4.8712,-637.14,-322.86
++SKY-0122,a,12,72,6.477235,5.235614,-653.03,-338.72
++SKY-0122,a,13,72,6.837883,5.597684,-668.6,-354.21
++SKY-0122,a,14,72,7.195948,5.957312,-683.82,-369.32
++SKY-0122,b,-14,72,7.554268,6.314767,-210.47,103.63
++SKY-0122,b,-13,72,7.20374,5.962542,-227.57,86.38
++SKY-0122,b,-12,72,6.850657,5.607898,-245.02,68.82
++SKY-0122,b,-11,72,6.495116,5.250933,-262.78,50.97
++SKY-0122,b,-10,72,6.137212,4.891744,-280.83,32.85
++SKY-0122,b,-9,72,5.777044,4.530429,-299.18,14.49
++SKY-0122,b,-8,72,5.414706,4.167085,-317.79,-4.13
++SKY-0122,b,-7,72,5.050297,3.801809,-336.67,-22.97
++SKY-0122,b,-6,72,4.683914,3.4347,-355.78,-42.01
++SKY-0122,b,-5,72,4.315653,3.065856,-375.11,-61.24
++SKY-0122,b,-4,72,3.945615,2.695375,-394.64,-80.65
++SKY-0122,b,-3,72,3.573897,2.323357,-414.35,-100.2
++SKY-0122,b,-2,72,3.200597,1.949901,-434.23,-119.88
++SKY-0122,b,-1,72,2.825815,1.575106,-454.24,-139.65
++SKY-0122,b,0,72,2.449649,1.19907,-474.35,-159.48
++SKY-0122,b,1,72,2.072194,0.821892,-494.56,-179.36
++SKY-0122,b,2,72,1.693548,0.443668,-514.81,-199.26
++SKY-0122,b,3,72,1.313804,0.064495,-535.1,-219.12
++SKY-0122,b,4,72,0.933057,-0.264861,-555.38,-262.55
++SKY-0122,b,5,72,0.551398,-0.264919,-575.62,-431.12
++SKY-0122,b,6,72,0.168922,-0.264996,-595.77,-530.24
++SKY-0122,b,7,72,-0.214278,-0.265071,-615.81,-612.22
++SKY-0122,b,8,72,0.067811,-0.265119,-635.71,-675.1
++SKY-0122,b,9,72,0.452027,-0.265199,-655.4,-701.12
++SKY-0122,b,10,72,0.83667,-0.26527,-674.86,-737.83
++SKY-0122,b,11,72,1.221634,-0.265358,-694.02,-772.46
++SKY-0122,b,12,72,1.606808,-0.26543,-712.86,-807.96
++SKY-0122,b,13,72,1.992077,0.092579,-731.29,-827.81
++SKY-0122,b,14,72,2.377319,0.477699,-749.28,-846.62
++SKY-0123,a,-14,72,1.917549,0.0123,-305.71,-401.07
++SKY-0123,a,-13,72,1.527277,-0.26729,-326.62,-418.23
++SKY-0123,a,-12,72,1.137328,-0.267225,-347.3,-421.37
++SKY-0123,a,-11,72,0.747815,-0.267133,-367.78,-426.61
++SKY-0123,a,-10,72,0.358851,-0.267062,-388.07,-430.1
++SKY-0123,a,-9,72,-0.029453,-0.266987,-408.14,-440.79
++SKY-0123,a,-8,72,-0.116847,-0.266905,-428.0,-405.14
++SKY-0123,a,-7,72,0.269958,-0.266828,-447.65,-363.37
++SKY-0123,a,-6,72,0.655768,-0.266756,-467.09,-297.74
++SKY-0123,a,-5,72,1.040473,-0.210026,-486.31,-171.59
++SKY-0123,a,-4,72,1.42396,0.172794,-505.3,-191.03
++SKY-0123,a,-3,72,1.806121,0.554438,-524.05,-210.18
++SKY-0123,a,-2,72,2.186846,0.934795,-542.58,-229.04
++SKY-0123,a,-1,72,2.566027,1.313756,-560.85,-247.61
++SKY-0123,a,0,72,2.943558,1.691212,-578.87,-265.89
++SKY-0123,a,1,72,3.319332,2.067057,-596.62,-283.87
++SKY-0123,a,2,72,3.693243,2.441183,-614.1,-301.53
++SKY-0123,a,3,72,4.065188,2.813485,-631.3,-318.88
++SKY-0123,a,4,72,4.435061,3.183858,-648.21,-335.9
++SKY-0123,a,5,72,4.802759,3.552198,-664.81,-352.6
++SKY-0123,a,6,72,5.168179,3.9184,-681.11,-368.95
++SKY-0123,a,7,72,5.531219,4.282362,-697.08,-384.94
++SKY-0123,a,8,72,5.89178,4.643983,-712.71,-400.57
++SKY-0123,a,9,72,6.249763,5.003164,-728.0,-415.82
++SKY-0123,a,10,72,6.605073,5.359808,-742.92,-430.67
++SKY-0123,a,11,72,6.957616,5.71382,-757.45,-445.13
++SKY-0123,a,12,72,7.307302,6.065109,-771.6,-459.15
++SKY-0123,a,13,72,7.654043,6.413583,-785.34,-472.73
++SKY-0123,a,14,72,7.99775,6.759155,-798.65,-485.87
++SKY-0123,b,-14,72,8.317635,7.078441,-345.28,-32.81
++SKY-0123,b,-13,72,7.98134,6.740168,-360.47,-48.23
++SKY-0123,b,-12,72,7.642028,6.399003,-376.07,-64.01
++SKY-0123,b,-11,72,7.299789,6.055039,-392.06,-80.15
++SKY-0123,b,-10,72,6.954716,5.708368,-408.42,-96.65
++SKY-0123,b,-9,72,6.606902,5.359087,-425.14,-113.46
++SKY-0123,b,-8,72,6.256442,5.007293,-442.2,-130.6
++SKY-0123,b,-7,72,5.903431,4.653081,-459.58,-148.03
++SKY-0123,b,-6,72,5.547968,4.29655,-477.28,-165.73
++SKY-0123,b,-5,72,5.190147,3.937799,-495.27,-183.71
++SKY-0123,b,-4,72,4.830068,3.576923,-513.55,-201.94
++SKY-0123,b,-3,72,4.467825,3.214023,-532.08,-220.41
++SKY-0123,b,-2,72,4.103518,2.849195,-550.89,-239.09
++SKY-0123,b,-1,72,3.737244,2.482539,-569.91,-257.97
++SKY-0123,b,0,72,3.3691,2.114154,-589.13,-277.02
++SKY-0123,b,1,72,2.999188,1.744139,-608.55,-296.23
++SKY-0123,b,2,72,2.627604,1.372594,-628.14,-315.58
++SKY-0123,b,3,72,2.254451,0.999621,-647.88,-335.04
++SKY-0123,b,4,72,1.879826,0.625319,-667.75,-354.58
++SKY-0123,b,5,72,1.503829,0.24979,-687.71,-374.17
++SKY-0123,b,6,72,1.126557,-0.126867,-707.74,-393.77
++SKY-0123,b,7,72,0.748109,-0.264713,-727.8,-519.35
++SKY-0123,b,8,72,0.368581,-0.26479,-747.86,-636.09
++SKY-0123,b,9,72,-0.011933,-0.264859,-767.9,-735.43
++SKY-0123,b,10,72,-0.136533,-0.264917,-787.85,-809.16
++SKY-0123,b,11,72,0.245524,-0.264987,-807.73,-847.29
++SKY-0123,b,12,72,0.628279,-0.265049,-827.44,-881.14
++SKY-0123,b,13,72,1.011633,-0.265144,-846.94,-914.67
++SKY-0123,b,14,72,1.395483,-0.265213,-866.21,-951.81
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/ridge_profile.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/ridge_profile.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/ridge_profile.csv
+new file mode 100644
+index 000000000..d4b81136d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/ridge_profile.csv
+@@ -0,0 +1,366 @@
++id,bin,az_offset_deg,el_deg,lat,lon,h_dem_m
++SKY-0119,-36,-1.77556523,4.75586494,35.3532511,138.73736858,3272.95
++SKY-0119,-35,-1.72637257,4.77929496,35.35339111,138.73676777,3290.74
++SKY-0119,-34,-1.67679059,4.80496431,35.3531111,138.73402119,3327.76
++SKY-0119,-33,-1.63087711,4.82946816,35.35332111,138.73384953,3342.78
++SKY-0119,-32,-1.57806294,4.85514516,35.35402114,138.73599529,3338.88
++SKY-0119,-31,-1.52814031,4.87530132,35.35430115,138.73608112,3349.11
++SKY-0119,-30,-1.47565542,4.90485632,35.35451116,138.7357378,3368.34
++SKY-0119,-29,-1.42639427,4.93401945,35.35472116,138.73548031,3386.68
++SKY-0119,-28,-1.37644592,4.95368981,35.35500117,138.73556614,3396.63
++SKY-0119,-27,-1.32802977,4.98155904,35.35514118,138.73496532,3417.22
++SKY-0119,-26,-1.278091,5.00502752,35.35542118,138.73505116,3429.36
++SKY-0119,-25,-1.22589862,5.03157818,35.35563119,138.73470783,3446.97
++SKY-0119,-24,-1.17994679,5.05037772,35.35584119,138.73453617,3458.72
++SKY-0119,-23,-1.13402299,5.06534145,35.3560512,138.73436451,3468.27
++SKY-0119,-22,-1.07792787,5.084058,35.3563312,138.73427868,3479.11
++SKY-0119,-21,-1.02596247,5.11518765,35.3565412,138.73393536,3499.43
++SKY-0119,-20,-0.97710596,5.13774094,35.3567512,138.73367786,3514.11
++SKY-0119,-19,-0.93131949,5.16436567,35.3569612,138.7335062,3530.43
++SKY-0119,-18,-0.8753211,5.19385406,35.35724121,138.73342037,3547.52
++SKY-0119,-17,-0.82958124,5.21647377,35.35745121,138.73324871,3561.55
++SKY-0119,-16,-0.77790855,5.23589754,35.3576612,138.73290539,3575.22
++SKY-0119,-15,-0.72631571,5.26706021,35.3578712,138.73256207,3595.7
++SKY-0119,-14,-0.67633463,5.29293605,35.3581512,138.7326479,3609.26
++SKY-0119,-13,-0.62777901,5.32679434,35.3583612,138.7323904,3630.59
++SKY-0119,-12,-0.57634779,5.35754281,35.3585712,138.73204708,3650.9
++SKY-0119,-11,-0.52634593,5.4003615,35.35885119,138.73213291,3674.27
++SKY-0119,-10,-0.47501096,5.41821893,35.35906119,138.73178959,3687.16
++SKY-0119,-9,-0.4266454,5.45195591,35.35927118,138.7315321,3708.51
++SKY-0119,-8,-0.37670647,5.46895226,35.35990116,138.73359203,3698.39
++SKY-0119,-7,-0.33101352,5.49267732,35.36011116,138.73342037,3713.11
++SKY-0119,-6,-0.28066312,5.50853112,35.36039115,138.7335062,3720.81
++SKY-0119,-5,-0.22740658,5.5242585,35.36067114,138.7335062,3729.21
++SKY-0119,-4,-0.17983185,5.5313728,35.36095112,138.73367786,3731.09
++SKY-0119,-3,-0.16650322,5.53021819,35.36102112,138.73367786,3730.26
++SKY-0119,-2,-0.11885392,5.51622183,35.36130111,138.73384953,3719.99
++SKY-0119,-1,-0.03390338,5.51029714,35.36179108,138.73410702,3713.11
++SKY-0119,0,0.01954111,5.52741732,35.36207107,138.73410702,3722.3
++SKY-0119,1,0.07300633,5.53837775,35.36235105,138.73410702,3727.95
++SKY-0119,2,0.11590864,5.55954451,35.36256104,138.73402119,3740.41
++SKY-0119,3,0.15324279,5.56119546,35.36277102,138.73410702,3740.09
++SKY-0119,4,0.18783079,5.5557284,35.36298101,138.73427868,3734.9
++SKY-0119,5,0.270929,5.54992632,35.36340098,138.73419285,3731.39
++SKY-0119,6,0.28432076,5.54515259,35.36347097,138.73419285,3728.49
++SKY-0119,7,0.32724666,5.54352435,35.36368095,138.73410702,3727.86
++SKY-0119,8,0.41307439,5.54616259,35.36410092,138.73393536,3729.99
++SKY-0119,9,0.42918782,5.5451792,35.36417091,138.73384953,3730.05
++SKY-0119,10,0.47749184,5.53319679,35.3643809,138.73359203,3725.04
++SKY-0119,11,0.53105235,5.52044509,35.36466087,138.73359203,3717.09
++SKY-0119,12,0.57660025,5.51199972,35.36487085,138.73342037,3713.33
++SKY-0119,13,0.67291895,5.50920701,35.36529081,138.73290539,3715.47
++SKY-0119,14,0.72099663,5.51421695,35.36550079,138.7326479,3720.23
++SKY-0119,15,0.76375754,5.51605452,35.36571077,138.73256207,3721.61
++SKY-0119,16,0.80388729,5.51727974,35.36592075,138.73256207,3721.86
++SKY-0119,17,0.82512183,5.51398614,35.36599074,138.73230457,3722.15
++SKY-0119,18,0.87565977,5.50405609,35.36620072,138.73196125,3719.09
++SKY-0119,19,0.97462617,5.51763746,35.3663407,138.72955799,3748.46
++SKY-0119,20,1.01447299,5.52702659,35.36655068,138.72955799,3753.46
++SKY-0119,21,1.0277576,5.52888635,35.36662067,138.72955799,3754.39
++SKY-0119,22,1.07836777,5.50934096,35.36690064,138.72964382,3741.68
++SKY-0119,23,1.13154859,5.47722082,35.3671806,138.72964382,3722.47
++SKY-0119,24,1.17648345,5.45500343,35.36739058,138.72947216,3710.7
++SKY-0119,25,1.22716661,5.43533553,35.36767054,138.72955799,3697.95
++SKY-0119,26,1.27539463,5.4145703,35.36795051,138.72972965,3683.81
++SKY-0119,27,1.32617095,5.39409352,35.36823047,138.72981548,3670.62
++SKY-0119,28,1.3769884,5.37297191,35.36851043,138.72990131,3657.07
++SKY-0119,29,1.42538213,5.35198077,35.36879039,138.73007298,3642.85
++SKY-0119,30,1.47629269,5.32245016,35.36907035,138.73015881,3624.47
++SKY-0119,31,1.52724433,5.29029117,35.36935031,138.73024464,3604.59
++SKY-0119,32,1.5758039,5.25927022,35.36963027,138.7304163,3584.64
++SKY-0119,33,1.62568313,5.22842053,35.36998021,138.73101711,3560.97
++SKY-0119,34,1.6768425,5.20084828,35.37026017,138.73110294,3543.82
++SKY-0119,35,1.72563815,5.17287345,35.37054012,138.7312746,3525.72
++SKY-0119,36,1.78458599,5.14629995,35.37096005,138.73204708,3503.07
++SKY-0120,-36,-1.77583226,5.04224749,35.35171101,138.73470783,3237.59
++SKY-0120,-35,-1.72804033,5.06795852,35.35192103,138.73402119,3258.49
++SKY-0120,-34,-1.67837001,5.09568425,35.35220104,138.73427868,3272.5
++SKY-0120,-33,-1.62562242,5.12081703,35.35248106,138.73427868,3287.17
++SKY-0120,-32,-1.58110918,5.14290069,35.35269107,138.73384953,3303.8
++SKY-0120,-31,-1.52938632,5.17368913,35.35297109,138.73393536,3321.1
++SKY-0120,-30,-1.47570334,5.20359333,35.3532511,138.73384953,3339.37
++SKY-0120,-29,-1.43521407,5.21901552,35.35346111,138.73376369,3349.11
++SKY-0120,-28,-1.37874076,5.24200323,35.35374113,138.73342037,3365.56
++SKY-0120,-27,-1.32514758,5.26473727,35.35402114,138.73333454,3379.61
++SKY-0120,-26,-1.27556628,5.28404156,35.35423115,138.7323904,3399.3
++SKY-0120,-25,-1.22574514,5.30918138,35.35451116,138.7326479,3411.77
++SKY-0120,-24,-1.18184579,5.33493694,35.35472116,138.73221874,3430.79
++SKY-0120,-23,-1.12756651,5.36557506,35.35500117,138.73204708,3450.39
++SKY-0120,-22,-1.07506603,5.39261641,35.35528118,138.73204708,3466.31
++SKY-0120,-21,-1.03225352,5.41326521,35.35549118,138.73170376,3481.59
++SKY-0120,-20,-0.97979043,5.43962089,35.35577119,138.73170376,3497.12
++SKY-0120,-19,-0.92565514,5.46542945,35.3560512,138.7315321,3513.9
++SKY-0120,-18,-0.88302554,5.48791336,35.3562612,138.73118877,3530.34
++SKY-0120,-17,-0.8281891,5.51614029,35.3565412,138.73093128,3549.4
++SKY-0120,-16,-0.77501504,5.54500218,35.3568212,138.73084545,3567.27
++SKY-0120,-15,-0.73494986,5.55897978,35.3570312,138.73075962,3576.29
++SKY-0120,-14,-0.68103661,5.58050561,35.35731121,138.73058796,3590.59
++SKY-0120,-13,-0.62792953,5.6075271,35.3575912,138.73050213,3607.39
++SKY-0120,-12,-0.57559175,5.64049256,35.3578712,138.73050213,3626.95
++SKY-0120,-11,-0.52546593,5.66451228,35.3581512,138.73075962,3638.71
++SKY-0120,-10,-0.48325853,5.69683467,35.3583612,138.7304163,3661.2
++SKY-0120,-9,-0.43091841,5.73142946,35.35864119,138.7304163,3681.75
++SKY-0120,-8,-0.37857326,5.77264264,35.35892119,138.7304163,3706.27
++SKY-0120,-7,-0.32552993,5.80107855,35.35920118,138.73033047,3723.97
++SKY-0120,-6,-0.29867211,5.80990644,35.35934118,138.73024464,3730.01
++SKY-0120,-5,-0.22516998,5.82395928,35.35983117,138.73256207,3715.54
++SKY-0120,-4,-0.17515196,5.83522271,35.36011116,138.73290539,3718.73
++SKY-0120,-3,-0.12699369,5.84887404,35.36039115,138.7335062,3720.81
++SKY-0120,-2,-0.07546517,5.8614202,35.36067114,138.73367786,3726.42
++SKY-0120,-1,-0.03520443,5.8689909,35.36088113,138.73359203,3731.64
++SKY-0120,0,-0.02262604,5.86955116,35.36095112,138.73367786,3731.09
++SKY-0120,1,0.02898361,5.85792014,35.36123111,138.73384953,3722.34
++SKY-0120,2,0.08064542,5.84667617,35.3615111,138.73402119,3713.83
++SKY-0120,3,0.17264084,5.85852923,35.36200107,138.73410702,3719.76
++SKY-0120,4,0.22498919,5.86869127,35.36228105,138.73419285,3724.8
++SKY-0120,5,0.26581734,5.89063398,35.36249104,138.73402119,3739.4
++SKY-0120,6,0.30494986,5.89351993,35.36270103,138.73410702,3740.16
++SKY-0120,7,0.33086691,5.89186158,35.36284102,138.73419285,3738.26
++SKY-0120,8,0.3832759,5.8821035,35.363121,138.73427868,3731.49
++SKY-0120,9,0.43676006,5.88073619,35.36340098,138.73419285,3731.39
++SKY-0120,10,0.47698782,5.87435324,35.36361096,138.73410702,3728.35
++SKY-0120,11,0.57062399,5.87464754,35.36410092,138.73393536,3729.99
++SKY-0120,12,0.5838547,5.87345281,35.36417091,138.73393536,3729.25
++SKY-0120,13,0.62546531,5.86083584,35.3643809,138.73359203,3725.04
++SKY-0120,14,0.67834375,5.8476508,35.36466087,138.73359203,3717.09
++SKY-0120,15,0.73258774,5.83709113,35.36494085,138.73333454,3713.22
++SKY-0120,16,0.81490463,5.83538486,35.3653608,138.73273373,3717.91
++SKY-0120,17,0.86809368,5.83902839,35.36564078,138.7326479,3720.81
++SKY-0120,18,0.92126109,5.8395582,35.36592075,138.73256207,3721.86
++SKY-0120,19,0.93485422,5.83689893,35.36599074,138.73247623,3721.09
++SKY-0120,20,1.01397086,5.83516285,35.3663407,138.72955799,3748.46
++SKY-0120,21,1.06630034,5.84520327,35.36662067,138.72955799,3754.39
++SKY-0120,22,1.07938311,5.84329346,35.36669066,138.72955799,3753.22
++SKY-0120,23,1.13135742,5.81743398,35.36697063,138.72964382,3736.77
++SKY-0120,24,1.18370451,5.78801457,35.36725059,138.72964382,3719.03
++SKY-0120,25,1.23605393,5.76425346,35.36753056,138.72964382,3704.69
++SKY-0120,26,1.27531748,5.74660227,35.36774053,138.72964382,3694.04
++SKY-0120,27,1.32735731,5.72665238,35.3680205,138.72972965,3681.17
++SKY-0120,28,1.37942315,5.70446721,35.36830046,138.72981548,3666.97
++SKY-0120,29,1.43093517,5.68581462,35.36858042,138.73007298,3653.26
++SKY-0120,30,1.48252026,5.66694544,35.36886038,138.73033047,3639.44
++SKY-0120,31,1.53497772,5.63296906,35.36914034,138.73033047,3619.04
++SKY-0120,32,1.57509311,5.60363197,35.36935031,138.73007298,3603.86
++SKY-0120,33,1.62580107,5.58006578,35.36963027,138.73067379,3584.06
++SKY-0120,34,1.67761061,5.55314428,35.36991022,138.73093128,3565.51
++SKY-0120,35,1.7294934,5.52681386,35.37019018,138.73118877,3547.34
++SKY-0120,36,1.78144951,5.50312201,35.37047013,138.73144627,3530.77
++SKY-0121,-36,-1.77533759,4.9389309,35.35171101,138.73402119,3244.3
++SKY-0121,-35,-1.72564571,4.96976933,35.35199103,138.73427868,3260.14
++SKY-0121,-34,-1.67587739,4.99508928,35.35227105,138.73453617,3272.7
++SKY-0121,-33,-1.62686225,5.01744115,35.35248106,138.73376369,3292.24
++SKY-0121,-32,-1.57810295,5.04593308,35.35276108,138.73410702,3305.95
++SKY-0121,-31,-1.52520489,5.07408685,35.35304109,138.73410702,3322.36
++SKY-0121,-30,-1.48252788,5.09942319,35.3532511,138.73384953,3339.37
++SKY-0121,-29,-1.42669566,5.12035198,35.35353112,138.73359203,3353.74
++SKY-0121,-28,-1.38511126,5.13810128,35.35374113,138.73342037,3365.56
++SKY-0121,-27,-1.32747524,5.1633793,35.35402114,138.73299122,3384.03
++SKY-0121,-26,-1.27565272,5.1815226,35.35430115,138.73307705,3393.82
++SKY-0121,-25,-1.22855249,5.20854568,35.35451116,138.7323904,3415.68
++SKY-0121,-24,-1.17585404,5.23770923,35.35479117,138.7323904,3432.78
++SKY-0121,-23,-1.13175298,5.26254666,35.35500117,138.73196125,3451.16
++SKY-0121,-22,-1.08000524,5.2896713,35.35528118,138.73204708,3466.31
++SKY-0121,-21,-1.0255586,5.31517508,35.35556119,138.73187542,3482.79
++SKY-0121,-20,-0.98431267,5.33695073,35.35577119,138.73170376,3497.12
++SKY-0121,-19,-0.92908286,5.3633885,35.3560512,138.73144627,3514.96
++SKY-0121,-18,-0.87562883,5.38690111,35.3563312,138.73136044,3529.53
++SKY-0121,-17,-0.83196667,5.41397725,35.3565412,138.73093128,3549.4
++SKY-0121,-16,-0.77859788,5.44297286,35.3568212,138.73084545,3567.27
++SKY-0121,-15,-0.72524766,5.4622084,35.35710121,138.73075962,3579.33
++SKY-0121,-14,-0.67513975,5.48015102,35.35738121,138.73101711,3587.47
++SKY-0121,-13,-0.63093518,5.50583573,35.3575912,138.73050213,3607.39
++SKY-0121,-12,-0.57765201,5.53941674,35.3578712,138.7304163,3628.04
++SKY-0121,-11,-0.52515857,5.56901063,35.3581512,138.7304163,3645.52
++SKY-0121,-10,-0.48578491,5.59550736,35.3583612,138.7304163,3661.2
++SKY-0121,-9,-0.433282,5.63023403,35.35864119,138.7304163,3681.75
++SKY-0121,-8,-0.3807738,5.67160325,35.35892119,138.7304163,3706.27
++SKY-0121,-7,-0.3275347,5.70017303,35.35920118,138.73033047,3723.97
++SKY-0121,-6,-0.30056274,5.70906025,35.35934118,138.73024464,3730.01
++SKY-0121,-5,-0.22623952,5.72410993,35.35983117,138.7323904,3718.12
++SKY-0121,-4,-0.1762082,5.73446357,35.36011116,138.73273373,3720.8
++SKY-0121,-3,-0.12950284,5.74729436,35.36039115,138.7335062,3720.81
++SKY-0121,-2,-0.07652539,5.76176243,35.36067114,138.7335062,3729.21
++SKY-0121,-1,-0.03745331,5.76747513,35.36088113,138.73359203,3731.64
++SKY-0121,0,-0.02486563,5.76801553,35.36095112,138.73367786,3731.09
++SKY-0121,1,0.0268468,5.75630222,35.36123111,138.73384953,3722.34
++SKY-0121,2,0.07861189,5.74497734,35.3615111,138.73402119,3713.83
++SKY-0121,3,0.17087034,5.75686472,35.36200107,138.73410702,3719.76
++SKY-0121,4,0.22456455,5.77009707,35.36228105,138.73402119,3728.26
++SKY-0121,5,0.2643755,5.78912665,35.36249104,138.73402119,3739.4
++SKY-0121,6,0.30360298,5.79200582,35.36270103,138.73410702,3740.16
++SKY-0121,7,0.32957273,5.79032177,35.36284102,138.73419285,3738.26
++SKY-0121,8,0.38211966,5.7805126,35.363121,138.73427868,3731.49
++SKY-0121,9,0.43580631,5.77917324,35.36340098,138.73419285,3731.39
++SKY-0121,10,0.47619399,5.77279753,35.36361096,138.73410702,3728.35
++SKY-0121,11,0.57019272,5.77315682,35.36410092,138.73393536,3729.99
++SKY-0121,12,0.58346614,5.77195997,35.36417091,138.73393536,3729.25
++SKY-0121,13,0.62533188,5.75939922,35.3643809,138.73359203,3725.04
++SKY-0121,14,0.67838123,5.74617474,35.36466087,138.73359203,3717.09
++SKY-0121,15,0.7328909,5.7356572,35.36494085,138.73333454,3713.22
++SKY-0121,16,0.81568384,5.73412582,35.3653608,138.73273373,3717.91
++SKY-0121,17,0.86907505,5.73781599,35.36564078,138.7326479,3720.81
++SKY-0121,18,0.92244469,5.73838102,35.36592075,138.73256207,3721.86
++SKY-0121,19,0.93611168,5.73573812,35.36599074,138.73247623,3721.09
++SKY-0121,20,1.01648612,5.73481054,35.3663407,138.72955799,3748.46
++SKY-0121,21,1.06898456,5.74489722,35.36662067,138.72955799,3754.39
++SKY-0121,22,1.08210961,5.7429828,35.36669066,138.72955799,3753.22
++SKY-0121,23,1.13422289,5.71701465,35.36697063,138.72964382,3736.77
++SKY-0121,24,1.18673953,5.68749693,35.36725059,138.72964382,3719.03
++SKY-0121,25,1.22649619,5.66934881,35.36746057,138.72955799,3708.93
++SKY-0121,26,1.27864977,5.64594952,35.36774053,138.72964382,3694.04
++SKY-0121,27,1.33082978,5.62591254,35.3680205,138.72972965,3681.17
++SKY-0121,28,1.38303616,5.60363204,35.36830046,138.72981548,3666.97
++SKY-0121,29,1.43462928,5.58484991,35.36858042,138.73007298,3653.26
++SKY-0121,30,1.48629602,5.56585023,35.36886038,138.73033047,3639.44
++SKY-0121,31,1.5257677,5.54045021,35.36907035,138.73033047,3624.24
++SKY-0121,32,1.57811136,5.50868943,35.36935031,138.7304163,3604.44
++SKY-0121,33,1.62993077,5.47858283,35.36963027,138.73067379,3584.06
++SKY-0121,34,1.68182393,5.45150061,35.36991022,138.73093128,3565.51
++SKY-0121,35,1.73379092,5.42501144,35.37019018,138.73118877,3547.34
++SKY-0121,36,1.7858318,5.40117038,35.37047013,138.73144627,3530.77
++SKY-0122,-36,-1.77516245,5.25504578,35.35178102,138.73470783,3241.72
++SKY-0122,-35,-1.72919608,5.28165027,35.35199103,138.73410702,3262.39
++SKY-0122,-34,-1.67704387,5.30772867,35.35227105,138.73427868,3275.88
++SKY-0122,-33,-1.62561314,5.33004519,35.35255106,138.73453617,3286.4
++SKY-0122,-32,-1.58143178,5.3572276,35.35276108,138.73410702,3305.95
++SKY-0122,-31,-1.52543261,5.38815447,35.35304109,138.73384953,3326.13
++SKY-0122,-30,-1.48515021,5.41107368,35.3532511,138.73384953,3339.37
++SKY-0122,-29,-1.42924866,5.43197804,35.35353112,138.73359203,3353.74
++SKY-0122,-28,-1.37556664,5.44975522,35.35381113,138.73359203,3363.95
++SKY-0122,-27,-1.33036442,5.47491689,35.35402114,138.73299122,3384.03
++SKY-0122,-26,-1.27537884,5.49515062,35.35430115,138.73281956,3397.28
++SKY-0122,-25,-1.23246827,5.5200271,35.35451116,138.73247623,3414.89
++SKY-0122,-24,-1.17626306,5.55210252,35.35479117,138.73213291,3436.71
++SKY-0122,-23,-1.1354882,5.57427227,35.35500117,138.73204708,3450.39
++SKY-0122,-22,-1.08200627,5.601687,35.35528118,138.73204708,3466.31
++SKY-0122,-21,-1.02599424,5.62979817,35.35556119,138.73170376,3485.88
++SKY-0122,-20,-0.98591387,5.64913964,35.35577119,138.73170376,3497.12
++SKY-0122,-19,-0.93064392,5.67561406,35.3560512,138.73144627,3514.96
++SKY-0122,-18,-0.87544697,5.70457986,35.3563312,138.73118877,3534.29
++SKY-0122,-17,-0.83365853,5.72626517,35.3565412,138.73093128,3549.4
++SKY-0122,-16,-0.77974261,5.75547375,35.3568212,138.73084545,3567.27
++SKY-0122,-15,-0.72584778,5.77479281,35.35710121,138.73075962,3579.33
++SKY-0122,-14,-0.6847535,5.79126805,35.35731121,138.73058796,3590.59
++SKY-0122,-13,-0.63091162,5.81860175,35.3575912,138.73050213,3607.39
++SKY-0122,-12,-0.57709106,5.85244958,35.3578712,138.7304163,3628.04
++SKY-0122,-11,-0.52533962,5.87912851,35.3581512,138.73067379,3641.1
++SKY-0122,-10,-0.48383541,5.90909651,35.3583612,138.7304163,3661.2
++SKY-0122,-9,-0.42650675,5.94504873,35.35871119,138.73204708,3666.02
++SKY-0122,-8,-0.37724428,5.98597646,35.35892119,138.7304163,3706.27
++SKY-0122,-7,-0.3372691,6.0082656,35.35913118,138.7304163,3719.32
++SKY-0122,-6,-0.29637475,6.02361605,35.35934118,138.73024464,3730.01
++SKY-0122,-5,-0.22750879,6.0337313,35.35976117,138.7323904,3714.16
++SKY-0122,-4,-0.17520807,6.04934388,35.36004116,138.7326479,3720.6
++SKY-0122,-3,-0.12577961,6.06105463,35.36032115,138.7335062,3718.66
++SKY-0122,-2,-0.08545388,6.07176216,35.36053114,138.7335062,3724.84
++SKY-0122,-1,-0.03208361,6.08408852,35.36081113,138.73359203,3731.07
++SKY-0122,0,-0.00558486,6.08570307,35.36095112,138.73367786,3731.09
++SKY-0122,1,0.03438025,6.07708985,35.36116111,138.73376369,3725.11
++SKY-0122,2,0.08745071,6.06386935,35.3614411,138.73393536,3715.55
++SKY-0122,3,0.16750872,6.06508384,35.36186108,138.73410702,371
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/shape.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/shape.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/shape.csv
+new file mode 100644
+index 000000000..591bbe086
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/shape.csv
+@@ -0,0 +1,9 @@
++target,criterion,adaptive_first_s,adaptive_last_s,state,dense_first_s,dense_last_s,calls,leaves
++ridge,limb_touches_ridge,4.724441,18.388787,interval,4.725,18.388,162,12
++ridge,limb_touches_ridge,34.187533,46.878079,interval,34.188,46.878,162,12
++castle,disk_overlaps_keep,6.158521,40.508141,interval,6.159,40.508,73,4
++tower,disk_overlaps_top,17.916666,29.583335,interval,17.917,29.583,67,4
++bridge,disk_overlaps_piers,8.750001,20.416664,interval,8.751,20.416,128,8
++bridge,disk_overlaps_piers,31.25,42.916668,interval,31.251,42.916,128,8
++torii,disk_inside_opening,17.916666,32.083332,interval,17.917,32.083,68,4
++sea_cave,disk_inside_opening,18.749999,31.25,interval,18.751,31.249,68,4
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/shape.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/shape.py b/docs/research/scenic-sakidori/2026-12-08-round-10/shape.py
+new file mode 100644
+index 000000000..9e06475c4
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/shape.py
+@@ -0,0 +1,55 @@
++"""Local angular-plane proof of concept for disk contacts and apertures."""
++import math
++from pathlib import Path
++import sys
++
++from ridge import segment_distance,write
++from multi_contact import search
++
++
++def rectangle(x,y,box):
++    left,bottom,right,top=box
++    dx=max(left-x,x-right,0)
++    dy=max(bottom-y,y-top,0)
++    if dx or dy:
++        return math.hypot(dx,dy)
++    return -min(x-left,right-x,y-bottom,top-y)
++
++
++def simulate():
++    # All dimensions and motion in this test are synthetic angular quantities.
++    radius=0.055
++    speed=0.012
++    cases=[
++        ("ridge","limb_touches_ridge",[(0,0.08),(0.16,0.14),(0.32,0.0),(0.48,0.15),(0.64,0.04)],0.16,0),
++        ("castle","disk_overlaps_keep",[(0.12,0.0,0.44,0.17),(0.18,0.17,0.37,0.24)],0.20,0),
++        ("tower","disk_overlaps_top",[(0.27,0.0,0.30,0.32),(0.22,0.12,0.35,0.20)],0.31,0),
++        ("bridge","disk_overlaps_piers",[(0.16,0,0.19,0.3),(0.43,0,0.46,0.3)],0.12,0),
++        ("torii","disk_inside_opening",[(0.16,0.03,0.44,0.26)],0.15,1),
++        ("sea_cave","disk_inside_opening",[(0.17,0.05,0.43,0.23)],0.14,1),
++    ]
++    for name,kind,geometry,y,inside in cases:
++        def margin(seconds):
++            x=seconds*speed
++            if name=="ridge":
++                return min(segment_distance(x,y,p,q) for p,q in zip(geometry,geometry[1:]))-radius
++            distances=[rectangle(x,y,box) for box in geometry]
++            return distances[0]+radius if inside else min(distances)-radius
++        windows,calls,leaves=search(margin,0,55,speed)
++        reference=[]
++        start=None
++        step=0.001
++        for index in range(55001):
++            t=index*step
++            if margin(t)<-1e-10 and start is None:
++                start=t
++            if start is not None and (margin(t)>=-1e-10 or index==55000):
++                reference.append((start,t-step if margin(t)>=-1e-10 else t))
++                start=None
++        assert len(windows)==len(reference) and all(max(abs(a-c),abs(b-d))<0.002 for (a,b,_),(c,d) in zip(windows,reference))
++        for (a,b,state),(c,d) in zip(windows,reference):
++            yield [name,kind,round(a,6),round(b,6),state,round(c,6),round(d,6),calls,leaves]
++
++
++if __name__=="__main__":
++    write(Path(sys.argv[1]),["target","criterion","adaptive_first_s","adaptive_last_s","state","dense_first_s","dense_last_s","calls","leaves"],simulate())
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/shape_and_matsuda.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/shape_and_matsuda.md b/docs/research/scenic-sakidori/2026-12-08-round-10/shape_and_matsuda.md
+new file mode 100644
+index 000000000..5d964a688
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/shape_and_matsuda.md
+@@ -0,0 +1,15 @@
++# 稜線・ランドマーク形状の計算研究
++
++## 松田町の公表日と地理院DEMによる稜線
++
++当時の広報原本は5地点の緯度経度・標高・月日・時刻とカシミール3Dの利用を示す。開発元マニュアルでは曲率・遠方地形の気差を扱え、複数の地図・標高データを導入できる。広報の再現に必要なソフト版、地形データ名・版、撮影座標の測地系、計算年、眼高、気差の設定、太陽と稜線の接触判定の設定値は未取得。前回の個別感度ではずれを説明できなかった。 [広報まつだ](https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf) · [カシミール3D解説](https://www.kashmir3d.com/kash/manual/kinou.htm) · [前回感度](../2026-12-08-round-09/analysis.md)
++
++地理院の標高タイルDEM（z14）9枚を取得し、剣ヶ峯から3km・標高2300m以上の画素中心を、各視点のWGS84近似の局所座標へ投影した。方位±1.8°を0.05°幅に分け、各帯の最大仰角を線分でつなぐ。座標や標高は第8回の入力量を継承し、地上光路屈折・標高基準差・画素標高誤差は未補正。画素間形状と遠近の地形遮蔽は未解決で、局所的な稜線近似として扱う。
++
++2027年の公表月日を基準に各季の前後14日・時刻前後45分を比較。剣ヶ峯一点の円盤接触は公表日で0/10条件、対象範囲の稜線の**どこか**に太陽外縁が届く条件では2/10（最明寺史跡公園の両季）。他8条件には稜線モデルでも公表日に余裕が残らず、広報がこの接触定義を採用した根拠もない。稜線接触の対象を広げると期間内で94日条件、一点では15日条件。山頂一点の基準と一般の稜線への接触を混在させると観賞日数が大きく変わる。公表日差の原因は未確定。 [地理院標高タイル仕様](https://maps.gsi.go.jp/development/demtile.html) · [入力タイルのハッシュ](dem_manifest.csv) · [稜線](ridge_profile.csv) · [点と稜線の比較](ridge_compare.csv)
++
++## 形状ごとの判定
++
++接平面上の円盤中心から地物形状までの符号付き距離を使い、円盤半径を差し引いて地物との重なりを、足して開口内への収まりを判定した。地物の背後から昇る現象は、原則として前景領域・輪郭から円盤が出る向きと可視部分量を使う。山は稜線ポリライン、城は天守の複数領域、タワーは先端と展望部、橋は主塔・橋脚・桁、鳥居は柱間と梁下、岩穴は入口・出口を通る投影形状を区別する。今回の鳥居・岩穴は開口1面の矩形近似で、奥行きと実際の地物の影は次段階。
++
++人工形状6種で第9回の複数極小探索を再利用。凹凸を持つ稜線と橋脚の各2窓を含む8窓すべてが独立した1ms密走査と一致し、開始・終了時刻の差は2ms以内。形状は人工、計算した照準移動は一定速で、実地の測角や予告精度には外挿しない。 [形状コード](shape.py) · [全試験](shape.csv)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/visitor_spec.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/visitor_spec.md b/docs/research/scenic-sakidori/2026-12-08-round-10/visitor_spec.md
+new file mode 100644
+index 000000000..2ad4d0974
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/visitor_spec.md
+@@ -0,0 +1,9 @@
++# 利用者向け案内仕様案
++
++利用者の同意がある場合は現在地から案内入口までの歩行・交通ルート距離と所要時間を示す。入口から観賞面までの道、階段・路面状況、閉園時刻、移動後に残る観賞時間を分ける。地図には確認できた公共の観賞面を範囲で描き、カメラ位置が不明なら撮影点ピンを置かない。位置を取得しない利用者には駅・主要入口からの所要時間を表示する。
++
++日時はJSTの季節目安、開催確定日時、現地での観賞目安幅の3段階。方位は方角とランドマーク名、肉眼で楽しめる景観か望遠撮影向きの構図かを区別し、予報時刻・対象方向・視程・低層雲・必要時の風と潮位を添える。各条件を「管理者資料あり」「写真あり」「計算のみ」「未確認」などで表示。秒単位のモデル値は研究ログに置き、利用者には例として「2月下旬の朝、東南東の山並み。今日の開催・眺望は公式案内を確認」と表示する。公式日程がなく地点の季節案内だけできる場合、日時指定通知の対象から外す。
++
++太陽を肉眼で長く凝視したり、望遠鏡・双眼鏡や光学ファインダーで集光した太陽をのぞいたりしない。普通のサングラスや日食グラスを望遠鏡に組み合わせる使い方は案内しない。太陽円盤を見る場合は適切な太陽観察専用品を説明に従って使うか、主催者の安全な投影・中継を利用する。望遠機材での太陽観察は専門家が適切に減光した機材に限り、景色を楽しむ案内に不用意な撮影手順は載せない。設置や撮影では通路占有、車道、柵の外、石垣縁を避ける。 [国立天文台](https://www.nao.ac.jp/astro/basic/solar-eclipse-obs.html)
++
++既存の太陽・月の天体計算、降雨評価と天気鮮度判定、表示できる情報の出典欄を再利用する。観賞方向の低層雲や視程は独立した入力とし、既存の降雨データのゼロから視界良好を推定しない。画面・DB・通知の実装を伴わない仕様案。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/yonago.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/yonago.csv b/docs/research/scenic-sakidori/2026-12-08-round-10/yonago.csv
+new file mode 100644
+index 000000000..61059d1db
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/yonago.csv
+@@ -0,0 +1,12 @@
++case,day_offset,reference_jst,az_deg,target_el_deg,reference_margin_deg,first_jst,last_jst,status
++observed_day_reference,0,2026-02-21T07:15:00+09:00,106.45897,4.36288,0.26662,2026-02-21T07:12:02+09:00,2026-02-21T07:13:45+09:00,interval
++2027_spring_reference,-2,2027-02-18T07:15:00+09:00,106.45897,4.36288,0.80182,,,none_in_model
++2027_spring_reference,-1,2027-02-19T07:15:00+09:00,106.45897,4.36288,0.50805,,,none_in_model
++2027_spring_reference,0,2027-02-20T07:15:00+09:00,106.45897,4.36288,0.28364,2027-02-20T07:12:48+09:00,2027-02-20T07:13:09+09:00,interval
++2027_spring_reference,1,2027-02-21T07:15:00+09:00,106.45897,4.36288,0.23937,2027-02-21T07:11:51+09:00,2027-02-21T07:13:58+09:00,interval
++2027_spring_reference,2,2027-02-22T07:15:00+09:00,106.45897,4.36288,0.41635,,,none_in_model
++2027_autumn_reference,-2,2027-10-20T06:30:00+09:00,106.45897,4.36288,3.21153,,,none_in_model
++2027_autumn_reference,-1,2027-10-21T06:30:00+09:00,106.45897,4.36288,3.09658,,,none_in_model
++2027_autumn_reference,0,2027-10-22T06:30:00+09:00,106.45897,4.36288,3.01818,2027-10-22T06:42:43+09:00,2027-10-22T06:44:56+09:00,interval
++2027_autumn_reference,1,2027-10-23T06:30:00+09:00,106.45897,4.36288,2.97782,,,none_in_model
++2027_autumn_reference,2,2027-10-24T06:30:00+09:00,106.45897,4.36288,2.97572,,,none_in_model
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-10/yonago.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-10/yonago.py b/docs/research/scenic-sakidori/2026-12-08-round-10/yonago.py
+new file mode 100644
+index 000000000..cede0baf2
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-10/yonago.py
+@@ -0,0 +1,34 @@
++"""Topocentric point-model cross-check; no claim of exact shutter position."""
++from datetime import datetime,timedelta
++from pathlib import Path
++import sys
++
++from ridge import a,write
++from scenic_round3_calc import calculate
++from multi_contact import search
++
++# Approximate platform-area point from GSI imagery; hill elevation is published.
++VIEW=(35.42495,133.32446,91.6)
++TARGET=(35+22/60+16/3600,133+32/60+46/3600,1729.0)
++
++
++def run():
++    for label,when in [("observed_day_reference","2026-02-21T07:15:00+09:00"),
++                       ("2027_spring_reference","2027-02-20T07:15:00+09:00"),
++                       ("2027_autumn_reference","2027-10-22T06:30:00+09:00")]:
++        base=datetime.fromisoformat(when)
++        for day in (range(-2,3) if label!="observed_day_reference" else (0,)):
++            epoch=base+timedelta(days=day)
++            def f(t):
++                r=calculate(label,VIEW,TARGET,epoch+timedelta(seconds=t),a.Body.Sun)
++                return r[-1]-r[-3]
++            windows,_,_=search(f,-900,900,0.012)
++            ref=calculate(label,VIEW,TARGET,epoch,a.Body.Sun)
++            for s,e,state in windows or [(None,None,"none_in_model")]:
++                a0=(epoch+timedelta(seconds=s)).isoformat(timespec="seconds") if s is not None else ""
++                a1=(epoch+timedelta(seconds=e)).isoformat(timespec="seconds") if e is not None else ""
++                yield [label,day,epoch.isoformat(),round(ref[-8],5),round(ref[-7],5),round(f(0),5),a0,a1,state]
++
++
++if __name__=="__main__":
++    write(Path(sys.argv[1]),["case","day_offset","reference_jst","az_deg","target_el_deg","reference_margin_deg","first_jst","last_jst","status"],run())
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/candidate_delta.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/candidate_delta.csv b/docs/research/scenic-sakidori/2026-12-08-round-11/candidate_delta.csv
+new file mode 100644
+index 000000000..a02ee876c
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/candidate_delta.csv
+@@ -0,0 +1,2 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0127,鹿児島,霧島市,惣陣ヶ丘公園の公表案内範囲,桜島,太陽,桜島の稜線に沈む夕日,,市による地域全体の目安12月中旬から下旬,C,https://www.city-kirishima.jp/kyodo/citypromotion/diamondsakurajima.html,条件不足,市が眺望スポットとして掲載。施設代表点から撮影地点・個別の成立日を推定しない,candidate_delta.csv#L2
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/daisen.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/daisen.py b/docs/research/scenic-sakidori/2026-12-08-round-11/daisen.py
+new file mode 100644
+index 000000000..488aff27b
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/daisen.py
+@@ -0,0 +1,117 @@
++"""Topocentric disk over a sampled Daisen skyline. Research only."""
++import csv
++from datetime import datetime,timedelta,timezone
++import hashlib
++import math
++from pathlib import Path
++import sys
++
++HERE=Path(__file__).resolve().parent
++ROOT=HERE.parent
++sys.path.insert(0,str(ROOT/"2026-12-08-round-10"))
++from ridge import a,angles,gap,segment_distance,write
++from multi_contact import search
++from yonago import TARGET,VIEW
++
++# Three model anchors across the mapped platform vicinity. Not an access polygon.
++VIEWS={"reference":VIEW,
++       "northwest_10m":(VIEW[0]+0.000065,VIEW[1]-0.00008,VIEW[2]),
++       "southeast_10m":(VIEW[0]-0.000065,VIEW[1]+0.00008,VIEW[2])}
++
++
++def make_profile(folder,out):
++    manifest=[]
++    points=[]
++    for tile in sorted(folder.glob("*.txt")):
++        ix,iy=map(int,tile.stem.split("_"))
++        raw=tile.read_bytes()
++        rows=raw.decode().splitlines()
++        if len(rows)!=256:
++            raise ValueError(tile)
++        manifest.append([ix,iy,hashlib.sha256(raw).hexdigest(),len(raw)])
++        for j,row in enumerate(rows):
++            lat=math.degrees(math.atan(math.sinh(math.pi*(1-2*(iy+(j+0.5)/256)/16384))))
++            values=row.split(",")
++            if len(values)!=256:
++                raise ValueError(tile)
++            for i,h in enumerate(values):
++                if h in ("e","") or float(h)<900:
++                    continue
++                lon=(ix+(i+0.5)/256)/16384*360-180
++                if math.hypot((lat-TARGET[0])*111132,(lon-TARGET[1])*90730)<=2800:
++                    points.append((lat,lon,float(h)))
++    assert len(manifest)==9 and points
++    write(out/"dem_manifest.csv",["x","y","sha256","bytes"],manifest)
++    records=[]
++    for key,view in VIEWS.items():
++        aim=angles(view,TARGET)[0]
++        bins={}
++        for p in points:
++            az,el=angles(view,p)
++            off=(az-aim+180)%360-180
++            if abs(off)<=2:
++                n=round(off/0.05)
++                if n not in bins or el>bins[n][1]:
++                    bins[n]=(off,el,*p)
++        records.extend([key,n,*[round(v,8) for v in bins[n]]] for n in sorted(bins))
++    write(out/"daisen_profile.csv",["view","bin","az_offset_deg","el_deg","lat","lon","elevation_m"],records)
++
++
++def evaluate(profile,out):
++    with profile.open() as f:
++        rows=list(csv.DictReader(f))
++    records=[]
++    jst=timezone(timedelta(hours=9))
++    seasons=[
++        ("photo_2026_spring","2026-02-21T07:15:00+09:00",[0]),
++        ("canceled_2026_autumn","2026-10-24T06:30:00+09:00",[0,1]),
++        ("season_2027_spring","2027-02-20T07:15:00+09:00",range(-3,4)),
++        ("season_2027_autumn","2027-10-22T06:30:00+09:00",range(-3,4)),
++    ]
++    for key,view in VIEWS.items():
++        az,el=angles(view,TARGET)
++        scale=math.cos(math.radians(el))
++        observer=a.Observer(*view)
++        pts=[(int(r["bin"]),float(r["az_offset_deg"])*scale,float(r["el_deg"]))
++             for r in rows if r["view"]==key]
++        edges=[(p[1:],q[1:]) for p,q in zip(pts,pts[1:]) if q[0]==p[0]+1]
++        summit=[(p,q) for p,q in edges if max(abs(p[0]),abs(q[0]))<=0.35*scale]
++        for label,date,days in seasons:
++            base=datetime.fromisoformat(date)
++            for day in days:
++                epoch=base+timedelta(days=day)
++                time=a.Time.Parse(epoch.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
++                points={}
++                def at(t):
++                    if t not in points:
++                        ts=time.AddDays(t/86400)
++                        eq=a.Equator(a.Body.Sun,ts,observer,True,True)
++                        sky=a.Horizon(ts,observer,eq.ra,eq.dec,a.Refraction.Normal)
++                        radius=math.degrees(math.asin(695700/(149597870.7*eq.dist)))
++                        points[t]=(sky.azimuth,sky.altitude,radius)
++                    return points[t]
++                for method,segments in (("summit_point",[]),("summit_ridge",summit),("local_ridge",edges)):
++                    def margin(t):
++                        x,y,r=at(t)
++                        if not segments:
++                            return gap(az,el,x,y)-r
++                        x=((x-az+180)%360-180)*scale
++                        return min(segment_distance(x,y,p,q) for p,q in segments)-r
++                    if method!="summit_point" and not segments:
++                        raise ValueError(method)
++                    windows,_,_=search(margin,-1800,1800,0.012)
++                    iso=lambda s:(epoch+timedelta(seconds=round(s,3))).astimezone(jst).isoformat(timespec="milliseconds")
++                    for first,last,state in windows or [(None,None,"none")]:
++                        records.append([key,label,day,method,iso(first) if first is not None else "",
++                                        iso(last) if last is not None else "",state])
++    write(out/"daisen_windows.csv",["view","case","day_offset","geometry","first_jst","last_jst","state"],records)
++
++
++if __name__=="__main__":
++    out=Path(sys.argv[2])
++    out.mkdir(parents=True,exist_ok=True)
++    if sys.argv[1]=="profile":
++        evaluate(Path(sys.argv[3]),out)
++    else:
++        make_profile(Path(sys.argv[1]),out)
++        evaluate(out/"daisen_profile.csv",out)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/daisen_profile.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/daisen_profile.csv b/docs/research/scenic-sakidori/2026-12-08-round-11/daisen_profile.csv
+new file mode 100644
+index 000000000..080db6cd0
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/daisen_profile.csv
+@@ -0,0 +1,244 @@
++view,bin,az_offset_deg,el_deg,lat,lon,elevation_m
++reference,-40,-1.97838761,3.68845625,35.37627898,133.55353832,1514.06
++reference,-39,-1.93308885,3.70468264,35.37613901,133.55345249,1519.93
++reference,-38,-1.88359052,3.72193544,35.37592906,133.55362415,1527.87
++reference,-37,-1.82890152,3.74039184,35.37571911,133.55370998,1535.76
++reference,-36,-1.78364235,3.76167972,35.37557914,133.55362415,1543.55
++reference,-35,-1.75834964,3.76020655,35.37550916,133.55353832,1542.61
++reference,-34,-1.6877379,3.7632785,35.3752992,133.55336666,1543.14
++reference,-33,-1.64241695,3.76326409,35.37515923,133.55328083,1542.89
++reference,-32,-1.58632068,3.76630476,35.37501926,133.55302334,1542.75
++reference,-31,-1.53553373,3.76947478,35.37487929,133.55285168,1543.18
++reference,-30,-1.4901177,3.78238397,35.37473933,133.55276585,1547.8
++reference,-29,-1.44468686,3.79423224,35.37459936,133.55268002,1552.02
++reference,-28,-1.37924413,3.81035069,35.3743894,133.55259418,1557.99
++reference,-27,-1.32830476,3.82788029,35.37424943,133.55242252,1563.82
++reference,-26,-1.27530564,3.8765408,35.37417944,133.55190754,1579.07
++reference,-25,-1.22971496,3.88772989,35.37403947,133.55182171,1583.03
++reference,-24,-1.19305979,3.8961575,35.37396949,133.55156422,1584.73
++reference,-23,-1.12735768,3.90482982,35.37375953,133.55147839,1587.89
++reference,-22,-1.07610069,3.91749347,35.37361956,133.55130672,1591.86
++reference,-21,-1.02801604,3.93568066,35.37354957,133.55087757,1596.12
++reference,-20,-0.98223303,3.95411183,35.3734096,133.55079174,1602.78
++reference,-19,-0.93078267,3.9744875,35.37326963,133.55062008,1609.62
++reference,-18,-0.876223,3.98523216,35.37305967,133.55070591,1614.65
++reference,-17,-0.83041542,3.99527503,35.3729197,133.55062008,1618.17
++reference,-16,-0.77594733,4.02216517,35.37270974,133.55070591,1629.26
++reference,-15,-0.75019259,4.02941718,35.37263975,133.55062008,1631.58
++reference,-14,-0.72442489,4.02674003,35.37256976,133.55053425,1630.18
++reference,-13,-0.62698792,4.03441194,35.37228982,133.55027676,1632.02
++reference,-12,-0.58111143,4.04512111,35.37214984,133.55019093,1635.79
++reference,-11,-0.53522095,4.07523044,35.37200987,133.55010509,1646.82
++reference,-10,-0.48931662,4.1065997,35.37186989,133.55001926,1658.32
++reference,-9,-0.42589035,4.14509418,35.37172992,133.54967594,1670.78
++reference,-8,-0.38826101,4.17055962,35.37165993,133.54941845,1678.75
++reference,-7,-0.32700761,4.21509283,35.37158994,133.54881763,1691.51
++reference,-6,-0.2808571,4.25951426,35.37144997,133.5487318,1707.82
++reference,-5,-0.26073727,4.26783315,35.37137998,133.5487318,1711.09
++reference,-4,-0.18799432,4.28169197,35.37151996,133.54710102,1704.79
++reference,-3,-0.12948398,4.30449276,35.37137998,133.54684353,1711.81
++reference,-2,-0.07907593,4.32336127,35.37130999,133.54641438,1716.01
++reference,-1,-0.03244834,4.34739175,35.37117002,133.54632854,1724.64
++reference,0,-0.02032403,4.34399408,35.37117002,133.54615688,1722.2
++reference,1,0.02635195,4.32642902,35.37103004,133.54607105,1715.48
++reference,2,0.07729263,4.30438402,35.37117002,133.54478359,1698.19
++reference,3,0.13391448,4.27457107,35.3706801,133.54598522,1696.64
++reference,4,0.21879701,4.27419882,35.37284971,133.53602886,1623.52
++reference,5,0.26953361,4.3054931,35.37263975,133.53620052,1636.25
++reference,6,0.3201608,4.32688999,35.37242979,133.53637218,1645.51
++reference,7,0.37357162,4.36050085,35.37130999,133.54014874,1686.35
++reference,8,0.42150652,4.4093896,35.37117002,133.5400629,1703.7
++reference,9,0.46945505,4.43100586,35.37103004,133.53997707,1711.24
++reference,10,0.47585913,4.42998233,35.37103004,133.53989124,1710.27
++reference,11,0.54957609,4.41529996,35.37089006,133.53946209,1702.36
++reference,12,0.57683522,4.41963473,35.37082008,133.53937626,1703.5
++reference,13,0.63787533,4.41469899,35.3706801,133.53911877,1700.3
++reference,14,0.67818581,4.40200188,35.37061011,133.53886127,1694.14
++reference,15,0.7263729,4.39269472,35.37047013,133.53877544,1690.58
++reference,16,0.78111674,4.37752704,35.37033016,133.53860378,1684.33
++reference,17,0.82934914,4.36484945,35.37019018,133.53851795,1679.57
++reference,18,0.87650689,4.34803898,35.37012019,133.53817463,1671.38
++reference,19,0.93703425,4.33265025,35.3700502,133.53765965,1662.54
++reference,20,0.9778493,4.32175053,35.36998021,133.53740215,1657.08
++reference,21,1.02632863,4.30127078,35.36984023,133.53731632,1649.57
++reference,22,1.08235209,4.27790663,35.36963027,133.53740215,1642.38
++reference,23,1.126872,4.25059466,35.36984023,133.53602886,1622.88
++reference,24,1.17564599,4.23633002,35.36970026,133.53594303,1617.62
++reference,25,1.22987445,4.19358568,35.36970026,133.53525639,1597.94
++reference,26,1.27629159,4.15674013,35.36907035,133.53705883,1598.39
++reference,27,1.32535664,4.13659769,35.36886038,133.53723049,1592.88
++reference,28,1.38788087,4.10338435,35.36865041,133.53723049,1581.58
++reference,29,1.42911811,4.06932279,35.36858042,133.536973,1567.96
++reference,30,1.4776329,4.03226423,35.36844044,133.53688717,1554.57
++reference,31,1.53181878,4.00610436,35.36858042,133.53568554,1537.3
++reference,32,1.5806141,3.98037229,35.36844044,133.53559971,1528.0
++reference,33,1.62942197,3.96109778,35.36830046,133.53551388,1520.99
++reference,34,1.67824222,3.92997636,35.36816048,133.53542805,1509.79
++reference,35,1.72707485,3.89658092,35.3680205,133.53534222,1497.79
++reference,36,1.7759198,3.86690241,35.36788051,133.53525639,1487.11
++reference,37,1.83177666,3.83873856,35.36774053,133.53508472,1476.45
++reference,38,1.88066484,3.80987266,35.36760055,133.53499889,1466.07
++reference,39,1.92956512,3.77926892,35.36746057,133.53491306,1455.08
++reference,40,1.97847744,3.74718107,35.36732059,133.53482723,1443.57
++northwest_10m,-40,-1.97787198,3.6868657,35.37627898,133.55353832,1514.06
++northwest_10m,-39,-1.93258952,3.70308449,35.37613901,133.55345249,1519.93
++northwest_10m,-38,-1.88312494,3.72033094,35.37592906,133.55362415,1527.87
++northwest_10m,-37,-1.82846699,3.73877989,35.37571911,133.55370998,1535.76
++northwest_10m,-36,-1.78322416,3.7600581,35.37557914,133.55362415,1543.55
++northwest_10m,-35,-1.75793833,3.75858471,35.37550916,133.55353832,1542.61
++northwest_10m,-34,-1.68734988,3.76165361,35.3752992,133.55336666,1543.14
++northwest_10m,-33,-1.64204537,3.7616382,35.37515923,133.55328083,1542.89
++northwest_10m,-32,-1.58596047,3.76467537,35.37501926,133.55302334,1542.75
++northwest_10m,-31,-1.53518751,3.76784247,35.37487929,133.55285168,1543.18
++northwest_10m,-30,-1.48978805,3.78074538,35.37473933,133.55276585,1547.8
++northwest_10m,-29,-1.4443738,3.79258779,35.37459936,133.55268002,1552.02
++northwest_10m,-28,-1.37895725,3.80869846,35.3743894,133.55259418,1557.99
++northwest_10m,-27,-1.32803207,3.82621922,35.37424943,133.55242252,1563.82
++northwest_10m,-26,-1.27502778,3.87485565,35.37417944,133.55190754,1579.07
++northwest_10m,-25,-1.22945389,3.88603911,35.37403947,133.55182171,1583.03
++northwest_10m,-24,-1.19280103,3.89446109,35.37396949,133.55156422,1584.73
++northwest_10m,-23,-1.12712545,3.90312863,35.37375953,133.55147839,1587.89
++northwest_10m,-22,-1.07588297,3.91578537,35.37361956,133.55130672,1591.86
++northwest_10m,-21,-1.02779603,3.93396152,35.37354957,133.55087757,1596.12
++northwest_10m,-20,-0.98203005,3.95238403,35.3734096,133.55079174,1602.78
++northwest_10m,-19,-0.9305944,3.97274956,35.37326963,133.55062008,1609.62
++northwest_10m,-18,-0.87606624,3.98348992,35.37305967,133.55070591,1614.65
++northwest_10m,-17,-0.83027577,3.99352758,35.3729197,133.55062008,1618.17
++northwest_10m,-16,-0.77583916,4.02040674,35.37270974,133.55070591,1629.26
++northwest_10m,-15,-0.75009184,4.02765487,35.37263975,133.55062008,1631.58
++northwest_10m,-14,-0.72433157,4.02497797,35.37256976,133.55053425,1630.18
++northwest_10m,-13,-0.62692674,4.03264394,35.37228982,133.55027676,1632.02
++northwest_10m,-12,-0.58106751,4.04334761,35.37214984,133.55019093,1635.79
++northwest_10m,-11,-0.53519432,4.07344338,35.37200987,133.55010509,1646.82
++northwest_10m,-10,-0.4893073,4.10479855,35.37186989,133.55001926,1658.32
++northwest_10m,-9,-0.42589178,4.14327382,35.37172992,133.54967594,1670.78
++northwest_10m,-8,-0.38826567,4.16872632,35.37165993,133.54941845,1678.75
++northwest_10m,-7,-0.32700684,4.21323567,35.37158994,133.54881763,1691.51
++northwest_10m,-6,-0.28087391,4.25763743,35.37144997,133.5487318,1707.82
++northwest_10m,-5,-0.26076396,4.26595267,35.37137998,133.5487318,1711.09
++northwest_10m,-4,-0.18796015,4.27979183,35.37151996,133.54710102,1704.79
++northwest_10m,-3,-0.12946341,4.30258037,35.37137998,133.54684353,1711.81
++northwest_10m,-2,-0.07905474,4.32143692,35.37130999,133.54641438,1716.01
++northwest_10m,-1,-0.03244519,4.34545611,35.37117002,133.54632854,1724.64
++northwest_10m,0,-0.02031666,4.34205835,35.37117002,133.54615688,1722.2
++northwest_10m,1,0.02634123,4.32449961,35.37103004,133.54607105,1715.48
++northwest_10m,2,0.07733375,4.30245277,35.37117002,133.54478359,1698.19
++northwest_10m,3,0.13385528,4.27266204,35.3706801,133.54598522,1696.64
++northwest_10m,4,0.21931421,4.27220316,35.37284971,133.53602886,1623.52
++northwest_10m,5,0.27001317,4.30348466,35.37263975,133.53620052,1636.25
++northwest_10m,6,0.32060284,4.32487319,35.37242979,133.53637218,1645.51
++northwest_10m,7,0.37374655,4.35850286,35.37130999,133.54014874,1686.35
++northwest_10m,8,0.4216622,4.40736911,35.37117002,133.5400629,1703.7
++northwest_10m,9,0.46959144,4.42897477,35.37103004,133.53997707,1711.24
++northwest_10m,10,0.47599757,4.42795086,35.37103004,133.53989124,1710.27
++northwest_10m,11,0.54970329,4.41327041,35.37089006,133.53946209,1702.36
++northwest_10m,12,0.57695371,4.41760228,35.37082008,133.53937626,1703.5
++northwest_10m,13,0.63797836,4.41266587,35.3706801,133.53911877,1700.3
++northwest_10m,14,0.67828404,4.39997167,35.37061011,133.53886127,1694.14
++northwest_10m,15,0.72645155,4.39066744,35.37047013,133.53877544,1690.58
++northwest_10m,16,0.78117774,4.37550443,35.37033016,133.53860378,1684.33
++northwest_10m,17,0.82939048,4.36283127,35.37019018,133.53851795,1679.57
++northwest_10m,18,0.87654509,4.34602473,35.37012019,133.53817463,1671.38
++northwest_10m,19,0.93707305,4.33063768,35.3700502,133.53765965,1662.54
++northwest_10m,20,0.97788288,4.31974014,35.36998021,133.53740215,1657.08
++northwest_10m,21,1.02634227,4.29926832,35.36984023,133.53731632,1649.57
++northwest_10m,22,1.08233116,4.27591489,35.36963027,133.53740215,1642.38
++northwest_10m,23,1.12691355,4.24860238,35.36984023,133.53602886,1622.88
++northwest_10m,24,1.17566731,4.23434297,35.36970026,133.53594303,1617.62
++northwest_10m,25,1.22991039,4.19161119,35.36970026,133.53525639,1597.94
++northwest_10m,26,1.27619062,4.15479774,35.36907035,133.53705883,1598.39
++northwest_10m,27,1.32521941,4.13466541,35.36886038,133.53723049,1592.88
++northwest_10m,28,1.38771094,4.10146641,35.36865041,133.53723049,1581.58
++northwest_10m,29,1.42894242,4.0674175,35.36858042,133.536973,1567.96
++northwest_10m,30,1.47743707,4.03037439,35.36844044,133.53688717,1554.57
++northwest_10m,31,1.53166864,4.0042156,35.36858042,133.53568554,1537.3
++northwest_10m,32,1.58044355,3.97849402,35.36844044,133.53559971,1528.0
++northwest_10m,33,1.62923096,3.95922712,35.36830046,133.53551388,1520.99
++northwest_10m,34,1.67803074,3.92811864,35.36816048,133.53542805,1509.79
++northwest_10m,35,1.72684285,3.89473719,35.3680205,133.53534222,1497.79
++northwest_10m,36,1.77566727,3.86507101,35.36788051,133.53525639,1487.11
++northwest_10m,37,1.83150514,3.83691808,35.36774053,133.53508472,1476.45
++northwest_10m,38,1.8803727,3.8080642,35.36760055,133.53499889,1466.07
++northwest_10m,39,1.92925234,3.77747327,35.36746057,133.53491306,1455.08
++northwest_10m,40,1.97814398,3.74539892,35.36732059,133.53482723,1443.57
++southeast_10m,-40,-1.97890318,3.69004784,35.37627898,133.55353832,1514.06
++southeast_10m,-39,-1.93358811,3.70628184,35.37613901,133.55345249,1519.93
++southeast_10m,-38,-1.884056,3.723541,35.37592906,133.55362415,1527.87
++southeast_10m,-37,-1.82933593,3.74200486,35.37571911,133.55370998,1535.76
++southeast_10m,-36,-1.78406043,3.76330242,35.37557914,133.55362415,1543.55
++southeast_10m,-35,-1.75876084,3.76182946,35.37550916,133.55353832,1542.61
++southeast_10m,-34,-1.68812578,3.76490448,35.3752992,133.55336666,1543.14
++southeast_10m,-33,-1.64278839,3.76489106,35.37515923,133.55328083,1542.89
++southeast_10m,-32,-1.58668075,3.76793523,35.37501926,133.55302334,1542.75
++southeast_10m,-31,-1.53587982,3.77110818,35.37487929,133.55285168,1543.18
++southeast_10m,-30,-1.49044721,3.78402366,35.37473933,133.55276585,1547.8
++southeast_10m,-29,-1.44499978,3.79587779,35.37459936,133.55268002,1552.02
++southeast_10m,-28,-1.37953085,3.81200404,35.3743894,133.55259418,1557.99
++southeast_10m,-27,-1.32857729,3.82954248,35.37424943,133.55242252,1563.82
++southeast_10m,-26,-1.27558338,3.87822709,35.37417944,133.55190754,1579.07
++southeast_10m,-25,-1.2299759,3.88942181,35.37403947,133.55182171,1583.03
++southeast_10m,-24,-1.19331842,3.89785505,35.37396949,133.55156422,1584.73
++southeast_10m,-23,-1.12758977,3.90653215,35.37375953,133.55147839,1587.89
++southeast_10m,-22,-1.07631827,3.91920272,35.37361956,133.55130672,1591.86
++southeast_10m,-21,-1.02823594,3.93740097,35.37354957,133.55087757,1596.12
++southeast_10m,-20,-0.98243589,3.9558408,35.3734096,133.55079174,1602.78
++southeast_10m,-19,-0.93097083,3.97622664,35.37326963,133.55062008,1609.62
++southeast_10m,-18,-0.87637962,3.98697561,35.37305967,133.55070591,1614.65
++southeast_10m,-17,-0.83055492,3.99702367,35.3729197,133.55062008,1618.17
++southeast_10m,-16,-0.77605533,4.02392481,35.37270974,133.55070591,1629.26
++southeast_10m,-15,-0.75029317,4.03118069,35.37263975,133.55062008,1631.58
++southeast_10m,-14,-0.72451803,4.02850329,35.37256976,133.55053425,1630.18
++southeast_10m,-13,-0.62704891,4.03618117,35.37228982,133.55027676,1632.02
++southeast_10m,-12,-0.58115515,4.04689583,35.37214984,133.55019093,1635.79
++southeast_10m,-11,-0.53524739,4.07701874,35.37200987,133.55010509,1646.82
++southeast_10m,-10,-0.48932574,4.1084021,35.37186989,133.55001926,1658.32
++southeast_10m,-9,-0.42588872,4.14691581,35.37172992,133.54967594,1670.78
++southeast_10m,-8,-0.38825616,4.1723942,35.37165993,133.54941845,1678.75
++southeast_10m,-7,-0.32700823,4.21695128,35.37158994,133.54881763,1691.51
++southeast_10m,-6,-0.28084013,4.2613924,35.37144997,133.5487318,1707.82
++southeast_10m,-5,-0.26071041,4.26971495,35.37137998,133.5487318,1711.09
++southeast_10m,-4,-0.18802847,4.28359347,35.37151996,133.54710102,1704.79
++southeast_10m,-3,-0.12950452,4.3064065,35.37137998,133.54684353,1711.81
++southeast_10m,-2,-0.07909712,4.32528699,35.37130999,133.54641438,1716.01
++southeast_10m,-1,-0.03245148,4.34932876,35.37117002,133.54632854,1724.64
++southeast_10m,0,-0.02033141,4.3459312,35.37117002,133.54615688,1722.2
++southeast_10m,1,0.02636268,4.3283598,35.37103004,133.54607105,1715.48
++southeast_10m,2,0.07725141,4.30631665,35.37117002,133.54478359,1698.19
++southeast_10m,3,0.13397371,4.27648146,35.3706801,133.54598522,1696.64
++southeast_10m,4,0.22471477,4.28014927,35.37284971,133.53594303,1624.33
++southeast_10m,5,0.26905307,4.30750305,35.37263975,133.53620052,1636.25
++southeast_10m,6,0.31971784,4.32890831,35.37242979,133.53637218,1645.51
++southeast_10m,7,0.37339621,4.36250032,35.37130999,133.54014874,1686.35
++southeast_10m,8,0.42135037,4.41141157,35.37117002,133.5400629,1703.7
++southeast_10m,9,0.46931818,4.43303844,35.37103004,133.53997707,1711.24
++southeast_10m,10,0.47572022,4.4320153,35.37103004,133.53989124,1710.27
++southeast_10m,11,0.5494484,4.41733101,35.37089006,133.53946209,1702.36
++southeast_10m,12,0.57671623,4.42166868,35.37082008,133.53937626,1703.5
++southeast_10m,13,0.63777181,4.41673362,35.3706801,133.53911877,1700.3
++southeast_10m,14,0.67808707,4.4040336,35.37061011,133.53886127,1694.14
++southeast_10m,15,0.72629375,4.39472352,35.37047013,133.53877544,1690.58
++southeast_10m,16,0.78105526,4.37955116,35.37033016,133.53860378,1684.33
++southeast_10m,17,0.82930732,4.36686915,35.37019018,133.53851795,1679.57
++southeast_10m,18,0.87646818,4.35005473,35.37012019,133.53817463,1671.38
++southeast_10m,19,0.93699493,4.33466434,35.3700502,133.53765965,1662.54
++southeast_10m,20,0.97781518,4.32376243,35.36998021,133.53740215,1657.08
++southeast_10m,21,1.02631445,4.30327475,35.36984023,133.53731632,1649.57
++southeast_10m,22,1.08237252,4.27989988,35.36963027,133.53740215,1642.38
++southeast_10m,23,1.12682981,4.25258847,35.36984023,133.53602886,1622.88
++southeast_10m,24,1.17562405,4.23831858,35.36970026,133.53594303,1617.62
++southeast_10m,25,1.22983783,4.19556169,35.36970026,133.53525639,1597.94
++southeast_10m,26,1.27639211,4.158684,35.36907035,133.53705883,1598.39
++southeast_10m,27,1.32549346,4.13853143,35.36886038,133.53723049,1592.88
++southeast_10m,28,1.38805043,4.10530375,35.36865041,133.53723049,1581.58
++southeast_10m,29,1.4292934,4.07122953,35.36858042,133.536973,1567.96
++southeast_10m,30,1.47782834,4.03415551,35.36844044,133.53688717,1554.57
++southeast_10m,31,1.52508834,4.01253218,35.36858042,133.53577137,1539.45
++southeast_10m,32,1.58078418,3.982252,35.36844044,133.53559971,1528.0
++southeast_10m,33,1.62961251,3.96296987,35.36830046,133.53551388,1520.99
++southeast_10m,34,1.67845326,3.9318355,35.36816048,133.53542805,1509.79
++southeast_10m,35,1.7273064,3.89842608,35.3680205,133.53534222,1497.79
++southeast_10m,36,1.7761719,3.86873522,35.36788051,133.53525639,1487.11
++southeast_10m,37,1.82504973,3.84941172,35.36774053,133.53517056,1480.1
++southeast_10m,38,1.88095656,3.81168253,35.36760055,133.53499889,1466.07
++southeast_10m,39,1.9298775,3.78106597,35.36746057,133.53491306,1455.08
++southeast_10m,40,1.97881051,3.74896461,35.36732059,133.53482723,1443.57
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/daisen_windows.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/daisen_windows.csv b/docs/research/scenic-sakidori/2026-12-08-round-11/daisen_windows.csv
+new file mode 100644
+index 000000000..960d6d512
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/daisen_windows.csv
+@@ -0,0 +1,154 @@
++view,case,day_offset,geometry,first_jst,last_jst,state
++reference,photo_2026_spring,0,summit_point,2026-02-21T07:12:02.479+09:00,2026-02-21T07:13:45.228+09:00,interval
++reference,photo_2026_spring,0,summit_ridge,2026-02-21T07:10:27.633+09:00,2026-02-21T07:13:40.314+09:00,interval
++reference,photo_2026_spring,0,local_ridge,2026-02-21T07:09:08.715+09:00,2026-02-21T07:13:40.314+09:00,interval
++reference,canceled_2026_autumn,0,summit_point,,,none
++reference,canceled_2026_autumn,0,summit_ridge,,,none
++reference,canceled_2026_autumn,0,local_ridge,2026-10-24T06:44:35.737+09:00,2026-10-24T06:46:57.949+09:00,interval
++reference,canceled_2026_autumn,1,summit_point,,,none
++reference,canceled_2026_autumn,1,summit_ridge,,,none
++reference,canceled_2026_autumn,1,local_ridge,2026-10-25T06:44:44.208+09:00,2026-10-25T06:47:01.576+09:00,interval
++reference,season_2027_spring,-3,summit_point,,,none
++reference,season_2027_spring,-3,summit_ridge,,,none
++reference,season_2027_spring,-3,local_ridge,2027-02-17T07:14:41.346+09:00,2027-02-17T07:16:56.692+09:00,interval
++reference,season_2027_spring,-2,summit_point,,,none
++reference,season_2027_spring,-2,summit_ridge,,,none
++reference,season_2027_spring,-2,local_ridge,2027-02-18T07:14:28.582+09:00,2027-02-18T07:16:47.819+09:00,interval
++reference,season_2027_spring,-1,summit_point,,,none
++reference,season_2027_spring,-1,summit_ridge,,,none
++reference,season_2027_spring,-1,local_ridge,2027-02-19T07:13:52.731+09:00,2027-02-19T07:16:19.095+09:00,interval
++reference,season_2027_spring,0,summit_point,2027-02-20T07:12:48.743+09:00,2027-02-20T07:13:09.427+09:00,interval
++reference,season_2027_spring,0,summit_ridge,2027-02-20T07:12:00.495+09:00,2027-02-20T07:14:48.395+09:00,interval
++reference,season_2027_spring,0,local_ridge,2027-02-20T07:12:00.495+09:00,2027-02-20T07:15:34.445+09:00,interval
++reference,season_2027_spring,1,summit_point,2027-02-21T07:11:51.894+09:00,2027-02-21T07:13:58.713+09:00,interval
++reference,season_2027_spring,1,summit_ridge,2027-02-21T07:10:31.796+09:00,2027-02-21T07:13:52.266+09:00,interval
++reference,season_2027_spring,1,local_ridge,2027-02-21T07:09:29.943+09:00,2027-02-21T07:13:52.266+09:00,interval
++reference,season_2027_spring,2,summit_point,,,none
++reference,season_2027_spring,2,summit_ridge,,,none
++reference,season_2027_spring,2,local_ridge,2027-02-22T07:07:32.580+09:00,2027-02-22T07:11:32.198+09:00,interval
++reference,season_2027_spring,3,summit_point,,,none
++reference,season_2027_spring,3,summit_ridge,,,none
++reference,season_2027_spring,3,local_ridge,2027-02-23T07:05:34.328+09:00,2027-02-23T07:09:08.605+09:00,interval
++reference,season_2027_autumn,-3,summit_point,,,none
++reference,season_2027_autumn,-3,summit_ridge,,,none
++reference,season_2027_autumn,-3,local_ridge,2027-10-19T06:36:12.109+09:00,2027-10-19T06:39:22.716+09:00,interval
++reference,season_2027_autumn,-2,summit_point,,,none
++reference,season_2027_autumn,-2,summit_ridge,,,none
++reference,season_2027_autumn,-2,local_ridge,2027-10-20T06:37:28.523+09:00,2027-10-20T06:41:22.645+09:00,interval
++reference,season_2027_autumn,-1,summit_point,,,none
++reference,season_2027_autumn,-1,summit_ridge,2027-10-21T06:41:50.727+09:00,2027-10-21T06:43:52.019+09:00,interval
++reference,season_2027_autumn,-1,local_ridge,2027-10-21T06:39:18.839+09:00,2027-10-21T06:43:52.019+09:00,interval
++reference,season_2027_autumn,0,summit_point,2027-10-22T06:42:43.087+09:00,2027-10-22T06:44:56.091+09:00,interval
++reference,season_2027_autumn,0,summit_ridge,2027-10-22T06:41:42.250+09:00,2027-10-22T06:44:55.920+09:00,interval
++reference,season_2027_autumn,0,local_ridge,2027-10-22T06:41:16.498+09:00,2027-10-22T06:44:55.920+09:00,interval
++reference,season_2027_autumn,1,summit_point,,,none
++reference,season_2027_autumn,1,summit_ridge,2027-10-23T06:42:57.117+09:00,2027-10-23T06:45:22.192+09:00,interval
++reference,season_2027_autumn,1,local_ridge,2027-10-23T06:42:57.117+09:00,2027-10-23T06:46:28.261+09:00,interval
++reference,season_2027_autumn,2,summit_point,,,none
++reference,season_2027_autumn,2,summit_ridge,,,none
++reference,season_2027_autumn,2,local_ridge,2027-10-24T06:44:29.197+09:00,2027-10-24T06:46:53.527+09:00,interval
++reference,season_2027_autumn,3,summit_point,,,none
++reference,season_2027_autumn,3,summit_ridge,,,none
++reference,season_2027_autumn,3,local_ridge,2027-10-25T06:44:45.636+09:00,2027-10-25T06:46:59.781+09:00,interval
++northwest_10m,photo_2026_spring,0,summit_point,2026-02-21T07:12:06.699+09:00,2026-02-21T07:13:44.334+09:00,interval
++northwest_10m,photo_2026_spring,0,summit_ridge,2026-02-21T07:10:29.456+09:00,2026-02-21T07:13:39.791+09:00,interval
++northwest_10m,photo_2026_spring,0,local_ridge,2026-02-21T07:09:05.975+09:00,2026-02-21T07:13:39.791+09:00,interval
++northwest_10m,canceled_2026_autumn,0,summit_point,,,none
++northwest_10m,canceled_2026_autumn,0,summit_ridge,,,none
++northwest_10m,canceled_2026_autumn,0,local_ridge,2026-10-24T06:44:36.241+09:00,2026-10-24T06:46:58.811+09:00,interval
++northwest_10m,canceled_2026_autumn,1,summit_point,,,none
++northwest_10m,canceled_2026_autumn,1,summit_ridge,,,none
++northwest_10m,canceled_2026_autumn,1,local_ridge,2026-10-25T06:44:45.761+09:00,2026-10-25T06:47:02.723+09:00,interval
++northwest_10m,season_2027_spring,-3,summit_point,,,none
++northwest_10m,season_2027_spring,-3,summit_ridge,,,none
++northwest_10m,season_2027_spring,-3,local_ridge,2027-02-17T07:14:42.984+09:00,2027-02-17T07:16:58.324+09:00,interval
++northwest_10m,season_2027_spring,-2,summit_point,,,none
++northwest_10m,season_2027_spring,-2,summit_ridge,,,none
++northwest_10m,season_2027_spring,-2,local_ridge,2027-02-18T07:14:29.918+09:00,2027-02-18T07:16:49.078+09:00,interval
++northwest_10m,season_2027_spring,-1,summit_point,,,none
++northwest_10m,season_2027_spring,-1,summit_ridge,,,none
++northwest_10m,season_2027_spring,-1,local_ridge,2027-02-19T07:13:53.176+09:00,2027-02-19T07:16:19.476+09:00,interval
++northwest_10m,season_2027_spring,0,summit_point,2027-02-20T07:12:38.798+09:00,2027-02-20T07:13:22.701+09:00,interval
++northwest_10m,season_2027_spring,0,summit_ridge,2027-02-20T07:12:01.005+09:00,2027-02-20T07:14:49.973+09:00,interval
++northwest_10m,season_2027_spring,0,local_ridge,2027-02-20T07:12:01.005+09:00,2027-02-20T07:15:34.032+09:00,interval
++northwest_10m,season_2027_spring,1,summit_point,2027-02-21T07:11:54.630+09:00,2027-02-21T07:13:59.303+09:00,interval
++northwest_10m,season_2027_spring,1,summit_ridge,2027-02-21T07:10:32.687+09:00,2027-02-21T07:13:52.914+09:00,interval
++northwest_10m,season_2027_spring,1,local_ridge,2027-02-21T07:09:28.611+09:00,2027-02-21T07:13:52.914+09:00,interval
++northwest_10m,season_2027_spring,2,summit_point,,,none
++northwest_10m,season_2027_spring,2,summit_ridge,,,none
++northwest_10m,season_2027_spring,2,local_ridge,2027-02-22T07:07:24.234+09:00,2027-02-22T07:11:25.279+09:00,interval
++northwest_10m,season_2027_spring,3,summit_point,,,none
++northwest_10m,season_2027_spring,3,summit_ridge,,,none
++northwest_10m,season_2027_spring,3,local_ridge,2027-02-23T07:05:33.625+09:00,2027-02-23T07:09:07.315+09:00,interval
++northwest_10m,season_2027_autumn,-3,summit_point,,,none
++northwest_10m,season_2027_autumn,-3,summit_ridge,,,none
++northwest_10m,season_2027_autumn,-3,local_ridge,2027-10-19T06:36:12.858+09:00,2027-10-19T06:39:21.919+09:00,interval
++northwest_10m,season_2027_autumn,-2,summit_point,,,none
++northwest_10m,season_2027_autumn,-2,summit_ridge,,,none
++northwest_10m,season_2027_autumn,-2,local_ridge,2027-10-20T06:37:27.719+09:00,2027-10-20T06:41:21.017+09:00,interval
++northwest_10m,season_2027_autumn,-1,summit_point,,,none
++northwest_10m,season_2027_autumn,-1,summit_ridge,2027-10-21T06:41:54.802+09:00,2027-10-21T06:43:50.411+09:00,interval
++northwest_10m,season_2027_autumn,-1,local_ridge,2027-10-21T06:39:15.813+09:00,2027-10-21T06:43:50.411+09:00,interval
++northwest_10m,season_2027_autumn,0,summit_point,2027-10-22T06:42:44.595+09:00,2027-10-22T06:44:57.922+09:00,interval
++northwest_10m,season_2027_autumn,0,summit_ridge,2027-10-22T06:41:41.331+09:00,2027-10-22T06:44:54.939+09:00,interval
++northwest_10m,season_2027_autumn,0,local_ridge,2027-10-22T06:41:09.236+09:00,2027-10-22T06:44:54.939+09:00,interval
++northwest_10m,season_2027_autumn,1,summit_point,,,none
++northwest_10m,season_2027_autumn,1,summit_ridge,2027-10-23T06:42:56.540+09:00,2027-10-23T06:45:24.995+09:00,interval
++northwest_10m,season_2027_autumn,1,local_ridge,2027-10-23T06:42:56.540+09:00,2027-10-23T06:46:28.723+09:00,interval
++northwest_10m,season_2027_autumn,2,summit_point,,,none
++northwest_10m,season_2027_autumn,2,summit_ridge,,,none
++northwest_10m,season_2027_autumn,2,local_ridge,2027-10-24T06:44:29.619+09:00,2027-10-24T06:46:54.296+09:00,interval
++northwest_10m,season_2027_autumn,3,summit_point,,,none
++northwest_10m,season_2027_autumn,3,summit_ridge,,,none
++northwest_10m,season_2027_autumn,3,local_ridge,2027-10-25T06:44:47.065+09:00,2027-10-25T06:47:01.461+09:00,interval
++southeast_10m,photo_2026_spring,0,summit_point,2026-02-21T07:11:58.531+09:00,2026-02-21T07:13:45.848+09:00,interval
++southeast_10m,photo_2026_spring,0,summit_ridge,2026-02-21T07:10:25.932+09:00,2026-02-21T07:13:40.605+09:00,interval
++southeast_10m,photo_2026_spring,0,local_ridge,2026-02-21T07:09:09.642+09:00,2026-02-21T07:13:40.605+09:00,interval
++southeast_10m,canceled_2026_autumn,0,summit_point,,,none
++southeast_10m,canceled_2026_autumn,0,summit_ridge,,,none
++southeast_10m,canceled_2026_autumn,0,local_ridge,2026-10-24T06:44:35.348+09:00,2026-10-24T06:46:57.087+09:00,interval
++southeast_10m,canceled_2026_autumn,1,summit_point,,,none
++southeast_10m,canceled_2026_autumn,1,summit_ridge,,,none
++southeast_10m,canceled_2026_autumn,1,local_ridge,2026-10-25T06:44:42.778+09:00,2026-10-25T06:47:00.428+09:00,interval
++southeast_10m,season_2027_spring,-3,summit_point,,,none
++southeast_10m,season_2027_spring,-3,summit_ridge,,,none
++southeast_10m,season_2027_spring,-3,local_ridge,2027-02-17T07:14:39.717+09:00,2027-02-17T07:16:55.068+09:00,interval
++southeast_10m,season_2027_spring,-2,summit_point,,,none
++southeast_10m,season_2027_spring,-2,summit_ridge,,,none
++southeast_10m,season_2027_spring,-2,local_ridge,2027-02-18T07:14:27.241+09:00,2027-02-18T07:16:46.432+09:00,interval
++southeast_10m,season_2027_spring,-1,summit_point,,,none
++southeast_10m,season_2027_spring,-1,summit_ridge,,,none
++southeast_10m,season_2027_spring,-1,local_ridge,2027-02-19T07:13:52.452+09:00,2027-02-19T07:16:18.713+09:00,interval
++southeast_10m,season_2027_spring,0,summit_point,,,none
++southeast_10m,season_2027_spring,0,summit_ridge,2027-02-20T07:12:00.143+09:00,2027-02-20T07:14:46.685+09:00,interval
++southeast_10m,season_2027_spring,0,local_ridge,2027-02-20T07:12:00.143+09:00,2027-02-20T07:15:34.709+09:00,interval
++southeast_10m,season_2027_spring,1,summit_point,2027-02-21T07:11:49.302+09:00,2027-02-21T07:13:57.976+09:00,interval
++southeast_10m,season_2027_spring,1,summit_ridge,2027-02-21T07:10:31.044+09:00,2027-02-21T07:13:51.508+09:00,interval
++southeast_10m,season_2027_spring,1,local_ridge,2027-02-21T07:09:31.681+09:00,2027-02-21T07:13:51.508+09:00,interval
++southeast_10m,season_2027_spring,2,summit_point,,,none
++southeast_10m,season_2027_spring,2,summit_ridge,2027-02-22T07:11:24.262+09:00,2027-02-22T07:11:36.033+09:00,interval
++southeast_10m,season_2027_spring,2,local_ridge,2027-02-22T07:07:33.786+09:00,2027-02-22T07:11:40.422+09:00,interval
++southeast_10m,season_2027_spring,3,summit_point,,,none
++southeast_10m,season_2027_spring,3,summit_ridge,,,none
++southeast_10m,season_2027_spring,3,local_ridge,2027-02-23T07:05:35.032+09:00,2027-02-23T07:09:10.542+09:00,interval
++southeast_10m,season_2027_autumn,-3,summit_point,,,none
++southeast_10m,season_2027_autumn,-3,summit_ridge,,,none
++southeast_10m,season_2027_autumn,-3,local_ridge,2027-10-19T06:36:11.519+09:00,2027-10-19T06:39:24.625+09:00,interval
++southeast_10m,season_2027_autumn,-2,summit_point,,,none
++southeast_10m,season_2027_autumn,-2,summit_ridge,,,none
++southeast_10m,season_2027_autumn,-2,local_ridge,2027-10-20T06:37:29.327+09:00,2027-10-20T06:41:24.254+09:00,interval
++southeast_10m,season_2027_autumn,-1,summit_point,,,none
++southeast_10m,season_2027_autumn,-1,summit_ridge,2027-10-21T06:41:46.903+09:00,2027-10-21T06:43:53.633+09:00,interval
++southeast_10m,season_2027_autumn,-1,local_ridge,2027-10-21T06:39:21.890+09:00,2027-10-21T06:43:53.633+09:00,interval
++southeast_10m,season_2027_autumn,0,summit_point,2027-10-22T06:42:41.702+09:00,2027-10-22T06:44:54.134+09:00,interval
++southeast_10m,season_2027_autumn,0,summit_ridge,2027-10-22T06:41:43.503+09:00,2027-10-22T06:44:59.595+09:00,interval
++southeast_10m,season_2027_autumn,0,local_ridge,2027-10-22T06:41:23.415+09:00,2027-10-22T06:45:02.750+09:00,interval
++southeast_10m,season_2027_autumn,1,summit_point,,,none
++southeast_10m,season_2027_autumn,1,summit_ridge,2027-10-23T06:42:58.660+09:00,2027-10-23T06:45:19.223+09:00,interval
++southeast_10m,season_2027_autumn,1,local_ridge,2027-10-23T06:42:58.660+09:00,2027-10-23T06:46:27.692+09:00,interval
++southeast_10m,season_2027_autumn,2,summit_point,,,none
++southeast_10m,season_2027_autumn,2,summit_ridge,,,none
++southeast_10m,season_2027_autumn,2,local_ridge,2027-10-24T06:44:28.786+09:00,2027-10-24T06:46:52.655+09:00,interval
++southeast_10m,season_2027_autumn,3,summit_point,,,none
++southeast_10m,season_2027_autumn,3,summit_ridge,,,none
++southeast_10m,season_2027_autumn,3,local_ridge,2027-10-25T06:44:43.946+09:00,2027-10-25T06:46:58.096+09:00,interval
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/dem_manifest.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/dem_manifest.csv b/docs/research/scenic-sakidori/2026-12-08-round-11/dem_manifest.csv
+new file mode 100644
+index 000000000..e530610f8
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/dem_manifest.csv
+@@ -0,0 +1,10 @@
++x,y,sha256,bytes
++14268,6468,8da686621fce93fee801a5b3d4e892ae1bf3729c4be35f1c4be1ffe19abf3e80,462461
++14268,6469,0c41796f0533ca6d22f253500440a1dbb64276c292356e97646ee448fb93879e,461566
++14268,6470,58147a3e88efb33f1492e67becc7fe7eaaf0db9ab2f86b5027b7636cbb375e99,458752
++14269,6468,198b57d15e3f7ab70f4a7c6202107bd23f6c049ef8fa8e8604e900e105a41160,510750
++14269,6469,b9d75cba20d48ea655bdf97c0d54bf0770079de0de6852fb31b8ed61ec0b4f27,508517
++14269,6470,3565d5f794ec10a095ced1b50f8c9a80b2f269ea294794e9ace483c46a2db430,458849
++14270,6468,4c03f84c5ae62bc22f681a28aa0f3065ff99dc74305b4d69022edce7874055ba,518328
++14270,6469,836d0a632a280a35468b149255773954dc522ef9f1b18fbdd82ce29b74ff1600,517720
++14270,6470,30dbff0a3adf70bfda91447f7f352461d8b158b5d31e7f4b7fe11a65eb9376db,476737
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.csv b/docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.csv
+new file mode 100644
+index 000000000..177051821
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.csv
+@@ -0,0 +1,21 @@
++id,season,az_half_width_deg,point_public_day_margin_deg,wide_ridge_public_day_margin_deg,restricted_ridge_public_day_margin_deg,best_day_offset,contact_days
++SKY-0119,a,0.35,1.863494,0.66432,1.585739,-6,-6 -5
++SKY-0119,b,0.35,2.479627,1.27674,2.202382,7,6 7 8
++SKY-0120,a,0.35,0.998188,-0.237312,0.703587,-3,-4 -3 -2
++SKY-0120,b,0.35,1.117964,-0.120635,0.823104,4,3 4 5
++SKY-0121,a,0.35,1.938601,0.699471,1.646887,-6,-7 -6 -5
++SKY-0121,b,0.35,2.045763,0.803665,1.753862,6,5 6 7
++SKY-0122,a,0.35,1.984856,0.73742,1.689181,-6,-7 -6 -5
++SKY-0122,b,0.35,2.449649,1.19907,2.15444,7,6 7 8
++SKY-0123,a,0.35,2.943558,1.691212,2.65286,-9,-9 -8 -7
++SKY-0123,b,0.35,3.3691,2.114154,3.079204,10,9 10 11
++SKY-0119,a,0.8,1.863494,0.66432,1.254978,-7,-8 -7 -6 -5 -4
++SKY-0119,b,0.8,2.479627,1.27674,1.870632,9,5 6 7 8 9 10
++SKY-0120,a,0.8,0.998188,-0.237312,0.41189,-5,-5 -4 -3 -2
++SKY-0120,b,0.8,1.117964,-0.120635,0.53073,5,2 3 4 5 6
++SKY-0121,a,0.8,1.938601,0.699471,1.353331,-7,-8 -7 -6 -5 -4
++SKY-0121,b,0.8,2.045763,0.803665,1.459641,8,4 5 6 7 8
++SKY-0122,a,0.8,1.984856,0.73742,1.362998,-7,-8 -7 -6 -5 -4
++SKY-0122,b,0.8,2.449649,1.19907,1.827305,9,5 6 7 8 9
++SKY-0123,a,0.8,2.943558,1.691212,2.313514,-10,-11 -10 -9 -8 -7
++SKY-0123,b,0.8,3.3691,2.114154,2.738928,11,8 9 10 11 12
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.py b/docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.py
+new file mode 100644
+index 000000000..97eca664e
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/matsuda_focus.py
+@@ -0,0 +1,46 @@
++"""Reuse round ten's GSI skyline; isolate the summit neighborhood."""
++import csv
++from pathlib import Path
++import sys
++from tempfile import TemporaryDirectory
++
++ROOT=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(ROOT/"2026-12-08-round-10"))
++from ridge import compare,write
++
++PREV=ROOT/"2026-12-08-round-10"
++
++
++def read(path):
++    with path.open() as f:
++        r=csv.DictReader(f)
++        return r.fieldnames,list(r)
++
++
++def run(out):
++    fields,rows=read(PREV/"ridge_profile.csv")
++    _,broad=read(PREV/"ridge_compare.csv")
++    baseline={(r["id"],r["season"],r["day_offset"]):r for r in broad}
++    block=[]
++    with TemporaryDirectory() as temp:
++        folder=Path(temp)
++        for width in (0.35,0.8):
++            profile=folder/"profile.csv"
++            write(profile,fields,[[row[k] for k in fields] for row in rows if abs(float(row["az_offset_deg"]))<=width])
++            compare(profile,folder)
++            groups={}
++            for r in read(folder/"ridge_compare.csv")[1]:
++                groups.setdefault((r["id"],r["season"]),[]).append(r)
++            for (identifier,season),rs in groups.items():
++                ref=next(r for r in rs if r["day_offset"]=="0")
++                best=min(rs,key=lambda r:float(r["ridge_margin_deg"]))
++                hits=[r["day_offset"] for r in rs if float(r["ridge_margin_deg"])<=0]
++                old=baseline[identifier,season,"0"]
++                block.append([identifier,season,width,ref["point_margin_deg"],old["ridge_margin_deg"],
++                              ref["ridge_margin_deg"],best["day_offset"]," ".join(hits)])
++    write(out,["id","season","az_half_width_deg","point_public_day_margin_deg","wide_ridge_public_day_margin_deg",
++               "restricted_ridge_public_day_margin_deg","best_day_offset","contact_days"],block)
++
++
++if __name__=="__main__":
++    run(Path(sys.argv[1]))
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/national_registry.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/national_registry.csv b/docs/research/scenic-sakidori/2026-12-08-round-11/national_registry.csv
+new file mode 100644
+index 000000000..e094cbfea
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/national_registry.csv
+@@ -0,0 +1,128 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0001,北海道,様似町,親子岩を望む海岸,親子岩,太陽,海食岩の間に沈む,,12～1月,C：公開観賞情報・同一視点での撮影の照合待ち,https://hokkaido-hidaka-kankonavi.com/facility/%E8%A6%AA%E5%AD%90%E5%B2%A9%E3%81%AB%E6%B2%88%E3%82%80%E5%A4%95%E6%97%A5/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L2
++SKY-0002,青森,弘前市,大森勝山遺跡,岩木山,太陽,山頂に沈む,,冬至頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://mutsushimpo.com/news/wwvn1tsr/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L3
++SKY-0003,青森,,津軽地方の水田付近,岩木山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://hirosaki.keizai.biz/photoflash/2372/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L4
++SKY-0004,岩手,盛岡市,道の駅たみっと付近,岩手山,太陽,山頂付近に沈む,,,D：未検証候補,https://michinoku-oku.com/tamitto_z7/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L5
++SKY-0005,宮城,加美町,鳴瀬川・田川合流部（あゆの里公園付近）,薬莱山,太陽,山頂に沈む,,春分のお彼岸、17～18時頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.town.kami.miyagi.jp/soshikikarasagasu/shoukoukankou/2469.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L6
++SKY-0006,宮城,,神割崎,神割崎の奇岩,太陽,割れ目から昇る,,2月中旬・10月下旬（各10日～2週間程度）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.m-kankou.jp/kamiwari-camp/archives/19819.html/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L7
++SKY-0007,秋田,男鹿市,潮瀬崎の岩場,ゴジラ岩,太陽,口元に重なる,,4月・10月頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.tohokukanko.jp/attractions/detail_1051.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L8
++SKY-0008,山形,鶴岡市,由良海岸,白山島・白山橋,太陽,島や橋と組み合わさる夕景候補,,,D：未検証候補,https://mokkedano.net/spot/30325,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L9
++SKY-0009,福島,福島市,浄土平・吾妻小富士周辺,吾妻小富士,月,火口縁との重なり候補,,,D：未検証候補,https://note.com/ryobunkobo/n/n9a274b8a4e92,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L10
++SKY-0010,茨城,筑西市,母子島遊水地,筑波山,太陽,山頂から昇る・水面反射,,2月・10月頃,B：撮影実績あり・視点または日時未確定,https://tripre.jp/archives/1207,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L11
++SKY-0011,栃木,日光市,中禅寺湖 千手ケ浜周辺,男体山,太陽,山頂から昇る,2026-06-01 05:25頃,,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/248224,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L12
++SKY-0012,,,仙人岳付近（県境・所属未確定）,浅間山,太陽,山頂中央から昇る,2024-01-09 朝,,B：撮影実績あり・視点または日時未確定,https://kazawa.jp/fieldnote/2024-01-11-08-34-30,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L13
++SKY-0013,埼玉,川口市,荒川土手,富士山,太陽,上縁が山頂ほぼ中央に沈む,2026-01-12 16:36:15,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/131476,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L14
++SKY-0014,千葉,浦安市,舞浜海岸遊歩道（東京ディズニーシー敷地外）,富士山・東京ゲートブリッジ,太陽,富士山頂＋橋を同一構図,2016-02（作例）；2025-10-23 16:45頃（地域取材）,10月・2月に作例と公開見通しあり,B：撮影実績あり・視点または日時未確定,https://chafuka.jp/mtfuji/gallery_ama/detail.html?CN=1946,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L15
++SKY-0015,千葉,富津市,大佐和海岸,富士山,月,パール富士,2014-02-16 06:31:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/19007,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L16
++SKY-0016,千葉,千葉市,千葉Cityベイエリア,富士山,太陽,山頂に沈む,,2026年10月（地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.chibacity-ta.or.jp/special/fuji/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L17
++SKY-0017,千葉,館山市,北条海岸,富士山,太陽,山頂に沈む,,5月・7月（市内、地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://maruchiba.jp/spot/detail_12110.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L18
++SKY-0018,千葉,船橋市,ふなばし三番瀬海浜公園,富士山,太陽,山頂に沈む,,10月27日 16:30～17:00頃（市の過去の案内）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.funabashi.lg.jp/funabashistyle/jp/past-topics/p065136.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L19
++SKY-0019,東京,江戸川区,葛西臨海公園,シンデレラ城,太陽,城と朝日が重なる,2025-11-24 朝・2024-12-01 朝,,B：撮影実績あり・視点または日時未確定,https://hrykosd.com/archives/14636,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L20
++SKY-0020,東京,文京区,文京シビックセンター展望ラウンジ,富士山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://bunkyo.keizai.biz/headline/554/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L21
++SKY-0021,東京,江戸川区,荒川河川敷,東京スカイツリー,月,アンテナ部分に満月が重なる,早朝,,B：撮影実績あり・視点または日時未確定,https://www.koba.photo/blog/46489.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L22
++SKY-0022,千葉,,県内のみ公表（スカイツリーと三日月）,東京スカイツリー,月,先端に三日月,4日 17:30頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://j-town.net/2024/11/07363735.html?p=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L23
++SKY-0023,,,東京タワーと満月（視点位置確認待ち）,東京タワー,月,塔身と満月,,,B：撮影実績あり・視点または日時未確定,https://nlab.itmedia.co.jp/cont/articles/3391493/amp/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L24
++SKY-0024,神奈川,寒川町,相模川・寒川取水堰周辺候補,大山（丹沢）,太陽,山頂に沈む,,夏至を挟む6月中旬～下旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.townnews.co.jp/0603/2026/06/17/841575.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L25
++SKY-0025,神奈川,秦野市,秦野市内（パール富士）,富士山,月,富士山に沈む,2013-09-20 05:34:20,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/15977,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L26
++SKY-0026,神奈川,秦野市,秦野市内（ダイヤモンド富士）,富士山,太陽,山頂に沈む,17:19頃,,B：撮影実績あり・視点または日時未確定,https://www.townnews.co.jp/0610/2024/09/27/752681.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L27
++SKY-0027,新潟,村上市,笹川流れ メガネ岩展望台,メガネ岩,太陽,岩穴・岩縁に重なる可能性,2017-11-10 夕方,,D：未検証候補,https://momokamera.exblog.jp/29641475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L28
++SKY-0028,富山,富山市,常願寺川左岸,剱岳付近の立山連峰の稜線,太陽,稜線から昇る,06:25（本文）,,B：撮影実績あり・視点または日時未確定,https://fleur.paradisia.jp/entry/2026/10/16/173139,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L29
++SKY-0029,石川,輪島市,曽々木海岸・窓岩ポケットパーク周辺,窓岩,太陽,岩穴の中に沈む,,春・秋（過去）,B：撮影実績あり・視点または日時未確定,https://monogatari.hokuriku-imageup.org/2020/10/04/%E8%BC%AA%E5%B3%B6%E5%B8%82%E6%9B%BD%E3%80%85%E6%9C%A8%E6%B5%B7%E5%B2%B8%E3%81%AE%E7%A5%9E%E7%A7%98%E3%80%82%E5%B2%A9%E3%81%AE%E9%96%93%E3%81%8B%E3%82%89%E3%80%81%E5%A4%AA%E9%99%BD%E3%81%8C%E9%A1%94/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L30
++SKY-0030,石川,羽咋郡志賀町,機具岩を望む海岸,機具岩,太陽,岩間への夕日の重なり候補,,,D：未検証候補,https://shika-guide.jp/spot/id/1166/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L31
++SKY-0031,福井,福井市,鉾島・鳥居周辺,鉾島神社の鳥居,太陽,鳥居と夕日、中心重なり未確認,,,D：未検証候補,https://www.tripadvisor.jp/LocationPhotoDirectLink-g298110-d13373166-i354517997-Hokojima-Fukui_Fukui_Prefecture_Hokuriku_Chubu.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L32
++SKY-0032,山梨,南巨摩郡富士川町,穂積・髙下の観賞区域,富士山,太陽,山頂から昇る,,冬至頃～元旦,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.yamanashi-kankou.jp/fujisan/tanosimo/daiamond_fuji/takaori.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L33
++SKY-0033,長野,松本市,松本市内（パール槍ヶ岳）,槍ヶ岳,月,山頂に沈む,2023-02-06 06:41:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/90925,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L34
++SKY-0034,長野,須坂市,峰の原高原サンセットテラス,槍ヶ岳,太陽,山頂に沈む,,11月上旬・2月上旬の数日,C：公開観賞情報・同一視点での撮影の照合待ち,https://db.go-nagano.net/topics_detail11/id%3D16274,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L35
++SKY-0035,岐阜,岐阜市,長良川河畔,岐阜城（金華山）,月,城の背後から昇る,17日 18:00頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://www.gifu-np.co.jp/articles/-/442265,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L36
++SKY-0036,岐阜,各務原市,ライン大橋の渡り口やや下流,犬山城,月,天守と月の重なりを狙った例,,,D：未検証候補,https://kakigon2000.blog.fc2.com/blog-entry-1350.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L37
++SKY-0037,静岡,富士宮市,田貫湖畔（東岸の撮影位置を要照合）,富士山,太陽,山頂から昇る・湖面反射,2012-04-24 06:04:16,4月・8月の下旬前後（出典参照）,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/7860,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L38
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,富士山頂付近から昇る,2013-09-19 18:29:32,,A：撮影実績・日時・公表視点,https://www.astroarts.co.jp/photo-gallery/photo/15687,計算可能,公開された視点を用いた条件付き計算。測地系未確認・再現正例にはしない,../2026-12-08/scenic_spots.csv#L39
++SKY-0039,静岡,湖西市,湖西市内（パール富士）,富士山,月,パール富士,2025-12-05 16:47:08,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/130016,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L40
++SKY-0040,三重,伊勢市,二見興玉神社境内・二見浦,夫婦岩・富士山,太陽,岩の間・遠方の富士山方向から昇る,,5～7月。富士山との構図は夏至前後（神社）,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/gallery/1993701,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L41
++SKY-0041,三重,松阪市,曽原町の海岸堤防,神島,月,島の横の海上から昇る,4月2日（本文表記）,,B：撮影実績あり（比較事例を含む）,https://yomotto.jp/kodomo-news/%E6%B0%B4%E5%B9%B3%E7%B7%9A%E3%80%81%E7%A5%9E%E5%B3%B6%E3%81%AE%E6%A8%AA%E3%81%AB%E6%BA%80%E6%9C%88%E3%80%80%E6%9D%BE%E9%98%AA%E3%81%8B%E3%82%89%E4%BC%8A%E5%8B%A2%E6%B9%BE%E5%8F%A3%E3%80%81%E6%92%AE/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L42
++SKY-0042,滋賀,高島市,鵜川 湖岸（観賞位置未確定）,白鬚神社湖中鳥居,月,月と鳥居の構図、接触未確認,,,D：未検証候補,https://www.artefactoryimages.com/35711752/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L43
++SKY-0043,京都,京都市,嵐山 渡月橋北東端,京都タワー,月,遠方の塔と同一構図、接触未確認,,,D：未検証候補,https://www.ilovekyoto.net/diary/2016/0524-togetsukyo-kyototower-red_full_moon/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L44
++SKY-0044,大阪,大阪市,四天王寺境内・石鳥居の東側,四天王寺の石鳥居,太陽,鳥居を通して見る落日,,春分・秋分の前後,B：撮影実績あり・視点または日時未確定,https://blog.osakanight.com/article/eid666.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L45
++SKY-0045,兵庫,神戸市,舞子公園・海上プロムナード付近,明石海峡大橋,太陽,橋のシルエットとの夕景候補,,,D：未検証候補,https://www.jb-honshi.co.jp/corp_index/news/pdf/2024/240710news-1.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L46
++SKY-0046,奈良,奈良市,平城宮跡,生駒山地・史跡,太陽,山稜に沈む夕日と史跡の構図候補,,,D：未検証候補,https://www.tailpiece.jp/camera/2551/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L47
++SKY-0047,和歌山,西牟婁郡白浜町,臨海浦側の海岸（円月島対岸）,円月島（高嶋）,太陽,海食洞の穴に沈む,,春・秋,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.nankishirahama.jp/spot/528/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L48
++SKY-0048,和歌山,西牟婁郡白浜町,富田川河口周辺,カラス岩,太陽,岩のくちばしに重なる,22日 18:15頃（本文表記）,春分・秋分頃,B：撮影実績あり・視点または日時未確定,https://wakayamashimpo.co.jp/2017/03/20170324_68536.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L49
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,山頂から昇る,2026-02-21（公式写真。07:15は記事の観望目安）,2月20日・10月22日頃,B・公式観望実績,https://www.city.yonago.lg.jp/43167.htm,計算可能,公式の場所・季節案内可。大山稜線の代表点モデル。過去時刻との差は未解決。 official_evidence.csv参照,../2026-12-08-round-10/public_review.csv#L2
++SKY-0050,鳥取,米子市,美保湾展望駐車場,大山（中国山地）,太陽,山頂から昇る,,1月8日・12月5日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L51
++SKY-0051,鳥取,米子市,日野川河口,大山（中国山地）,太陽,山頂から昇る,,1月11日・12月2日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L52
++SKY-0052,島根,出雲市,稲佐の浜,弁天島,太陽,島の頂上に沈む,,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/satorin555/entry-12985535879.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L53
++SKY-0053,岡山,総社市,備中国分寺周辺,備中国分寺五重塔,太陽,五重塔と夕景、重なりの位置未特定,,,D：未検証候補,https://www.okayama-kanko.jp/okatabi/138/page,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L54
++SKY-0054,広島,廿日市市,大野・宮島工業高校付近の展望台,弥山,太陽,山頂から昇る,,,B：撮影実績あり・視点または日時未確定,https://tabetainjya.com/archives/hatsukaichi2/post_1514/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L55
++SKY-0055,山口,下関市,角島灯台付近,角島灯台,太陽,灯台と夕景、円盤の接触未確認,2026-06-13 夕方,,D：未検証候補,https://minkara.carview.co.jp/userid/137031/blog/49151525/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L56
++SKY-0056,徳島,徳島市,徳島市沖合（海面蜃気楼の調査候補）,海の水平線,太陽,だるま朝日（大気屈折）,,,D：未検証候補,https://www.topics.or.jp/articles/-/7815,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L57
++SKY-0057,香川,丸亀市,宮池の池畔,飯野山（讃岐富士）,太陽,山頂から昇る・池面反射,,4月中旬・8月下旬の各約2週間,B：撮影実績あり・視点または日時未確定,https://www.coolkagawa.jp/news/entry-2533.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L58
++SKY-0058,愛媛,松山市,衣山 金比羅宮参道,石鎚山・松山城,太陽,山頂から昇る・城が同一構図,,,B：撮影実績あり・視点または日時未確定,https://matsuyama-guide.jp/?p=3859,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L59
++SKY-0059,愛媛,大洲市,綱掛岩対岸・海岸,綱掛岩と鳥居,太陽,鳥居の中央に沈む・光の道,,5月上旬との投稿,D：未検証候補,https://www.lemon8-app.com/daisuke_shotz.jp/7100730168863392262?region=jp,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L60
++SKY-0060,高知,宿毛市,宿毛湾周辺,海の水平線,太陽,だるま夕日（大気屈折）,,11月初旬～2月中旬（記事）,B：撮影実績あり（比較事例を含む）,https://news.webike.net/touring/281475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L61
++SKY-0061,福岡,福津市,宮地嶽神社 参道石段上,参道の軸・玄界灘,太陽,道路の延長線上に沈む,18日 17:30過ぎ（本文表記）,2月・10月,B：撮影実績あり・視点または日時未確定,https://rkb.jp/contents/202310/202310188345/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L62
++SKY-0062,福岡,福岡市,シーサイドももち海浜公園,福岡タワー,月,塔との構図、重なり位置要確認,,,D：未検証候補,https://ameblo.jp/mitsubachi0216/entry-12525020542.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L63
++SKY-0063,佐賀,藤津郡太良町,大魚神社の海中鳥居周辺,大魚神社の海中鳥居,太陽,朝日と鳥居の重なり候補,,,D：未検証候補,https://www.asobo-saga.jp/experiences/detail/77cdd864-c6d2-43d5-9b23-b352a48ac680,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L64
++SKY-0064,長崎,南松浦郡新上五島町,矢堅目の対岸,矢堅目（トトロ岩）,太陽,とがった岩に夕日が重なる,,,B：撮影実績あり・視点または日時未確定,https://www.nagasaki-tabinet.com/houjin/photo/3124,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L65
++SKY-0065,熊本,熊本市,熊本城を望む撮影地点（要特定）,熊本城,月,天守と中秋の名月の構図,2022-09-10 夜,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/oniondx/entry-12764088661.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L66
++SKY-0066,大分,佐伯市,豊後二見ヶ浦の陸側,豊後二見ヶ浦の夫婦岩,太陽,夫婦岩の間の中央から昇る,,3月上旬・10月上旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.visit-oita.jp/spots/detail/5832,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L67
++SKY-0067,宮崎,宮崎市,小松台西,霧島連山,太陽,山稜との夕景候補,2018-12-08 夕方,,D：未検証候補,https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L68
++SKY-0068,宮崎,宮崎市,青島周辺（弥生橋を望む地点）,弥生橋,月,橋上に満月を重ねる構想,2020-05-07（対象日）,,D：未検証候補,https://dareyami.pmiyazaki.com/sb.cgi?day=20200507,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L69
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,山頂付近に沈む,,12月中旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/,条件不足,公式の場所・季節案内可。撮影点と稜線の計算条件は不足。 official_evidence.csv参照,../2026-12-08/scenic_spots.csv#L70
++SKY-0070,鹿児島,垂水市,牛根麓付近,桜島,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/mbc/1126084?display=1,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L71
++SKY-0071,沖縄,南城市,玉城城跡 郭内から石門方向,玉城城跡の石門,太陽,城門から差し込む夏至の朝日,,夏至,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.kankou-nanjo.okinawa/tokusyu/tamagusuku_gusuku/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L72
++SKY-0072,群馬,吾妻郡長野原町,浅間牧場 天丸山山頂,浅間山,太陽,山頂に沈む,2019-11-01 15:50頃,11月1日と前後1日（主催者）,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/37974,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L73
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,山頂から昇る,2018-01-07 08:02:44,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/45143,条件不足,公式開催枠の案内可。運営主体を参照。地点と現象秒時刻は計算条件不足。 official_evidence.csv参照,../2026-12-08/scenic_spots.csv#L74
++SKY-0074,山梨,南都留郡山中湖村,山中湖交流プラザきらら前・湖畔,富士山,太陽,山頂に沈む,,10月下旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://lake-yamanakako.com/feature/diamondfuji,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L75
++SKY-0075,山梨,南都留郡山中湖村,長池親水公園,富士山,太陽,山頂に沈む,,11月上旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://yamanakako.info/photo_diamond.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L76
++SKY-0076,滋賀,大津市,北小松水泳場,伊吹山・琵琶湖の魞漁・桟橋跡,太陽,山頂の近くから昇る,,,B：撮影実績あり（比較事例を含む）,https://shigaphotocon.biwako-visitors.jp/contestdetail?contest=2019&photo=645,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L77
++SKY-0077,奈良,桜井市,檜原神社 しめ縄の鳥居付近,二上山の馬の背・檜原神社の鳥居,太陽,二峰間の鞍部に沈む・鳥居内から撮影,2017-03-09 18:00過ぎ,春分・秋分頃（記事）,B：撮影実績あり・視点または日時未確定,https://sankei-nara-iga.jp/news/archives/13142,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L78
++SKY-0078,佐賀,唐津市,西の浜海水浴場付近,唐津城,月,天守背後から昇る観賞候補,,2025年中秋の名月前後の案内,C：公開観賞情報・同一視点での撮影の照合待ち,https://kbc.co.jp/wish/article/43339/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L79
++SKY-0079,沖縄,国頭郡本部町,備瀬・本部町西岸,伊江島の城山（タッチュー）,太陽,山頂への夕日の重なり候補,,,D：未検証候補,https://okinawanext.life/2026/06/18/%E6%B2%96%E7%B8%84%E3%81%AE%E7%B5%B6%E6%99%AF%EF%BC%81%E4%BC%8A%E6%B1%9F%E5%B3%B6%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E3%82%BF%E3%83%83%E3%83%81%E3%83%A5%E3%83%BC%E3%81%AE%E6%99%82/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L80
++SKY-0080,山形,酒田市,飛島・勝浦港周辺（観賞案内）,鳥海山,太陽,山頂から昇る,2024-10-18（飛島の写真）,2月22日・10月19日頃（勝浦港周辺）,B,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L2
++SKY-0081,秋田,にかほ市,JR上浜駅付近,鳥海山,太陽,山頂から昇る,,正月頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L3
++SKY-0082,秋田,にかほ市,象潟町洗釜付近,鳥海山,太陽,山頂から昇る,,冬至頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L4
++SKY-0083,愛媛,今治市,来島海峡第一大橋2P主塔塔頂（管理者同行事例）,来島海峡大橋の主塔列,太陽,主塔の中央に沈む,2019-01-21 夕方（現象）,冬至の前後約1か月に各1日,B,https://www.jb-honshi.co.jp/corp_index/corp_news/corp_news_2019/190122news-1-00,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L5
++SKY-0084,千葉,銚子市,犬吠埼周辺,犬吠埼灯台,月,点灯した
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/official_and_fields.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/official_and_fields.md b/docs/research/scenic-sakidori/2026-12-08-round-11/official_and_fields.md
+new file mode 100644
+index 000000000..1ff7f0604
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/official_and_fields.md
+@@ -0,0 +1,20 @@
++# 公式観賞情報と重点地点
++
++47都道府県で公式情報を対象に追加検索。検索索引を採用の根拠にせず、優先候補は自治体・管理者・観光協会の原本で確認した。写真、季節、開催情報、過去の中止、日付未公表、来訪制限を分けた。 [都道府県別進捗](prefecture_progress.csv) · [公式情報台帳](official_evidence.csv)
++
++## 場所・季節の案内可能 2件
++
++- 米子城跡天守台。2月20日頃と10月22日頃の朝。公式写真・観望会と指定登城路を継承。入口から天守台までの現在の施設案内は約20分、以前のイベント案内は約15分と別記録。早朝は石段・暗さ・気象・駐車場の臨時制限により所要時間が変わる。2026年10月24・25日の中止は履歴として残す。2027開催日は確認できず。 [米子市](https://www.city.yonago.lg.jp/43167.htm) · [アクセス](https://yonagocastle.com/about/access/) · [中止](https://www.city.yonago.lg.jp/item/62821.htm)
++- 中茶屋公園のダイヤモンド桜島。霧島市の写真・地点と、観光サイトが示す駐車場近くの公園内の見通し、開放・無料駐車を照合。12月中旬の夕方の案内に限定。13～15日頃は概ねの目安。混雑時の駐車・車道への立ち入り、正確な立ち位置と時刻を推定で付与しない。 [霧島市](https://www.city-kirishima.jp/kyodo/citypromotion/diamondsakurajima.html) · [市観光サイト](https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/)
++
++## 公式の特定日時を案内可能 1件
++
++富士本栖湖リゾートの既存SKY-0073に、主催者が本文で告知した2026-12-26～2027-01-06の開催期間、通常7:00～9:00 JST、竜神池側の会場、施設利用、天候で見えない場合がある旨を紐づけた。日時判定では早見表もある **12月28～30日の通常開催枠**を採用する。早見表の8:02は主催者の目安。見出しに古い年表示、元旦の特別入場欄に曜日不一致が残るため、元旦の早朝特例や各日の例外を推定しない。園内は有料の案内。開催告知の期限は今回の開催終了まで。開園前の最新告知・閉鎖・強風等を照合し、開催時間変更時は旧枠を撤回する。 [主催者告知](https://www.fujimotosuko-resort.jp/diamond_fuji/)
++
++## 保留と継続調査
++
++- **東峰村・岩屋神社**。一の鳥居は岩屋キャンプ場へ向かう坂の登り口。村観光の2026-02-06告知には2月10～15日16:00～16:30頃、10月20～25日15:30～16:00頃の季節目安、BRT筑前岩屋駅奥の指定駐車場、徒歩約5分、工事の注意がある。参道と開口を通る西側の太陽光として登録。柱間・軸・背後の稜線・路上や私有地を除いた滞留範囲、工事の終了と現況を確定できず、案内は保留。 [村観光](https://toho-info.com/topics/detail/ff5e62b0-be1b-40f6-876e-a58bbe4f9469)
++- **高洲**。浦安市の園内一般利用を再確認。第10回の航空写真・DEMと春秋の視線記録を継承し、樹冠と設備の実高・撮影面での視線は未確認。海側や車道を案内対象に入れない。 [浦安市](https://www.city.urayasu.lg.jp/shisetsu/kouen/1005634.html)
++- **飛島**。定期船・島内案内と前回の港航空写真を照合した。06:05ごろの幾何候補に対してマリンプラザは08:30開館。早朝の外部通路・立入境界は未取得。作業岸壁・防波堤・閉鎖中の舘岩を除外。 [酒田市](https://www.city.sakata.lg.jp/sangyo/kanko/rejyashisetsu/marine_plaza.html) · [酒田観光](https://sakata-kankou.com/feature/tobishima/top)
++- **天王寺**。通天閣自体の営業時間・予約枠・季節別変更と、てんしばの開放は施設を区分。モデル代表点の立ち位置や塔方向の建物・樹木の高さに対する地上確認は未取得のため、独自予測の日時案内を保留。 [通天閣](https://www.tsutenkaku.co.jp/annai/) · [てんしば](https://tennoji-park.jp/)
++- **円月島とつりがね洞**。観光協会の春分・秋分の洞門現象、久慈市・広域観光資料の小袖海岸の現象を既存行に対応。車道や狭路を除いた早朝・夕刻の観賞範囲は保留。 [白浜観光協会](https://www.nankishirahama.jp/feature/2268/) · [久慈市](https://www.city.kuji.lg.jp/soshiki/shokokanko/1/1/5/1525.html)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/official_evidence.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/official_evidence.csv b/docs/research/scenic-sakidori/2026-12-08-round-11/official_evidence.csv
+new file mode 100644
+index 000000000..321581328
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/official_evidence.csv
+@@ -0,0 +1,10 @@
++ID,資料種別,公式発行元,資料対象・公表日,有効開始_JST,有効終了_JST,場所時刻の案内段階,実績と制約,再確認又は取り下げ条件,根拠
++SKY-0049,季節,米子市,恒例季節・ページ更新日未確定,,,seasonal,天守台の指定登城路・公開面。2月20日頃と10月22日頃。短時間の天候依存,季節ごとに閉鎖と登城路と所要時間を再確認,https://www.city.yonago.lg.jp/43167.htm https://yonagocastle.com/about/access/
++SKY-0049,実績,米子城公式,2026-02-21,,,historical_observation,撮影日明記。本文の07:15は予定時刻で写真の秒時計ではない,写真と予測は別記録,https://yonagocastle.com/superb-view/diamond-daisen/
++SKY-0049,中止,米子市,2026年秋・2026-10-23,2026-10-24,2026-10-25,canceled,両日の観望会は荒天予想で中止,当該イベントの案内と通知を撤回。以降への転用不可,https://www.city.yonago.lg.jp/item/62821.htm
++SKY-0073,開催告知,富士本栖湖リゾート,2026-2027年末年始・本文に期間記載,2026-12-26,2027-01-06,dated_official,通常開催7:00～9:00。今回の日時案内判定範囲は12/28～12/30の通常枠。園内竜神池の撮影・鑑賞側。天候で見えない場合あり,主催者の中止・入場時間変更・悪天候を再確認。古い見出しと元旦の曜日表記に差があるため元旦特別時刻の転用を保留,https://www.fujimotosuko-resort.jp/diamond_fuji/
++SKY-0069,季節,霧島市・市観光サイト,恒例季節・固定年記載なし,,,seasonal,中茶屋公園の駐車場から近い公園内桜島側。一般開放・無料駐車・混雑時の案内あり。12月中旬夕方が目安,追加規制・満車・視程悪化時は案内見直し。秒精度や指定撮影位置の案内なし,https://www.city-kirishima.jp/kyodo/citypromotion/diamondsakurajima.html https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/
++SKY-0126,季節,東峰村観光情報サイト・村広報,恒例季節・案内掲載2026-02-06,,,research,一の鳥居・2月中旬と10月下旬。BRT筑前岩屋駅奥の指定駐車。工事注記あり,工事・歩行滞留範囲・当日の混雑対応を確認するまで積極案内保留,https://toho-info.com/topics/detail/ff5e62b0-be1b-40f6-876e-a58bbe4f9469
++SKY-0047,季節,南紀白浜観光協会,春分秋分・対象年記載なし,,,research,円月島中央の穴を通る夕日。臨海対岸からの範囲。路上と安全な観賞区画を切り分け中,安全な立ち位置とイベント有無を照合,https://www.nankishirahama.jp/feature/2268/
++SKY-0106,季節,久慈市・旅東北,久慈市資料更新2025-02-28,,,research,小袖海岸つりがね洞・夏至前後。早朝の道幅と駐車・安全な立ち位置が課題,道路の規制と波・立入区間を確認,https://www.city.kuji.lg.jp/soshiki/shokokanko/1/1/5/1525.html https://www.tohokukanko.jp/attractions/detail_1393.html
++SKY-0127,場所,霧島市,ダイヤモンド桜島・地域全体の公表季節,,,research,惣陣ヶ丘公園を眺望スポットとして案内,対象視点・立入と公園ごとの時期を照合,https://www.city-kirishima.jp/kyodo/citypromotion/diamondsakurajima.html
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/prefecture_progress.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/prefecture_progress.csv b/docs/research/scenic-sakidori/2026-12-08-round-11/prefecture_progress.csv
+new file mode 100644
+index 000000000..79aa30192
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/prefecture_progress.csv
+@@ -0,0 +1,48 @@
++都道府県,公式情報検索語,索引先（採用根拠とは別）,取得,到達点
++北海道,北海道 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://jozankei.jp/spot/mt-asahi/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++青森,青森 灯台 夕日 観賞 時期 市 観光 公式,https://aomori-tourism.com/spot/detail_9712.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岩手,岩手 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.morioka.iwate.jp/kanko_sports_bunka/rkeishi_bunkazai/shiwajou/1009524.html,取得,久慈市公式の海岸・洞門を照合
++宮城,宮城 橋 夕日 公園 季節 市 観光 公式,https://www.miyagi-kankou.or.jp/theme/detail.php?id=11741,取得,公開索引を確認。現象固有の公式案内の判定は継続
++秋田,秋田 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://akita.travel/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山形,山形 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kankou.yamagata.yamagata.jp/migoro/migoro.cgi?key=96959294219711,取得,飛島公式のアクセス情報を照合
++福島,福島 灯台 夕日 観賞 時期 市 観光 公式,https://www.iwaki-city-callcenter.jp/faq/detail.aspx?id=3300,取得,公開索引を確認。現象固有の公式案内の判定は継続
++茨城,茨城 城 月 天守 観賞 観望会 市 観光 公式,https://www.ibarakiguide.jp/spot.php?code=697&mode=detail,取得,公開索引を確認。現象固有の公式案内の判定は継続
++栃木,栃木 橋 夕日 公園 季節 市 観光 公式,https://www.tochigiji.or.jp/spot/s11162,取得,公開索引を確認。現象固有の公式案内の判定は継続
++群馬,群馬 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://gunma-kanko.jp/spots/1320,取得,公開索引を確認。現象固有の公式案内の判定は継続
++埼玉,埼玉 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html?from=singlemessage&isappinstalled=0,取得,公開索引を確認。現象固有の公式案内の判定は継続
++千葉,千葉 灯台 夕日 観賞 時期 市 観光 公式,https://maruchiba.jp/feature/detail_66.html,取得,浦安市の開放と既存園路を照合
++東京,東京 城 月 天守 観賞 観望会 市 観光 公式,https://www.gotokyo.org/jp/spot/74/index.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++神奈川,神奈川 橋 夕日 公園 季節 市 観光 公式,https://www.city.yokohama.lg.jp/konan/kenko-iryo-fukushi/kenko_iryo/kenkozukuri/walkingmap.files/0038_20241108.pdf#page=18,取得,松田町の稜線幅を追加比較
++新潟,新潟 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://niigata-kankou.or.jp/spot/detail_7335.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++富山,富山 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.toyamashi-kankoukyoukai.jp/file_upload/102785/_main/102785_05.pdf#page=2,取得,公開索引を確認。現象固有の公式案内の判定は継続
++石川,石川 灯台 夕日 観賞 時期 市 観光 公式,https://www.hot-ishikawa.jp/spot/detail_21876.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++福井,福井 城 月 天守 観賞 観望会 市 観光 公式,https://www.fuku-e.com/spot/detail_1016.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山梨,山梨 橋 夕日 公園 季節 市 観光 公式,https://www.city.minami-alps.yamanashi.jp/sisetsu/shisetsu/koen-tokakyo/,取得,主催の確定開催日を既存候補へ接続
++長野,長野 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://yamabiko.okaya-park.com/wp/wp-content/uploads/2026/08/SKM_C251i26081209480.pdf#page=1,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岐阜,岐阜 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kankou-gifu.jp/spot/detail_1150.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++静岡,静岡 灯台 夕日 観賞 時期 市 観光 公式,https://www.tokokai.org/tourlight/tourlight07/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++愛知,愛知 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.nagoya.jp/kankou/kankouinfo/1013751/1013961.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++三重,三重 橋 夕日 公園 季節 市 観光 公式,https://www.pref.mie.lg.jp/TOPICS/m0040100090.htm,取得,伊勢市観光協会の夫婦岩の観賞目印を継承
++滋賀,滋賀 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.pref.shiga.lg.jp/ra00/549.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++京都,京都 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.pref.kyoto.jp/shizen-koen/kas.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++大阪,大阪 灯台 夕日 観賞 時期 市 観光 公式,https://osaka-info.jp/osaka/basic/seasons-autumn/,取得,てんしばと通天閣の営業時間・別施設を確認
++兵庫,兵庫 城 月 天守 観賞 観望会 市 観光 公式,https://www.hyogo-tourism.jp/universal/spot/detail_1054.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++奈良,奈良 橋 夕日 公園 季節 市 観光 公式,https://narashikanko.or.jp/feature/narapark,取得,公開索引を確認。現象固有の公式案内の判定は継続
++和歌山,和歌山 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.wakayama-kanko.or.jp/spots/detail_107.html,取得,円月島の春分・秋分公式案内を取得
++鳥取,鳥取 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.fnn.jp/articles/-/1138023,取得,観望会中止と登城路を再確認・稜線計算
++島根,島根 灯台 夕日 観賞 時期 市 観光 公式,https://www.kankou-shimane.com/?p=5089,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岡山,岡山 城 月 天守 観賞 観望会 市 観光 公式,https://okayama-kanko.net/sightseeing/spot/38/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++広島,広島 橋 夕日 公園 季節 市 観光 公式,https://dive-hiroshima.com/explore/2614/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山口,山口 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://yamaguchi-tourism.jp/course/detail_22.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++徳島,徳島 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.city.tokushima.tokushima.jp/smph/kankou/keikan/bizan.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++香川,香川 灯台 夕日 観賞 時期 市 観光 公式,https://www.my-kagawa.jp/night,取得,公開索引を確認。現象固有の公式案内の判定は継続
++愛媛,愛媛 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.matsuyama.ehime.jp/kanko/kankoguide/shitestukoen/matsuyamajyo/tensyu.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++高知,高知 橋 夕日 公園 季節 市 観光 公式,https://kochi-tabi.jp/search_spot_activity.html?id=467,取得,公開索引を確認。現象固有の公式案内の判定は継続
++福岡,福岡 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.crossroadfukuoka.jp/spot/16955,取得,岩屋神社の公式見頃と指定駐車場・工事注記
++佐賀,佐賀 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.asobo-saga.jp/experiences/detail/0178edbe-1ae8-4493-82ad-3bfe91254300,取得,公開索引を確認。現象固有の公式案内の判定は継続
++長崎,長崎 灯台 夕日 観賞 時期 市 観光 公式,https://www.at-nagasaki.jp/spot/61056,取得,公開索引を確認。現象固有の公式案内の判定は継続
++熊本,熊本 城 月 天守 観賞 観望会 市 観光 公式,https://castle.kumamoto-guide.jp/illumination/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++大分,大分 橋 夕日 公園 季節 市 観光 公式,https://www.visit-oita.jp/spots/detail/6085,取得,公開索引を確認。現象固有の公式案内の判定は継続
++宮崎,宮崎 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.miyazaki-city.tourism.or.jp/feature/miyazaki_spot,取得,公開索引を確認。現象固有の公式案内の判定は継続
++鹿児島,鹿児島 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kagoshima-kankou.com/guide/50972,取得,中茶屋公園の公式案内と新規の市公認眺望スポット
++沖縄,沖縄 灯台 夕日 観賞 時期 市 観光 公式,https://www.okinawastory.jp/news/tourism/3921,取得,公開索引を確認。現象固有の公式案内の判定は継続
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/preflight.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/preflight.json b/docs/research/scenic-sakidori/2026-12-08-round-11/preflight.json
+new file mode 100644
+index 000000000..90481d8d7
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/preflight.json
+@@ -0,0 +1,128 @@
++{
++  "schema_version": 1,
++  "repository": "miyazaki1016/emergencyalert",
++  "task": "絶景のさきどり 第11回 f2dc8b9継承 公式情報と独自予測 米子大山稜線 松田 高洲飛島天王寺岩屋 段階管理 既存エンジン接続 PR464 研究専用",
++  "task_sha256": "b41ee647d72c15cf2159112cdceff603980392ef46bc9f2df4eacfbf10b122bc",
++  "paths": [],
++  "history_generated_at": "2026-12-08T11:51:46.733725+00:00",
++  "history_revision": "b11cd3623dc33939d8099db238eab1499173a950",
++  "checked_at": "2026-12-08T13:56:11.306105+00:00",
++  "coverage": {
++    "prs": 337,
++    "pr_cases": 337,
++    "branches": 131,
++    "errors": [],
++    "api_calls": 15
++  },
++  "status": "REVIEW_RECORDED",
++  "problems": [],
++  "required_ids": [
++    "pr-464"
++  ],
++  "unresolved": [],
++  "decisions": [
++    {
++      "id": "pr-464",
++      "decision": "extend",
++      "reason": "PRの15件と舞浜の近似試算を原本で確認。研究ブランチ126行を引き継いで公式案内と独自予測を分離し米子の稜線検証を追加を追加する。台帳原本には書き込まない。",
++      "evidence": "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
++    }
++  ],
++  "candidates": [
++    {
++      "id": "pr-464",
++      "title": "絶景のさきどり候補台帳（基礎調査）を docs/research/scenic-sakidori に登録",
++      "score": 87.5,
++      "review_required": true,
++      "matched_concepts": [],
++      "matched_paths": [],
++      "matched_terms": [
++        "絶景の",
++        "景のさ",
++        "絶景",
++        "景の",
++        "のさき",
++        "のさ",
++        "どり",
++        "きど",
++        "さき",
++        "さきど",
++        "きどり",
++        "接続"
++      ],
++      "summary": "開発資産の把握・引継ぎ・レビューを支援する変更",
++      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
++      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
++      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
++      "state": "merged",
++      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
++      "production": "未確認（main統合／Vercelプレビューから推定しない）",
++      "archived": false,
++      "evidence": [
++        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-464.md",
++        "https://github.com/miyazaki1016/emergencyalert/pull/464",
++        "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
++      ],
++      "implementation_decisions": [],
++      "runs": [
++        {
++          "name": "Existing work preflight (read-only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940102"
++        },
++        {
++          "name": "CI",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940063"
++        },
++        {
++          "name": "PR promotion classification (review only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940184"
++        },
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
++          "conclusion": "success",
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018931122"
++        },
++        {
++          "name": "CI",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022218976"
++        },
++        {
++          "name": "Development inventory (read-only)",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219238"
++        },
++        {
++          "name": "Ledger facts proposal PR (review required)",
++          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++          "conclusion": null,
++          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219128"
++        }
++      ]
++    }
++  ],
++  "vision_candidates": [
++    {
++      "id": "VISION-021",
++      "title": "暮らしを見守り、いいことをさきどりする",
++      "source": "main",
++      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
++      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L26",
++      "labels": [
++        "検討中"
++      ],
++      "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
++      "history": []
++    }
++  ],
++  "notice": "類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。"
++}
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/registry_r11.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/registry_r11.py b/docs/research/scenic-sakidori/2026-12-08-round-11/registry_r11.py
+new file mode 100644
+index 000000000..6e0402acf
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/registry_r11.py
+@@ -0,0 +1,34 @@
++"""Update nationwide lookup with official evidence linked separately."""
++import csv
++from pathlib import Path
++import sys
++
++HERE=Path(__file__).resolve().parent
++PREV=HERE.parent/"2026-12-08-round-10"
++
++
++def run(path):
++    with (PREV/"national_registry.csv").open() as f:
++        reader=csv.DictReader(f)
++        fields=reader.fieldnames
++        old=list(reader)
++    updates={"SKY-0049":"公式の場所・季節案内可。大山稜線の代表点モデル。過去時刻との差は未解決。",
++             "SKY-0069":"公式の場所・季節案内可。撮影点と稜線の計算条件は不足。",
++             "SKY-0073":"公式開催枠の案内可。運営主体を参照。地点と現象秒時刻は計算条件不足。",
++             "SKY-0126":"公式の場所・季節情報を確認。工事注記と立ち位置の安全境界は未確認。"}
++    for row in old:
++        url=row["完全な原資料行"]
++        if not url.startswith("../"):
++            row["完全な原資料行"]=f"../{PREV.name}/{url}"
++        if row["管理ID"] in updates:
++            row["分類理由"]=updates[row["管理ID"]]+" official_evidence.csv参照"
++    with (HERE/"candidate_delta.csv").open() as f:
++        rows=old+list(csv.DictReader(f))
++    assert [r["管理ID"] for r in rows]==[f"SKY-{n:04}" for n in range(1,128)]
++    with path.open("w") as f:
++        w=csv.DictWriter(f,fields,lineterminator="\n")
++        w.writeheader()
++        w.writerows(rows)
++
++if __name__=="__main__":
++    run(Path(sys.argv[1]))
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/resume.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/resume.md b/docs/research/scenic-sakidori/2026-12-08-round-11/resume.md
+new file mode 100644
+index 000000000..2c16db05f
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/resume.md
+@@ -0,0 +1,34 @@
++# 第11回 中断・復帰記録
++
++起点f2dc8b9b3857162463d0efd7f73eb14d09fcd195は研究ブランチ取得時HEADと一致。第10回20ファイル・台帳126行と再現手順を取得。main 02b4fe4c38404698391d21f648f34f5ccfc527ec のAGENTS、開発履歴索引・台帳、VISION-021、製品憲章、WORK_RESUMEを確認。PR #464の原本照合はREVIEW_RECORDED。 [照合出力](preflight.json)
++
++| 指標 | 第10回 | 第11回 |
++|---|---:|---:|
++| 台帳行 | 126 | 127 |
++| 既知の重複1組を除く候補 | 125 | 126 |
++| 条件付き計算可能 | 7 | 7 |
++| 条件不足 | 107 | 108 |
++| 計算対象外 | 12 | 12 |
++| A・場所と季節の案内可能 | 1 | 2 |
++| A・公式の特定日時の案内可能 | 0 | 1 |
++| B・独自計算の特定日時の公開案内可能 | 0 | 0 |
++
++案内区分は台帳の計算可否から独立。今回の季節2件と公式開催日時1件は別の場所。米子は季節案内を維持、霧島の中茶屋を追加、本栖湖は公式通常枠のみ。新規の惣陣ヶ丘公園は条件不足。広域索引の米子SKY-0111と天守台SKY-0049は既知の1組。
++
++[台帳](national_registry.csv) · [47都道府県](prefecture_progress.csv) · [公式・重点資料](official_and_fields.md) · [米子・松田検証](ridge_validation.md) · [経路・接続仕様と判定](routes_and_engines.md)
++
++次は米子の測地・標高実測、稜線に対する写真上の太陽位置と時分秒、秋の公式開催日の確認。松田の当時設定と観望対象の復元。中茶屋の具体視点、岩屋の工事・歩行動線、飛島の早朝の漁港境界、高洲の樹冠、天王寺の建物遮蔽を継続。公式情報の差し替えと研究候補の状態を再確認する。作業は研究専用ブランチ内。
++
++## 再現
++
++Python 3.12、astronomy-engine==2.1.19。第9・10回等の研究フォルダーを同じ親に置く。地理院標高タイルは https://cyberjapandata.gsi.go.jp/xyz/dem/14/{x}/{y}.txt からdem_manifest.csvの9枚を取得、x_y.txtとしSHA-256を確認。
++
++~~~sh
++mkdir -p /tmp/scenic-r11
++python daisen.py profile /tmp/scenic-r11 daisen_profile.csv
++python matsuda_focus.py /tmp/scenic-r11/matsuda_focus.csv
++python registry_r11.py /tmp/scenic-r11/national_registry.csv
++python stage_trial.py /tmp/scenic-r11/stage_trial.csv
++~~~
++
++原本DEMで `python daisen.py <タイルフォルダー> /tmp/scenic-r11` を実行すれば稜線を再生成できる。各CSVはバイト比較。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/ridge_validation.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/ridge_validation.md b/docs/research/scenic-sakidori/2026-12-08-round-11/ridge_validation.md
+new file mode 100644
+index 000000000..79fafdca9
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/ridge_validation.md
+@@ -0,0 +1,20 @@
++# 米子・松田の稜線検証
++
++## 米子の大山
++
++地理院標高タイル9枚から大山北西側から見た山頂付近の最大仰角を0.05度方位帯で抽出し、欠けた帯を補間せず連続する線分を用いた。天守台付近35.42495・133.32446と、約10mずらした2点の高さを標高90m＋眼高1.6mとする。航空写真で照合した公開面付近の位置感度を試した座標で、撮影者の座標、通行・安全境界ではない。大山剣ヶ峰の方位約106.46度、仰角約4.36度。標高・眼高の実測、建物・樹木・近隣の地表遮蔽、気象屈折のばらつきは残る。
++
++| 時期（JST） | 公式の記録 | 基準視点の山頂近傍（±0.35度）に対する計算 |
++|---|---|---|
++| 2026-02-21 | 07:15頃の観望と写真、時分秒を記録したシャッター値なし | 07:10:28～07:13:40。剣ヶ峰一点は07:12:02～07:13:45。記事の予定目安と厳密一致しない |
++| 2026-10-24・25 | 06:00～07:00の観望会は荒天予想で中止。予定観望06:30頃 | ±0.35度では接触なし。±2度の局所稜線に拡張すると06:44～06:47ごろに別部位の接触 |
++| 2027春の季節目安 | 2月20日頃・当年の公式開催日未確認 | ±0.35度の窓は2月20、21日。20日は07:12:00～07:14:48 |
++| 2027秋の季節目安 | 10月22日頃・当年の公式開催日未確認 | ±0.35度の窓は10月21～23日。22日は06:41:42～06:44:56 |
++
++季節目安の日付と山頂近傍の計算は両季とも重なった。春の実績記事との差、秋の旧予定時刻との14分以上の差、早朝の天守台の実位置と眺望が残る。軌道と±2度稜線の接触幅を広げて合格にしない。独自予測は幾何候補のまま、日時指定の公開予測は0。 [DEM版](dem_manifest.csv) · [稜線](daisen_profile.csv) · [全窓・3モデル](daisen_windows.csv) · [米子の旧告知](https://www.city.yonago.lg.jp/item/62821.htm)
++
++## 松田町
++
++第10回と同一DEM・座標・標高・年・定義で、剣ヶ峯方向に対し方位幅だけを±0.35度、±0.8度に制限。公表日±14日・公表時刻±45分。前回±1.8度では10条件中2条件が公表日に接触したが、両方の幅の狭い定義では0/10。広い稜線で一致した2条件は設定した山頂近傍から外れる輪郭まで対象とした場合だけの一致。
++
++カシバードの公開資料に対地高度を設定し、太陽/月のパネルで日時を変えて山への見え方を確認する一般手順がある。松田の公表時の版・DEM・測地系・稜線指定・天体外縁の定義の確証は得られなかった。差異原因は未解決として維持。 [再計算](matsuda_focus.csv) · [一般手順資料](https://www.momofukucenter.jp/wp-content/themes/momofuku/images/shizen_taiken/bulletin/jigyou_houkoku2020.pdf#page=118) · [広報原本](https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/routes_and_engines.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/routes_and_engines.md b/docs/research/scenic-sakidori/2026-12-08-round-11/routes_and_engines.md
+new file mode 100644
+index 000000000..f71012acf
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/routes_and_engines.md
+@@ -0,0 +1,36 @@
++# 公式情報と独自予測をつなぐ案
++
++共通は `scene_id`（見え方と対象部位）、`view_area_id`（管理された観賞面と入口）、`body_id` を持つ。公式資料・予測・実績・立入・気象は別の履歴レコードにし、出典・版・有効期間・確認時刻を持たせる。同じ地物でも見え方と安全な視点が異なる場合は別の観賞機会とする。WGS84の場所、道の入口、シャッター位置、代表点を混同しない。
++
++| 経路 | 入力と責任範囲 | 読み手へ渡す情報 |
++|---|---|---|
++| A 公式観賞情報 | 主催者・自治体・観光協会の開放、開催、例年の見頃、時刻、規制。告知本文、出典、対象年、更新日、確認日、効力の開始終了、施設区画、例外・中止、再確認条件 | 場所と季節、または公式に決まった日時。天候・視界で変わり得ること、開催時間と接触目安の区別 |
++| B 独自予測 | 形状モデル、天体と地形、時刻、視点、視差・大気差、見かけ輪郭、誤差。地域・天体・期間ごとの年次成果 | 計算候補範囲と窓。現場・管理者照合後に利用可能性を付与し、直前に気象照合 |
++
++Aの既知の公式季節をBの検証期間に使える。Bが発見した新候補は、Aの公式案内や現地確認を集める入口となる。A・Bが同じ季節でも同じ時刻を主張しない。日付や条件が食い違う場合は両根拠を併記して理由の未確定を表示する。Aのイベント中止がBの形状計算を削除する必要はないが、同じ時間帯・地点の訪問案内を止める。取消が別の独立した地点や日に伝播しないよう `event_id + view_area_id + event_period` で結ぶ。
++
++## 段階と取り下げ
++
++| 段階 | 昇格に必要な証拠 | 保留・取り下げ |
++|---|---|---|
++| 調査中 | 根拠URLか探索結果。場所・期間のどちらか、または通行条件等が不足 | 一般案内に載せない |
++| A・場所と季節 | 場所と範囲を公式資料で特定、見頃・公共性・到達条件・眺望資料 | 不明な開催日時は空欄。アクセス閉鎖は掲載を停止 |
++| A・特定日時 | 主催者・管理者原本に開催年・日付・枠・場所・条件があり鮮度確認。注記の相違がある場合は確認できた枠だけ | 主催者の中止、開催範囲外、更新不明、立入変更で日時案内を停止。開催前でも明示された予定枠として表示可能 |
++| B・幾何学的成立 | 年間走査・日時と視点・形状・再現可能な誤差条件 | 研究候補。数値の丸めで観賞確実性を上げない |
++| B・視界と立入確認済み | 安全な観賞面、入口からの動線、時間別の通行、遮蔽物・季節の影響を確認 | 工事、閉鎖、新しい遮蔽があれば再判定 |
++| B・気象照合後 | 気象データの対象方位と有効時刻、視程、低層雲、雨・風等。他の安全条件を保持 | 鮮度切れ、欠損、低雲・荒天・管理者の中止で個別案内を停止 |
++
++期限は、主催者の案内枠の終了、または明示された効力に従い記録する。季節説明に公式の期限がなければ期限を捏造せず、確認日と再確認条件を保持。主催者告知は当日再確認し、予報は最新の有効範囲のみ。独立の6段階を研究用の決定表で10通り検証した。 [決定表コード](stage_trial.py) · [検証結果](stage_trial.csv)
++
++## 既存エンジンとの研究用接続契約
++
++| 役割 | mainの確認箇所と再利用 | 受け渡しと責任分界 |
++|---|---|---|
++| 天体予定／表示 | `lib/weather/skyEvents.ts` の種別・JST・暦表示。`moon.ts` の月相と地表直下点。`solarAmbience.ts` の日照演出を参照 | 年間予測の精密な測心位置、視差、屈折、形状接触は既存研究Astronomy Engine側。演出用の太陽高度や衛星通過予測から接触を決めない |
++| 年間予測 | 第6回からの暦共有、形状と複数極小探索。衛星の `lookAngles.ts` は局所方向の扱いを参照 | `scene_id, view_area_id, model_version, start_jst, end_jst, horizon_version, error_band` を版付きで渡す。年間幾何側は気象を判断しない |
++| 気象・雨 | `JmaRainProvider.ts` と `RainDataProvider` の天気メッシュ・位置入力、`nationalForecastSnapshot.ts` の時刻と鮮度、`app/api/rain/early/route.ts` の地点指定 | `issued_at, valid_for, source, grid, rain` 条件を再利用。観賞方向の雲・視程・風は別データ。雨なしから見通しを作らない。全国大雨の15分鮮度を雲に流用しない |
++| 通知 | `lib/weather/rain/watchNotificationDecision.ts` の地点監視側の既存判定を確認 | 雨通知のイベント条件は転用せず、重複抑止・取消の観点を研究。通知候補に上がるのは最新の公式日程または視界・気象確認済み予測のみ |
++| 現在地 | `app/my-amefuru/page.tsx` のブラウザ位置の許可・精度取得、`app/emergency/NearbySupport.tsx` の近傍の表示を確認 | 許可済みWGS84・accuracy・時刻から粗い候補距離を算出。到達見込みは通行経路と施設入口を使う。利用者位置は最小限に使用し、拒否時は駅・地域から検索 |
++| 公式イベント | 独自の告知収集・台帳を研究案とする | 既存雨・天体入力を公式告知の代替にしない。公式のイベントID、適用期間、出典、確認日、中止、通常開放と例外を個別に扱う |
++
++アプリ・DB・通知・自動巡回を実装しない。事前計算、公式の確認、直前の気象、利用者距離の担当を分ける。写真転載を避けて出典を記録し、観賞案内には通行と太陽観察の安全情報を添える。 [第10回案内仕様](../2026-12-08-round-10/visitor_spec.md)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.csv b/docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.csv
+new file mode 100644
+index 000000000..a688be359
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.csv
+@@ -0,0 +1,11 @@
++case,official,independent,trip_invitation
++season_only,seasonal,research,False
++announced,dated_current,research,False
++expired,dated_outside_validity,research,False
++conflicting_time,dated_hold,research,False
++model_only,research,geometry,False
++weather_stale,research,access_and_sightline_confirmed,False
++cloud,research,weather_unsuitable,False
++weather_ready,research,weather_ready,True
++canceled,dated_canceled,weather_ready,False
++closed,hidden_access_closed,hidden_access_closed,False
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.py b/docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.py
+new file mode 100644
+index 000000000..6a2232c17
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-11/stage_trial.py
+@@ -0,0 +1,68 @@
++"""Research-only decision table, independent from notifications and production."""
++from dataclasses import dataclass
++from pathlib import Path
++import sys
++
++from daisen import write
++
++
++@dataclass(frozen=True)
++class Evidence:
++    season_ok: bool = False
++    dated_announcement: bool = False
++    announcement_current: bool = False
++    within_event_period: bool = False
++    canceled: bool = False
++    uncertain_scope: bool = False
++    geometry: bool = False
++    access_and_sightline: bool = False
++    forecast_fresh: bool = False
++    forecast_supports_view: bool = False
++    access_closed: bool = False
++
++
++def evaluate(e):
++    if e.access_closed:
++        return "hidden_access_closed","hidden_access_closed",False
++    official="seasonal" if e.season_ok else "research"
++    forecast="geometry" if e.geometry else "research"
++    if e.canceled:
++        official="dated_canceled"
++    elif e.dated_announcement:
++        if e.announcement_current and e.within_event_period and not e.uncertain_scope:
++            official="dated_current"
++        elif not e.within_event_period:
++            official="dated_outside_validity"
++        else:
++            official="dated_hold"
++    if e.geometry and e.access_and_sightline:
++        forecast="access_and_sightline_confirmed"
++        if e.forecast_fresh:
++            forecast="weather_ready" if e.forecast_supports_view else "weather_unsuitable"
++    # A matching dated event's withdrawal suppresses the trip invitation for
++    # that event window even when the phenomenon still exists geometrically.
++    invite=forecast=="weather_ready" and not e.canceled
++    return official,forecast,invite
++
++
++CASES=[
++ ("season_only",Evidence(season_ok=True),("seasonal","research",False)),
++ ("announced",Evidence(dated_announcement=True,announcement_current=True,within_event_period=True),("dated_current","research",False)),
++ ("expired",Evidence(dated_announcement=True,announcement_current=True),("dated_outside_validity","research",False)),
++ ("conflicting_time",Evidence(dated_announcement=True,announcement_current=True,within_event_period=True,uncertain_scope=True),("dated_hold","research",False)),
++ ("model_only",Evidence(geometry=True),("research","geometry",False)),
++ ("weather_stale",Evidence(geometry=True,access_and_sightline=True,forecast_supports_view=True),("research","access_and_sightline_confirmed",False)),
++ ("cloud",Evidence(geometry=True,access_and_sightline=True,forecast_fresh=True),("research","weather_unsuitable",False)),
++ ("weather_ready",Evidence(geometry=True,access_and_sightline=True,forecast_fresh=True,forecast_supports_view=True),("research","weather_ready",True)),
++ ("canceled",Evidence(canceled=True,geometry=True,access_and_sightline=True,forecast_fresh=True,forecast_supports_view=True),("dated_canceled","weather_ready",False)),
++ ("closed",Evidence(season_ok=True,geometry=True,access_closed=True),("hidden_access_closed","hidden_access_closed",False)),
++]
++
++
++if __name__=="__main__":
++    rows=[]
++    for name,inputs,expected in CASES:
++        result=evaluate(inputs)
++        assert result==expected,(name,result,expected)
++        rows.append([name,*result])
++    write(Path(sys.argv[1]),["case","official","independent","trip_invitation"],rows)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/candidate_delta.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/candidate_delta.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/candidate_delta.csv
+new file mode 100644
+index 000000000..8a6390bfc
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/candidate_delta.csv
+@@ -0,0 +1,2 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0128,神奈川,平塚市,湘南平（高麗山公園）,富士山,太陽,日没に山頂へ沈む,,4月4～5日・9月7日（日没）,B（国機関公式）,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html,条件不足,国土交通省関東地方整備局「関東の富士見百景」の選定地点として日付目安を公表。展望地点の座標・利用条件・現地の視線条件は未確認のため条件不足。,一次資料として保存可能な完全な原資料行は未取得
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/freshness_spec.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/freshness_spec.md b/docs/research/scenic-sakidori/2026-12-08-round-12/freshness_spec.md
+new file mode 100644
+index 000000000..136369b6e
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/freshness_spec.md
+@@ -0,0 +1,37 @@
++# 公式観賞情報の鮮度管理仕様案（第12回・指示書§6）
++
++## 管理項目
++
++公式観賞情報は次の項目で鮮度を管理する。
++
++| 項目 | 内容 | 本栖湖の例（第12回） |
++|---|---|---|
++| 公開日 | 告知が公開された日 | 2026年12月3日（プレスリリース） |
++| 最終確認日時 | 本研究が内容を確認した日時 | 2026年12月8日 |
++| 対象年 | 告知が対象とする開催年 | 2026–2027年（年末年始） |
++| 開催予定期間 | 告知された期間 | 2026年12月26日–2027年1月6日 |
++| 有効期限 | 期間終了をもって失効。次回告知までは「予定なし」として扱う | 2027年1月6日 |
++| 変更・中止 | 告知後の変更・中止の有無と確認手段 | 専用チャネルなし。公式ページと電話で確認 |
++| 立入閉鎖 | 会場・視点の閉鎖情報 | 該当情報なし |
++| 公式情報間の不一致 | 複数の公式情報の食い違いと解消状況 | 曜日不一致→主催者の別公式情報で解消済み |
++
++不一致が解消できない場合は、その候補の日時指定案内を保留する（指示書§3の原則）。
++
++## 判定表の拡張（第11回の決定表を再利用）
++
++第11回の決定表（stage_trial.py、10ケース）の判定関数と期待結果は変更せず、境界条件と複合条件の6ケースを追加した（stage_trial_r12.py、stage_trial_r12.csv、全16ケースが期待どおり）。
++
++| 追加ケース | 結果 | 意味 |
++|---|---|---|
++| dated_stale_announcement | dated_stale | 日時指定の告知があっても現行でなければ案内しない |
++| seasonal_ready_is_not_dated | seasonal_weather_ready | 気象条件が揃っても、日時指定への格上げにはならない |
++| canceled_with_access_closed | event_canceled | 中止と閉鎖が重なった場合は中止が優先される（現行順序の記録） |
++| canceled_with_geometry_unavailable | geometry_unavailable | 幾何条件が未確定だと、中止の事実より先に geometry_unavailable が返る |
++| seasonal_scope_review | seasonal_scope_review | 季節案内でも対象範囲が曖昧なら保留 |
++| seasonal_weather_blocks_view | weather_blocks_view | 季節案内でも気象ゲートは同じに効く |
++
++## 要検討事項（意味論は変更していない）
++
++1. **中止と幾何条件の優先順位**：開催中止が判明しているのに geometry_unavailable と返すのは、利用者向けの表示としては不適切な可能性がある。判定順序の見直し候補として記録するが、第12回では判定関数の意味論は変更していない。
++2. **中止と閉鎖の優先順位**：event_canceled を優先する現行順序は妥当と考えるが、閉鎖が長期の場合は表示の出し分けが要る可能性がある。
++3. **鮮度切れの境界**：announcement_current は二値で表現しているが、実務では「公開日から何日までを現行とするか」の基準が未定である。次回以降の検討事項とする。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/motosuko_focus.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/motosuko_focus.md b/docs/research/scenic-sakidori/2026-12-08-round-12/motosuko_focus.md
+new file mode 100644
+index 000000000..3a48594f5
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/motosuko_focus.md
+@@ -0,0 +1,38 @@
++# 富士本栖湖リゾート重点検証（第12回・指示書§3）
++
++対象はSKY-0073（富士本栖湖リゾート園内、竜神池側）。第11回で初の「公式日時指定で案内可能」となった候補について、案内に必要な実務情報を主催者側の公式情報で検証した。
++
++## 確認した公式情報
++
++主催者は富士急行グループ（リゾート運営は株式会社ピカ）。次の2つの公式情報源を交差確認した。
++
++1. 富士急行株式会社プレスリリース（2026年12月3日11:00、PR TIMES配信）
++2. 富士本栖湖リゾート公式サイトのイベントページ（検索インデックス収録文）
++
++| 項目 | 内容 | 出典 |
++|---|---|---|
++| 開催期間 | 2026年12月26日（土）–2027年1月6日（水）、12日間 | プレスリリース |
++| 開場・入場 | 7:00–9:00（入場開始7:00）。1月1日のみ2:00入場 | 両源で一致 |
++| 料金 | 大人1,000円・小人500円 | プレスリリース |
++| 予約 | 事前予約・前売りなし。当日現金払い | 公式サイト |
++| 駐車場 | 約1,500台、無料 | プレスリリース |
++| 交通 | 河口湖ICから国道139号経由で車で約25分。富士IC・新富士ICから約50分。早朝のため鉄道・バスでの到達手段は示されていない | プレスリリース |
++| 問い合わせ | 富士本栖湖リゾート 0555-89-3031 | プレスリリース |
++| 告知の更新日 | 2026年12月3日（プレスリリース公開） | PR TIMES |
++| 有効期限 | 開催期間の終了（2027年1月6日）まで。次回開催の告知は未確認 | — |
++
++## 曜日不一致の解消
++
++公式サイトのイベントページは見出しが「ダイヤモンド富士 鑑賞会 2025-2026」のままで、「1月1日（木）のみ2:00入場」と記載していた。2027年1月1日は金曜日であり、2026年1月1日は木曜日であるため、前回開催分の曜日が残った記載と判断できる。一方、プレスリリースは「※1月1日（金）のみ2:00入場」「2027年1月1日（金）」と明記しており、**正しい曜日は金曜日で、不一致は主催者自身の別公式情報により解消**した。公式サイト側の見出し年次と曜日の訂正は主催者側の作業であり、本研究では訂正を促す記録に留める。
++
++## 観賞目安（早見表）の扱い
++
++主催者の早見表にある8:02等の時刻は主催者の観賞目安であり、本研究の独自計算結果ではない。第11回同様、独自計算による現象秒時刻は本候補では未算出のままとする。
++
++## 荒天対応・変更中止の確認方法
++
++専用の中止告知チャネルは確認できなかった。変更・中止の確認方法は、公式サイトのイベントページの確認と問い合わせ電話（0555-89-3031）が公式に示された手段である。この点は案内時の注意として記録する（確認手段が弱いことは隠さない）。
++
++## 採用範囲（第11回決定の維持）
++
++日時指定の案内に採用する範囲は、第11回の決定どおり**通常枠2026年12月28–30日**のままとする。元旦特別枠（2:00入場）は2つの公式情報で交差確認できたが、早見表の元旦分を確認するまでは採用範囲を広げない。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/national_registry.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/national_registry.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/national_registry.csv
+new file mode 100644
+index 000000000..a8c82f576
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/national_registry.csv
+@@ -0,0 +1,129 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0001,北海道,様似町,親子岩を望む海岸,親子岩,太陽,海食岩の間に沈む,,12～1月,C：公開観賞情報・同一視点での撮影の照合待ち,https://hokkaido-hidaka-kankonavi.com/facility/%E8%A6%AA%E5%AD%90%E5%B2%A9%E3%81%AB%E6%B2%88%E3%82%80%E5%A4%95%E6%97%A5/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L2
++SKY-0002,青森,弘前市,大森勝山遺跡,岩木山,太陽,山頂に沈む,,冬至頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://mutsushimpo.com/news/wwvn1tsr/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L3
++SKY-0003,青森,,津軽地方の水田付近,岩木山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://hirosaki.keizai.biz/photoflash/2372/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L4
++SKY-0004,岩手,盛岡市,道の駅たみっと付近,岩手山,太陽,山頂付近に沈む,,,D：未検証候補,https://michinoku-oku.com/tamitto_z7/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L5
++SKY-0005,宮城,加美町,鳴瀬川・田川合流部（あゆの里公園付近）,薬莱山,太陽,山頂に沈む,,春分のお彼岸、17～18時頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.town.kami.miyagi.jp/soshikikarasagasu/shoukoukankou/2469.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L6
++SKY-0006,宮城,,神割崎,神割崎の奇岩,太陽,割れ目から昇る,,2月中旬・10月下旬（各10日～2週間程度）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.m-kankou.jp/kamiwari-camp/archives/19819.html/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L7
++SKY-0007,秋田,男鹿市,潮瀬崎の岩場,ゴジラ岩,太陽,口元に重なる,,4月・10月頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.tohokukanko.jp/attractions/detail_1051.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L8
++SKY-0008,山形,鶴岡市,由良海岸,白山島・白山橋,太陽,島や橋と組み合わさる夕景候補,,,D：未検証候補,https://mokkedano.net/spot/30325,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L9
++SKY-0009,福島,福島市,浄土平・吾妻小富士周辺,吾妻小富士,月,火口縁との重なり候補,,,D：未検証候補,https://note.com/ryobunkobo/n/n9a274b8a4e92,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L10
++SKY-0010,茨城,筑西市,母子島遊水地,筑波山,太陽,山頂から昇る・水面反射,,2月・10月頃,B：撮影実績あり・視点または日時未確定,https://tripre.jp/archives/1207,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L11
++SKY-0011,栃木,日光市,中禅寺湖 千手ケ浜周辺,男体山,太陽,山頂から昇る,2026-06-01 05:25頃,,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/248224,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L12
++SKY-0012,,,仙人岳付近（県境・所属未確定）,浅間山,太陽,山頂中央から昇る,2024-01-09 朝,,B：撮影実績あり・視点または日時未確定,https://kazawa.jp/fieldnote/2024-01-11-08-34-30,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L13
++SKY-0013,埼玉,川口市,荒川土手,富士山,太陽,上縁が山頂ほぼ中央に沈む,2026-01-12 16:36:15,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/131476,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L14
++SKY-0014,千葉,浦安市,舞浜海岸遊歩道（東京ディズニーシー敷地外）,富士山・東京ゲートブリッジ,太陽,富士山頂＋橋を同一構図,2016-02（作例）；2025-10-23 16:45頃（地域取材）,10月・2月に作例と公開見通しあり,B：撮影実績あり・視点または日時未確定,https://chafuka.jp/mtfuji/gallery_ama/detail.html?CN=1946,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L15
++SKY-0015,千葉,富津市,大佐和海岸,富士山,月,パール富士,2014-02-16 06:31:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/19007,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L16
++SKY-0016,千葉,千葉市,千葉Cityベイエリア,富士山,太陽,山頂に沈む,,2026年10月（地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.chibacity-ta.or.jp/special/fuji/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L17
++SKY-0017,千葉,館山市,北条海岸,富士山,太陽,山頂に沈む,,5月・7月（市内、地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://maruchiba.jp/spot/detail_12110.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L18
++SKY-0018,千葉,船橋市,ふなばし三番瀬海浜公園,富士山,太陽,山頂に沈む,,10月27日 16:30～17:00頃（市の過去の案内）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.funabashi.lg.jp/funabashistyle/jp/past-topics/p065136.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L19
++SKY-0019,東京,江戸川区,葛西臨海公園,シンデレラ城,太陽,城と朝日が重なる,2025-11-24 朝・2024-12-01 朝,,B：撮影実績あり・視点または日時未確定,https://hrykosd.com/archives/14636,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L20
++SKY-0020,東京,文京区,文京シビックセンター展望ラウンジ,富士山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://bunkyo.keizai.biz/headline/554/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L21
++SKY-0021,東京,江戸川区,荒川河川敷,東京スカイツリー,月,アンテナ部分に満月が重なる,早朝,,B：撮影実績あり・視点または日時未確定,https://www.koba.photo/blog/46489.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L22
++SKY-0022,千葉,,県内のみ公表（スカイツリーと三日月）,東京スカイツリー,月,先端に三日月,4日 17:30頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://j-town.net/2024/11/07363735.html?p=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L23
++SKY-0023,,,東京タワーと満月（視点位置確認待ち）,東京タワー,月,塔身と満月,,,B：撮影実績あり・視点または日時未確定,https://nlab.itmedia.co.jp/cont/articles/3391493/amp/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L24
++SKY-0024,神奈川,寒川町,相模川・寒川取水堰周辺候補,大山（丹沢）,太陽,山頂に沈む,,夏至を挟む6月中旬～下旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.townnews.co.jp/0603/2026/06/17/841575.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L25
++SKY-0025,神奈川,秦野市,秦野市内（パール富士）,富士山,月,富士山に沈む,2013-09-20 05:34:20,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/15977,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L26
++SKY-0026,神奈川,秦野市,秦野市内（ダイヤモンド富士）,富士山,太陽,山頂に沈む,17:19頃,,B：撮影実績あり・視点または日時未確定,https://www.townnews.co.jp/0610/2024/09/27/752681.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L27
++SKY-0027,新潟,村上市,笹川流れ メガネ岩展望台,メガネ岩,太陽,岩穴・岩縁に重なる可能性,2017-11-10 夕方,,D：未検証候補,https://momokamera.exblog.jp/29641475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L28
++SKY-0028,富山,富山市,常願寺川左岸,剱岳付近の立山連峰の稜線,太陽,稜線から昇る,06:25（本文）,,B：撮影実績あり・視点または日時未確定,https://fleur.paradisia.jp/entry/2026/10/16/173139,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L29
++SKY-0029,石川,輪島市,曽々木海岸・窓岩ポケットパーク周辺,窓岩,太陽,岩穴の中に沈む,,春・秋（過去）,B：撮影実績あり・視点または日時未確定,https://monogatari.hokuriku-imageup.org/2020/10/04/%E8%BC%AA%E5%B3%B6%E5%B8%82%E6%9B%BD%E3%80%85%E6%9C%A8%E6%B5%B7%E5%B2%B8%E3%81%AE%E7%A5%9E%E7%A7%98%E3%80%82%E5%B2%A9%E3%81%AE%E9%96%93%E3%81%8B%E3%82%89%E3%80%81%E5%A4%AA%E9%99%BD%E3%81%8C%E9%A1%94/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L30
++SKY-0030,石川,羽咋郡志賀町,機具岩を望む海岸,機具岩,太陽,岩間への夕日の重なり候補,,,D：未検証候補,https://shika-guide.jp/spot/id/1166/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L31
++SKY-0031,福井,福井市,鉾島・鳥居周辺,鉾島神社の鳥居,太陽,鳥居と夕日、中心重なり未確認,,,D：未検証候補,https://www.tripadvisor.jp/LocationPhotoDirectLink-g298110-d13373166-i354517997-Hokojima-Fukui_Fukui_Prefecture_Hokuriku_Chubu.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L32
++SKY-0032,山梨,南巨摩郡富士川町,穂積・髙下の観賞区域,富士山,太陽,山頂から昇る,,冬至頃～元旦,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.yamanashi-kankou.jp/fujisan/tanosimo/daiamond_fuji/takaori.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L33
++SKY-0033,長野,松本市,松本市内（パール槍ヶ岳）,槍ヶ岳,月,山頂に沈む,2023-02-06 06:41:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/90925,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L34
++SKY-0034,長野,須坂市,峰の原高原サンセットテラス,槍ヶ岳,太陽,山頂に沈む,,11月上旬・2月上旬の数日,C：公開観賞情報・同一視点での撮影の照合待ち,https://db.go-nagano.net/topics_detail11/id%3D16274,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L35
++SKY-0035,岐阜,岐阜市,長良川河畔,岐阜城（金華山）,月,城の背後から昇る,17日 18:00頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://www.gifu-np.co.jp/articles/-/442265,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L36
++SKY-0036,岐阜,各務原市,ライン大橋の渡り口やや下流,犬山城,月,天守と月の重なりを狙った例,,,D：未検証候補,https://kakigon2000.blog.fc2.com/blog-entry-1350.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L37
++SKY-0037,静岡,富士宮市,田貫湖畔（東岸の撮影位置を要照合）,富士山,太陽,山頂から昇る・湖面反射,2012-04-24 06:04:16,4月・8月の下旬前後（出典参照）,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/7860,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L38
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,富士山頂付近から昇る,2013-09-19 18:29:32,,A：撮影実績・日時・公表視点,https://www.astroarts.co.jp/photo-gallery/photo/15687,計算可能,公開された視点を用いた条件付き計算。測地系未確認・再現正例にはしない,../2026-12-08/scenic_spots.csv#L39
++SKY-0039,静岡,湖西市,湖西市内（パール富士）,富士山,月,パール富士,2025-12-05 16:47:08,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/130016,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L40
++SKY-0040,三重,伊勢市,二見興玉神社境内・二見浦,夫婦岩・富士山,太陽,岩の間・遠方の富士山方向から昇る,,5～7月。富士山との構図は夏至前後（神社）,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/gallery/1993701,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L41
++SKY-0041,三重,松阪市,曽原町の海岸堤防,神島,月,島の横の海上から昇る,4月2日（本文表記）,,B：撮影実績あり（比較事例を含む）,https://yomotto.jp/kodomo-news/%E6%B0%B4%E5%B9%B3%E7%B7%9A%E3%80%81%E7%A5%9E%E5%B3%B6%E3%81%AE%E6%A8%AA%E3%81%AB%E6%BA%80%E6%9C%88%E3%80%80%E6%9D%BE%E9%98%AA%E3%81%8B%E3%82%89%E4%BC%8A%E5%8B%A2%E6%B9%BE%E5%8F%A3%E3%80%81%E6%92%AE/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L42
++SKY-0042,滋賀,高島市,鵜川 湖岸（観賞位置未確定）,白鬚神社湖中鳥居,月,月と鳥居の構図、接触未確認,,,D：未検証候補,https://www.artefactoryimages.com/35711752/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L43
++SKY-0043,京都,京都市,嵐山 渡月橋北東端,京都タワー,月,遠方の塔と同一構図、接触未確認,,,D：未検証候補,https://www.ilovekyoto.net/diary/2016/0524-togetsukyo-kyototower-red_full_moon/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L44
++SKY-0044,大阪,大阪市,四天王寺境内・石鳥居の東側,四天王寺の石鳥居,太陽,鳥居を通して見る落日,,春分・秋分の前後,B：撮影実績あり・視点または日時未確定,https://blog.osakanight.com/article/eid666.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L45
++SKY-0045,兵庫,神戸市,舞子公園・海上プロムナード付近,明石海峡大橋,太陽,橋のシルエットとの夕景候補,,,D：未検証候補,https://www.jb-honshi.co.jp/corp_index/news/pdf/2024/240710news-1.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L46
++SKY-0046,奈良,奈良市,平城宮跡,生駒山地・史跡,太陽,山稜に沈む夕日と史跡の構図候補,,,D：未検証候補,https://www.tailpiece.jp/camera/2551/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L47
++SKY-0047,和歌山,西牟婁郡白浜町,臨海浦側の海岸（円月島対岸）,円月島（高嶋）,太陽,海食洞の穴に沈む,,春・秋,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.nankishirahama.jp/spot/528/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L48
++SKY-0048,和歌山,西牟婁郡白浜町,富田川河口周辺,カラス岩,太陽,岩のくちばしに重なる,22日 18:15頃（本文表記）,春分・秋分頃,B：撮影実績あり・視点または日時未確定,https://wakayamashimpo.co.jp/2017/03/20170324_68536.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L49
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,山頂から昇る,2026-02-21（公式写真。07:15は記事の観望目安）,2月20日・10月22日頃,B・公式観望実績,https://www.city.yonago.lg.jp/43167.htm,計算可能,公式の場所・季節案内可。大山稜線の代表点モデル。過去時刻との差は未解決。 official_evidence.csv参照,../2026-12-08-round-10/public_review.csv#L2
++SKY-0050,鳥取,米子市,美保湾展望駐車場,大山（中国山地）,太陽,山頂から昇る,,1月8日・12月5日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L51
++SKY-0051,鳥取,米子市,日野川河口,大山（中国山地）,太陽,山頂から昇る,,1月11日・12月2日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L52
++SKY-0052,島根,出雲市,稲佐の浜,弁天島,太陽,島の頂上に沈む,,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/satorin555/entry-12985535879.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L53
++SKY-0053,岡山,総社市,備中国分寺周辺,備中国分寺五重塔,太陽,五重塔と夕景、重なりの位置未特定,,,D：未検証候補,https://www.okayama-kanko.jp/okatabi/138/page,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L54
++SKY-0054,広島,廿日市市,大野・宮島工業高校付近の展望台,弥山,太陽,山頂から昇る,,,B：撮影実績あり・視点または日時未確定,https://tabetainjya.com/archives/hatsukaichi2/post_1514/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L55
++SKY-0055,山口,下関市,角島灯台付近,角島灯台,太陽,灯台と夕景、円盤の接触未確認,2026-06-13 夕方,,D：未検証候補,https://minkara.carview.co.jp/userid/137031/blog/49151525/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L56
++SKY-0056,徳島,徳島市,徳島市沖合（海面蜃気楼の調査候補）,海の水平線,太陽,だるま朝日（大気屈折）,,,D：未検証候補,https://www.topics.or.jp/articles/-/7815,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L57
++SKY-0057,香川,丸亀市,宮池の池畔,飯野山（讃岐富士）,太陽,山頂から昇る・池面反射,,4月中旬・8月下旬の各約2週間,B：撮影実績あり・視点または日時未確定,https://www.coolkagawa.jp/news/entry-2533.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L58
++SKY-0058,愛媛,松山市,衣山 金比羅宮参道,石鎚山・松山城,太陽,山頂から昇る・城が同一構図,,,B：撮影実績あり・視点または日時未確定,https://matsuyama-guide.jp/?p=3859,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L59
++SKY-0059,愛媛,大洲市,綱掛岩対岸・海岸,綱掛岩と鳥居,太陽,鳥居の中央に沈む・光の道,,5月上旬との投稿,D：未検証候補,https://www.lemon8-app.com/daisuke_shotz.jp/7100730168863392262?region=jp,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L60
++SKY-0060,高知,宿毛市,宿毛湾周辺,海の水平線,太陽,だるま夕日（大気屈折）,,11月初旬～2月中旬（記事）,B：撮影実績あり（比較事例を含む）,https://news.webike.net/touring/281475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L61
++SKY-0061,福岡,福津市,宮地嶽神社 参道石段上,参道の軸・玄界灘,太陽,道路の延長線上に沈む,18日 17:30過ぎ（本文表記）,2月・10月,B：撮影実績あり・視点または日時未確定,https://rkb.jp/contents/202310/202310188345/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L62
++SKY-0062,福岡,福岡市,シーサイドももち海浜公園,福岡タワー,月,塔との構図、重なり位置要確認,,,D：未検証候補,https://ameblo.jp/mitsubachi0216/entry-12525020542.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L63
++SKY-0063,佐賀,藤津郡太良町,大魚神社の海中鳥居周辺,大魚神社の海中鳥居,太陽,朝日と鳥居の重なり候補,,,D：未検証候補,https://www.asobo-saga.jp/experiences/detail/77cdd864-c6d2-43d5-9b23-b352a48ac680,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L64
++SKY-0064,長崎,南松浦郡新上五島町,矢堅目の対岸,矢堅目（トトロ岩）,太陽,とがった岩に夕日が重なる,,,B：撮影実績あり・視点または日時未確定,https://www.nagasaki-tabinet.com/houjin/photo/3124,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L65
++SKY-0065,熊本,熊本市,熊本城を望む撮影地点（要特定）,熊本城,月,天守と中秋の名月の構図,2022-09-10 夜,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/oniondx/entry-12764088661.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L66
++SKY-0066,大分,佐伯市,豊後二見ヶ浦の陸側,豊後二見ヶ浦の夫婦岩,太陽,夫婦岩の間の中央から昇る,,3月上旬・10月上旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.visit-oita.jp/spots/detail/5832,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L67
++SKY-0067,宮崎,宮崎市,小松台西,霧島連山,太陽,山稜との夕景候補,2018-12-08 夕方,,D：未検証候補,https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L68
++SKY-0068,宮崎,宮崎市,青島周辺（弥生橋を望む地点）,弥生橋,月,橋上に満月を重ねる構想,2020-05-07（対象日）,,D：未検証候補,https://dareyami.pmiyazaki.com/sb.cgi?day=20200507,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L69
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,山頂付近に沈む,,12月中旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/,条件不足,公式の場所・季節案内可。第12回に国土地理院DEMのモデル視点（県道478号沿い・標高140–165mセル重心、公表標高約150mに対応）で稜線試算を実施。山頂近傍接触は2026年12月11日–2027年1月1日、2025年12月15日の撮影実績を参照視点で再現。視点座標は未確認のモデル点のため計算可能にはしない。 sakurajima_study.md参照,../2026-12-08/scenic_spots.csv#L70
++SKY-0070,鹿児島,垂水市,牛根麓付近,桜島,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/mbc/1126084?display=1,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L71
++SKY-0071,沖縄,南城市,玉城城跡 郭内から石門方向,玉城城跡の石門,太陽,城門から差し込む夏至の朝日,,夏至,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.kankou-nanjo.okinawa/tokusyu/tamagusuku_gusuku/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L72
++SKY-0072,群馬,吾妻郡長野原町,浅間牧場 天丸山山頂,浅間山,太陽,山頂に沈む,2019-11-01 15:50頃,11月1日と前後1日（主催者）,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/37974,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L73
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,山頂から昇る,2018-01-07 08:02:44,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/45143,条件不足,公式開催枠の案内可。第12回重点検証で元旦入場の曜日不一致は主催者プレスリリース（2026年12月3日、1月1日（金））により解消。料金・事前予約不要・駐車場約1500台を確認。採用範囲は通常枠2026年12月28–30日のまま。 motosuko_focus.md参照,../2026-12-08/scenic_spots.csv#L74
++SKY-0074,山梨,南都留郡山中湖村,山中湖交流プラザきらら前・湖畔,富士山,太陽,山頂に沈む,,10月下旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://lake-yamanakako.com/feature/diamondfuji,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L75
++SKY-0075,山梨,南都留郡山中湖村,長池親水公園,富士山,太陽,山頂に沈む,,11月上旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://yamanakako.info/photo_diamond.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L76
++SKY-0076,滋賀,大津市,北小松水泳場,伊吹山・琵琶湖の魞漁・桟橋跡,太陽,山頂の近くから昇る,,,B：撮影実績あり（比較事例を含む）,https://shigaphotocon.biwako-visitors.jp/contestdetail?contest=2019&photo=645,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L77
++SKY-0077,奈良,桜井市,檜原神社 しめ縄の鳥居付近,二上山の馬の背・檜原神社の鳥居,太陽,二峰間の鞍部に沈む・鳥居内から撮影,2017-03-09 18:00過ぎ,春分・秋分頃（記事）,B：撮影実績あり・視点または日時未確定,https://sankei-nara-iga.jp/news/archives/13142,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L78
++SKY-0078,佐賀,唐津市,西の浜海水浴場付近,唐津城,月,天守背後から昇る観賞候補,,2025年中秋の名月前後の案内,C：公開観賞情報・同一視点での撮影の照合待ち,https://kbc.co.jp/wish/article/43339/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L79
++SKY-0079,沖縄,国頭郡本部町,備瀬・本部町西岸,伊江島の城山（タッチュー）,太陽,山頂への夕日の重なり候補,,,D：未検証候補,https://okinawanext.life/2026/06/18/%E6%B2%96%E7%B8%84%E3%81%AE%E7%B5%B6%E6%99%AF%EF%BC%81%E4%BC%8A%E6%B1%9F%E5%B3%B6%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E3%82%BF%E3%83%83%E3%83%81%E3%83%A5%E3%83%BC%E3%81%AE%E6%99%82/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L80
++SKY-0080,山形,酒田市,飛島・勝浦港周辺（観賞案内）,鳥海山,太陽,山頂から昇る,2024-10-18（飛島の写真）,2月22日・10月19日頃（勝浦港周辺）,B,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,公式の場所・季節情報を確認。早朝立入と施設境界は未確認。 official_evidence.csv参照。第12回：酒田市公式の定期船・景観情報を再確認。早朝の立入境界は未確認のまま。,../2026-12-08-round-02/02a_candidates.csv#L2
++SKY-0081,秋田,にかほ市,JR上浜駅付近,鳥海山,太陽,山頂から昇る,,正月頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L3
++SKY-0082,秋田,にかほ市,象潟町洗釜付近,鳥海山,太陽,山頂から昇る,,冬至頃,C,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08-round-02/02a_candidates.csv#L4
++SKY-0083,愛媛,今治市,来
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/official_addendum.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/official_addendum.md b/docs/research/scenic-sakidori/2026-12-08-round-12/official_addendum.md
+new file mode 100644
+index 000000000..0e4ef05cd
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/official_addendum.md
+@@ -0,0 +1,30 @@
++# 公式観賞情報の追加調査と継続課題（第12回・指示書§2・§8）
++
++## §2 追加した公式情報
++
++### 国土交通省関東地方整備局「関東の富士見百景」（新規候補SKY-0128）
++
++国土交通省関東地方整備局は「関東の富士見百景」の選定地点について、ダイヤモンド富士が見られる日（目安）を地点ごとに公表している。平塚市の湘南平は4月4–5日・9月7日（いずれも日没）。うるう年で1–2日の幅があり目安である旨も明記されている。この公表に基づき、湘南平（高麗山公園）を新規候補SKY-0128として台帳へ追加した。展望地点の座標・利用条件・現地の視線条件は未確認のため、計算分類は条件不足、確度はB（国機関公式）とする。同ページには他にも日付目安つきの選定地点が多数あり、次回以降の拡充の一次情報源になる。
++
++### 中茶屋公園の公開撮影実績（公式情報ではない）
++
++南日本新聞（2025年12月10日16:51撮影の写真と記事）、朝日新聞（2025年12月15日撮影の写真）は、主催者・自治体の公式観賞情報ではなく報道による公開撮影実績である。過去の実績として sakurajima_study.md の照合に用い、今後の予定とは区別した。
++
++### 本栖湖の主催者プレスリリース
++
++富士急行株式会社のプレスリリース（2026年12月3日）は、施設公式サイトとは別の主催者公式情報であり、曜日不一致の解消に用いた。詳細は motosuko_focus.md。
++
++## §8 既存候補の継続確認
++
++判定基準は緩めていない。確認できなかった事項は未確認のまま残す。
++
++| 候補 | 第12回の確認 | 残る未確認 |
++|---|---|---|
++| 高洲海浜公園（浦安市、台帳外・Muse側予測地点） | 浦安市公式ページ（2026年6月15日更新）で、年中無休・終日利用可、駐車場152台、「展望の丘」の存在を確認。境川河口部エリア整備事業（公園拡張の検討、社会実験2026年11月7–9日実施）も市が公表 | 富士山方向の視線を遮る樹木の樹高・設備の高さは公表情報がなく未確認のまま |
++| 飛島（SKY-0080） | 酒田市公式の定期船ページ（2026年10月の運航告知あり）と景観ページを再確認。島へのアクセスは定期船のみ（酒田港から75分） | 早朝の立入境界と施設（マリンプラザ開館08:30）との関係は新規公式情報がなく、未確認のまま |
++| 天王寺（SKY-0044・SKY-0099） | 第12回では新規の公式確認を行わなかった | 建物による遮蔽は未確認のまま（次回以降） |
++| 岩屋神社（SKY-0126） | 福岡県観光情報（クロスロードふくおか）で参拝自由・駐車場10台・BRT筑前岩屋駅からのアクセスを確認。東峰村観光協会の季節目安（2月10–15日16:00–16:30、10月20–25日15:30–16:00）は第11回確認のとおり | 神社・参道付近の工事状況と、安全な立ち位置の境界は公式情報がなく未確認のまま |
++
++## 47都道府県の進捗
++
++prefecture_progress.csv を第12回の内容で更新した（鳥取・山梨・鹿児島・神奈川の残課題を更新）。全国の拡充は継続中であり、未調査の県が残ることも同ファイルに明記されている。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.csv
+new file mode 100644
+index 000000000..578e8515f
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.csv
+@@ -0,0 +1,4 @@
++機会ID,候補ID,観賞地,起点,起点・地点座標の出典,直線距離km,移動時間,移動時間の出典,到達可否,施設・開場条件,気象照合,安全・注意,確度,注記
++OPP-01,SKY-0049,米子城跡天守台（ダイヤモンド大山）,米子駅,駅座標はWikipedia掲載値,1.08,徒歩約15分（駅から入口）＋園内約20分（入口から天守台）,米子市公式（第10回visitor_spec）,到達可能（日の出前の暗所歩行に注意）,24時間出入り自由（米子市）,未照合,夜間・早朝の石段と暗所に注意,A（公式の場所・季節案内）,現象は日の出。接触時刻帯は第11回計算の季節内時刻を参照。
++OPP-02,SKY-0069,中茶屋公園（ダイヤモンド桜島）,国分IC,IC座標は第12回で未取得（検索失敗）のため直線距離は未算出,,車で約10分,鹿児島県観光サイト（中茶屋公園ページ）,到達可能（日没前の到達が容易な範囲）,散策自由・駐車場あり無料（霧島市観光協会）,未照合,夕方以降の山道運転に注意,A（公式の場所・季節案内）,観賞地点は第12回のDEMモデル点であり施設座標ではない。現象は日没（12月中旬16:54–17:05頃、第12回試算）。
++OPP-03,SKY-0073,富士本栖湖リゾート（ダイヤモンド富士鑑賞会）,河口湖IC,IC座標はWikipedia掲載値。会場座標は未取得のため直線距離は未算出,,車で約25分（国道139号経由）,主催者プレスリリース（2026年12月3日）,到達可能（開催枠7:00–9:00、入場開始7:00。早朝のため公共交通では到達不可）,事前予約不要・当日現金払い・駐車場約1500台無料,未照合,元旦のみ2:00入場。早朝の凍結・暗所に注意,A（公式日時指定）,採用案内範囲は通常枠2026年12月28–30日（第11回決定を維持）。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.md b/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.md
+new file mode 100644
+index 000000000..62ce34171
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.md
+@@ -0,0 +1,23 @@
++# 現在地からの観賞機会抽出試験（第12回・指示書§7）
++
++案内可能となった3件（米子城跡天守台・中茶屋公園・富士本栖湖リゾート）について、「現在地から行けるか」の判定試験を行った。結果は opportunity_trial.csv（生成は opportunity_trial.py）。
++
++## 設計原則
++
++- **直線距離と移動時間を混同しない**。直線距離は、両端の座標に出典がある場合にだけ計算する。移動時間は、公式のアクセス情報に記載がある場合にだけ記録する。どちらも欠ける場合は未算出・未確認のままにする。
++- 到達可否は、現象の時刻（日の出・日没・開催枠）と施設の開場条件に対して判定する。
++- 気象は本試験では照合せず「未照合」を明示する（既存の気象エンジンとの接続は実装フェーズの課題であり、本研究では前提の整理に留める）。
++- 位置情報・天体・気象の各エンジンの再利用を前提とし、新しい計算基盤は作らない。
++
++## 試験結果の要点
++
++| 機会 | 起点 | 直線距離 | 移動時間 | 判定 |
++|---|---|---|---|---|
++| 米子城跡天守台 | 米子駅 | 1.08km（両端とも出典あり） | 徒歩約15分＋園内約20分（米子市） | 到達可能。24時間出入り自由。日の出前の暗所歩行に注意 |
++| 中茶屋公園 | 国分IC | 未算出（IC座標を第12回で取得できず） | 車で約10分（鹿児島県観光） | 到達可能。日没前の到達が容易な範囲。観賞地点はモデル点である点に注意 |
++| 富士本栖湖リゾート | 河口湖IC | 未算出（会場座標が未取得） | 車で約25分（主催者） | 到達可能（車）。開催枠7:00–9:00。早朝のため公共交通では到達不可 |
++
++## 分かったこと
++
++- 3件とも「距離か時間のどちらか一方は公式情報から埋まる」が、両方そろうのは米子だけだった。座標の出典確保が機会抽出の実務上のボトルネックである。
++- 到達可否は距離よりも「現象時刻と開場・入場条件の関係」で決まる（本栖湖の早朝枠、米子の24時間自由など）。機会抽出では時刻条件を先に評価すべきである。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.py b/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.py
+new file mode 100644
+index 000000000..5c93bf4bd
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/opportunity_trial.py
+@@ -0,0 +1,57 @@
++"""Current-location opportunity extraction trial (round 12, section 7).
++
++Straight-line distance and travel time are kept strictly separate:
++distance is computed only when both endpoint coordinates have a
++published source; travel time is recorded only from published access
++information. Missing values stay missing.
++"""
++import csv
++import math
++from pathlib import Path
++
++
++def haversine_km(p, q):
++    r = 6371.0088
++    p1, p2 = math.radians(p[0]), math.radians(q[0])
++    dp = math.radians(q[0] - p[0])
++    dl = math.radians(q[1] - p[1])
++    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
++    return 2 * r * math.asin(math.sqrt(h))
++
++
++# Coordinates with published sources only.
++YONAGO_STATION = (35.423439, 133.336722)      # Wikipedia (station location)
++YONAGO_VIEW = (35.42585, 133.32521)           # Yonago city published DMS, round 10
++KAWAGUCHIKO_IC = (35.489169, 138.776336)      # Wikipedia (IC location)
++NAKACHAYA_MODEL_VIEW = (31.675219, 130.825175)  # Round-12 DEM model point (not a facility coordinate)
++
++ROWS = [
++    ["OPP-01", "SKY-0049", "米子城跡天守台（ダイヤモンド大山）", "米子駅",
++     "駅座標はWikipedia掲載値", f"{haversine_km(YONAGO_STATION, YONAGO_VIEW):.2f}",
++     "徒歩約15分（駅から入口）＋園内約20分（入口から天守台）", "米子市公式（第10回visitor_spec）",
++     "到達可能（日の出前の暗所歩行に注意）", "24時間出入り自由（米子市）", "未照合",
++     "夜間・早朝の石段と暗所に注意", "A（公式の場所・季節案内）",
++     "現象は日の出。接触時刻帯は第11回計算の季節内時刻を参照。"],
++    ["OPP-02", "SKY-0069", "中茶屋公園（ダイヤモンド桜島）", "国分IC",
++     "IC座標は第12回で未取得（検索失敗）のため直線距離は未算出", "",
++     "車で約10分", "鹿児島県観光サイト（中茶屋公園ページ）",
++     "到達可能（日没前の到達が容易な範囲）", "散策自由・駐車場あり無料（霧島市観光協会）", "未照合",
++     "夕方以降の山道運転に注意", "A（公式の場所・季節案内）",
++     "観賞地点は第12回のDEMモデル点であり施設座標ではない。現象は日没（12月中旬16:54–17:05頃、第12回試算）。"],
++    ["OPP-03", "SKY-0073", "富士本栖湖リゾート（ダイヤモンド富士鑑賞会）", "河口湖IC",
++     "IC座標はWikipedia掲載値。会場座標は未取得のため直線距離は未算出", "",
++     "車で約25分（国道139号経由）", "主催者プレスリリース（2026年12月3日）",
++     "到達可能（開催枠7:00–9:00、入場開始7:00。早朝のため公共交通では到達不可）",
++     "事前予約不要・当日現金払い・駐車場約1500台無料", "未照合",
++     "元旦のみ2:00入場。早朝の凍結・暗所に注意", "A（公式日時指定）",
++     "採用案内範囲は通常枠2026年12月28–30日（第11回決定を維持）。"],
++]
++
++if __name__ == "__main__":
++    out = Path(__file__).with_name("opportunity_trial.csv")
++    with out.open("w", newline="", encoding="utf-8") as f:
++        w = csv.writer(f)
++        w.writerow(["機会ID", "候補ID", "観賞地", "起点", "起点・地点座標の出典", "直線距離km",
++                    "移動時間", "移動時間の出典", "到達可否", "施設・開場条件", "気象照合",
++                    "安全・注意", "確度", "注記"])
++        w.writerows(ROWS)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/prefecture_progress.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/prefecture_progress.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/prefecture_progress.csv
+new file mode 100644
+index 000000000..dfcfd2f01
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/prefecture_progress.csv
+@@ -0,0 +1,48 @@
++都道府県,公式情報検索語,索引先（採用根拠とは別）,取得,到達点
++北海道,北海道 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://jozankei.jp/spot/mt-asahi/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++青森,青森 灯台 夕日 観賞 時期 市 観光 公式,https://aomori-tourism.com/spot/detail_9712.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岩手,岩手 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.morioka.iwate.jp/kanko_sports_bunka/rkeishi_bunkazai/shiwajou/1009524.html,取得,久慈市公式の海岸・洞門を照合
++宮城,宮城 橋 夕日 公園 季節 市 観光 公式,https://www.miyagi-kankou.or.jp/theme/detail.php?id=11741,取得,公開索引を確認。現象固有の公式案内の判定は継続
++秋田,秋田 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://akita.travel/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山形,山形 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kankou.yamagata.yamagata.jp/migoro/migoro.cgi?key=96959294219711,取得,飛島公式のアクセス情報を照合
++福島,福島 灯台 夕日 観賞 時期 市 観光 公式,https://www.iwaki-city-callcenter.jp/faq/detail.aspx?id=3300,取得,公開索引を確認。現象固有の公式案内の判定は継続
++茨城,茨城 城 月 天守 観賞 観望会 市 観光 公式,https://www.ibarakiguide.jp/spot.php?code=697&mode=detail,取得,公開索引を確認。現象固有の公式案内の判定は継続
++栃木,栃木 橋 夕日 公園 季節 市 観光 公式,https://www.tochigiji.or.jp/spot/s11162,取得,公開索引を確認。現象固有の公式案内の判定は継続
++群馬,群馬 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://gunma-kanko.jp/spots/1320,取得,公開索引を確認。現象固有の公式案内の判定は継続
++埼玉,埼玉 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html?from=singlemessage&isappinstalled=0,取得,公開索引を確認。現象固有の公式案内の判定は継続
++千葉,千葉 灯台 夕日 観賞 時期 市 観光 公式,https://maruchiba.jp/feature/detail_66.html,取得,浦安市の開放と既存園路を照合
++東京,東京 城 月 天守 観賞 観望会 市 観光 公式,https://www.gotokyo.org/jp/spot/74/index.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++神奈川,神奈川 橋 夕日 公園 季節 市 観光 公式,https://www.city.yokohama.lg.jp/konan/kenko-iryo-fukushi/kenko_iryo/kenkozukuri/walkingmap.files/0038_20241108.pdf#page=18,取得,松田町の稜線幅を追加比較（第12回：湘南平SKY-0128を国交省公式の日付目安で追加）
++新潟,新潟 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://niigata-kankou.or.jp/spot/detail_7335.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++富山,富山 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.toyamashi-kankoukyoukai.jp/file_upload/102785/_main/102785_05.pdf#page=2,取得,公開索引を確認。現象固有の公式案内の判定は継続
++石川,石川 灯台 夕日 観賞 時期 市 観光 公式,https://www.hot-ishikawa.jp/spot/detail_21876.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++福井,福井 城 月 天守 観賞 観望会 市 観光 公式,https://www.fuku-e.com/spot/detail_1016.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山梨,山梨 橋 夕日 公園 季節 市 観光 公式,https://www.city.minami-alps.yamanashi.jp/sisetsu/shisetsu/koen-tokakyo/,取得,主催の確定開催日を既存候補へ接続（第12回：本栖湖の重点検証で曜日不一致を解消、採用範囲は通常枠のまま）
++長野,長野 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://yamabiko.okaya-park.com/wp/wp-content/uploads/2026/08/SKM_C251i26081209480.pdf#page=1,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岐阜,岐阜 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kankou-gifu.jp/spot/detail_1150.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++静岡,静岡 灯台 夕日 観賞 時期 市 観光 公式,https://www.tokokai.org/tourlight/tourlight07/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++愛知,愛知 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.nagoya.jp/kankou/kankouinfo/1013751/1013961.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++三重,三重 橋 夕日 公園 季節 市 観光 公式,https://www.pref.mie.lg.jp/TOPICS/m0040100090.htm,取得,伊勢市観光協会の夫婦岩の観賞目印を継承
++滋賀,滋賀 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.pref.shiga.lg.jp/ra00/549.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++京都,京都 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.pref.kyoto.jp/shizen-koen/kas.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++大阪,大阪 灯台 夕日 観賞 時期 市 観光 公式,https://osaka-info.jp/osaka/basic/seasons-autumn/,取得,てんしばと通天閣の営業時間・別施設を確認
++兵庫,兵庫 城 月 天守 観賞 観望会 市 観光 公式,https://www.hyogo-tourism.jp/universal/spot/detail_1054.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++奈良,奈良 橋 夕日 公園 季節 市 観光 公式,https://narashikanko.or.jp/feature/narapark,取得,公開索引を確認。現象固有の公式案内の判定は継続
++和歌山,和歌山 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.wakayama-kanko.or.jp/spots/detail_107.html,取得,円月島の春分・秋分公式案内を取得
++鳥取,鳥取 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.fnn.jp/articles/-/1138023,取得,観望会中止と登城路を再確認・稜線計算（第12回：機会抽出試験の起点に採用）
++島根,島根 灯台 夕日 観賞 時期 市 観光 公式,https://www.kankou-shimane.com/?p=5089,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岡山,岡山 城 月 天守 観賞 観望会 市 観光 公式,https://okayama-kanko.net/sightseeing/spot/38/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++広島,広島 橋 夕日 公園 季節 市 観光 公式,https://dive-hiroshima.com/explore/2614/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山口,山口 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://yamaguchi-tourism.jp/course/detail_22.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++徳島,徳島 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.city.tokushima.tokushima.jp/smph/kankou/keikan/bizan.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++香川,香川 灯台 夕日 観賞 時期 市 観光 公式,https://www.my-kagawa.jp/night,取得,公開索引を確認。現象固有の公式案内の判定は継続
++愛媛,愛媛 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.matsuyama.ehime.jp/kanko/kankoguide/shitestukoen/matsuyamajyo/tensyu.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++高知,高知 橋 夕日 公園 季節 市 観光 公式,https://kochi-tabi.jp/search_spot_activity.html?id=467,取得,公開索引を確認。現象固有の公式案内の判定は継続
++福岡,福岡 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.crossroadfukuoka.jp/spot/16955,取得,岩屋神社の公式見頃と指定駐車場・工事注記
++佐賀,佐賀 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.asobo-saga.jp/experiences/detail/0178edbe-1ae8-4493-82ad-3bfe91254300,取得,公開索引を確認。現象固有の公式案内の判定は継続
++長崎,長崎 灯台 夕日 観賞 時期 市 観光 公式,https://www.at-nagasaki.jp/spot/61056,取得,公開索引を確認。現象固有の公式案内の判定は継続
++熊本,熊本 城 月 天守 観賞 観望会 市 観光 公式,https://castle.kumamoto-guide.jp/illumination/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++大分,大分 橋 夕日 公園 季節 市 観光 公式,https://www.visit-oita.jp/spots/detail/6085,取得,公開索引を確認。現象固有の公式案内の判定は継続
++宮崎,宮崎 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.miyazaki-city.tourism.or.jp/feature/miyazaki_spot,取得,公開索引を確認。現象固有の公式案内の判定は継続
++鹿児島,鹿児島 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kagoshima-kankou.com/guide/50972,取得,中茶屋公園の公式案内と新規の市公認眺望スポット（第12回：DEMモデル視点で稜線試算、視点座標は未確認）
++沖縄,沖縄 灯台 夕日 観賞 時期 市 観光 公式,https://www.okinawastory.jp/news/tourism/3921,取得,公開索引を確認。現象固有の公式案内の判定は継続
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/preflight.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/preflight.json b/docs/research/scenic-sakidori/2026-12-08-round-12/preflight.json
+new file mode 100644
+index 000000000..58ff35fd1
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/preflight.json
+@@ -0,0 +1 @@
++{"decisions":[{"decision":"reuse","evidence":"https://github.com/miyazaki1016/emergencyalert/tree/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-11","id":"round-11-baseline","reason":"第11回保存コミット1f88d32を再開基準とし、第11回の18ファイル・全国候補台帳127行・計算コード・検証結果を再取得して再利用した。新規のフォルダ構成や台帳形式は作らない。"},{"decision":"reuse","evidence":"https://github.com/miyazaki1016/emergencyalert/blob/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-11/daisen.py","id":"round-11-calc-stack","reason":"稜線計算は第10回ridge.py、第9回multi_contact.py、第3回scenic_round3_calc.pyをそのまま再利用し、桜島の試算も同じ接触定義（稜線区間への最小距離−太陽半径≦0、山頂近傍±0.35度）で実施した。"},{"decision":"reuse","evidence":"https://github.com/miyazaki1016/emergencyalert/blob/main/docs/PRODUCT_VISION_INDEX.md","id":"main-vision-docs","reason":"mainのAGENTS.md、PRODUCT_VISION_INDEX（VISION-021第73–75回：空のさきどりの基本思想、絶景のさきどり検討中、スポット登録×天体のクロス検討中）、SAKIKURU_PRODUCT_CHARTERを読み、研究の位置づけを確認した。絶景のさきどりは検討中フェーズであり、本研究はその基礎調査である。"},{"decision":"reuse","evidence":"https://github.com/miyazaki1016/emergencyalert/blob/main/docs/research/scenic-sakidori/candidate-registry.md","id":"claude-candidate-registry","reason":"Muse側の候補台帳（candidate-registry.md、PR #464でmainへ登録済み）は変更・削除せず参照に留めた。Work側台帳との統合は研究の決着後というユーザー決定に従う。"},{"decision":"distinct","evidence":"https://github.com/miyazaki1016/emergencyalert/blob/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima.py","id":"sakurajima-model-viewpoint","reason":"中茶屋公園の撮影点座標は公表数値が得られなかったため、国土地理院DEMから再現可能な定義（県道478号福山側区間300m以内・標高140–165mセルの重心）でモデル視点を作り、確定値とは扱わない。候補の計算分類は条件不足のまま据え置く。"},{"decision":"extend","evidence":"https://github.com/miyazaki1016/emergencyalert/blob/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-11/resume.md","id":"motosuko-adopted-range","reason":"本栖湖の曜日不一致は主催者の別公式情報で解消したが、採用する日時指定の案内範囲は第11回の通常枠2026年12月28–30日を維持し、元旦特別枠は交差確認済みの記録に留める。早見表の8:02は主催者の観賞目安であり独自計算結果として扱わない。"}],"repository":"miyazaki1016/emergencyalert","schema_version":1,"status":"REVIEW_RECORDED","task":"絶景のさきどり第12回：Work側の制限に伴い、Muse側が引き継いで実行する。研究ブランチのみへ保存し、アプリ実装・DB変更・main反映は行わない。"}
+\ No newline at end of file
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/registry_r12.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/registry_r12.py b/docs/research/scenic-sakidori/2026-12-08-round-12/registry_r12.py
+new file mode 100644
+index 000000000..92f3d00ab
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/registry_r12.py
+@@ -0,0 +1,39 @@
++"""Build the round-12 national registry from the round-11 registry."""
++import csv
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++SOURCE = HERE.parent / "2026-12-08-round-11" / "national_registry.csv"
++
++UPDATES = {
++    "SKY-0069": "公式の場所・季節案内可。第12回に国土地理院DEMのモデル視点（県道478号沿い・標高140–165mセル重心、公表標高約150mに対応）で稜線試算を実施。山頂近傍接触は2026年12月11日–2027年1月1日、2025年12月15日の撮影実績を参照視点で再現。視点座標は未確認のモデル点のため計算可能にはしない。 sakurajima_study.md参照",
++    "SKY-0073": "公式開催枠の案内可。第12回重点検証で元旦入場の曜日不一致は主催者プレスリリース（2026年12月3日、1月1日（金））により解消。料金・事前予約不要・駐車場約1500台を確認。採用範囲は通常枠2026年12月28–30日のまま。 motosuko_focus.md参照",
++    "SKY-0080": "公式の場所・季節情報を確認。早朝立入と施設境界は未確認。 official_evidence.csv参照。第12回：酒田市公式の定期船・景観情報を再確認。早朝の立入境界は未確認のまま。",
++    "SKY-0126": "公式の場所・季節情報を確認。工事注記と立ち位置の安全境界は未確認。 official_evidence.csv参照。第12回：県観光情報で参拝自由・駐車場10台を確認。工事状況と安全な立ち位置は未確認のまま。",
++}
++
++
++def main():
++    with SOURCE.open(newline="", encoding="utf-8") as f:
++        reader = csv.DictReader(f)
++        rows = list(reader)
++        fields = reader.fieldnames
++    by_id = {row["管理ID"]: row for row in rows}
++    for candidate_id, reason in UPDATES.items():
++        by_id[candidate_id]["分類理由"] = reason
++    with (HERE / "candidate_delta.csv").open(newline="", encoding="utf-8") as f:
++        additions = list(csv.DictReader(f))
++    rows.extend(additions)
++    for row in rows:
++        row["完全な原資料行"] = row["完全な原資料行"].replace(
++            "../2026-12-08-round-11/", "../2026-12-08-round-12/")
++    expected = [f"SKY-{i:04d}" for i in range(1, len(rows) + 1)]
++    assert [row["管理ID"] for row in rows] == expected
++    with (HERE / "national_registry.csv").open("w", newline="", encoding="utf-8") as f:
++        writer = csv.DictWriter(f, fieldnames=fields)
++        writer.writeheader()
++        writer.writerows(rows)
++
++
++if __name__ == "__main__":
++    main()
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/resume.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/resume.md b/docs/research/scenic-sakidori/2026-12-08-round-12/resume.md
+new file mode 100644
+index 000000000..a9a749a0d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/resume.md
+@@ -0,0 +1,34 @@
++# 第12回 中断・復帰記録
++
++再開基準は第11回保存コミット1f88d32086722e9f5b8ec4b717393c14ad93a5ad（研究ブランチ取得時HEADと一致、親側でも確認済み）。第11回18ファイル・台帳127行・計算コード・検証結果を再取得して再利用した。mainのAGENTS.md、PRODUCT_VISION_INDEX（VISION-021第73–75回）、SAKIKURU_PRODUCT_CHARTER、Muse側候補台帳（PR #464）を確認。第12回はWork側の制限に伴いMuse側が引き継いで実行した。照合は [preflight.json](preflight.json) に記録。
++
++| 指標 | 第11回 | 第12回 |
++|---|---:|---:|
++| 台帳行 | 127 | 128 |
++| 既知の重複1組を除く候補 | 126 | 127 |
++| 条件付き計算可能 | 7 | 7 |
++| 条件不足 | 108 | 109 |
++| 計算対象外 | 12 | 12 |
++| A・場所と季節の案内可能 | 2 | 2 |
++| A・公式の特定日時の案内可能 | 1 | 1 |
++| B・独自計算の特定日時の公開案内可能 | 0 | 0 |
++
++案内区分は台帳の計算可否から独立。第12回の新規は湘南平SKY-0128（国交省公式の日付目安、条件不足）1件のみ。案内可能件数は増やしていない。本栖湖の曜日不一致は主催者の別公式情報で解消し、採用範囲は通常枠2026年12月28–30日のまま。中茶屋はDEMモデル視点で試算し公式目安と整合したが、視点が未確認のモデル点のため計算分類は条件不足のまま。
++
++[台帳](national_registry.csv) · [47都道府県](prefecture_progress.csv) · [公式情報の追加調査](official_addendum.md) · [本栖湖重点検証](motosuko_focus.md) · [桜島計算研究](sakurajima_study.md) · [稜線共通仕様案](ridge_spec.md) · [鮮度管理仕様案](freshness_spec.md) · [機会抽出試験](opportunity_trial.md)
++
++次は中茶屋の具体視点（現地の撮影点）の確定、松田の公表日との差異の原因分析（未解決のまま継続）、岩屋の工事・安全境界、飛島の早朝の立入境界、高洲の樹冠・設備高、天王寺の建物遮蔽を継続。国交省「関東の富士見百景」の他地点の日付目安も拡充候補とする。作業は研究専用ブランチ内のみ。
++
++## 再現
++
++Python 3.12、astronomy-engine==2.1.19。第3・8・9・10・11回の研究フォルダーを同じ親に置く。地理院標高タイルは https://cyberjapandata.gsi.go.jp/xyz/dem/14/{x}/{y}.txt から sakurajima_dem_manifest.csv の17枚を取得し、桜島側9枚を sakurajima/、福山側8枚を fukuyama/ の各サブフォルダーへ x_y.txt として置き、SHA-256を確認する（福山側のうち1枚は海上タイルで取得不可）。
++
++~~~sh
++mkdir -p /tmp/scenic-r12
++python registry_r12.py
++python stage_trial_r12.py
++python opportunity_trial.py
++python sakurajima.py <タイルフォルダー> /tmp/scenic-r12
++~~~
++
++各CSVはバイト比較で照合できる。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/ridge_spec.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/ridge_spec.md b/docs/research/scenic-sakidori/2026-12-08-round-12/ridge_spec.md
+new file mode 100644
+index 000000000..e07e76531
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/ridge_spec.md
+@@ -0,0 +1,29 @@
++# 山岳稜線の共通計算仕様案（第12回・指示書§5）
++
++富士山（松田町）・大山（米子城跡）・桜島（中茶屋公園）の3事例で、稜線対象の計算方式を比較し、共通仕様の骨子を定める。第9–12回の計算コードが実際に用いた定義に基づく。
++
++## 3事例の比較
++
++| 項目 | 富士山（松田町） | 大山（米子城跡天守台） | 桜島（中茶屋公園） |
++|---|---|---|---|
++| 主峰の定義 | 剣ヶ峯（最高点） | 大山山頂（剣ヶ峯） | 御岳（北岳） |
++| 主峰座標の出典 | 公表値（第3回以降の計算で使用） | 公表値（第10回） | 気象庁の標高点 31°35′33″N・130°39′24″E・1,117m |
++| 出典依存性 | — | — | 百科事典等の島の代表点（31.5806・130.6581）は別地点。DEM最高セル（31.59261・130.65658・1,115.17m）は気象庁点と整合 |
++| 複数峰の扱い | 山頂近傍の稜線区間で代表 | 稜線輪郭全体＋山頂近傍区間 | 稜線輪郭全体＋山頂近傍区間（中岳・南岳を含む稜線は輪郭側で処理） |
++| 視点 | 公表地点（第3回） | 市の公表座標・標高（確定値モデル） | 未確認のモデル点（DEM帯セルの重心）。確定値ではない |
++| 計算分類への影響 | 条件付き計算可能 | 計算可能 | モデル点のため条件不足のまま |
++
++## 共通仕様（骨子）
++
++1. **主峰定義**：主峰は「最高点の公表座標」を第一とし、出典（機関名・公表値）を必ず記録する。代表点など別目的の公表点が存在する場合は混用しない（桜島の事例）。
++2. **複数峰**：主峰以外の峰は稜線輪郭の一部として扱い、個別の「山頂接触」を主張しない。主峰の同定が曖昧な対象は計算対象にしない。
++3. **山頂近傍範囲**：主峰方位から±0.35度（視距離で換算した幅は地点ごとに異なることを注記する）。
++4. **接触の定義**：太陽の見かけ位置から稜線区間（輪郭ビンの連続区間）への最小距離が、太陽の視半径以下になった状態を接触とする。中心接触（山頂点への距離）は別指標として併記し、混同しない。
++5. **地形データ**：国土地理院DEM（z14テキストタイル）を用い、0.05度ビンごとに最大標高を取る。欠測セルは補間しない。タイルのSHA-256をマニフェストに残す。
++6. **視点座標の誤差**：視点は公表座標がある場合のみ確定値とする。ない場合はモデル点であることを明示し、±250m級のアンカーで感度を示す（桜島では250mの移動で山頂近傍接触の開始日が前後した）。感度が大きい地点は計算分類を上げない。
++7. **大気差**：Astronomy Engine の Refraction.Normal を用いる（第3回以降共通）。
++8. **時刻探索**：連続時間探索（multi_contact.search、傾き上限0.012）で接触区間を求め、粗い刻みの走査結果と分けて記録する。
++
++## 松田町の公表日との差異（継続・未解決）
++
++第11回までの結果：松田町の公表日（2026年2月10–12日・10月30–31日）に対し、狭い山頂近傍幅では公表日に接触が0/10だった。幅を公表日のみに合わせて広げる等の恣意的な補正は禁止事項であり、第12回でも数値は動かしていない。原因は未解決のまま継続課題とする。米子（公表枠の内側に計算窓）と桜島（公式目安と日単位で整合）では異なる結果が出ており、地点固有の要因（視点・稜線形状・公表日の定義の違い）を含め、一般化した結論は出さない。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima.py b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima.py
+new file mode 100644
+index 000000000..6c95761f2
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima.py
+@@ -0,0 +1,201 @@
++"""Sakurajima skyline from a documented Fukuyama hillside model viewpoint.
++
++Research only. The viewpoint is NOT a surveyed shutter position: it is the
++centroid of GSI DEM cells (140-165 m) within 300 m of prefectural road 478
++on the Fukuyama side, matching the published park elevation (about 150 m).
++The summit target is the JMA elevation point for Ontake (Kitadake):
++31 deg 35 min 33 s N, 130 deg 39 min 24 s E, 1117 m.
++"""
++import csv
++from datetime import datetime, timedelta, timezone
++import hashlib
++import math
++from pathlib import Path
++import sys
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parent
++sys.path.insert(0, str(ROOT / "2026-12-08-round-10"))
++from ridge import a, angles, gap, segment_distance, write
++from multi_contact import search
++
++TARGET = (31 + 35 / 60 + 33 / 3600, 130 + 39 / 60 + 24 / 3600, 1117.0)
++ROAD_A = (31.670861, 130.818694)   # road 478 Fukuyama foot (Route 220 junction)
++ROAD_B = (31.707000, 130.879056)   # road 478 Kareigawa end
++JST = timezone(timedelta(hours=9))
++
++
++def read_tiles(folder):
++    tiles = []
++    for tile in sorted(folder.glob("*.txt")):
++        ix, iy = map(int, tile.stem.split("_"))
++        raw = tile.read_bytes()
++        rows = raw.decode().splitlines()
++        if len(rows) != 256:
++            raise ValueError(tile)
++        cells = []
++        for j, row in enumerate(rows):
++            lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (iy + (j + 0.5) / 256) / 16384))))
++            values = row.split(",")
++            if len(values) != 256:
++                raise ValueError(tile)
++            for i, h in enumerate(values):
++                if h in ("e", ""):
++                    continue
++                lon = (ix + (i + 0.5) / 256) / 16384 * 360 - 180
++                cells.append((lat, lon, float(h)))
++        tiles.append((ix, iy, hashlib.sha256(raw).hexdigest(), len(raw), cells))
++    return tiles
++
++
++def corridor_distance_m(lat, lon):
++    kx, ky = 95300.0, 111132.0
++    px, py = (lon - ROAD_A[1]) * kx, (lat - ROAD_A[0]) * ky
++    bx, by = (ROAD_B[1] - ROAD_A[1]) * kx, (ROAD_B[0] - ROAD_A[0]) * ky
++    t = max(0.0, min(1.0, (px * bx + py * by) / (bx * bx + by * by)))
++    return math.hypot(px - t * bx, py - t * by)
++
++
++def derive_viewpoint(fukuyama_tiles):
++    band = []
++    for _, _, _, _, cells in fukuyama_tiles:
++        for lat, lon, h in cells:
++            if 140 <= h <= 165 and corridor_distance_m(lat, lon) <= 300:
++                band.append((lat, lon, h))
++    assert band, "no corridor band cells"
++    lat = sum(b[0] for b in band) / len(band)
++    lon = sum(b[1] for b in band) / len(band)
++    ground = sum(b[2] for b in band) / len(band)
++    return (lat, lon, ground + 1.6), len(band)
++
++
++def views(reference):
++    lat, lon, h = reference
++    d = 250 / 111132.0
++    e = 250 / 95300.0
++    return {"reference": reference,
++            "north_250m": (lat + d, lon, h),
++            "south_250m": (lat - d, lon, h),
++            "east_250m": (lat, lon + e, h),
++            "west_250m": (lat, lon - e, h)}
++
++
++def make_profile(sakurajima_tiles, view_map, out):
++    points = []
++    for _, _, _, _, cells in sakurajima_tiles:
++        for lat, lon, h in cells:
++            if h >= 700 and math.hypot((lat - TARGET[0]) * 111132, (lon - TARGET[1]) * 95300) <= 3000:
++                points.append((lat, lon, h))
++    assert points
++    records = []
++    for key, view in view_map.items():
++        aim = angles(view, TARGET)[0]
++        bins = {}
++        for p in points:
++            az, el = angles(view, p)
++            off = (az - aim + 180) % 360 - 180
++            if abs(off) <= 2:
++                n = round(off / 0.05)
++                if n not in bins or el > bins[n][1]:
++                    bins[n] = (off, el, *p)
++        records.extend([key, n, *[round(v, 8) for v in bins[n]]] for n in sorted(bins))
++    write(out / "sakurajima_profile.csv",
++          ["view", "bin", "az_offset_deg", "el_deg", "lat", "lon", "elevation_m"], records)
++
++
++def sun_cache(observer, epoch):
++    cache = {}
++
++    def at(t):
++        if t not in cache:
++            ts = epoch.AddDays(t / 86400)
++            eq = a.Equator(a.Body.Sun, ts, observer, True, True)
++            sky = a.Horizon(ts, observer, eq.ra, eq.dec, a.Refraction.Normal)
++            radius = math.degrees(math.asin(695700 / (149597870.7 * eq.dist)))
++            cache[t] = (sky.azimuth, sky.altitude, radius)
++        return cache[t]
++    return at
++
++
++def margins(view, profile_rows):
++    az, el = angles(view, TARGET)
++    scale = math.cos(math.radians(el))
++    pts = [(int(r["bin"]), float(r["az_offset_deg"]) * scale, float(r["el_deg"]))
++           for r in profile_rows]
++    edges = [(p[1:], q[1:]) for p, q in zip(pts, pts[1:]) if q[0] == p[0] + 1]
++    summit = [(p, q) for p, q in edges if max(abs(p[0]), abs(q[0])) <= 0.35 * scale]
++    return az, el, scale, summit, edges
++
++
++def evaluate(profile_path, view_map, out):
++    with profile_path.open() as f:
++        rows = list(csv.DictReader(f))
++    windows = []
++    scan = []
++
++    def run_case(key, view, label, base_iso, days, do_search=True):
++        az, el, scale, summit, edges = margins(view, [r for r in rows if r["view"] == key])
++        observer = a.Observer(*view)
++        base = datetime.fromisoformat(base_iso)
++        for day in days:
++            epoch_dt = base + timedelta(days=day)
++            epoch = a.Time.Parse(epoch_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
++            at = sun_cache(observer, epoch)
++
++            def make_margin(segments):
++                def margin(t):
++                    x, y, r = at(t)
++                    if not segments:
++                        return gap(az, el, x, y) - r
++                    xx = ((x - az + 180) % 360 - 180) * scale
++                    return min(segment_distance(xx, y, p, q) for p, q in segments) - r
++                return margin
++
++            for method, segments in (("summit_point", []), ("summit_ridge", summit), ("local_ridge", edges)):
++                margin = make_margin(segments)
++                coarse = min(margin(t) for t in range(-2400, 2401, 30))
++                scan.append([key, label, day, method, round(coarse, 6)])
++                if not do_search or coarse > 0.1:
++                    continue
++                found, _, _ = search(margin, -2400, 2400, 0.012)
++                iso = lambda s: (epoch_dt + timedelta(seconds=round(s, 3))).astimezone(JST).isoformat(timespec="milliseconds")
++                for first, last, state in found or [(None, None, "none")]:
++                    windows.append([key, label, day, method,
++                                    iso(first) if first is not None else "",
++                                    iso(last) if last is not None else "", state])
++
++    ref = view_map["reference"]
++    run_case("reference", ref, "photo_2025_12_10", "2025-12-10T16:51:00+09:00", [0])
++    run_case("reference", ref, "photo_2025_12_15", "2025-12-15T17:00:00+09:00", [0])
++    run_case("reference", ref, "season_2026_2027", "2026-12-01T17:00:00+09:00", range(51))
++    # Sensitivity anchors on the two photo days and the best season day.
++    best_day = min((r for r in scan if r[0] == "reference" and r[1] == "season_2026_2027" and r[3] == "summit_ridge"),
++                   key=lambda r: r[4])
++    best_date = (datetime(2026, 12, 1, 17, 0, tzinfo=JST) + timedelta(days=best_day[2])).isoformat()
++    for key, view in view_map.items():
++        if key == "reference":
++            continue
++        run_case(key, view, "photo_2025_12_10", "2025-12-10T16:51:00+09:00", [0])
++        run_case(key, view, "photo_2025_12_15", "2025-12-15T17:00:00+09:00", [0])
++        run_case(key, view, "season_best_day", best_date, [0])
++    write(out / "sakurajima_windows.csv",
++          ["view", "case", "day_offset", "geometry", "first_jst", "last_jst", "state"], windows)
++    write(out / "sakurajima_season_scan.csv",
++          ["view", "case", "day_offset", "geometry", "coarse_min_margin_deg"], scan)
++
++
++if __name__ == "__main__":
++    tile_dir = Path(sys.argv[1])
++    out = Path(sys.argv[2])
++    out.mkdir(parents=True, exist_ok=True)
++    sakura = read_tiles(tile_dir / "sakurajima")
++    fukuyama = read_tiles(tile_dir / "fukuyama")
++    manifest = [[x, y, sha, size] for x, y, sha, size, _ in sakura + fukuyama]
++    write(out / "sakurajima_dem_manifest.csv", ["x", "y", "sha256", "bytes"], sorted(manifest))
++    reference, n_cells = derive_viewpoint(fukuyama)
++    view_map = views(reference)
++    write(out / "sakurajima_viewpoint.csv", ["view", "lat", "lon", "height_m"],
++          [[k, round(v[0], 6), round(v[1], 6), round(v[2], 2)] for k, v in view_map.items()] +
++          [["corridor_band_cells", n_cells, "", ""]])
++    make_profile(sakura, view_map, out)
++    evaluate(out / "sakurajima_profile.csv", view_map, out)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_dem_manifest.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_dem_manifest.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_dem_manifest.csv
+new file mode 100644
+index 000000000..878059a11
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_dem_manifest.csv
+@@ -0,0 +1,18 @@
++x,y,sha256,bytes
++14137,6674,5bfc77421356d2c0b6d20676f6c2df5193704f3031102fa134cb0d5af4992817,447774
++14137,6675,b4d02f0bcf86b55d2466cf9868d27b792724be6c850a8d430607eca66f2e9163,458752
++14137,6676,4eb340f5462822c0de33dea738955b9e9397678c6adb4f6aa3a9522710a2c862,452477
++14138,6674,514fd028c9b621cb0c7362d9c8b27be2f2b3bd67b828edcae8acccf21f0843ce,458752
++14138,6675,737b4619de0394ae2c8815f3d6d0968fa567005219427844ea317986592ec638,468807
++14138,6676,d013d20e3e6347917bd31052162e1a8b1447c4089c6a4cb264af9a6e8c5d4492,459330
++14139,6674,c46fef81f1ac14ed08de341fbd07edb749f9d0df02ed5f3b06edaba5da00715f,454633
++14139,6675,2c058aeb932fba7a6192b4590abd50833b8c316c0ab822a52ef94ad5451374b6,458752
++14139,6676,2b2ab94efaa9d79d25d1cfaf570944c22ff5c8a0ed3233520813ce277653c773,457370
++14144,6669,8ca49e0a3790edc17abd2dac5ef2e98eef00e413cbc72a3bc2ac3929c7891530,245689
++14144,6670,33f76b58edf1696f4b62c166ad0f4dacc5943a3d745707dbff6a1c2ecefd83b5,144093
++14145,6669,a484ac73ec45b5188e41ea397c3a402d36dc8167971875cedaec9a7babe0fd36,449560
++14145,6670,3806d7ada38461267d1086c0c3049e9b3a271794701fe950697fea4c19e1b2cc,314344
++14145,6671,658e4e5613cd2a16c517e6175098d48a2f6446786f9b9c3614559a566d8d1549,181290
++14146,6669,2f5e46835bc1b319fa108ae1308af728121cd8094f5702e83d9d85195ba53bff,458752
++14146,6670,be2dc018ba2b58822b614d4d5d71ae519f8a089250bb53cc481bee7aa19567cc,458693
++14146,6671,60ea7c315a8690c8535c7ce6fcd9eed4d33647d7733983c098f1000ab4d1b054,455594
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_profile.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_profile.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_profile.csv
+new file mode 100644
+index 000000000..839a69a99
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_profile.csv
+@@ -0,0 +1,406 @@
++view,bin,az_offset_deg,el_deg,lat,lon,elevation_m
++reference,-40,-1.99314721,2.56901935,31.58573758,130.65675259,1026.1
++reference,-39,-1.97217155,2.55660019,31.5858107,130.65675259,1021.81
++reference,-38,-1.92228128,2.52492039,31.58603004,130.65683842,1010.46
++reference,-37,-1.86715033,2.50360242,31.58617627,130.65675259,1003.38
++reference,-36,-1.77949725,2.52336035,31.58793102,130.65949917,994.64
++reference,-35,-1.72846638,2.55106306,31.58815036,130.659585,1002.65
++reference,-34,-1.67546497,2.58939431,31.58815036,130.65924168,1016.35
++reference,-33,-1.62759725,2.61963824,31.58822348,130.65907001,1026.59
++reference,-32,-1.57645393,2.65369269,31.58844282,130.65915585,1036.63
++reference,-31,-1.52520169,2.68691631,31.58866216,130.65924168,1046.38
++reference,-30,-1.47733616,2.72486087,31.58873527,130.65907001,1059.11
++reference,-29,-1.42952082,2.75291486,31.58880838,130.65889835,1068.66
++reference,-28,-1.37701913,2.78250117,31.58880838,130.65855503,1079.65
++reference,-27,-1.32935347,2.80919381,31.5888815,130.65838337,1088.79
++reference,-26,-1.28173796,2.83931343,31.58895461,130.65821171,1099.05
++reference,-25,-1.22572088,2.85695964,31.58910083,130.65812588,1104.69
++reference,-24,-1.1911974,2.85894421,31.58917395,130.65804005,1105.48
++reference,-23,-1.1696953,2.85863904,31.58924706,130.65804005,1105.16
++reference,-22,-1.10513072,2.85571137,31.5894664,130.65804005,1103.55
++reference,-21,-1.0705996,2.85151402,31.58953951,130.65795422,1102.34
++reference,-20,-1.01890862,2.84034031,31.58975885,130.65804005,1097.7
++reference,-19,-0.96710857,2.83062648,31.58997818,130.65812588,1093.54
++reference,-18,-0.91592403,2.82385057,31.58844282,130.65477848,1110.17
++reference,-17,-0.86517175,2.81146476,31.58844282,130.65443516,1107.55
++reference,-16,-0.7974806,2.80516456,31.58858904,130.6542635,1105.77
++reference,-15,-0.75507196,2.79846048,31.58873527,130.6542635,1103.13
++reference,-14,-0.72123356,2.79897836,31.58880838,130.65417767,1103.45
++reference,-13,-0.66617899,2.79356197,31.58895461,130.65409184,1101.6
++reference,-12,-0.61111735,2.7901441,31.58910083,130.654006,1100.41
++reference,-11,-0.53336721,2.78381498,31.59048997,130.6562376,1084.88
++reference,-10,-0.47752172,2.78587836,31.59063619,130.65615177,1085.49
++reference,-9,-0.44325153,2.78667408,31.5907093,130.65606594,1085.9
++reference,-8,-0.37847631,2.78831546,31.59092864,130.65606594,1085.8
++reference,-7,-0.33155342,2.78974336,31.59100175,130.65589428,1086.78
++reference,-6,-0.2883252,2.79131705,31.59114797,130.65589428,1086.87
++reference,-5,-0.25407145,2.79130642,31.59122108,130.65580845,1087.02
++reference,-4,-0.17968835,2.81364028,31.5920253,130.65692425,1087.18
++reference,-3,-0.13253977,2.83184642,31.59209841,130.65675259,1093.58
++reference,-2,-0.07627165,2.85317506,31.59224463,130.65666676,1100.41
++reference,-1,-0.03262078,2.87532374,31.59239085,130.65666676,1107.13
++reference,0,0.02368062,2.89662749,31.59253708,130.65658092,1113.95
++reference,1,0.04553394,2.90107853,31.59261019,130.65658092,1115.17
++reference,2,0.07998826,2.8914631,31.5926833,130.65649509,1112.23
++reference,3,0.13025755,2.88248726,31.5926833,130.65615177,1110.84
++reference,4,0.17716754,2.87280891,31.59275641,130.65598011,1108.25
++reference,5,0.22718431,2.84482042,31.59275641,130.65563679,1100.69
++reference,6,0.28019934,2.82112433,31.59297574,130.65572262,1092.02
++reference,7,0.32958103,2.80077675,31.59239085,130.65417767,1093.71
++reference,8,0.37593346,2.77011601,31.59246397,130.654006,1084.23
++reference,9,0.42810178,2.73946643,31.59239085,130.65349102,1076.59
++reference,10,0.483638,2.71774822,31.59253708,130.65340519,1069.44
++reference,11,0.52693792,2.69527594,31.5926833,130.65340519,1061.69
++reference,12,0.58250471,2.67145935,31.59282952,130.65331936,1053.86
++reference,13,0.62860228,2.65098567,31.59290263,130.6531477,1047.67
++reference,14,0.68682192,2.61749856,31.59297574,130.65289021,1037.56
++reference,15,0.73016406,2.59190904,31.59312195,130.65289021,1028.8
++reference,16,0.77613215,2.55997871,31.59319506,130.65271854,1018.84
++reference,17,0.8341535,2.51640768,31.59326817,130.65246105,1005.39
++reference,18,0.87999651,2.49395135,31.59334128,130.65228939,998.51
++reference,19,0.92578906,2.47864987,31.59341439,130.65211773,993.97
++reference,20,0.98117267,2.45878466,31.59356061,130.6520319,987.42
++reference,21,1.02688604,2.43527949,31.59363372,130.65186024,980.18
++reference,22,1.08224486,2.40737291,31.59377994,130.65177441,970.99
++reference,23,1.12787885,2.38591267,31.59385305,130.65160275,964.41
++reference,24,1.18321247,2.36385997,31.59399927,130.65151691,957.14
++reference,25,1.22662463,2.34708442,31.59414549,130.65151691,951.29
++reference,26,1.28198622,2.32995146,31.5942917,130.65143108,945.64
++reference,27,1.3373513,2.31918359,31.59443792,130.65134525,942.08
++reference,28,1.40458273,2.31493247,31.59458414,130.65117359,940.97
++reference,29,1.43818077,2.30913657,31.59465725,130.65108776,939.21
++reference,30,1.49352306,2.29449819,31.59480346,130.65100193,934.38
++reference,31,1.52710046,2.28797341,31.59487657,130.6509161,932.38
++reference,32,1.58243703,2.26937316,31.59502279,130.65083027,926.25
++reference,33,1.63777656,2.24970308,31.595169,130.65074444,919.77
++reference,34,1.68307121,2.22692013,31.59524211,130.65057278,912.73
++reference,35,1.72665766,2.20630397,31.59538833,130.65057278,905.64
++reference,36,1.78199375,2.17940886,31.59553454,130.65048695,896.79
++reference,37,1.82563914,2.16235538,31.59568076,130.65048695,890.88
++reference,38,1.8810012,2.14110981,31.59582697,130.65040112,883.89
++reference,39,1.92617258,2.12144566,31.59590008,130.65022945,877.86
++reference,40,1.98150682,2.08957604,31.5960463,130.65014362,867.38
++north_250m,-40,-1.99419202,2.56590829,31.58559135,130.65666676,1032.16
++north_250m,-39,-1.97353295,2.55498481,31.58566447,130.65666676,1028.33
++north_250m,-38,-1.92473478,2.52493843,31.58588381,130.65675259,1017.43
++north_250m,-37,-1.87009518,2.49681054,31.58603004,130.65666676,1008.03
++north_250m,-36,-1.77948546,2.4975097,31.58793102,130.659585,992.11
++north_250m,-35,-1.73152202,2.52481664,31.58800413,130.65941334,1001.43
++north_250m,-34,-1.67586851,2.56089532,31.58815036,130.65932751,1013.08
++north_250m,-33,-1.62797761,2.59303807,31.58822348,130.65915585,1023.99
++north_250m,-32,-1.57788706,2.62637559,31.58844282,130.65924168,1033.87
++north_250m,-31,-1.53001953,2.65677368,31.58851593,130.65907001,1044.22
++north_250m,-30,-1.48220093,2.69586371,31.58858904,130.65889835,1057.41
++north_250m,-29,-1.42654527,2.73201478,31.58873527,130.65881252,1069.09
++north_250m,-28,-1.37879967,2.75513227,31.58880838,130.65864086,1077.1
++north_250m,-27,-1.32580385,2.78066896,31.58880838,130.65829754,1086.84
++north_250m,-26,-1.27548608,2.81246253,31.58902772,130.65838337,1096.18
++north_250m,-25,-1.22786273,2.83406535,31.58910083,130.65821171,1103.72
++north_250m,-24,-1.18028822,2.83792077,31.58917395,130.65804005,1105.48
++north_250m,-23,-1.16711739,2.83775583,31.58917395,130.65795422,1105.79
++north_250m,-22,-1.12471056,2.83603091,31.58932017,130.65795422,1104.78
++north_250m,-21,-1.07417406,2.83309562,31.58953951,130.65804005,1102.79
++north_250m,-20,-1.02353055,2.8238519,31.58975885,130.65812588,1098.75
++north_250m,-19,-0.97277979,2.81129422,31.58997818,130.65821171,1093.64
++north_250m,-18,-0.92198447,2.80696889,31.58844282,130.65495014,1110.58
++north_250m,-17,-0.87054666,2.79691272,31.58844282,130.65460682,1108.69
++north_250m,-16,-0.82397937,2.79039893,31.58851593,130.65443516,1107.03
++north_250m,-15,-0.75654587,2.78246673,31.58866216,130.6542635,1104.68
++north_250m,-14,-0.70191635,2.77898841,31.58880838,130.65417767,1103.45
++north_250m,-13,-0.64727855,2.77363892,31.58895461,130.65409184,1101.6
++north_250m,-12,-0.59263259,2.77027451,31.58910083,130.654006,1100.41
++north_250m,-11,-0.55894689,2.7681873,31.58917395,130.65392017,1099.86
++north_250m,-10,-0.49032842,2.76516586,31.59056308,130.65615177,1085.48
++north_250m,-9,-0.43491345,2.7666644,31.5907093,130.65606594,1085.9
++north_250m,-8,-0.37949047,2.76825208,31.59085553,130.65598011,1086.35
++north_250m,-7,-0.33687327,2.76968077,31.59100175,130.65598011,1086.39
++north_250m,-6,-0.28141476,2.77135631,31.59114797,130.65589428,1086.87
++north_250m,-5,-0.23451032,2.77137095,31.59122108,130.65572262,1087.38
++north_250m,-4,-0.17827607,2.79345648,31.5920253,130.65692425,1087.18
++north_250m,-3,-0.13108937,2.81157852,31.59209841,130.65675259,1093.58
++north_250m,-2,-0.07524338,2.83279644,31.59224463,130.65666676,1100.41
++north_250m,-1,-0.03218138,2.85481425,31.59239085,130.65666676,1107.13
++north_250m,0,0.02369965,2.87600839,31.59253708,130.65658092,1113.95
++north_250m,1,0.04525882,2.88043874,31.59261019,130.65658092,1115.17
++north_250m,2,0.07958811,2.87091212,31.5926833,130.65649509,1112.23
++north_250m,3,0.13053389,2.86205689,31.5926833,130.65615177,1110.84
++north_250m,4,0.17749006,2.85248232,31.59275641,130.65598011,1108.25
++north_250m,5,0.22818451,2.82473969,31.59275641,130.65563679,1100.69
++north_250m,6,0.28843844,2.80122175,31.59231774,130.65434933,1099.77
++north_250m,7,0.32602964,2.78678053,31.59231774,130.65409184,1096.12
++north_250m,8,0.3812937,2.75076824,31.59246397,130.654006,1084.23
++north_250m,9,0.42764719,2.72363016,31.59253708,130.65383434,1075.82
++north_250m,10,0.47746194,2.70326415,31.59253708,130.65349102,1070.54
++north_250m,11,0.53262557,2.67654124,31.5926833,130.65340519,1061.69
++north_250m,12,0.57880689,2.65625809,31.59275641,130.65323353,1055.51
++north_250m,13,0.63394966,2.63260556,31.59290263,130.6531477,1047.67
++north_250m,14,0.68005465,2.60706861,31.59297574,130.65297604,1039.75
++north_250m,15,0.72611028,2.58107066,31.59304885,130.65280437,1031.67
++north_250m,16,0.7812048,2.54228783,31.59319506,130.65271854,1018.84
++north_250m,17,0.82718396,2.50568562,31.59326817,130.65254688,1007.25
++north_250m,18,0.88536486,2.47676633,31.59334128,130.65228939,998.51
++north_250m,19,0.93122142,2.4615963,31.59341439,130.65211773,993.97
++north_250m,20,0.98621941,2.44188705,31.59356061,130.6520319,987.42
++north_250m,21,1.0319993,2.41856499,31.59363372,130.65186024,980.18
++north_250m,22,1.08697508,2.39086488,31.59377994,130.65177441,970.99
++north_250m,23,1.13267809,2.36957349,31.59385305,130.65160275,964.41
++north_250m,24,1.17551148,2.35226662,31.59399927,130.65160275,958.34
++north_250m,25,1.23048963,2.33103568,31.59414549,130.65151691,951.29
++north_250m,26,1.28547256,2.31403886,31.5942917,130.65143108,945.64
++north_250m,27,1.34046015,2.30336642,31.59443792,130.65134525,942.08
++north_250m,28,1.40749142,2.29918083,31.59458414,130.65117359,940.97
++north_250m,29,1.44099022,2.29344082,31.59465725,130.65108776,939.21
++north_250m,30,1.4959588,2.27892176,31.59480346,130.65100193,934.38
++north_250m,31,1.52943839,2.2724572,31.59487657,130.6509161,932.38
++north_250m,32,1.5844033,2.25400073,31.59502279,130.65083027,926.25
++north_250m,33,1.63937236,2.23448078,31.595169,130.65074444,919.77
++north_250m,34,1.68475002,2.21187048,31.59524211,130.65057278,912.73
++north_250m,35,1.72778952,2.19139858,31.59538833,130.65057278,905.64
++north_250m,36,1.78275838,2.16469756,31.59553454,130.65048695,896.79
++north_250m,37,1.82585757,2.14776554,31.59568076,130.65048695,890.88
++north_250m,38,1.88085425,2.126678,31.59582697,130.65040112,883.89
++north_250m,39,1.92611485,2.10716471,31.59590008,130.65022945,877.86
++north_250m,40,1.98108634,2.07551818,31.5960463,130.65014362,867.38
++south_250m,-40,-1.99894204,2.57556877,31.5858107,130.65675259,1021.81
++south_250m,-39,-1.9730558,2.55881231,31.5858107,130.65658092,1017.0
++south_250m,-38,-1.92214314,2.53419684,31.58603004,130.65666676,1008.03
++south_250m,-37,-1.82749847,2.52077236,31.58785791,130.659585,987.6
++south_250m,-36,-1.77954309,2.54852351,31.58793102,130.65941334,996.96
++south_250m,-35,-1.72744679,2.58111936,31.58815036,130.65949917,1006.48
++south_250m,-34,-1.67512275,2.61713725,31.58815036,130.65915585,1019.38
++south_250m,-33,-1.63164393,2.64660859,31.58829659,130.65915585,1028.43
++south_250m,-32,-1.57509097,2.68122419,31.58844282,130.65907001,1039.47
++south_250m,-31,-1.52729353,2.71589927,31.58851593,130.65889835,1051.09
++south_250m,-30,-1.48374864,2.75198023,31.58866216,130.65889835,1062.25
++south_250m,-29,-1.4271864,2.78228808,31.58880838,130.65881252,1071.91
++south_250m,-28,-1.3753732,2.8095969,31.58880838,130.6584692,1082.13
++south_250m,-27,-1.32775697,2.83729125,31.5888815,130.65829754,1091.55
++south_250m,-26,-1.2801921,2.86715889,31.58895461,130.65812588,1101.68
++south_250m,-25,-1.23662737,2.8778727,31.58910083,130.65812588,1104.69
++south_250m,-24,-1.20196832,2.87984652,31.58917395,130.65804005,1105.48
++south_250m,-23,-1.16732028,2.87895895,31.58924706,130.65795422,1105.35
++south_250m,-22,-1.11470504,2.87655569,31.5894664,130.65804005,1103.55
++south_250m,-21,-1.07101507,2.872306,31.58961262,130.65804005,1101.75
++south_250m,-20,-1.01821964,2.86063162,31.58983196,130.65812588,1096.98
++south_250m,-19,-0.97442132,2.85125115,31.58997818,130.65812588,1093.54
++south_250m,-18,-0.92326563,2.84090709,31.58844282,130.65469265,1109.52
++south_250m,-17,-0.86422132,2.83056192,31.58851593,130.65443516,1107.03
++south_250m,-16,-0.81775839,2.82511044,31.58858904,130.6542635,1105.77
++south_250m,-15,-0.74081547,2.81884239,31.58880838,130.65417767,1103.45
++south_250m,-14,-0.71930715,2.81698332,31.5888815,130.65417767,1102.63
++south_250m,-13,-0.66383091,2.81137441,31.58902772,130.65409184,1100.74
++south_250m,-12,-0.59594664,2.80772444,31.58917395,130.65392017,1099.86
++south_250m,-11,-0.52975999,2.80429333,31.59048997,130.65615177,1085.43
++south_250m,-10,-0.48604693,2.80577113,31.59063619,130.65615177,1085.49
++south_250m,-9,-0.42977973,2.80713161,31.59078241,130.65606594,1085.88
++south_250m,-8,-0.38600204,2.8081736,31.59092864,130.65606594,1085.8
++south_250m,-7,-0.32970268,2.81002551,31.59107486,130.65598011,1086.35
++south_250m,-6,-0.29531794,2.81113837,31.59114797,130.65589428,1086.87
++south_250m,-5,-0.2252517,2.81313388,31.59187908,130.65692425,1081.01
++south_250m,-4,-0.18107253,2.83367911,31.5920253,130.65692425,1087.18
++south_250m,-3,-0.13398061,2.85196751,31.59209841,130.65675259,1093.58
++south_250m,-2,-0.07729969,2.87340449,31.59224463,130.65666676,1100.41
++south_250m,-1,-0.03306005,2.89568178,31.59239085,130.65666676,1107.13
++south_250m,0,0.02365229,2.91709272,31.59253708,130.65658092,1113.95
++south_250m,1,0.04579965,2.92156363,31.59261019,130.65658092,1115.17
++south_250m,2,0.08036962,2.91185904,31.5926833,130.65649509,1112.23
++south_250m,3,0.12992542,2.90276226,31.5926833,130.65615177,1110.84
++south_250m,4,0.17677064,2.89297962,31.59275641,130.65598011,1108.25
++south_250m,5,0.22607296,2.86474588,31.59275641,130.65563679,1100.69
++south_250m,6,0.28013953,2.84087971,31.59297574,130.65572262,1092.02
++south_250m,7,0.32639755,2.81697736,31.59231774,130.654006,1093.61
++south_250m,8,0.37776164,2.78344071,31.59261019,130.6542635,1080.82
++south_250m,9,0.42635571,2.75688374,31.59261019,130.65392017,1073.68
++south_250m,10,0.47703866,2.73649488,31.59253708,130.65340519,1069.44
++south_250m,11,0.53296809,2.70875282,31.5926833,130.65331936,1060.39
++south_250m,12,0.5768589,2.68985634,31.59282952,130.65331936,1053.86
++south_250m,13,0.63281683,2.66280101,31.59297574,130.65323353,1045.04
++south_250m,14,0.68084622,2.63546202,31.59297574,130.65289021,1037.56
++south_250m,15,0.72674139,2.6071337,31.59304885,130.65271854,1028.85
++south_250m,16,0.78258828,2.56651026,31.59319506,130.65263271,1015.6
++south_250m,17,0.82840188,2.5336223,31.59326817,130.65246105,1005.39
++south_250m,18,0.88422178,2.5061837,31.59341439,130.65237522,996.43
++south_250m,19,0.92995353,2.4931074,31.5934875,130.65220356,992.66
++south_250m,20,0.97563376,2.47553426,31.59356061,130.6520319,987.42
++south_250m,21,1.0313961,2.44636632,31.59370683,130.65194607,977.89
++south_250m,22,1.07699449,2.42373387,31.59377994,130.65177441,970.99
++south_250m,23,1.13272911,2.39843737,31.59392616,130.65168858,962.72
++south_250m,24,1.17824546,2.37988459,31.59399927,130.65151691,957.14
++south_250m,25,1.23395207,2.35444144,31.59414549,130.65143108,948.82
++south_250m,26,1.27794033,2.34571745,31.5942917,130.65143108,945.64
++south_250m,27,1.33367277,2.33485369,31.59443792,130.65134525,942.08
++south_250m,28,1.40108546,2.33053612,31.59458414,130.65117359,940.97
++south_250m,29,1.43477326,2.32468409,31.59465725,130.65108776,939.21
++south_250m,30,1.49047902,2.30992618,31.59480346,130.65100193,934.38
++south_250m,31,1.54618668,2.29632983,31.59494968,130.6509161,929.93
++south_250m,32,1.57984265,2.28459702,31.59502279,130.65083027,926.25
++south_250m,33,1.6355423,2.26477695,31.595169,130.65074444,919.77
++south_250m,34,1.68073565,2.24182203,31.59524211,130.65057278,912.73
++south_250m,35,1.73640567,2.21223534,31.59538833,130.65048695,903.06
++south_250m,36,1.78056018,2.19397337,31.59553454,130.65048695,896.79
++south_250m,37,1.82566302,2.1766913,31.59560765,130.65031528,891.59
++south_250m,38,1.88046682,2.15539528,31.59582697,130.65040112,883.89
++south_250m,39,1.9255306,2.13558085,31.59590008,130.65022945,877.86
++south_250m,40,1.98121696,2.10348915,31.5960463,130.65014362,867.38
++east_250m,-40,-1.99903859,2.55029892,31.58566447,130.65675259,1030.21
++east_250m,-39,-1.97341134,2.53414307,31.58566447,130.65658092,1025.49
++east_250m,-38,-1.92374373,2.50681412,31.58588381,130.65666676,1015.47
++east_250m,-37,-1.87397355,2.48207335,31.58610316,130.65675259,1006.33
++east_250m,-36,-1.7808652,2.47855063,31.58785791,130.65949917,990.18
++east_250m,-35,-1.72537098,2.5131991,31.58800413,130.65941334,1001.43
++east_250m,-34,-1.67820499,2.54270873,31.58807725,130.65924168,1011.53
++east_250m,-33,-1.62728344,2.5755614,31.58829659,130.65932751,1021.33
++east_250m,-32,-1.58014403,2.60878159,31.5883697,130.65915585,1032.65
++east_250m,-31,-1.52909325,2.64159019,31.58858904,130.65924168,1042.41
++east_25
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_season_scan.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_season_scan.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_season_scan.csv
+new file mode 100644
+index 000000000..3d96dd6b1
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_season_scan.csv
+@@ -0,0 +1,196 @@
++view,case,day_offset,geometry,coarse_min_margin_deg
++reference,photo_2025_12_10,0,summit_point,0.237697
++reference,photo_2025_12_10,0,summit_ridge,0.046596
++reference,photo_2025_12_10,0,local_ridge,-0.25271
++reference,photo_2025_12_15,0,summit_point,-0.096703
++reference,photo_2025_12_15,0,summit_ridge,-0.269048
++reference,photo_2025_12_15,0,local_ridge,-0.269048
++reference,season_2026_2027,0,summit_point,1.345546
++reference,season_2026_2027,0,summit_ridge,1.149285
++reference,season_2026_2027,0,local_ridge,0.266288
++reference,season_2026_2027,1,summit_point,1.196631
++reference,season_2026_2027,1,summit_ridge,0.999541
++reference,season_2026_2027,1,local_ridge,0.117586
++reference,season_2026_2027,2,summit_point,1.055086
++reference,season_2026_2027,2,summit_ridge,0.857131
++reference,season_2026_2027,2,local_ridge,-0.023716
++reference,season_2026_2027,3,summit_point,0.919252
++reference,season_2026_2027,3,summit_ridge,0.722115
++reference,season_2026_2027,3,local_ridge,-0.157072
++reference,season_2026_2027,4,summit_point,0.790763
++reference,season_2026_2027,4,summit_ridge,0.594558
++reference,season_2026_2027,4,local_ridge,-0.246433
++reference,season_2026_2027,5,summit_point,0.669659
++reference,season_2026_2027,5,summit_ridge,0.47454
++reference,season_2026_2027,5,local_ridge,-0.248813
++reference,season_2026_2027,6,summit_point,0.55598
++reference,season_2026_2027,6,summit_ridge,0.362159
++reference,season_2026_2027,6,local_ridge,-0.246792
++reference,season_2026_2027,7,summit_point,0.449765
++reference,season_2026_2027,7,summit_ridge,0.255492
++reference,season_2026_2027,7,local_ridge,-0.230496
++reference,season_2026_2027,8,summit_point,0.351059
++reference,season_2026_2027,8,summit_ridge,0.156271
++reference,season_2026_2027,8,local_ridge,-0.249174
++reference,season_2026_2027,9,summit_point,0.259909
++reference,season_2026_2027,9,summit_ridge,0.064557
++reference,season_2026_2027,9,local_ridge,-0.26141
++reference,season_2026_2027,10,summit_point,0.176372
++reference,season_2026_2027,10,summit_ridge,-0.019607
++reference,season_2026_2027,10,local_ridge,-0.247319
++reference,season_2026_2027,11,summit_point,0.100517
++reference,season_2026_2027,11,summit_ridge,-0.096158
++reference,season_2026_2027,11,local_ridge,-0.251591
++reference,season_2026_2027,12,summit_point,0.032436
++reference,season_2026_2027,12,summit_ridge,-0.16495
++reference,season_2026_2027,12,local_ridge,-0.259575
++reference,season_2026_2027,13,summit_point,-0.027744
++reference,season_2026_2027,13,summit_ridge,-0.225259
++reference,season_2026_2027,13,local_ridge,-0.263554
++reference,season_2026_2027,14,summit_point,-0.079835
++reference,season_2026_2027,14,summit_ridge,-0.267807
++reference,season_2026_2027,14,local_ridge,-0.267807
++reference,season_2026_2027,15,summit_point,-0.123561
++reference,season_2026_2027,15,summit_ridge,-0.263873
++reference,season_2026_2027,15,local_ridge,-0.263873
++reference,season_2026_2027,16,summit_point,-0.158519
++reference,season_2026_2027,16,summit_ridge,-0.241667
++reference,season_2026_2027,16,local_ridge,-0.241667
++reference,season_2026_2027,17,summit_point,-0.184258
++reference,season_2026_2027,17,summit_ridge,-0.254648
++reference,season_2026_2027,17,local_ridge,-0.254648
++reference,season_2026_2027,18,summit_point,-0.200702
++reference,season_2026_2027,18,summit_ridge,-0.268133
++reference,season_2026_2027,18,local_ridge,-0.268133
++reference,season_2026_2027,19,summit_point,-0.209013
++reference,season_2026_2027,19,summit_ridge,-0.255228
++reference,season_2026_2027,19,local_ridge,-0.255228
++reference,season_2026_2027,20,summit_point,-0.211703
++reference,season_2026_2027,20,summit_ridge,-0.248432
++reference,season_2026_2027,20,local_ridge,-0.248432
++reference,season_2026_2027,21,summit_point,-0.2122
++reference,season_2026_2027,21,summit_ridge,-0.247676
++reference,season_2026_2027,21,local_ridge,-0.247676
++reference,season_2026_2027,22,summit_point,-0.210292
++reference,season_2026_2027,22,summit_ridge,-0.252895
++reference,season_2026_2027,22,local_ridge,-0.252895
++reference,season_2026_2027,23,summit_point,-0.203219
++reference,season_2026_2027,23,summit_ridge,-0.26402
++reference,season_2026_2027,23,local_ridge,-0.26402
++reference,season_2026_2027,24,summit_point,-0.188081
++reference,season_2026_2027,24,summit_ridge,-0.26164
++reference,season_2026_2027,24,local_ridge,-0.26164
++reference,season_2026_2027,25,summit_point,-0.163398
++reference,season_2026_2027,25,summit_ridge,-0.240995
++reference,season_2026_2027,25,local_ridge,-0.240995
++reference,season_2026_2027,26,summit_point,-0.129194
++reference,season_2026_2027,26,summit_ridge,-0.268726
++reference,season_2026_2027,26,local_ridge,-0.268726
++reference,season_2026_2027,27,summit_point,-0.085984
++reference,season_2026_2027,27,summit_ridge,-0.253996
++reference,season_2026_2027,27,local_ridge,-0.254471
++reference,season_2026_2027,28,summit_point,-0.034222
++reference,season_2026_2027,28,summit_ridge,-0.22916
++reference,season_2026_2027,28,local_ridge,-0.261239
++reference,season_2026_2027,29,summit_point,0.025785
++reference,season_2026_2027,29,summit_ridge,-0.16852
++reference,season_2026_2027,29,local_ridge,-0.259524
++reference,season_2026_2027,30,summit_point,0.093838
++reference,season_2026_2027,30,summit_ridge,-0.099598
++reference,season_2026_2027,30,local_ridge,-0.26993
++reference,season_2026_2027,31,summit_point,0.169808
++reference,season_2026_2027,31,summit_ridge,-0.022872
++reference,season_2026_2027,31,local_ridge,-0.260736
++reference,season_2026_2027,32,summit_point,0.253604
++reference,season_2026_2027,32,summit_ridge,0.061566
++reference,season_2026_2027,32,local_ridge,-0.270643
++reference,season_2026_2027,33,summit_point,0.345157
++reference,season_2026_2027,33,summit_ridge,0.152201
++reference,season_2026_2027,33,local_ridge,-0.247008
++reference,season_2026_2027,34,summit_point,0.44441
++reference,season_2026_2027,34,summit_ridge,0.249331
++reference,season_2026_2027,34,local_ridge,-0.238886
++reference,season_2026_2027,35,summit_point,0.551316
++reference,season_2026_2027,35,summit_ridge,0.354672
++reference,season_2026_2027,35,local_ridge,-0.250093
++reference,season_2026_2027,36,summit_point,0.665826
++reference,season_2026_2027,36,summit_ridge,0.46798
++reference,season_2026_2027,36,local_ridge,-0.261232
++reference,season_2026_2027,37,summit_point,0.785973
++reference,season_2026_2027,37,summit_ridge,0.589096
++reference,season_2026_2027,37,local_ridge,-0.253738
++reference,season_2026_2027,38,summit_point,0.91385
++reference,season_2026_2027,38,summit_ridge,0.717908
++reference,season_2026_2027,38,local_ridge,-0.157302
++reference,season_2026_2027,39,summit_point,1.049388
++reference,season_2026_2027,39,summit_ridge,0.854221
++reference,season_2026_2027,39,local_ridge,-0.020645
++reference,season_2026_2027,40,summit_point,1.192506
++reference,season_2026_2027,40,summit_ridge,0.995982
++reference,season_2026_2027,40,local_ridge,0.115806
++reference,season_2026_2027,41,summit_point,1.34313
++reference,season_2026_2027,41,summit_ridge,1.145494
++reference,season_2026_2027,41,local_ridge,0.263303
++reference,season_2026_2027,42,summit_point,1.499421
++reference,season_2026_2027,42,summit_ridge,1.302635
++reference,season_2026_2027,42,local_ridge,0.419747
++reference,season_2026_2027,43,summit_point,1.663167
++reference,season_2026_2027,43,summit_ridge,1.467251
++reference,season_2026_2027,43,local_ridge,0.582533
++reference,season_2026_2027,44,summit_point,1.834358
++reference,season_2026_2027,44,summit_ridge,1.637326
++reference,season_2026_2027,44,local_ridge,0.750993
++reference,season_2026_2027,45,summit_point,2.012131
++reference,season_2026_2027,45,summit_ridge,1.814948
++reference,season_2026_2027,45,local_ridge,0.927822
++reference,season_2026_2027,46,summit_point,2.19621
++reference,season_2026_2027,46,summit_ridge,1.999998
++reference,season_2026_2027,46,local_ridge,1.110979
++reference,season_2026_2027,47,summit_point,2.387608
++reference,season_2026_2027,47,summit_ridge,2.190568
++reference,season_2026_2027,47,local_ridge,1.300351
++reference,season_2026_2027,48,summit_point,2.585173
++reference,season_2026_2027,48,summit_ridge,2.388381
++reference,season_2026_2027,48,local_ridge,1.497641
++reference,season_2026_2027,49,summit_point,2.789217
++reference,season_2026_2027,49,summit_ridge,2.592798
++reference,season_2026_2027,49,local_ridge,1.699816
++reference,season_2026_2027,50,summit_point,3.000099
++reference,season_2026_2027,50,summit_ridge,2.803216
++reference,season_2026_2027,50,local_ridge,1.909666
++north_250m,photo_2025_12_10,0,summit_point,0.77888
++north_250m,photo_2025_12_10,0,summit_ridge,0.581121
++north_250m,photo_2025_12_10,0,local_ridge,-0.253286
++north_250m,photo_2025_12_15,0,summit_point,0.441279
++north_250m,photo_2025_12_15,0,summit_ridge,0.245354
++north_250m,photo_2025_12_15,0,local_ridge,-0.259865
++north_250m,season_best_day,0,summit_point,0.403642
++north_250m,season_best_day,0,summit_ridge,0.208783
++north_250m,season_best_day,0,local_ridge,-0.260671
++south_250m,photo_2025_12_10,0,summit_point,-0.20264
++south_250m,photo_2025_12_10,0,summit_ridge,-0.224246
++south_250m,photo_2025_12_10,0,local_ridge,-0.224246
++south_250m,photo_2025_12_15,0,summit_point,0.106245
++south_250m,photo_2025_12_15,0,summit_ridge,-0.211047
++south_250m,photo_2025_12_15,0,local_ridge,-0.261766
++south_250m,season_best_day,0,summit_point,0.140686
++south_250m,season_best_day,0,summit_ridge,-0.191565
++south_250m,season_best_day,0,local_ridge,-0.228133
++east_250m,photo_2025_12_10,0,summit_point,-0.040406
++east_250m,photo_2025_12_10,0,summit_ridge,-0.23226
++east_250m,photo_2025_12_10,0,local_ridge,-0.254489
++east_250m,photo_2025_12_15,0,summit_point,-0.162895
++east_250m,photo_2025_12_15,0,summit_ridge,-0.268943
++east_250m,photo_2025_12_15,0,local_ridge,-0.268943
++east_250m,season_best_day,0,summit_point,-0.123575
++east_250m,season_best_day,0,summit_ridge,-0.222149
++east_250m,season_best_day,0,local_ridge,-0.222149
++west_250m,photo_2025_12_10,0,summit_point,0.525435
++west_250m,photo_2025_12_10,0,summit_ridge,0.325338
++west_250m,photo_2025_12_10,0,local_ridge,-0.270407
++west_250m,photo_2025_12_15,0,summit_point,0.189167
++west_250m,photo_2025_12_15,0,summit_ridge,-0.010482
++west_250m,photo_2025_12_15,0,local_ridge,-0.24896
++west_250m,season_best_day,0,summit_point,0.149861
++west_250m,season_best_day,0,summit_ridge,-0.042121
++west_250m,season_best_day,0,local_ridge,-0.261814
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_study.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_study.md b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_study.md
+new file mode 100644
+index 000000000..d7b3a8495
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_study.md
+@@ -0,0 +1,38 @@
++# ダイヤモンド桜島・中茶屋公園の計算研究（第12回・指示書§4）
++
++対象はSKY-0069（鹿児島県霧島市福山町・中茶屋公園から桜島）。第11回では「公式の場所・季節案内は可能だが、撮影点と稜線の計算条件は不足」とされた。第12回は、既存のDEM稜線計算と連続時間探索を再利用し、視点を明示的なモデル点として試算した。
++
++## 公式情報と公開実績（確認済み）
++
++- 霧島市は「12月中旬の夕方」に中茶屋公園・惣陣が丘展望所・廻城跡で見られるとし、見頃は1月中旬頃まで、現象は約3分間と案内する（市ページ、更新2022年11月29日）。
++- 鹿児島県観光サイトと霧島市観光協会は、公園の所在地（霧島市福山町福山字並木添1762）、標高約150m、駐車場あり・無料、散策自由を示す。アクセスは国分ICから車で約10分（県観光）。所要時間の表記には約20分とする案内もあり、食い違いとして記録する。
++- 公開撮影実績：南日本新聞の写真は2025年12月10日16:51に中茶屋公園で撮影され、山頂に触れ始めたのは16:50頃・約5分間と報じられた。朝日新聞の写真は2025年12月15日に同公園で撮影。いずれも過去の実績であり、今後の予定ではない。
++- JTBの案内では時期は11月下旬–1月中旬、時刻は16:55–17:05。
++
++## 計算条件
++
++- 対象（主峰）：気象庁の標高点である御岳（北岳）北緯31度35分33秒・東経130度39分24秒・標高1,117m。地理院DEMの最高セルは31.59261・130.65658・1,115.17mで、この公表点と整合する。なお百科事典等の島の代表点（31.5806・130.6581）は別の地点であり、主峰定義の出典依存性は ridge_spec.md に記録した。
++- 視点：公園の撮影点座標は公表数値が得られなかった。そこで国土地理院DEM（z14）から、県道478号の福山側区間（両端点はWikipedia掲載の県道情報）から300m以内・標高140–165mのセル1,609個の重心を**モデル参照視点**とした（31.675219・130.825175、地表高は帯セルの平均152.7m＋目線1.6m＝154.34m）。公表標高「約150m」に対応する再現可能な定義であり、確定した撮影点ではない。感度確認として東西南北±250mのアンカーも計算した。
++- 稜線：桜島周辺9タイルのDEMから、対象の3,000m以内・標高700m以上のセルで稜線輪郭を構成（0.05度ビン・方位±2度、欠測は補間しない）。福山側8タイルは視点導出に使用。全17タイルのSHA-256は sakurajima_dem_manifest.csv に記録。
++- 接触定義・探索は米子・大山（第11回）と同一（sakurajima.py、Astronomy Engine 2.1.19、Refraction.Normal、連続時間探索）。
++
++## 計算結果（モデル参照視点）
++
++- 山頂近傍（±0.35度）の接触：2026年12月11日–2027年1月1日（22日間）。
++- 山頂点そのものへの接触：2026年12月14–29日（16日間）。
++- 稜線全体への接触：2026年12月3日–2027年1月9日（38日間）。
++- 2025年12月15日（撮影実績日）：山頂点接触16:54:27–16:56:19、山頂近傍接触16:54:29–16:57:53を参照視点で再現した。
++- 2025年12月10日（撮影実績日）：参照視点では山頂近傍接触はなく、稜線接触のみ16:54:25–16:59:37。ただし南・東へ250mのアンカーでは山頂近傍接触があり（南16:53:32–16:56:41、東16:53:26–16:56:39）、写真の内容（16:51頃から山頂付近）とは視点の不確かさの範囲で矛盾しない。参照視点単独では再現しきれないことも併記する。
++
++## 公式情報との照合
++
++- 市の「12月中旬」・地元紙の「12月13–15日頃」という目安は、計算の山頂近傍接触（12月11日開始）と山頂点接触（12月14日開始）の範囲と整合する。
++- 市・JTBの公表シーズン（11月下旬–1月中旬）は計算の稜線接触期間（12月3日–1月9日）を包含し、矛盾しない。
++- 時刻は計算16:54–17:05頃で、JTBの16:55–17:05とほぼ一致する。
++
++## 米子城跡天守台（大山）との比較
++
++- 同一の計算方式・接触定義で、米子では市の公表日と計算日に未解決の差が残ったが、桜島では公式の季節目安と計算が日単位で整合した。差の有無は地点ごとに異なるという事実を記録するに留め、原因の一般化はしない。
++- 米子の視点は市が公表した座標・標高に基づく確定値モデルだったのに対し、桜島の視点は未確認のモデル点である。この違いのため、**SKY-0069の計算分類は「条件不足」のまま据え置く**（計算が合ったことをもって格上げしない）。
++
++再現手順は sakurajima.py の docstring と resume.md に記載した。出力は sakurajima_profile.csv、sakurajima_windows.csv、sakurajima_season_scan.csv、sakurajima_viewpoint.csv。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_viewpoint.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_viewpoint.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_viewpoint.csv
+new file mode 100644
+index 000000000..4abd34ec3
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_viewpoint.csv
+@@ -0,0 +1,7 @@
++view,lat,lon,height_m
++reference,31.675219,130.825175,154.34
++north_250m,31.677469,130.825175,154.34
++south_250m,31.67297,130.825175,154.34
++east_250m,31.675219,130.827798,154.34
++west_250m,31.675219,130.822552,154.34
++corridor_band_cells,1609,,
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_windows.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_windows.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_windows.csv
+new file mode 100644
+index 000000000..950d8e1fa
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima_windows.csv
+@@ -0,0 +1,111 @@
++view,case,day_offset,geometry,first_jst,last_jst,state
++reference,photo_2025_12_10,0,summit_ridge,,,none
++reference,photo_2025_12_10,0,local_ridge,2025-12-10T16:54:24.765+09:00,2025-12-10T16:59:36.974+09:00,interval
++reference,photo_2025_12_15,0,summit_point,2025-12-15T16:54:26.587+09:00,2025-12-15T16:56:19.407+09:00,interval
++reference,photo_2025_12_15,0,summit_ridge,2025-12-15T16:54:29.166+09:00,2025-12-15T16:57:53.205+09:00,interval
++reference,photo_2025_12_15,0,local_ridge,2025-12-15T16:54:29.166+09:00,2025-12-15T16:59:34.768+09:00,interval
++reference,season_2026_2027,2,local_ridge,2026-12-03T16:57:31.061+09:00,2026-12-03T16:58:31.151+09:00,interval
++reference,season_2026_2027,3,local_ridge,2026-12-04T16:56:48.906+09:00,2026-12-04T16:59:34.230+09:00,interval
++reference,season_2026_2027,4,local_ridge,2026-12-05T16:56:16.438+09:00,2026-12-05T17:00:07.938+09:00,interval
++reference,season_2026_2027,5,local_ridge,2026-12-06T16:56:04.785+09:00,2026-12-06T17:00:26.041+09:00,interval
++reference,season_2026_2027,6,local_ridge,2026-12-07T16:55:54.934+09:00,2026-12-07T17:00:20.739+09:00,interval
++reference,season_2026_2027,7,local_ridge,2026-12-08T16:55:27.990+09:00,2026-12-08T16:59:55.129+09:00,interval
++reference,season_2026_2027,8,local_ridge,2026-12-09T16:54:52.741+09:00,2026-12-09T16:59:34.746+09:00,interval
++reference,season_2026_2027,9,summit_ridge,,,none
++reference,season_2026_2027,9,local_ridge,2026-12-10T16:54:30.460+09:00,2026-12-10T16:59:35.637+09:00,interval
++reference,season_2026_2027,10,summit_ridge,2026-12-11T16:54:08.769+09:00,2026-12-11T16:55:04.990+09:00,interval
++reference,season_2026_2027,10,local_ridge,2026-12-11T16:54:08.769+09:00,2026-12-11T16:59:40.026+09:00,interval
++reference,season_2026_2027,11,summit_ridge,2026-12-12T16:53:57.102+09:00,2026-12-12T16:56:01.884+09:00,interval
++reference,season_2026_2027,11,local_ridge,2026-12-12T16:53:57.102+09:00,2026-12-12T16:59:37.780+09:00,interval
++reference,season_2026_2027,12,summit_point,,,none
++reference,season_2026_2027,12,summit_ridge,2026-12-13T16:53:59.016+09:00,2026-12-13T16:56:42.384+09:00,interval
++reference,season_2026_2027,12,local_ridge,2026-12-13T16:53:59.016+09:00,2026-12-13T16:59:32.643+09:00,interval
++reference,season_2026_2027,13,summit_point,2026-12-14T16:54:12.443+09:00,2026-12-14T16:55:21.790+09:00,interval
++reference,season_2026_2027,13,summit_ridge,2026-12-14T16:54:08.461+09:00,2026-12-14T16:57:16.527+09:00,interval
++reference,season_2026_2027,13,local_ridge,2026-12-14T16:54:08.461+09:00,2026-12-14T16:59:30.753+09:00,interval
++reference,season_2026_2027,14,summit_point,2026-12-15T16:54:23.066+09:00,2026-12-15T16:56:10.103+09:00,interval
++reference,season_2026_2027,14,summit_ridge,2026-12-15T16:54:24.870+09:00,2026-12-15T16:57:46.977+09:00,interval
++reference,season_2026_2027,14,local_ridge,2026-12-15T16:54:24.870+09:00,2026-12-15T16:59:35.195+09:00,interval
++reference,season_2026_2027,15,summit_point,2026-12-16T16:54:43.291+09:00,2026-12-16T16:56:49.103+09:00,interval
++reference,season_2026_2027,15,summit_ridge,2026-12-16T16:54:47.501+09:00,2026-12-16T16:58:15.096+09:00,interval
++reference,season_2026_2027,15,local_ridge,2026-12-16T16:54:47.501+09:00,2026-12-16T16:59:27.711+09:00,interval
++reference,season_2026_2027,16,summit_point,2026-12-17T16:55:07.855+09:00,2026-12-17T16:57:23.978+09:00,interval
++reference,season_2026_2027,16,summit_ridge,2026-12-17T16:55:12.730+09:00,2026-12-17T16:58:41.809+09:00,interval
++reference,season_2026_2027,16,local_ridge,2026-12-17T16:55:12.730+09:00,2026-12-17T16:59:29.709+09:00,interval
++reference,season_2026_2027,17,summit_point,2026-12-18T16:55:34.875+09:00,2026-12-18T16:57:56.539+09:00,interval
++reference,season_2026_2027,17,summit_ridge,2026-12-18T16:55:39.882+09:00,2026-12-18T16:59:07.875+09:00,interval
++reference,season_2026_2027,17,local_ridge,2026-12-18T16:55:39.882+09:00,2026-12-18T16:59:43.316+09:00,interval
++reference,season_2026_2027,18,summit_point,2026-12-19T16:56:03.322+09:00,2026-12-19T16:58:27.749+09:00,interval
++reference,season_2026_2027,18,summit_ridge,2026-12-19T16:56:07.744+09:00,2026-12-19T16:59:33.992+09:00,interval
++reference,season_2026_2027,18,local_ridge,2026-12-19T16:56:07.744+09:00,2026-12-19T17:00:01.708+09:00,interval
++reference,season_2026_2027,19,summit_point,2026-12-20T16:56:32.546+09:00,2026-12-20T16:58:58.189+09:00,interval
++reference,season_2026_2027,19,summit_ridge,2026-12-20T16:56:36.270+09:00,2026-12-20T17:00:00.817+09:00,interval
++reference,season_2026_2027,19,local_ridge,2026-12-20T16:56:36.270+09:00,2026-12-20T17:00:22.527+09:00,interval
++reference,season_2026_2027,20,summit_point,2026-12-21T16:57:02.133+09:00,2026-12-21T16:59:28.209+09:00,interval
++reference,season_2026_2027,20,summit_ridge,2026-12-21T16:57:05.480+09:00,2026-12-21T17:00:28.911+09:00,interval
++reference,season_2026_2027,20,local_ridge,2026-12-21T16:57:05.480+09:00,2026-12-21T17:00:48.274+09:00,interval
++reference,season_2026_2027,21,summit_point,2026-12-22T16:57:31.866+09:00,2026-12-22T16:59:57.964+09:00,interval
++reference,season_2026_2027,21,summit_ridge,2026-12-22T16:57:35.200+09:00,2026-12-22T17:00:58.605+09:00,interval
++reference,season_2026_2027,21,local_ridge,2026-12-22T16:57:35.200+09:00,2026-12-22T17:01:17.915+09:00,interval
++reference,season_2026_2027,22,summit_point,2026-12-23T16:58:01.707+09:00,2026-12-23T17:00:27.430+09:00,interval
++reference,season_2026_2027,22,summit_ridge,2026-12-23T16:58:05.392+09:00,2026-12-23T17:01:29.880+09:00,interval
++reference,season_2026_2027,22,local_ridge,2026-12-23T16:58:05.392+09:00,2026-12-23T17:01:51.325+09:00,interval
++reference,season_2026_2027,23,summit_point,2026-12-24T16:58:31.802+09:00,2026-12-24T17:00:56.402+09:00,interval
++reference,season_2026_2027,23,summit_ridge,2026-12-24T16:58:36.172+09:00,2026-12-24T17:02:02.365+09:00,interval
++reference,season_2026_2027,23,local_ridge,2026-12-24T16:58:36.172+09:00,2026-12-24T17:02:29.666+09:00,interval
++reference,season_2026_2027,24,summit_point,2026-12-25T16:59:02.486+09:00,2026-12-25T17:01:24.485+09:00,interval
++reference,season_2026_2027,24,summit_ridge,2026-12-25T16:59:07.467+09:00,2026-12-25T17:02:35.447+09:00,interval
++reference,season_2026_2027,24,local_ridge,2026-12-25T16:59:07.467+09:00,2026-12-25T17:03:10.328+09:00,interval
++reference,season_2026_2027,25,summit_point,2026-12-26T16:59:34.330+09:00,2026-12-26T17:01:51.052+09:00,interval
++reference,season_2026_2027,25,summit_ridge,2026-12-26T16:59:39.243+09:00,2026-12-26T17:03:08.411+09:00,interval
++reference,season_2026_2027,25,local_ridge,2026-12-26T16:59:39.243+09:00,2026-12-26T17:03:55.161+09:00,interval
++reference,season_2026_2027,26,summit_point,2026-12-27T17:00:08.266+09:00,2026-12-27T17:02:15.113+09:00,interval
++reference,season_2026_2027,26,summit_ridge,2026-12-27T17:00:12.550+09:00,2026-12-27T17:03:40.498+09:00,interval
++reference,season_2026_2027,26,local_ridge,2026-12-27T17:00:12.550+09:00,2026-12-27T17:04:51.130+09:00,interval
++reference,season_2026_2027,27,summit_point,2026-12-28T17:00:46.024+09:00,2026-12-28T17:02:34.884+09:00,interval
++reference,season_2026_2027,27,summit_ridge,2026-12-28T17:00:48.063+09:00,2026-12-28T17:04:10.893+09:00,interval
++reference,season_2026_2027,27,local_ridge,2026-12-28T17:00:48.063+09:00,2026-12-28T17:05:57.566+09:00,interval
++reference,season_2026_2027,28,summit_point,2026-12-29T17:01:32.310+09:00,2026-12-29T17:02:45.601+09:00,interval
++reference,season_2026_2027,28,summit_ridge,2026-12-29T17:01:29.027+09:00,2026-12-29T17:04:38.619+09:00,interval
++reference,season_2026_2027,28,local_ridge,2026-12-29T17:01:29.027+09:00,2026-12-29T17:06:51.392+09:00,interval
++reference,season_2026_2027,29,summit_point,,,none
++reference,season_2026_2027,29,summit_ridge,2026-12-30T17:02:16.936+09:00,2026-12-30T17:05:02.287+09:00,interval
++reference,season_2026_2027,29,local_ridge,2026-12-30T17:02:16.936+09:00,2026-12-30T17:07:50.134+09:00,interval
++reference,season_2026_2027,30,summit_point,,,none
++reference,season_2026_2027,30,summit_ridge,2026-12-31T17:03:10.495+09:00,2026-12-31T17:05:19.298+09:00,interval
++reference,season_2026_2027,30,local_ridge,2026-12-31T17:03:10.495+09:00,2026-12-31T17:08:52.535+09:00,interval
++reference,season_2026_2027,31,summit_ridge,2027-01-01T17:04:18.394+09:00,2027-01-01T17:05:20.744+09:00,interval
++reference,season_2026_2027,31,local_ridge,2027-01-01T17:04:18.394+09:00,2027-01-01T17:09:51.449+09:00,interval
++reference,season_2026_2027,32,summit_ridge,,,none
++reference,season_2026_2027,32,local_ridge,2027-01-02T17:05:35.927+09:00,2027-01-02T17:10:43.251+09:00,interval
++reference,season_2026_2027,33,local_ridge,2027-01-03T17:06:52.646+09:00,2027-01-03T17:11:36.714+09:00,interval
++reference,season_2026_2027,34,local_ridge,2027-01-04T17:08:23.386+09:00,2027-01-04T17:12:50.853+09:00,interval
++reference,season_2026_2027,35,local_ridge,2027-01-05T17:09:43.558+09:00,2027-01-05T17:14:09.745+09:00,interval
++reference,season_2026_2027,36,local_ridge,2027-01-06T17:10:46.815+09:00,2027-01-06T17:15:08.970+09:00,interval
++reference,season_2026_2027,37,local_ridge,2027-01-07T17:11:49.348+09:00,2027-01-07T17:15:42.710+09:00,interval
++reference,season_2026_2027,38,local_ridge,2027-01-08T17:13:11.857+09:00,2027-01-08T17:15:59.711+09:00,interval
++reference,season_2026_2027,39,local_ridge,2027-01-09T17:14:43.277+09:00,2027-01-09T17:15:47.010+09:00,interval
++north_250m,photo_2025_12_10,0,local_ridge,2025-12-10T16:56:50.301+09:00,2025-12-10T17:00:46.872+09:00,interval
++north_250m,photo_2025_12_15,0,local_ridge,2025-12-15T16:57:05.482+09:00,2025-12-15T17:01:34.468+09:00,interval
++north_250m,season_best_day,0,local_ridge,2026-12-27T17:02:36.681+09:00,2026-12-27T17:07:03.550+09:00,interval
++south_250m,photo_2025_12_10,0,summit_point,2025-12-10T16:53:33.029+09:00,2025-12-10T16:55:57.356+09:00,interval
++south_250m,photo_2025_12_10,0,summit_ridge,2025-12-10T16:53:32.289+09:00,2025-12-10T16:56:40.889+09:00,interval
++south_250m,photo_2025_12_10,0,local_ridge,2025-12-10T16:53:32.289+09:00,2025-12-10T16:56:45.819+09:00,interval
++south_250m,photo_2025_12_15,0,summit_ridge,2025-12-15T16:55:29.054+09:00,2025-12-15T16:58:02.800+09:00,interval
++south_250m,photo_2025_12_15,0,local_ridge,2025-12-15T16:55:00.662+09:00,2025-12-15T16:58:02.800+09:00,interval
++south_250m,season_best_day,0,summit_ridge,2026-12-27T17:01:19.999+09:00,2026-12-27T17:03:45.313+09:00,interval
++south_250m,season_best_day,0,local_ridge,2026-12-27T17:00:40.629+09:00,2026-12-27T17:03:45.313+09:00,interval
++east_250m,photo_2025_12_10,0,summit_point,2025-12-10T16:53:28.583+09:00,2025-12-10T16:54:46.662+09:00,interval
++east_250m,photo_2025_12_10,0,summit_ridge,2025-12-10T16:53:26.133+09:00,2025-12-10T16:56:38.665+09:00,interval
++east_250m,photo_2025_12_10,0,local_ridge,2025-12-10T16:53:26.133+09:00,2025-12-10T16:58:46.357+09:00,interval
++east_250m,photo_2025_12_15,0,summit_point,2025-12-15T16:55:25.735+09:00,2025-12-15T16:57:40.258+09:00,interval
++east_250m,photo_2025_12_15,0,summit_ridge,2025-12-15T16:55:14.113+09:00,2025-12-15T16:57:51.313+09:00,interval
++east_250m,photo_2025_12_15,0,local_ridge,2025-12-15T16:55:14.113+09:00,2025-12-15T16:57:51.313+09:00,interval
++east_250m,season_best_day,0,summit_point,2026-12-27T17:01:19.610+09:00,2026-12-27T17:03:23.865+09:00,interval
++east_250m,season_best_day,0,summit_ridge,2026-12-27T17:00:57.912+09:00,2026-12-27T17:03:32.596+09:00,interval
++east_250m,season_best_day,0,local_ridge,2026-12-27T17:00:57.912+09:00,2026-12-27T17:03:32.596+09:00,interval
++west_250m,photo_2025_12_10,0,local_ridge,2025-12-10T16:55:58.001+09:00,2025-12-10T17:00:21.010+09:00,interval
++west_250m,photo_2025_12_15,0,summit_ridge,2025-12-15T16:55:04.872+09:00,2025-12-15T16:55:46.138+09:00,interval
++west_250m,photo_2025_12_15,0,local_ridge,2025-12-15T16:55:04.872+09:00,2025-12-15T17:00:38.419+09:00,interval
++west_250m,season_best_day,0,summit_ridge,2026-12-27T17:00:32.530+09:00,2026-12-27T17:01:55.861+09:00,interval
++west_250m,season_best_day,0,local_ridge,2026-12-27T17:00:32.530+09:00,2026-12-27T17:06:13.731+09:00,interval
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.csv b/docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.csv
+new file mode 100644
+index 000000000..e5b73ca0a
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.csv
+@@ -0,0 +1,17 @@
++case,state,trip_invitation,expected_state,matches_expected
++season_unknown,season_unknown,false,season_unknown,true
++geometry_unavailable,geometry_unavailable,false,geometry_unavailable,true
++dated_hold,dated_hold,false,dated_hold,true
++dated_scope_review,dated_scope_review,false,dated_scope_review,true
++dated_access_unknown,dated_access_unknown,false,dated_access_unknown,true
++dated_canceled,event_canceled,false,event_canceled,true
++dated_access_closed,access_closed,false,access_closed,true
++dated_weather_unavailable,weather_unavailable,false,weather_unavailable,true
++dated_weather_blocks_view,weather_blocks_view,false,weather_blocks_view,true
++dated_ready,dated_weather_ready,true,dated_weather_ready,true
++dated_stale_announcement,dated_stale,false,dated_stale,true
++seasonal_ready_is_not_dated,seasonal_weather_ready,true,seasonal_weather_ready,true
++canceled_with_access_closed,event_canceled,false,event_canceled,true
++canceled_with_geometry_unavailable,geometry_unavailable,false,geometry_unavailable,true
++seasonal_scope_review,seasonal_scope_review,false,seasonal_scope_review,true
++seasonal_weather_blocks_view,weather_blocks_view,false,weather_blocks_view,true
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.py b/docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.py
+new file mode 100644
+index 000000000..ed0166580
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-12/stage_trial_r12.py
+@@ -0,0 +1,93 @@
++"""Freshness and trip-invitation decision table trial (round 12).
++
++The first ten cases are the round-11 cases, unchanged. Round 12 adds
++boundary and composite cases. The decision function is identical to
++round 11; new cases document its behavior, including precedence
++interactions recorded as open questions in freshness_spec.md.
++"""
++import csv
++from dataclasses import dataclass
++from pathlib import Path
++
++
++@dataclass
++class Evidence:
++    season_ok: bool
++    dated_announcement: bool = False
++    announcement_current: bool = False
++    within_event_period: bool = False
++    canceled: bool = False
++    uncertain_scope: bool = False
++    geometry: str = "confirmed"
++    access_and_sightline: str = "confirmed"
++    forecast_fresh: bool = False
++    forecast_supports_view: bool = False
++    access_closed: bool = False
++
++
++def decide(x):
++    if not x.season_ok:
++        return "season_unknown", False
++    if x.geometry != "confirmed":
++        return "geometry_unavailable", False
++    if x.dated_announcement and not x.within_event_period:
++        return "dated_hold", False
++    if x.dated_announcement and not x.announcement_current:
++        return "dated_stale", False
++    if x.dated_announcement and x.access_and_sightline != "confirmed":
++        return "dated_access_unknown", False
++    if x.uncertain_scope:
++        return ("dated_scope_review" if x.dated_announcement else "seasonal_scope_review"), False
++    if x.canceled:
++        return "event_canceled", False
++    if x.access_closed:
++        return "access_closed", False
++    if not x.forecast_fresh:
++        return "weather_unavailable", False
++    if not x.forecast_supports_view:
++        return "weather_blocks_view", False
++    return ("dated_weather_ready" if x.dated_announcement else "seasonal_weather_ready"), True
++
++
++DATED = dict(dated_announcement=True, announcement_current=True, within_event_period=True,
++             forecast_fresh=True, forecast_supports_view=True)
++
++CASES = [
++    # Round-11 cases (unchanged).
++    ("season_unknown", Evidence(False), "season_unknown"),
++    ("geometry_unavailable", Evidence(True, geometry="unavailable"), "geometry_unavailable"),
++    ("dated_hold", Evidence(True, **{**DATED, "within_event_period": False}), "dated_hold"),
++    ("dated_scope_review", Evidence(True, uncertain_scope=True, **DATED), "dated_scope_review"),
++    ("dated_access_unknown", Evidence(True, access_and_sightline="unknown", **DATED), "dated_access_unknown"),
++    ("dated_canceled", Evidence(True, canceled=True, **DATED), "event_canceled"),
++    ("dated_access_closed", Evidence(True, access_closed=True, **DATED), "access_closed"),
++    ("dated_weather_unavailable", Evidence(True, **{**DATED, "forecast_fresh": False}), "weather_unavailable"),
++    ("dated_weather_blocks_view", Evidence(True, **{**DATED, "forecast_supports_view": False}), "weather_blocks_view"),
++    ("dated_ready", Evidence(True, **DATED), "dated_weather_ready"),
++    # Round-12 boundary and composite cases.
++    ("dated_stale_announcement",
++     Evidence(True, **{**DATED, "announcement_current": False}), "dated_stale"),
++    ("seasonal_ready_is_not_dated",
++     Evidence(True, dated_announcement=False, forecast_fresh=True, forecast_supports_view=True), "seasonal_weather_ready"),
++    ("canceled_with_access_closed",
++     Evidence(True, canceled=True, access_closed=True, **DATED), "event_canceled"),
++    ("canceled_with_geometry_unavailable",
++     Evidence(True, canceled=True, geometry="unavailable", **DATED), "geometry_unavailable"),
++    ("seasonal_scope_review",
++     Evidence(True, uncertain_scope=True, forecast_fresh=True, forecast_supports_view=True), "seasonal_scope_review"),
++    ("seasonal_weather_blocks_view",
++     Evidence(True, forecast_fresh=True, forecast_supports_view=False), "weather_blocks_view"),
++]
++
++
++if __name__ == "__main__":
++    rows = []
++    for name, evidence, expected in CASES:
++        state, invite = decide(evidence)
++        rows.append([name, state, str(invite).lower(), expected, str(state == expected).lower()])
++        assert state == expected, (name, state, expected)
++    out = Path(__file__).with_name("stage_trial_r12.csv")
++    with out.open("w", newline="") as f:
++        w = csv.writer(f)
++        w.writerow(["case", "state", "trip_invitation", "expected_state", "matches_expected"])
++        w.writerows(rows)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_r13.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_r13.md b/docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_r13.md
+new file mode 100644
+index 000000000..5a8898536
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_r13.md
+@@ -0,0 +1,23 @@
++# 第13回 朝霧高原 測地系と再現検証（SKY-0038）
++
++## 公表記録
++
++アストロアーツ投稿写真 #15687「中秋のパール富士」（撮影者: うみほし）。撮影日時 2013-09-19 18:29:32、撮影地 朝霧高原、緯度 北緯35度22.764分、経度 東経138度34.735分、高度 796 m、焦点距離192 mm。撮影者のコメントに「撮影場所の決定が難しかった」とある。
++
++## 測地系の判定
++
++- 公表形式は「度＋分（小数3桁）」と高度の組み合わせで、消費者向けGPS受信機の読み値の形式と整合する。2013年当時の日本の消費者向けGPSの出力はWGS84系（JGD2000と実用上同一）であり、旧測地系（東京測地系）で出力される事情は見当たらない。
++- ただし原資料に測地系の明記はないため、形式と状況証拠を記録したうえで、測地系は**未確認**のまま据え置く。
++
++## 再現テスト（yonago_r13.py、結果は asagiri_reproduction.csv）
++
++公表視点（眼高+1.6 m）から剣ヶ峰一点への月の接触を、撮影時刻±60分で走査した。
++
++- 公表値をWGS84として読む場合: 最接近は18:33:07、中心間隔0.81度、余裕+0.55度。**山頂一点への接触はない**（撮影時刻18:29:32では余裕+0.92度）。
++- 東京測地系として読み替えた場合（同一地点のJGD2000座標へ約450 m移動）: 最接近の余裕は+1.74度まで悪化する。東京測地系説は再現の面でも支持されない。
++- すなわちこの記録は、月が山頂の一点に重なった記録ではなく、山頂近傍（1度以内）を通過した記録である。台帳の従来注記「再現正例にはしない」は本回も正しい。
++
++## 結論
++
++- SKY-0038の分類（公開視点による条件付き計算可能、測地系未確認、再現正例にしない）は変更しない。
++- 本回で追加された事実: 測地系の形式証拠（GPS式の読み値）と、2つの読み方による再現テストの結果。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_reproduction.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_reproduction.csv b/docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_reproduction.csv
+new file mode 100644
+index 000000000..38a574b41
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/asagiri_reproduction.csv
+@@ -0,0 +1,3 @@
++reading,lat,lon,observer_height_m,min_margin_deg,min_margin_jst,margin_at_shutter_deg
++as_published_wgs84_reading,35.3794,138.578917,797.6,0.545,2013-09-19T18:33:07+09:00,0.924
++tokyo_datum_reading,35.382683,138.575655,797.6,1.742,2013-09-19T18:35:12+09:00,2.163
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/candidate_delta.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/candidate_delta.csv b/docs/research/scenic-sakidori/2026-12-08-round-13/candidate_delta.csv
+new file mode 100644
+index 000000000..addd3abdb
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/candidate_delta.csv
+@@ -0,0 +1,10 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,富士山頂付近から昇る,2013-09-19 18:29:32,,A：撮影実績・日時・公表視点,https://www.astroarts.co.jp/photo-gallery/photo/15687,計算可能,公開された視点を用いた条件付き計算。公表座標は度分・小数形式（北緯35度22.764分、東経138度34.735分、高度796m）で消費者向けGPSの読み値と整合するが、原資料に測地系の明記はなく未確認。第13回：公表値をWGS84として読む再現では月は山頂一点に接触せず（最接近2013-09-19 18:33、隔たり0.81度）、東京測地系として読むとさらに悪化する（最接近の隔たり約2.0度）。山頂近傍を通過する記録であり、再現正例にはしない。 asagiri_r13.md参照,../2026-12-08/scenic_spots.csv#L39
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,山頂から昇る,2026-02-21（公式写真。07:15は記事の観望目安）,2月20日・10月22日頃,B・公式観望実績,https://www.city.yonago.lg.jp/43167.htm,計算可能,公式の場所・季節案内可。第13回：2026年2月記事の07:15は主催者の予定時刻であり、山頂一点の接触窓07:12:05–07:13:45（モデル視点）との差は定義差の範囲（07:15時点でも太陽円盤は山頂近傍±0.35度に重なる）。2026年秋の観望会は荒天中止（米子市2026-10-23発表）。10月23日に市民が観測した出現（6:45頃）は稜線からの出現と整合し、山頂一点の接触ではない（一点の最接近06:43:35、隔たり0.46度）。日時予測は出さない。 yonago_r13.md参照,../2026-12-08-round-10/public_review.csv#L2
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,山頂付近に沈む,,12月中旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/,条件不足,公式の場所・季節案内可。第12回に国土地理院DEMのモデル視点（県道478号沿い・標高140–165mセル重心、公表標高約150mに対応）で稜線試算を実施。山頂近傍接触は2026年12月11日–2027年1月1日、2025年12月15日の撮影実績を参照視点で再現。視点座標は未確認のモデル点のため計算可能にはしない。 sakurajima_study.md参照 第13回：実視点の特定を試みた。霧島市・Visit霧島の公式案内は季節（11月下旬〜1月中旬、見頃は12月中〜下旬、16:55頃）と「桜島の中央辺りに沈む」目安（12月13〜15日頃）を示すが座標は示さない。公開撮影記録の撮影位置は駐車場付近・展望台・展望台下のコスモス畑など公園内に分布し、好まれる対象は稜線のV字の切れ目。座標の裏付けのある単一視点は得られず、視点未確認のまま条件不足。 nakachaya_viewpoint.md参照,../2026-12-08/scenic_spots.csv#L70
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,山頂から昇る,2018-01-07 08:02:44,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/45143,条件不足,公式開催枠の案内可。第12回重点検証で元旦入場の曜日不一致は主催者プレスリリース（2026年12月3日、1月1日（金））により解消。料金・事前予約不要・駐車場約1500台を確認。採用範囲は通常枠2026年12月28–30日のまま。 motosuko_focus.md参照 第13回：同プレスリリースは鑑賞時刻を公式サイトの早見表に委ねている。元旦分の早見表そのものは本回では確認できなかった（二次資料が示す8:02は前回開催＝2026年元旦分の値であり、当年度分の確認ではない）。採用範囲は通常枠2026年12月28–30日のまま変更なし。 motosuko_update.md参照,../2026-12-08/scenic_spots.csv#L74
++SKY-0119,神奈川,足柄上郡松田町,シダンゴ山の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,3月10日・10月2日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,松田町が公表するカシミール3Dによるシミュレーションの視点DMS・標高を入力にした条件付き計算。公表日は町公表値をそのまま保持。第13回：公表日との差異（最良日で-6日/+7日）を切り分け。公表時刻の太陽は山頂の高度にほぼ一致するが方位で+3.35〜+3.50度先行し、視点・基準年・測地系級の平行移動・単一の目標点移動では説明できない。公表シミュレーションの地形データ上の山頂表現に起因すると整合するが、当時の版・地形データ・設定は未取得のため差異は未解消。 matsuda_analysis.md参照,../2026-12-08-round-08/matsuda_inputs.csv#L2
++SKY-0120,神奈川,足柄上郡松田町,最明寺史跡公園の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,3月27日・9月16日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,松田町が公表するカシミール3Dによるシミュレーションの視点DMS・標高を入力にした条件付き計算。公表日は町公表値をそのまま保持。第13回：公表日との差異（最良日で-3日/+4日）を切り分け。公表時刻の太陽は山頂の高度にほぼ一致するが方位で+1.86〜+1.99度先行し、視点・基準年・測地系級の平行移動・単一の目標点移動では説明できない。公表シミュレーションの地形データ上の山頂表現に起因すると整合するが、当時の版・地形データ・設定は未取得のため差異は未解消。 matsuda_analysis.md参照,../2026-12-08-round-08/matsuda_inputs.csv#L3
++SKY-0121,神奈川,足柄上郡松田町,松田山の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,3月29日・9月14日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,松田町が公表するカシミール3Dによるシミュレーションの視点DMS・標高を入力にした条件付き計算。公表日は町公表値をそのまま保持。第13回：公表日との差異（最良日で-6日/+6日）を切り分け。公表時刻の太陽は山頂の高度にほぼ一致するが方位で+2.04〜+2.14度先行し、視点・基準年・測地系級の平行移動・単一の目標点移動では説明できない。公表シミュレーションの地形データ上の山頂表現に起因すると整合するが、当時の版・地形データ・設定は未取得のため差異は未解消。 matsuda_analysis.md参照,../2026-12-08-round-08/matsuda_inputs.csv#L4
++SKY-0122,神奈川,足柄上郡松田町,西平畑公園の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,4月1日・9月10日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,松田町が公表するカシミール3Dによるシミュレーションの視点DMS・標高を入力にした条件付き計算。公表日は町公表値をそのまま保持。第13回：公表日との差異（最良日で-6日/+7日）を切り分け。公表時刻の太陽は山頂の高度にほぼ一致するが方位で+2.19〜+2.38度先行し、視点・基準年・測地系級の平行移動・単一の目標点移動では説明できない。公表シミュレーションの地形データ上の山頂表現に起因すると整合するが、当時の版・地形データ・設定は未取得のため差異は未解消。 matsuda_analysis.md参照,../2026-12-08-round-08/matsuda_inputs.csv#L5
++SKY-0123,神奈川,足柄上郡松田町,三角堤公園の公表モデル点,富士山剣ヶ峯,太陽,山頂に沈む,,4月6日・9月5日頃,C（公表シミュレーション）,https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf#page=1,計算可能,松田町が公表するカシミール3Dによるシミュレーションの視点DMS・標高を入力にした条件付き計算。公表日は町公表値をそのまま保持。第13回：公表日との差異（最良日で-8日/+10日）を切り分け。公表時刻の太陽は山頂の高度にほぼ一致するが方位で+4.08〜+4.39度先行し、視点・基準年・測地系級の平行移動・単一の目標点移動では説明できない。公表シミュレーションの地形データ上の山頂表現に起因すると整合するが、当時の版・地形データ・設定は未取得のため差異は未解消。 matsuda_analysis.md参照,../2026-12-08-round-08/matsuda_inputs.csv#L6
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_analysis.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_analysis.md b/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_analysis.md
+new file mode 100644
+index 000000000..ed0fb8549
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_analysis.md
+@@ -0,0 +1,48 @@
++# 第13回 松田クラスタ検証（SKY-0119–SKY-0123）
++
++## 目的
++
++松田町が公表するダイヤモンド富士シミュレーション（広報まつだ掲載、フリーソフト「カシミール3D」による）と現行計算の公表日差異（最良日で最大10日）について、原因の所在を切り分ける。公表日に合わせる恣意的な補正は行わない。
++
++## 公表資料の再確認（2026-12-08取得）
++
++- 出典: 松田町「広報まつだ」掲載PDF（https://town.matsuda.kanagawa.jp/uploaded/attachment/603.pdf）。第8回入力（matsuda_inputs.csv）と座標・標高・日付・時刻が一致することを再確認した。
++- 公表値はカシミール3Dによるシミュレーションであり、町自身が「目安」と位置づけ、太陽の位置により見える日が前後すること、山頂付近には幅があることに言及している。ただし観測された差異（最大10日）は、その注意書きの範囲（1–2日程度）を超える。
++- シミュレーションの実施年・測地系・眼高・接触の定義（中心一致か外縁か）は公表資料に記載がない（第9回確認の再確認）。
++
++## 基準計算の再現
++
++第8回入力と第3回の計算系で再計算し、第8・9・11回の結果を再現した。公表日との最良日差は SKY-0119 −6/+7日、0120 −3/+4日、0121 −6/+6日、0122 −6/+7日、0123 −8/+10日（春/秋）。絶対誤差の合計63日、公表日当日の接触は10件中0件。
++
++## 差異の分解（本回の新規分析）
++
++公表日・公表時刻（2027年）における太陽の見かけ位置を剣ヶ峰一点と比較した（matsuda_offsets.csv）。
++
++- 高度差（太陽−山頂）は −0.39〜+0.13度と小さい。公表時刻には太陽は山頂の「高さ」にほぼ一致している。
++- 方位差は +1.86〜+4.39度と大きく、太陽は山頂を方位方向に過ぎた位置にある。隔たりの主因は方位方向である。
++- これを目標点の横ずれに換算すると視点ごとに約1.1〜2.5 km（最小 SKY-0120、最大 SKY-0123）となり、視点ごとに量が異なる。
++
++## 仮説の検証
++
++### 棄却した仮説
++
++1. **基準年の違い**: 2020年・2024年で再計算しても方位差は約0.25度大きくなるだけで、符号も大きさも変わらない（第9回の結論を追認）。
++2. **視点座標・標高の誤差**: 第9回感度分析で視点±250 m・標高±10 mはいずれも最良日を最大1日しか動かさない。
++3. **測地系級の平行移動**: 必要な横ずれは1.1〜2.5 kmであり、東京測地系と世界測地系の変換量（約450 m）を大きく上回る。測地系の取り違えだけでは説明できない。
++4. **山頂基準の微差**: 山頂座標±1秒・標高±1 m（第9回）は1日未満。
++5. **接触定義・大気差・曲率**: 中心/外縁、大気差なし、地平線曲率なし（第9回）はいずれも1日程度以下。
++6. **単一の剛体的な目標点移動**: 5地点共通の移動目標点を格子探索した（matsuda_summary.csv）。最良は剣ヶ峰から東−1,875 m・北+1,750 m（標高3,350–3,776 mで同程度）で絶対誤差合計は63日から13日に減り、公表日当日の接触は4/10件まで増える。しかし公表時刻における隔たりはなお0.03〜1.59度残り（円盤半径約0.27度を超えるものが6/10件）、公表時刻そのものは再現できない。日付の一致を回転で寄せただけであり、町の計算の再現とは認められない。
++
++### 支持される所見
++
++差異は「高度は合うが方位だけが視点ごとに異なる量でずれる」形であり、視点座標・公表日・天文計算の誤りとは整合しない。一方、地形データ上でレンダリングまたは指定された山頂の水平位置が、視点ごとに異なる地形セルに実効的に対応する（＝稜線・山頂の地形表現が粗い）という説明とは整合する。カシミール3Dが用いる地形データの版・メッシュ・山頂指定方法が得られれば検証可能だが、本回では未取得であり、断定はしない。
++
++## 結論
++
++- 差異は**未解消**のまま据え置く。公表値は町の公表値として変更しない。
++- 切り分けの到達点: 原因の所在は視点・日付・天文計算ではなく、公表シミュレーション側の山頂の水平表現にあるとまで特定できた。
++- SKY-0119–0123の計算分類は変更しない（条件付き計算可能のまま、公表日は町の値として併記）。
++
++## 再現手順
++
++`matsuda_r13.py`（要: 第3回 scenic_round3_calc.py と第8回 matsuda_inputs.csv を同階層の兄弟フォルダに配置、astronomy-engine）。実行すると matsuda_offsets.csv と matsuda_summary.csv を再生成する（約40秒）。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_offsets.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_offsets.csv b/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_offsets.csv
+new file mode 100644
+index 000000000..e97d05c88
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_offsets.csv
+@@ -0,0 +1,11 @@
++id,season,published_jst_2027,sun_minus_summit_az_deg,sun_minus_summit_el_deg,apparent_gap_deg,implied_target_east_m,implied_target_up_m,distance_km
++SKY-0119,a,2027-03-10T17:15:40+09:00,2.679,0.001,2.667,1542,1,33.1
++SKY-0119,b,2027-10-02T16:57:50+09:00,3.628,-0.247,3.62,2088,-143,33.1
++SKY-0120,a,2027-03-27T17:30:20+09:00,1.858,-0.394,1.89,1101,-235,34.1
++SKY-0120,b,2027-09-16T17:19:20+09:00,1.877,-0.225,1.881,1112,-134,34.1
++SKY-0121,a,2027-03-29T17:32:00+09:00,2.957,-0.305,2.959,1747,-181,34.0
++SKY-0121,b,2027-09-14T17:22:20+09:00,2.967,-0.146,2.956,1753,-87,34.0
++SKY-0122,a,2027-04-01T17:32:10+09:00,2.911,-0.168,2.9,1695,-99,33.6
++SKY-0122,b,2027-09-10T17:25:50+09:00,3.364,-0.011,3.345,1959,-6,33.6
++SKY-0123,a,2027-04-06T17:35:10+09:00,4.02,-0.071,3.998,2324,-41,33.3
++SKY-0123,b,2027-09-05T17:31:40+09:00,4.393,0.129,4.369,2539,75,33.3
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_r13.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_r13.py b/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_r13.py
+new file mode 100644
+index 000000000..7f057f47b
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_r13.py
+@@ -0,0 +1,126 @@
++"""Round 13 Matsuda cluster: (1) implied offsets at the published instants,
++(2) contact-date scoring for the Kengamine baseline and for a common displaced
++target (grid search), (3) published-instant check against the winning target.
++Reads round-08 matsuda_inputs.csv from the sibling round folder, mirroring the
++layout convention of rounds 8-12. Requires astronomy-engine (round-3 calc).
++"""
++import sys, math, csv
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-12-08-round-03"))
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-12-08-round-08"))
++import numpy as np
++import astronomy as a
++from scenic_round3_calc import angles, calculate
++from datetime import datetime, timedelta, timezone
++
++JST = timezone(timedelta(hours=9))
++KEN = (35.360833, 138.7275, 3776)
++RAD = math.pi / 180
++HERE = Path(__file__).resolve().parent
++INPUTS = Path(__file__).resolve().parents[1] / "2026-12-08-round-08" / "matsuda_inputs.csv"
++
++def dms(r, p):
++    return float(r[p + "_deg"]) + float(r[p + "_min"]) / 60 + float(r[p + "_sec"]) / 3600
++
++rows = list(csv.DictReader(INPUTS.open()))
++sites = [(r["id"], (dms(r, "lat"), dms(r, "lon"), float(r["ground_m"]) + 1.6),
++          {"a": (r["month_day_a"], r["jst_a"]), "b": (r["month_day_b"], r["jst_b"])}) for r in rows]
++
++# (1) implied offsets at published instants (2027)
++off_rows = []
++for sid, obs, pub in sites:
++    taz, tel = angles(obs, KEN)
++    dlat = (KEN[0] - obs[0]) * 111195
++    dlon = (KEN[1] - obs[1]) * 111195 * math.cos(math.radians(obs[0]))
++    dist = math.hypot(dlat, dlon)
++    for ssn in ("a", "b"):
++        md, tm = pub[ssn]
++        dt = datetime.fromisoformat(f"2027-{md}T{tm}").replace(tzinfo=JST)
++        out = calculate(sid, obs, KEN, dt, a.Body.Sun)
++        daz, dele = out[10] - taz, out[12] - tel
++        off_rows.append([sid, ssn, dt.isoformat(), round(daz, 3), round(dele, 3), round(out[15], 3),
++                         round(math.radians(daz) * dist * math.cos(math.radians(tel))),
++                         round(math.radians(dele) * dist), round(dist / 1000, 1)])
++with (HERE / "matsuda_offsets.csv").open("w", newline="") as f:
++    w = csv.writer(f, lineterminator="\n")
++    w.writerow(["id", "season", "published_jst_2027", "sun_minus_summit_az_deg", "sun_minus_summit_el_deg",
++                "apparent_gap_deg", "implied_target_east_m", "implied_target_up_m", "distance_km"])
++    w.writerows(off_rows)
++
++# (2) cached sun tracks and date scoring
++STEP = 15
++conds = []
++for si, (sid, obs, pub) in enumerate(sites):
++    o = a.Observer(*obs)
++    for ssn in ("a", "b"):
++        md, tm = pub[ssn]
++        base = datetime.fromisoformat(f"2027-{md}T{tm}").replace(tzinfo=JST)
++        days = []
++        for d in range(-16, 17):
++            t0 = base + timedelta(days=d) - timedelta(minutes=50)
++            n = int(100 * 60 / STEP) + 1
++            azs = np.empty(n); els = np.empty(n); rds = np.empty(n)
++            for i in range(n):
++                when = t0 + timedelta(seconds=i * STEP)
++                ut = when.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
++                t = a.Time.Parse(ut)
++                eq = a.Equator(a.Body.Sun, t, o, True, True)
++                ap = a.Horizon(t, o, eq.ra, eq.dec, a.Refraction.Normal)
++                azs[i] = ap.azimuth; els[i] = ap.altitude
++                rds[i] = math.degrees(math.asin(695700 / (149597870.7 * eq.dist)))
++            days.append((azs, els, rds))
++        conds.append((si, ssn, days))
++
++def score(tp_per_site):
++    total = 0; offs = []; hits = 0
++    for (si, ssn, days), (taz, tel) in zip(conds, [tp_per_site[c[0]] for c in conds]):
++        best_off, best_gap = None, 1e9
++        for di, (azs, els, rds) in enumerate(days):
++            g = 2 * np.degrees(np.arcsin(np.sqrt(np.clip(
++                np.sin((els - tel) * RAD / 2) ** 2 + np.cos(els * RAD) * math.cos(tel * RAD) * np.sin((azs - taz) * RAD / 2) ** 2, 0, 1))))
++            mg = float(np.min(g - rds))
++            if mg < best_gap: best_gap, best_off = mg, di - 16
++            if di == 16 and mg <= 0: hits += 1
++        total += abs(best_off); offs.append(best_off)
++    return total, offs, hits
++
++def target_from_offset(dE, dN, height):
++    return (KEN[0] + dN / 111195.0, KEN[1] + dE / (111195.0 * math.cos(KEN[0] * RAD)), height)
++
++summary = []
++b = score([angles(obs, KEN) for _, obs, _ in sites])
++summary.append(["baseline_kengamine", "", "", 3776, b[0], " ".join(map(str, b[1])), b[2]])
++best = (1e9, None, None)
++for dE in range(-3500, 3501, 250):
++    for dN in range(-3500, 3501, 250):
++        s = score([angles(obs, target_from_offset(dE, dN, 3776)) for _, obs, _ in sites])
++        if s[0] < best[0]: best = (s[0], (dE, dN), s)
++summary.append(["best_target_offset_coarse", best[1][0], best[1][1], 3776, best[0], " ".join(map(str, best[2][1])), best[2][2]])
++bestf = (1e9, None, None)
++for dE in range(-3000, -499, 125):
++    for dN in range(500, 3001, 125):
++        s = score([angles(obs, target_from_offset(dE, dN, 3776)) for _, obs, _ in sites])
++        if s[0] < bestf[0]: bestf = (s[0], (dE, dN), s)
++summary.append(["best_target_offset_fine_h3776", bestf[1][0], bestf[1][1], 3776, bestf[0], " ".join(map(str, bestf[2][1])), bestf[2][2]])
++for height in (3550, 3350):
++    bh = (1e9, None, None)
++    for dE in range(-3000, -499, 250):
++        for dN in range(500, 3001, 250):
++            s = score([angles(obs, target_from_offset(dE, dN, height)) for _, obs, _ in sites])
++            if s[0] < bh[0]: bh = (s[0], (dE, dN), s)
++    summary.append([f"best_target_offset_h{height}", bh[1][0], bh[1][1], height, bh[0], " ".join(map(str, bh[2][1])), bh[2][2]])
++with (HERE / "matsuda_summary.csv").open("w", newline="") as f:
++    w = csv.writer(f, lineterminator="\n")
++    w.writerow(["scenario", "target_east_offset_m", "target_north_offset_m", "target_height_m",
++                "total_abs_day_error", "best_day_offsets_a_b_per_site", "published_day_contacts"])
++    w.writerows(summary)
++
++# (3) published-instant check against the fine winner
++win = target_from_offset(bestf[1][0], bestf[1][1], 3776)
++for sid, obs, pub in sites:
++    for ssn in ("a", "b"):
++        md, tm = pub[ssn]
++        dt = datetime.fromisoformat(f"2027-{md}T{tm}").replace(tzinfo=JST)
++        out = calculate(sid, obs, win, dt, a.Body.Sun)
++        print(f"{sid} {ssn} vs winner target: apparent_gap={out[15]:.3f} radius={out[13]:.3f}")
++print("summary:", summary)
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_summary.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_summary.csv b/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_summary.csv
+new file mode 100644
+index 000000000..293baf156
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/matsuda_summary.csv
+@@ -0,0 +1,6 @@
++scenario,target_east_offset_m,target_north_offset_m,target_height_m,total_abs_day_error,best_day_offsets_a_b_per_site,published_day_contacts
++baseline_kengamine,,,3776,63,-6 7 -3 4 -6 6 -6 7 -8 10,0
++best_target_offset_coarse,-1750,1750,3776,13,1 0 2 -2 0 0 0 1 -3 4,4
++best_target_offset_fine_h3776,-1875,1750,3776,13,1 0 2 -2 0 0 0 1 -3 4,4
++best_target_offset_h3550,-1500,2000,3550,13,1 0 3 -2 0 0 0 1 -2 4,4
++best_target_offset_h3350,-1250,2000,3350,14,1 1 2 -2 0 0 0 1 -3 4,3
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/motosuko_update.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/motosuko_update.md b/docs/research/scenic-sakidori/2026-12-08-round-13/motosuko_update.md
+new file mode 100644
+index 000000000..ee3563375
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/motosuko_update.md
+@@ -0,0 +1,17 @@
++# 第13回 本栖湖 元旦特別枠の続報確認（SKY-0073）
++
++## 確認したこと
++
++- 富士急行のプレスリリース（2026-12-03発表、B2Bプラットフォーム業界チャンネル等の転載で再確認）: 開催は2026-12-26（土）〜2027-01-06（水）、7:00–9:00、1月1日（金）のみ2:00入場、料金 大人1,000円/小人500円。第12回の確認内容と差異なし。
++- 同リリースは「ダイヤモンド富士の鑑賞時刻はWEBサイトの早見表をご覧ください」とし、鑑賞目安は主催者サイトの早見表に委ねられている。
++- 二次資料（Jackery公式メディア、2026-11頃更新）は、リゾートの早見表に基づく値として**2026年1月1日**の山頂出現 8:02 を紹介している。これは前回開催分の早見表値であり、2027年1月1日分の確認ではない。
++
++## 確認できなかったこと
++
++- 主催者サイト（富士本栖湖リゾート公式）の早見表そのものは、本回の取得手段では開けず、**2027年1月1日分の早見表値は未確認**のまま残った。
++
++## 判定
++
++- 元旦特別枠を採用範囲に含める公式裏付けは得られなかったため、採用範囲は**通常枠 2026-12-28–30 のまま変更しない**。
++- SKY-0073の分類（公式日時指定 1件）も変更しない。
++- 残件: 主催者サイトの早見表（元旦分）の直接確認は次回以降の課題として引き継ぐ。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/nakachaya_viewpoint.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/nakachaya_viewpoint.md b/docs/research/scenic-sakidori/2026-12-08-round-13/nakachaya_viewpoint.md
+new file mode 100644
+index 000000000..165694bd5
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/nakachaya_viewpoint.md
+@@ -0,0 +1,14 @@
++# 第13回 中茶屋公園 実視点の特定試行（SKY-0069、霧島市福山町）
++
++## 調査した公開情報（2026-12-08取得）
++
++- 霧島市公式: 見頃は11月下旬〜1月中旬、12月中旬〜下旬がベスト、16:55頃から。住所は福山町福山字並木添1762、駐車場は無料で普通車10台程度。「駐車場からすぐの所で見学できる」（鹿児島県観光連盟の紹介文）。
++- Visit霧島（公式観光）: 「例年、大体、12月13～15日頃、桜島の中央辺りに太陽が沈みます」。対象は山頂一点ではなく桜島の「中央辺り」と表現されている。
++- 公開撮影記録（YOU CHOOSE、2022-12-08 16:56）: 好まれる構図は稜線の**V字の切れ目**に太陽が入る姿であり、撮影は展望台から急な階段を下りた先のコスモス畑付近から行われている。
++- その他の記録でも、園内にはベンチ・東屋のある展望スペース、展望台、その下の花畑など複数の立つ位置があり、撮影位置は記録ごとに異なる。
++
++## 判定
++
++- 公園内の実際の撮影位置は**単一地点に特定できない**。記録上の位置は駐車場付近・展望台・展望台下のコスモス畑に分布し、座標の出典ある裏付けはどの記録にもない。
++- したがって視点は**未確認のまま据え置き**、SKY-0069の計算分類は条件不足のまま変更しない（第12回のモデル視点による試算窓 2026-12-11〜2027-01-01 が近いことは、判定を緩める理由にしない）。
++- 副次的な整合確認: 公式の「桜島の中央辺りに沈む、12月13〜15日頃」という案内は、対象を稜線中央（V字の切れ目付近）と定義した場合の話であり、第12回の山頂近傍モデル（12月11日〜1月1日）の季節幅の中に収まる。対象定義が異なるため、数値の一致・不一致としては扱わない。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/national_registry.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/national_registry.csv b/docs/research/scenic-sakidori/2026-12-08-round-13/national_registry.csv
+new file mode 100644
+index 000000000..e97a4ca6d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/national_registry.csv
+@@ -0,0 +1,129 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0001,北海道,様似町,親子岩を望む海岸,親子岩,太陽,海食岩の間に沈む,,12～1月,C：公開観賞情報・同一視点での撮影の照合待ち,https://hokkaido-hidaka-kankonavi.com/facility/%E8%A6%AA%E5%AD%90%E5%B2%A9%E3%81%AB%E6%B2%88%E3%82%80%E5%A4%95%E6%97%A5/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L2
++SKY-0002,青森,弘前市,大森勝山遺跡,岩木山,太陽,山頂に沈む,,冬至頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://mutsushimpo.com/news/wwvn1tsr/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L3
++SKY-0003,青森,,津軽地方の水田付近,岩木山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://hirosaki.keizai.biz/photoflash/2372/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L4
++SKY-0004,岩手,盛岡市,道の駅たみっと付近,岩手山,太陽,山頂付近に沈む,,,D：未検証候補,https://michinoku-oku.com/tamitto_z7/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L5
++SKY-0005,宮城,加美町,鳴瀬川・田川合流部（あゆの里公園付近）,薬莱山,太陽,山頂に沈む,,春分のお彼岸、17～18時頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.town.kami.miyagi.jp/soshikikarasagasu/shoukoukankou/2469.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L6
++SKY-0006,宮城,,神割崎,神割崎の奇岩,太陽,割れ目から昇る,,2月中旬・10月下旬（各10日～2週間程度）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.m-kankou.jp/kamiwari-camp/archives/19819.html/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L7
++SKY-0007,秋田,男鹿市,潮瀬崎の岩場,ゴジラ岩,太陽,口元に重なる,,4月・10月頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.tohokukanko.jp/attractions/detail_1051.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L8
++SKY-0008,山形,鶴岡市,由良海岸,白山島・白山橋,太陽,島や橋と組み合わさる夕景候補,,,D：未検証候補,https://mokkedano.net/spot/30325,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L9
++SKY-0009,福島,福島市,浄土平・吾妻小富士周辺,吾妻小富士,月,火口縁との重なり候補,,,D：未検証候補,https://note.com/ryobunkobo/n/n9a274b8a4e92,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L10
++SKY-0010,茨城,筑西市,母子島遊水地,筑波山,太陽,山頂から昇る・水面反射,,2月・10月頃,B：撮影実績あり・視点または日時未確定,https://tripre.jp/archives/1207,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L11
++SKY-0011,栃木,日光市,中禅寺湖 千手ケ浜周辺,男体山,太陽,山頂から昇る,2026-06-01 05:25頃,,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/248224,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L12
++SKY-0012,,,仙人岳付近（県境・所属未確定）,浅間山,太陽,山頂中央から昇る,2024-01-09 朝,,B：撮影実績あり・視点または日時未確定,https://kazawa.jp/fieldnote/2024-01-11-08-34-30,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L13
++SKY-0013,埼玉,川口市,荒川土手,富士山,太陽,上縁が山頂ほぼ中央に沈む,2026-01-12 16:36:15,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/131476,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L14
++SKY-0014,千葉,浦安市,舞浜海岸遊歩道（東京ディズニーシー敷地外）,富士山・東京ゲートブリッジ,太陽,富士山頂＋橋を同一構図,2016-02（作例）；2025-10-23 16:45頃（地域取材）,10月・2月に作例と公開見通しあり,B：撮影実績あり・視点または日時未確定,https://chafuka.jp/mtfuji/gallery_ama/detail.html?CN=1946,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L15
++SKY-0015,千葉,富津市,大佐和海岸,富士山,月,パール富士,2014-02-16 06:31:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/19007,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L16
++SKY-0016,千葉,千葉市,千葉Cityベイエリア,富士山,太陽,山頂に沈む,,2026年10月（地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.chibacity-ta.or.jp/special/fuji/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L17
++SKY-0017,千葉,館山市,北条海岸,富士山,太陽,山頂に沈む,,5月・7月（市内、地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://maruchiba.jp/spot/detail_12110.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L18
++SKY-0018,千葉,船橋市,ふなばし三番瀬海浜公園,富士山,太陽,山頂に沈む,,10月27日 16:30～17:00頃（市の過去の案内）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.funabashi.lg.jp/funabashistyle/jp/past-topics/p065136.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L19
++SKY-0019,東京,江戸川区,葛西臨海公園,シンデレラ城,太陽,城と朝日が重なる,2025-11-24 朝・2024-12-01 朝,,B：撮影実績あり・視点または日時未確定,https://hrykosd.com/archives/14636,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L20
++SKY-0020,東京,文京区,文京シビックセンター展望ラウンジ,富士山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://bunkyo.keizai.biz/headline/554/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L21
++SKY-0021,東京,江戸川区,荒川河川敷,東京スカイツリー,月,アンテナ部分に満月が重なる,早朝,,B：撮影実績あり・視点または日時未確定,https://www.koba.photo/blog/46489.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L22
++SKY-0022,千葉,,県内のみ公表（スカイツリーと三日月）,東京スカイツリー,月,先端に三日月,4日 17:30頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://j-town.net/2024/11/07363735.html?p=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L23
++SKY-0023,,,東京タワーと満月（視点位置確認待ち）,東京タワー,月,塔身と満月,,,B：撮影実績あり・視点または日時未確定,https://nlab.itmedia.co.jp/cont/articles/3391493/amp/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L24
++SKY-0024,神奈川,寒川町,相模川・寒川取水堰周辺候補,大山（丹沢）,太陽,山頂に沈む,,夏至を挟む6月中旬～下旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.townnews.co.jp/0603/2026/06/17/841575.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L25
++SKY-0025,神奈川,秦野市,秦野市内（パール富士）,富士山,月,富士山に沈む,2013-09-20 05:34:20,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/15977,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L26
++SKY-0026,神奈川,秦野市,秦野市内（ダイヤモンド富士）,富士山,太陽,山頂に沈む,17:19頃,,B：撮影実績あり・視点または日時未確定,https://www.townnews.co.jp/0610/2024/09/27/752681.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L27
++SKY-0027,新潟,村上市,笹川流れ メガネ岩展望台,メガネ岩,太陽,岩穴・岩縁に重なる可能性,2017-11-10 夕方,,D：未検証候補,https://momokamera.exblog.jp/29641475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L28
++SKY-0028,富山,富山市,常願寺川左岸,剱岳付近の立山連峰の稜線,太陽,稜線から昇る,06:25（本文）,,B：撮影実績あり・視点または日時未確定,https://fleur.paradisia.jp/entry/2026/10/16/173139,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L29
++SKY-0029,石川,輪島市,曽々木海岸・窓岩ポケットパーク周辺,窓岩,太陽,岩穴の中に沈む,,春・秋（過去）,B：撮影実績あり・視点または日時未確定,https://monogatari.hokuriku-imageup.org/2020/10/04/%E8%BC%AA%E5%B3%B6%E5%B8%82%E6%9B%BD%E3%80%85%E6%9C%A8%E6%B5%B7%E5%B2%B8%E3%81%AE%E7%A5%9E%E7%A7%98%E3%80%82%E5%B2%A9%E3%81%AE%E9%96%93%E3%81%8B%E3%82%89%E3%80%81%E5%A4%AA%E9%99%BD%E3%81%8C%E9%A1%94/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L30
++SKY-0030,石川,羽咋郡志賀町,機具岩を望む海岸,機具岩,太陽,岩間への夕日の重なり候補,,,D：未検証候補,https://shika-guide.jp/spot/id/1166/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L31
++SKY-0031,福井,福井市,鉾島・鳥居周辺,鉾島神社の鳥居,太陽,鳥居と夕日、中心重なり未確認,,,D：未検証候補,https://www.tripadvisor.jp/LocationPhotoDirectLink-g298110-d13373166-i354517997-Hokojima-Fukui_Fukui_Prefecture_Hokuriku_Chubu.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L32
++SKY-0032,山梨,南巨摩郡富士川町,穂積・髙下の観賞区域,富士山,太陽,山頂から昇る,,冬至頃～元旦,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.yamanashi-kankou.jp/fujisan/tanosimo/daiamond_fuji/takaori.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L33
++SKY-0033,長野,松本市,松本市内（パール槍ヶ岳）,槍ヶ岳,月,山頂に沈む,2023-02-06 06:41:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/90925,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L34
++SKY-0034,長野,須坂市,峰の原高原サンセットテラス,槍ヶ岳,太陽,山頂に沈む,,11月上旬・2月上旬の数日,C：公開観賞情報・同一視点での撮影の照合待ち,https://db.go-nagano.net/topics_detail11/id%3D16274,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L35
++SKY-0035,岐阜,岐阜市,長良川河畔,岐阜城（金華山）,月,城の背後から昇る,17日 18:00頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://www.gifu-np.co.jp/articles/-/442265,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L36
++SKY-0036,岐阜,各務原市,ライン大橋の渡り口やや下流,犬山城,月,天守と月の重なりを狙った例,,,D：未検証候補,https://kakigon2000.blog.fc2.com/blog-entry-1350.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L37
++SKY-0037,静岡,富士宮市,田貫湖畔（東岸の撮影位置を要照合）,富士山,太陽,山頂から昇る・湖面反射,2012-04-24 06:04:16,4月・8月の下旬前後（出典参照）,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/7860,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L38
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,富士山頂付近から昇る,2013-09-19 18:29:32,,A：撮影実績・日時・公表視点,https://www.astroarts.co.jp/photo-gallery/photo/15687,計算可能,公開された視点を用いた条件付き計算。公表座標は度分・小数形式（北緯35度22.764分、東経138度34.735分、高度796m）で消費者向けGPSの読み値と整合するが、原資料に測地系の明記はなく未確認。第13回：公表値をWGS84として読む再現では月は山頂一点に接触せず（最接近2013-09-19 18:33、隔たり0.81度）、東京測地系として読むとさらに悪化する（最接近の隔たり約2.0度）。山頂近傍を通過する記録であり、再現正例にはしない。 asagiri_r13.md参照,../2026-12-08/scenic_spots.csv#L39
++SKY-0039,静岡,湖西市,湖西市内（パール富士）,富士山,月,パール富士,2025-12-05 16:47:08,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/130016,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L40
++SKY-0040,三重,伊勢市,二見興玉神社境内・二見浦,夫婦岩・富士山,太陽,岩の間・遠方の富士山方向から昇る,,5～7月。富士山との構図は夏至前後（神社）,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/gallery/1993701,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L41
++SKY-0041,三重,松阪市,曽原町の海岸堤防,神島,月,島の横の海上から昇る,4月2日（本文表記）,,B：撮影実績あり（比較事例を含む）,https://yomotto.jp/kodomo-news/%E6%B0%B4%E5%B9%B3%E7%B7%9A%E3%80%81%E7%A5%9E%E5%B3%B6%E3%81%AE%E6%A8%AA%E3%81%AB%E6%BA%80%E6%9C%88%E3%80%80%E6%9D%BE%E9%98%AA%E3%81%8B%E3%82%89%E4%BC%8A%E5%8B%A2%E6%B9%BE%E5%8F%A3%E3%80%81%E6%92%AE/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L42
++SKY-0042,滋賀,高島市,鵜川 湖岸（観賞位置未確定）,白鬚神社湖中鳥居,月,月と鳥居の構図、接触未確認,,,D：未検証候補,https://www.artefactoryimages.com/35711752/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L43
++SKY-0043,京都,京都市,嵐山 渡月橋北東端,京都タワー,月,遠方の塔と同一構図、接触未確認,,,D：未検証候補,https://www.ilovekyoto.net/diary/2016/0524-togetsukyo-kyototower-red_full_moon/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L44
++SKY-0044,大阪,大阪市,四天王寺境内・石鳥居の東側,四天王寺の石鳥居,太陽,鳥居を通して見る落日,,春分・秋分の前後,B：撮影実績あり・視点または日時未確定,https://blog.osakanight.com/article/eid666.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L45
++SKY-0045,兵庫,神戸市,舞子公園・海上プロムナード付近,明石海峡大橋,太陽,橋のシルエットとの夕景候補,,,D：未検証候補,https://www.jb-honshi.co.jp/corp_index/news/pdf/2024/240710news-1.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L46
++SKY-0046,奈良,奈良市,平城宮跡,生駒山地・史跡,太陽,山稜に沈む夕日と史跡の構図候補,,,D：未検証候補,https://www.tailpiece.jp/camera/2551/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L47
++SKY-0047,和歌山,西牟婁郡白浜町,臨海浦側の海岸（円月島対岸）,円月島（高嶋）,太陽,海食洞の穴に沈む,,春・秋,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.nankishirahama.jp/spot/528/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L48
++SKY-0048,和歌山,西牟婁郡白浜町,富田川河口周辺,カラス岩,太陽,岩のくちばしに重なる,22日 18:15頃（本文表記）,春分・秋分頃,B：撮影実績あり・視点または日時未確定,https://wakayamashimpo.co.jp/2017/03/20170324_68536.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L49
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,山頂から昇る,2026-02-21（公式写真。07:15は記事の観望目安）,2月20日・10月22日頃,B・公式観望実績,https://www.city.yonago.lg.jp/43167.htm,計算可能,公式の場所・季節案内可。第13回：2026年2月記事の07:15は主催者の予定時刻であり、山頂一点の接触窓07:12:05–07:13:45（モデル視点）との差は定義差の範囲（07:15時点でも太陽円盤は山頂近傍±0.35度に重なる）。2026年秋の観望会は荒天中止（米子市2026-10-23発表）。10月23日に市民が観測した出現（6:45頃）は稜線からの出現と整合し、山頂一点の接触ではない（一点の最接近06:43:35、隔たり0.46度）。日時予測は出さない。 yonago_r13.md参照,../2026-12-08-round-10/public_review.csv#L2
++SKY-0050,鳥取,米子市,美保湾展望駐車場,大山（中国山地）,太陽,山頂から昇る,,1月8日・12月5日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L51
++SKY-0051,鳥取,米子市,日野川河口,大山（中国山地）,太陽,山頂から昇る,,1月11日・12月2日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L52
++SKY-0052,島根,出雲市,稲佐の浜,弁天島,太陽,島の頂上に沈む,,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/satorin555/entry-12985535879.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L53
++SKY-0053,岡山,総社市,備中国分寺周辺,備中国分寺五重塔,太陽,五重塔と夕景、重なりの位置未特定,,,D：未検証候補,https://www.okayama-kanko.jp/okatabi/138/page,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L54
++SKY-0054,広島,廿日市市,大野・宮島工業高校付近の展望台,弥山,太陽,山頂から昇る,,,B：撮影実績あり・視点または日時未確定,https://tabetainjya.com/archives/hatsukaichi2/post_1514/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L55
++SKY-0055,山口,下関市,角島灯台付近,角島灯台,太陽,灯台と夕景、円盤の接触未確認,2026-06-13 夕方,,D：未検証候補,https://minkara.carview.co.jp/userid/137031/blog/49151525/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L56
++SKY-0056,徳島,徳島市,徳島市沖合（海面蜃気楼の調査候補）,海の水平線,太陽,だるま朝日（大気屈折）,,,D：未検証候補,https://www.topics.or.jp/articles/-/7815,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L57
++SKY-0057,香川,丸亀市,宮池の池畔,飯野山（讃岐富士）,太陽,山頂から昇る・池面反射,,4月中旬・8月下旬の各約2週間,B：撮影実績あり・視点または日時未確定,https://www.coolkagawa.jp/news/entry-2533.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L58
++SKY-0058,愛媛,松山市,衣山 金比羅宮参道,石鎚山・松山城,太陽,山頂から昇る・城が同一構図,,,B：撮影実績あり・視点または日時未確定,https://matsuyama-guide.jp/?p=3859,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L59
++SKY-0059,愛媛,大洲市,綱掛岩対岸・海岸,綱掛岩と鳥居,太陽,鳥居の中央に沈む・光の道,,5月上旬との投稿,D：未検証候補,https://www.lemon8-app.com/daisuke_shotz.jp/7100730168863392262?region=jp,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L60
++SKY-0060,高知,宿毛市,宿毛湾周辺,海の水平線,太陽,だるま夕日（大気屈折）,,11月初旬～2月中旬（記事）,B：撮影実績あり（比較事例を含む）,https://news.webike.net/touring/281475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L61
++SKY-0061,福岡,福津市,宮地嶽神社 参道石段上,参道の軸・玄界灘,太陽,道路の延長線上に沈む,18日 17:30過ぎ（本文表記）,2月・10月,B：撮影実績あり・視点または日時未確定,https://rkb.jp/contents/202310/202310188345/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L62
++SKY-0062,福岡,福岡市,シーサイドももち海浜公園,福岡タワー,月,塔との構図、重なり位置要確認,,,D：未検証候補,https://ameblo.jp/mitsubachi0216/entry-12525020542.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L63
++SKY-0063,佐賀,藤津郡太良町,大魚神社の海中鳥居周辺,大魚神社の海中鳥居,太陽,朝日と鳥居の重なり候補,,,D：未検証候補,https://www.asobo-saga.jp/experiences/detail/77cdd864-c6d2-43d5-9b23-b352a48ac680,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L64
++SKY-0064,長崎,南松浦郡新上五島町,矢堅目の対岸,矢堅目（トトロ岩）,太陽,とがった岩に夕日が重なる,,,B：撮影実績あり・視点または日時未確定,https://www.nagasaki-tabinet.com/houjin/photo/3124,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L65
++SKY-0065,熊本,熊本市,熊本城を望む撮影地点（要特定）,熊本城,月,天守と中秋の名月の構図,2022-09-10 夜,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/oniondx/entry-12764088661.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L66
++SKY-0066,大分,佐伯市,豊後二見ヶ浦の陸側,豊後二見ヶ浦の夫婦岩,太陽,夫婦岩の間の中央から昇る,,3月上旬・10月上旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.visit-oita.jp/spots/detail/5832,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L67
++SKY-0067,宮崎,宮崎市,小松台西,霧島連山,太陽,山稜との夕景候補,2018-12-08 夕方,,D：未検証候補,https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L68
++SKY-0068,宮崎,宮崎市,青島周辺（弥生橋を望む地点）,弥生橋,月,橋上に満月を重ねる構想,2020-05-07（対象日）,,D：未検証候補,https://dareyami.pmiyazaki.com/sb.cgi?day=20200507,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L69
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,山頂付近に沈む,,12月中旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/,条件不足,公式の場所・季節案内可。第12回に国土地理院DEMのモデル視点（県道478号沿い・標高140–165mセル重心、公表標高約150mに対応）で稜線試算を実施。山頂近傍接触は2026年12月11日–2027年1月1日、2025年12月15日の撮影実績を参照視点で再現。視点座標は未確認のモデル点のため計算可能にはしない。 sakurajima_study.md参照 第13回：実視点の特定を試みた。霧島市・Visit霧島の公式案内は季節（11月下旬〜1月中旬、見頃は12月中〜下旬、16:55頃）と「桜島の中央辺りに沈む」目安（12月13〜15日頃）を示すが座標は示さない。公開撮影記録の撮影位置は駐車場付近・展望台・展望台下のコスモス畑など公園内に分布し、好まれる対象は稜線のV字の切れ目。座標の裏付けのある単一視点は得られず、視点未確認のまま条件不足。 nakachaya_viewpoint.md参照,../2026-12-08/scenic_spots.csv#L70
++SKY-0070,鹿児島,垂水市,牛根麓付近,桜島,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/mbc/1126084?display=1,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L71
++SKY-0071,沖縄,南城市,玉城城跡 郭内から石門方向,玉城城跡の石門,太陽,城門から差し込む夏至の朝日,,夏至,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.kankou-nanjo.okinawa/tokusyu/tamagusuku_gusuku/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L72
++SKY-0072,群馬,吾妻郡長野原町,浅間牧場 天丸山山頂,浅間山,太陽,山頂に沈む,2019-11-01 15:50頃,11月1日と前後1日（主催者）,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/37974,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L73
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,山頂から昇る,2018-01-07 08:02:44,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/45143,条件不足,公式開催枠の案内可。第12回重点検証で元旦入場の曜日不一致は主催者プレスリリース（2026年12月3日、1月1日（金））により解消。料金・事前予約不要・駐車場約1500台を確認。採用範囲は通常枠2026年12月28–30日のまま。 motosuko_focus.md参照 第13回：同プレスリリースは鑑賞時刻を公式サイトの早見表に委ねている。元旦分の早見表そのものは本回では確認できなかった（二次資料が示す8:02は前回開催＝2026年元旦分の値であり、当年度分の確認ではない）。採用範囲は通常枠2026年12月28–30日のまま変更なし。 motosuko_update.md参照,../2026-12-08/scenic_spots.csv#L74
++SKY-0074,山梨,南都留郡山中湖村,山中湖交流プラザきらら前・湖畔,富士山,太陽,山頂に沈む,,10月下旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://lake-yamanakako.com/feature/diamondfuji,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L75
++SKY-0075,山梨,南都留郡山中湖村,長池親水公園,富士山,太陽,山頂に沈む,,11月上旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://yamanakako.info/photo_diamond.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L76
++SKY-0076,滋賀,大津市,北小松水泳場,伊吹山・琵琶湖の魞漁・桟橋跡,太陽,山頂の近くから昇る,,,B：撮影実績あり（比較事例を含む）,https://shigaphotocon.biwako-visitors.jp/contestdetail?contest=2019&photo=645,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L77
++SKY-0077,奈良,桜井市,檜原神社 しめ縄の鳥居付近,二上山の馬の背・檜原神社の鳥居,太陽,二峰間の鞍部に沈む・鳥居内から撮影,2017-03-09 18:00過ぎ,春分・秋分頃（記事）,B：撮影実績あり・視点または日時未確定,https://sankei-nara-iga.jp/news/archives/13142,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L78
++SKY-0078,佐賀,唐津市,西の浜海水浴場付近,唐津城,月,天守背後から昇る観賞候補,,2025年中秋の名月前後の案内,C：公開観賞情報・同一視点での撮影の照合待ち,https://kbc.co.jp/wish/article/43339/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L79
++SKY-0079,沖縄,国頭郡本部町,備瀬・本部町西岸,伊江島の城山（タッチュー）,太陽,山頂への夕日の重なり候補,,,D：未検証候補,https://okinawanext.life/2026/06/18/%E6%B2%96%E7%B8%84%E3%81%AE%E7%B5%B6%E6%99%AF%EF%BC%81%E4%BC%8A%E6%B1%9F%E5%B3%B6%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E3%82%BF%E3%83%83%E3%83%81%E3%83%A5%E3%83%BC%E3%81%AE%E6%99%82/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L80
++SKY-0080,山形,酒田市,飛島・勝浦港周辺（観賞案内）,鳥海山,太陽,山頂から昇る,2024-10-18（飛島の写真）,2月22日・10月19日頃（勝浦港周辺）,B,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,公式の場所・季節情報を確認。早朝立入と施設境界は未確認。 official_evidence.csv参照。第12回：酒
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/prefecture_progress.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/prefecture_progress.csv b/docs/research/scenic-sakidori/2026-12-08-round-13/prefecture_progress.csv
+new file mode 100644
+index 000000000..dfcfd2f01
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/prefecture_progress.csv
+@@ -0,0 +1,48 @@
++都道府県,公式情報検索語,索引先（採用根拠とは別）,取得,到達点
++北海道,北海道 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://jozankei.jp/spot/mt-asahi/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++青森,青森 灯台 夕日 観賞 時期 市 観光 公式,https://aomori-tourism.com/spot/detail_9712.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岩手,岩手 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.morioka.iwate.jp/kanko_sports_bunka/rkeishi_bunkazai/shiwajou/1009524.html,取得,久慈市公式の海岸・洞門を照合
++宮城,宮城 橋 夕日 公園 季節 市 観光 公式,https://www.miyagi-kankou.or.jp/theme/detail.php?id=11741,取得,公開索引を確認。現象固有の公式案内の判定は継続
++秋田,秋田 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://akita.travel/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山形,山形 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kankou.yamagata.yamagata.jp/migoro/migoro.cgi?key=96959294219711,取得,飛島公式のアクセス情報を照合
++福島,福島 灯台 夕日 観賞 時期 市 観光 公式,https://www.iwaki-city-callcenter.jp/faq/detail.aspx?id=3300,取得,公開索引を確認。現象固有の公式案内の判定は継続
++茨城,茨城 城 月 天守 観賞 観望会 市 観光 公式,https://www.ibarakiguide.jp/spot.php?code=697&mode=detail,取得,公開索引を確認。現象固有の公式案内の判定は継続
++栃木,栃木 橋 夕日 公園 季節 市 観光 公式,https://www.tochigiji.or.jp/spot/s11162,取得,公開索引を確認。現象固有の公式案内の判定は継続
++群馬,群馬 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://gunma-kanko.jp/spots/1320,取得,公開索引を確認。現象固有の公式案内の判定は継続
++埼玉,埼玉 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html?from=singlemessage&isappinstalled=0,取得,公開索引を確認。現象固有の公式案内の判定は継続
++千葉,千葉 灯台 夕日 観賞 時期 市 観光 公式,https://maruchiba.jp/feature/detail_66.html,取得,浦安市の開放と既存園路を照合
++東京,東京 城 月 天守 観賞 観望会 市 観光 公式,https://www.gotokyo.org/jp/spot/74/index.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++神奈川,神奈川 橋 夕日 公園 季節 市 観光 公式,https://www.city.yokohama.lg.jp/konan/kenko-iryo-fukushi/kenko_iryo/kenkozukuri/walkingmap.files/0038_20241108.pdf#page=18,取得,松田町の稜線幅を追加比較（第12回：湘南平SKY-0128を国交省公式の日付目安で追加）
++新潟,新潟 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://niigata-kankou.or.jp/spot/detail_7335.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++富山,富山 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.toyamashi-kankoukyoukai.jp/file_upload/102785/_main/102785_05.pdf#page=2,取得,公開索引を確認。現象固有の公式案内の判定は継続
++石川,石川 灯台 夕日 観賞 時期 市 観光 公式,https://www.hot-ishikawa.jp/spot/detail_21876.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++福井,福井 城 月 天守 観賞 観望会 市 観光 公式,https://www.fuku-e.com/spot/detail_1016.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山梨,山梨 橋 夕日 公園 季節 市 観光 公式,https://www.city.minami-alps.yamanashi.jp/sisetsu/shisetsu/koen-tokakyo/,取得,主催の確定開催日を既存候補へ接続（第12回：本栖湖の重点検証で曜日不一致を解消、採用範囲は通常枠のまま）
++長野,長野 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://yamabiko.okaya-park.com/wp/wp-content/uploads/2026/08/SKM_C251i26081209480.pdf#page=1,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岐阜,岐阜 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kankou-gifu.jp/spot/detail_1150.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++静岡,静岡 灯台 夕日 観賞 時期 市 観光 公式,https://www.tokokai.org/tourlight/tourlight07/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++愛知,愛知 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.nagoya.jp/kankou/kankouinfo/1013751/1013961.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++三重,三重 橋 夕日 公園 季節 市 観光 公式,https://www.pref.mie.lg.jp/TOPICS/m0040100090.htm,取得,伊勢市観光協会の夫婦岩の観賞目印を継承
++滋賀,滋賀 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.pref.shiga.lg.jp/ra00/549.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++京都,京都 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.pref.kyoto.jp/shizen-koen/kas.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++大阪,大阪 灯台 夕日 観賞 時期 市 観光 公式,https://osaka-info.jp/osaka/basic/seasons-autumn/,取得,てんしばと通天閣の営業時間・別施設を確認
++兵庫,兵庫 城 月 天守 観賞 観望会 市 観光 公式,https://www.hyogo-tourism.jp/universal/spot/detail_1054.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++奈良,奈良 橋 夕日 公園 季節 市 観光 公式,https://narashikanko.or.jp/feature/narapark,取得,公開索引を確認。現象固有の公式案内の判定は継続
++和歌山,和歌山 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.wakayama-kanko.or.jp/spots/detail_107.html,取得,円月島の春分・秋分公式案内を取得
++鳥取,鳥取 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.fnn.jp/articles/-/1138023,取得,観望会中止と登城路を再確認・稜線計算（第12回：機会抽出試験の起点に採用）
++島根,島根 灯台 夕日 観賞 時期 市 観光 公式,https://www.kankou-shimane.com/?p=5089,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岡山,岡山 城 月 天守 観賞 観望会 市 観光 公式,https://okayama-kanko.net/sightseeing/spot/38/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++広島,広島 橋 夕日 公園 季節 市 観光 公式,https://dive-hiroshima.com/explore/2614/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山口,山口 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://yamaguchi-tourism.jp/course/detail_22.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++徳島,徳島 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.city.tokushima.tokushima.jp/smph/kankou/keikan/bizan.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++香川,香川 灯台 夕日 観賞 時期 市 観光 公式,https://www.my-kagawa.jp/night,取得,公開索引を確認。現象固有の公式案内の判定は継続
++愛媛,愛媛 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.matsuyama.ehime.jp/kanko/kankoguide/shitestukoen/matsuyamajyo/tensyu.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++高知,高知 橋 夕日 公園 季節 市 観光 公式,https://kochi-tabi.jp/search_spot_activity.html?id=467,取得,公開索引を確認。現象固有の公式案内の判定は継続
++福岡,福岡 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.crossroadfukuoka.jp/spot/16955,取得,岩屋神社の公式見頃と指定駐車場・工事注記
++佐賀,佐賀 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.asobo-saga.jp/experiences/detail/0178edbe-1ae8-4493-82ad-3bfe91254300,取得,公開索引を確認。現象固有の公式案内の判定は継続
++長崎,長崎 灯台 夕日 観賞 時期 市 観光 公式,https://www.at-nagasaki.jp/spot/61056,取得,公開索引を確認。現象固有の公式案内の判定は継続
++熊本,熊本 城 月 天守 観賞 観望会 市 観光 公式,https://castle.kumamoto-guide.jp/illumination/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++大分,大分 橋 夕日 公園 季節 市 観光 公式,https://www.visit-oita.jp/spots/detail/6085,取得,公開索引を確認。現象固有の公式案内の判定は継続
++宮崎,宮崎 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.miyazaki-city.tourism.or.jp/feature/miyazaki_spot,取得,公開索引を確認。現象固有の公式案内の判定は継続
++鹿児島,鹿児島 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kagoshima-kankou.com/guide/50972,取得,中茶屋公園の公式案内と新規の市公認眺望スポット（第12回：DEMモデル視点で稜線試算、視点座標は未確認）
++沖縄,沖縄 灯台 夕日 観賞 時期 市 観光 公式,https://www.okinawastory.jp/news/tourism/3921,取得,公開索引を確認。現象固有の公式案内の判定は継続
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/preflight.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/preflight.json b/docs/research/scenic-sakidori/2026-12-08-round-13/preflight.json
+new file mode 100644
+index 000000000..deaed85c6
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/preflight.json
+@@ -0,0 +1 @@
++{"decisions":[{"decision":"reuse","evidence":"https://github.com/miyazaki1016/emergencyalert/tree/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-12","id":"round-12-baseline","reason":"第12回保存コミット1b3745ea8e6b7513a919a90709d74ccd81400f7eを再開基準とし、着手前にブランチHEADの一致を確認した。第12回の台帳128行・復帰記録・計算コード・検証資料を再取得して再利用し、新しい台帳形式やフォルダ構成は作らない。"},{"decision":"reuse","evidence":"https://github.com/miyazaki1016/emergencyalert/blob/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-03/scenic_round3_calc.py","id":"round-3-calc-stack","reason":"計算は第3回scenic_round3_calc.pyをそのまま再利用し、接触定義（太陽・月の中心間隔−半径≦0、山頂近傍±0.35度）も従来どおりとした。松田の入力は第8回matsuda_inputs.csvをそのまま再利用した。"},{"decision":"extend","evidence":"https://github.com/miyazaki1016/emergencyalert/tree/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-08","id":"round-13-focus-scope","reason":"第13回はVISION-021第76回の方針（ショートリストの案内可能化）に従い、松田クラスタ・米子・中茶屋・朝霧・本栖湖の既存候補の深掘りのみを行う。新規候補の追加と県別巡回は行わない。"}]}
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/registry_r13.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/registry_r13.py b/docs/research/scenic-sakidori/2026-12-08-round-13/registry_r13.py
+new file mode 100644
+index 000000000..31596c145
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/registry_r13.py
+@@ -0,0 +1,88 @@
++"""Build the round-13 national registry from the round-12 registry.
++
++Round 13 adds no candidates and changes no classifications; it only replaces
++the classification-reason text of the eight shortlist rows examined this
++round (SKY-0038, SKY-0049, SKY-0069, SKY-0073, SKY-0119..SKY-0123), and
++writes those updated rows to candidate_delta.csv.
++"""
++import csv
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++SOURCE = HERE.parent / "2026-12-08-round-12" / "national_registry.csv"
++
++MATSUDA_TAIL = (
++    "公表シミュレーションの地形データ上の山頂表現に起因すると整合するが、"
++    "当時の版・地形データ・設定は未取得のため差異は未解消。 matsuda_analysis.md参照"
++)
++
++def matsuda(off_a, off_b, az_a, az_b):
++    return (
++        "松田町が公表するカシミール3Dによるシミュレーションの視点DMS・標高を入力にした条件付き計算。"
++        "公表日は町公表値をそのまま保持。"
++        f"第13回：公表日との差異（最良日で{off_a}日/{off_b}日）を切り分け。"
++        f"公表時刻の太陽は山頂の高度にほぼ一致するが方位で{az_a}〜{az_b}度先行し、"
++        "視点・基準年・測地系級の平行移動・単一の目標点移動では説明できない。"
++        + MATSUDA_TAIL
++    )
++
++UPDATES = {
++    "SKY-0038": (
++        "公開された視点を用いた条件付き計算。公表座標は度分・小数形式（北緯35度22.764分、東経138度34.735分、高度796m）で"
++        "消費者向けGPSの読み値と整合するが、原資料に測地系の明記はなく未確認。"
++        "第13回：公表値をWGS84として読む再現では月は山頂一点に接触せず（最接近2013-09-19 18:33、隔たり0.81度）、"
++        "東京測地系として読むとさらに悪化する（最接近の隔たり約2.0度）。山頂近傍を通過する記録であり、再現正例にはしない。"
++        " asagiri_r13.md参照"
++    ),
++    "SKY-0049": (
++        "公式の場所・季節案内可。第13回：2026年2月記事の07:15は主催者の予定時刻であり、"
++        "山頂一点の接触窓07:12:05–07:13:45（モデル視点）との差は定義差の範囲（07:15時点でも太陽円盤は山頂近傍±0.35度に重なる）。"
++        "2026年秋の観望会は荒天中止（米子市2026-10-23発表）。10月23日に市民が観測した出現（6:45頃）は稜線からの出現と整合し、"
++        "山頂一点の接触ではない（一点の最接近06:43:35、隔たり0.46度）。日時予測は出さない。 yonago_r13.md参照"
++    ),
++    "SKY-0069": (
++        "公式の場所・季節案内可。第12回に国土地理院DEMのモデル視点（県道478号沿い・標高140–165mセル重心、公表標高約150mに対応）で稜線試算を実施。"
++        "山頂近傍接触は2026年12月11日–2027年1月1日、2025年12月15日の撮影実績を参照視点で再現。視点座標は未確認のモデル点のため計算可能にはしない。 sakurajima_study.md参照"
++        " 第13回：実視点の特定を試みた。霧島市・Visit霧島の公式案内は季節（11月下旬〜1月中旬、見頃は12月中〜下旬、16:55頃）と"
++        "「桜島の中央辺りに沈む」目安（12月13〜15日頃）を示すが座標は示さない。公開撮影記録の撮影位置は駐車場付近・展望台・展望台下のコスモス畑など"
++        "公園内に分布し、好まれる対象は稜線のV字の切れ目。座標の裏付けのある単一視点は得られず、視点未確認のまま条件不足。 nakachaya_viewpoint.md参照"
++    ),
++    "SKY-0073": (
++        "公式開催枠の案内可。第12回重点検証で元旦入場の曜日不一致は主催者プレスリリース（2026年12月3日、1月1日（金））により解消。料金・事前予約不要・駐車場約1500台を確認。採用範囲は通常枠2026年12月28–30日のまま。 motosuko_focus.md参照"
++        " 第13回：同プレスリリースは鑑賞時刻を公式サイトの早見表に委ねている。元旦分の早見表そのものは本回では確認できなかった"
++        "（二次資料が示す8:02は前回開催＝2026年元旦分の値であり、当年度分の確認ではない）。採用範囲は通常枠2026年12月28–30日のまま変更なし。 motosuko_update.md参照"
++    ),
++    "SKY-0119": matsuda("-6", "+7", "+3.35", "+3.50"),
++    "SKY-0120": matsuda("-3", "+4", "+1.86", "+1.99"),
++    "SKY-0121": matsuda("-6", "+6", "+2.04", "+2.14"),
++    "SKY-0122": matsuda("-6", "+7", "+2.19", "+2.38"),
++    "SKY-0123": matsuda("-8", "+10", "+4.08", "+4.39"),
++}
++
++
++def main():
++    with SOURCE.open(newline="", encoding="utf-8") as f:
++        reader = csv.DictReader(f)
++        rows = list(reader)
++        fields = reader.fieldnames
++    by_id = {row["管理ID"]: row for row in rows}
++    for candidate_id, reason in UPDATES.items():
++        by_id[candidate_id]["分類理由"] = reason
++    for row in rows:
++        row["完全な原資料行"] = row["完全な原資料行"].replace(
++            "../2026-12-08-round-12/", "../2026-12-08-round-13/")
++    expected = [f"SKY-{i:04d}" for i in range(1, len(rows) + 1)]
++    assert [row["管理ID"] for row in rows] == expected
++    with (HERE / "national_registry.csv").open("w", newline="", encoding="utf-8") as f:
++        writer = csv.DictWriter(f, fieldnames=fields)
++        writer.writeheader()
++        writer.writerows(rows)
++    with (HERE / "candidate_delta.csv").open("w", newline="", encoding="utf-8") as f:
++        writer = csv.DictWriter(f, fieldnames=fields)
++        writer.writeheader()
++        for candidate_id in UPDATES:
++            writer.writerow(by_id[candidate_id])
++
++
++if __name__ == "__main__":
++    main()
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/resume.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/resume.md b/docs/research/scenic-sakidori/2026-12-08-round-13/resume.md
+new file mode 100644
+index 000000000..fefe1d9f3
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/resume.md
+@@ -0,0 +1,44 @@
++# 絶景のさきどり第13回 中断・復帰記録
++
++## 再開基準と照合
++
++- 再開基準は研究ブランチ `docs/scenic-sakidori-research` の第12回保存コミット `1b3745ea8e6b7513a919a90709d74ccd81400f7e`。着手前に GitHub API でブランチ HEAD の一致を確認した。親コミットはこの基準コミットである。
++- 第13回は所有者決定（VISION-021 第76回）のとおり、主軸をショートリストの「案内可能化」深掘りに置き、全国台帳の新規巡回・候補追加は行わなかった。
++
++## 第13回の焦点と結論
++
++1. **松田クラスタ（SKY-0119–0123）: 差異は未解消、ただし原因の所在を切り分け**（matsuda_analysis.md）。公表時刻の太陽は山頂の高度にほぼ一致するが方位で+1.86〜+4.39度先行し、ずれは視点ごとに実効1.1〜2.5 km相当。視点誤差・基準年・測地系級の平行移動・単一の目標点移動（最良でも絶対誤差合計13日、公表時刻の隔たり最大1.59度が残る）はいずれも棄却。公表シミュレーション（カシミール3D）の地形データ上の山頂表現に起因すると整合する所見まで到達したが、当時の版・地形データ・設定は未取得のため断定せず、公表値は町の値のまま保持する。
++2. **米子（SKY-0049）: 時刻差は定義差として切り分け済み**（yonago_r13.md）。2026年2月の07:15は予定時刻であり、一点接触窓は07:12:05–07:13:45（07:15でも円盤は山頂近傍に重なる）。2026年秋の観望会は荒天中止（米子市2026-10-23発表）が最新の公式情報。10月23日の観測出現（6:45頃）は稜線からの出現と整合し、一点接触ではない（最接近06:43:35、隔たり0.46度）。分類は変更せず、日時予測は出さない。
++3. **中茶屋公園（SKY-0069）: 視点は特定できず据え置き**（nakachaya_viewpoint.md）。公式案内は季節と「桜島の中央辺り」という対象表現を示すのみで座標はなく、公開撮影記録の位置は公園内に分布（駐車場付近・展望台・展望台下のコスモス畑、対象は稜線のV字の切れ目）。試算窓（2026-12-11〜2027-01-01）が近いことは判定を緩める理由にせず、条件不足のまま。
++4. **朝霧高原（SKY-0038）: 測地系は未確認のまま、再現テストで新事実**（asagiri_r13.md）。公表座標はGPS式の読み値形式と整合するが原資料に明記なし。WGS84として読む再現では月は山頂一点に接触せず（最接近18:33、隔たり0.81度）、東京測地系の読み替えはさらに悪化（約2.0度）。「再現正例にはしない」従来注記を追認。
++5. **本栖湖（SKY-0073）: 採用範囲は変更なし**（motosuko_update.md）。プレスリリースは鑑賞時刻を公式サイト早見表に委ねるが、元旦分の早見表そのものは本回確認できなかった（二次資料の8:02は2026年元旦分の値）。通常枠2026-12-28–30のまま。
++
++## 件数（第12回から変更なし）
++
++| 項目 | 件数 |
++|---|---:|
++| 全国候補台帳の行数 | 128 |
++| 重複を除いた候補数（SKY-0111はSKY-0049と同一地点の重複登録） | 127 |
++| 条件付き計算可能 | 7 |
++| 条件不足 | 109 |
++| 計算対象外 | 12 |
++| 公式情報による場所・季節の案内可能 | 2（SKY-0049、SKY-0069） |
++| 公式日時指定 | 1（SKY-0073、通常枠2026-12-28–30） |
++| 独自予測による日時指定 | 0 |
++
++第13回は分類の変更・候補の追加を一切行っていない。台帳の変更は上記5焦点に関わる9行（SKY-0038、0049、0069、0073、0119–0123）の分類理由の更新のみで、candidate_delta.csv に更新後の全行を収録した。prefecture_progress.csv は第12回から変更なく引き継いだ。
++
++## 再現手順
++
++- 前提: 第3回（scenic_round3_calc.py）、第8回（matsuda_inputs.csv）、第12回（national_registry.csv）のフォルダを本フォルダと同階層に置く。Python環境に astronomy-engine が必要。
++- `python matsuda_r13.py` → matsuda_offsets.csv と matsuda_summary.csv を再生成（約40秒）。
++- `python yonago_r13.py` → yonago_decomposition.csv と asagiri_reproduction.csv を再生成。
++- `python registry_r13.py` → 第12回台帳から national_registry.csv と candidate_delta.csv を再生成。
++
++## 次回への引き継ぎ（未完了・保留）
++
++- 本栖湖: 主催者サイトの早見表（2027年1月1日分）の直接確認。
++- 松田: カシミール3Dの当時の地形データ・版・設定が公開資料で得られれば、山頂表現仮説の検証が可能。得られない間は未解消のまま扱う。
++- 中茶屋: 座標の出典ある視点情報（施設の現地案内板の位置情報など）が得られた場合のみ再判定する。
++- 米子: 2027年の観望会告知が出たら公式情報として記録する。モデル視点の実測裏付けは引き続き未確認。
++- 朝霧: 撮影者の続報・追加記録が出た場合のみ再判定する。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/yonago_decomposition.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_decomposition.csv b/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_decomposition.csv
+new file mode 100644
+index 000000000..4250e1479
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_decomposition.csv
+@@ -0,0 +1,5 @@
++case,reference_jst,point_contact_window_first,point_contact_window_last,min_margin_deg,min_margin_jst,gap_at_reference_deg,margin_at_reference_deg
++SKY-0049_feb2026_article_plan_0715,2026-02-21T07:15:00+09:00,2026-02-21T07:12:05+09:00,2026-02-21T07:13:45+09:00,-0.096,2026-02-21T07:12:55+09:00,0.536,0.267
++SKY-0049_oct2026_observed_23rd,2026-10-23T06:45:00+09:00,,,0.188,2026-10-23T06:43:35+09:00,0.567,0.299
++SKY-0049_oct2026_event_24th_timetable_0630,2026-10-24T06:30:00+09:00,,,0.533,2026-10-24T06:43:25+09:00,3.253,2.985
++SKY-0049_oct2026_event_25th_timetable_0630,2026-10-25T06:30:00+09:00,,,0.875,2026-10-25T06:43:15+09:00,3.296,3.028
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.md b/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.md
+new file mode 100644
+index 000000000..9318a294c
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.md
+@@ -0,0 +1,22 @@
++# 第13回 米子検証（SKY-0049、米子城天守跡×大山）
++
++モデル視点は第11回までのもの（35.42495, 133.32446, 標高91.6 m）をそのまま使い、対象は大山剣ヶ峰一点（35°22′16″N, 133°32′46″E, 1,729 m）。数値は yonago_decomposition.csv に集約し、yonago_r13.py で再生成できる。
++
++## 2月の記事時刻（07:15）との差の切り分け
++
++- 公式証拠資料の注記のとおり、07:15は2026年2月21日の観望会記事に示された**予定時刻**であり、撮影時刻ではない。
++- 一点接触の計算窓は **07:12:05–07:13:45**（最小余裕 −0.096度、07:12:55）。第11回の稜線計算（07:12:02–07:13:45）と一致する。
++- 07:15時点では太陽中心は山頂一点から0.54度離れるが、太陽円盤は山頂近傍（±0.35度）の範囲にまだ重なっている。つまり予定時刻07:15は、一点接触の終了後も「山頂付近に太陽が乗って見える」時間帯を含んだ、5分単位に丸めた案内時刻として矛盾しない。
++- 結論: 2月の差異は計算誤差ではなく、**時刻の定義差（予定・丸め）と対象の定義差（一点か近傍か）**で説明できる。
++
++## 秋の公式情報と2026年の実績
++
++- 最新の公式情報として、米子市の観望会ページ（https://www.city.yonago.lg.jp/49269.htm、2026-10-23掲載）を確認した。2026年10月24・25日の観望会は荒天のため中止。当日の行程は日の出6:15頃→観望6:30頃→演奏6:45→終了7:00の案内だった。2027年開催の告知は本回調査時点では見つからなかった。
++- 開催は中止されたが、現象自体は10月23日に市民・報道が観測した（日本海新聞・FNN: 日の出6:16の約30分後、6:45頃に太陽が大山の陰から現れたとする報道と写真説明）。
++- 一点モデルでは10月23日の最接近は **06:43:35、隔たり0.46度**（円盤は一点に届かず、余裕+0.19度）。第11回の±2度稜線接触（06:44–06:47、山頂とは別の稜線部分）と合わせると、観測された「ダイヤモンド大山」は**山頂近傍の稜線からの出現**であり、剣ヶ峰一点への接触ではない、と定義を分けて記録する。
++- 中止された24・25日は一点接触なし（最接近はいずれも06:43頃、余裕+0.53度/+0.88度）。市の行程表の6:30は最接近より約13分早いプログラム上の区切りであり、接触予測時刻ではない。
++
++## 結論
++
++- SKY-0049の分類（公式の場所・季節案内可）は変更しない。独自の日時予測は出さない。
++- 2月・秋とも、公表時刻と計算の差は「予定時刻の丸め」と「対象定義（一点/稜線近傍）」の差として切り分けられた。残る未確認はモデル視点の実測裏付けであり、従来どおりの扱いとする。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.py b/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.py
+new file mode 100644
+index 000000000..513e1ccb3
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-08-round-13/yonago_r13.py
+@@ -0,0 +1,70 @@
++"""Round 13 Yonago decomposition + Asagiri reproduction/datum test.
++Writes yonago_decomposition.csv and asagiri_reproduction.csv.
++"""
++import sys, csv
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-12-08-round-03"))
++import astronomy as a
++from scenic_round3_calc import calculate
++from datetime import datetime, timedelta
++
++HERE = Path(__file__).resolve().parent
++VIEW = (35.42495, 133.32446, 91.6)
++DAISEN = (35 + 22 / 60 + 16 / 3600, 133 + 32 / 60 + 46 / 3600, 1729.0)
++KEN = (35.360833, 138.7275, 3776)
++
++def scan(view, target, body, center_iso, span_min, step=5):
++    base = datetime.fromisoformat(center_iso)
++    best = None; window = []
++    for s in range(-span_min * 60, span_min * 60 + 1, step):
++        t = base + timedelta(seconds=s)
++        r = calculate("scan", view, target, t, body)
++        m = r[-1] - r[-3]
++        if best is None or m < best[1]: best = (t, m)
++        if m <= 0: window.append(t)
++    ref = calculate("scan", view, target, base, body)
++    return {
++        "reference_jst": center_iso,
++        "window_first": window[0].isoformat(timespec="seconds") if window else "",
++        "window_last": window[-1].isoformat(timespec="seconds") if window else "",
++        "min_margin_deg": round(best[1], 3),
++        "min_margin_jst": best[0].isoformat(timespec="seconds"),
++        "gap_at_reference_deg": round(ref[-1], 3),
++        "margin_at_reference_deg": round(ref[-1] - ref[-3], 3),
++    }
++
++yrows = []
++for case, center, span in [
++    ("SKY-0049_feb2026_article_plan_0715", "2026-02-21T07:15:00+09:00", 25),
++    ("SKY-0049_oct2026_observed_23rd", "2026-10-23T06:45:00+09:00", 30),
++    ("SKY-0049_oct2026_event_24th_timetable_0630", "2026-10-24T06:30:00+09:00", 30),
++    ("SKY-0049_oct2026_event_25th_timetable_0630", "2026-10-25T06:30:00+09:00", 30),
++]:
++    d = scan(VIEW, DAISEN, a.Body.Sun, center, span)
++    yrows.append([case] + [d[k] for k in ("reference_jst", "window_first", "window_last", "min_margin_deg", "min_margin_jst", "gap_at_reference_deg", "margin_at_reference_deg")])
++with (HERE / "yonago_decomposition.csv").open("w", newline="") as f:
++    w = csv.writer(f, lineterminator="\n")
++    w.writerow(["case", "reference_jst", "point_contact_window_first", "point_contact_window_last",
++                "min_margin_deg", "min_margin_jst", "gap_at_reference_deg", "margin_at_reference_deg"])
++    w.writerows(yrows)
++
++base_pt = (35 + 22.764 / 60, 138 + 34.735 / 60, 796 + 1.6)
++tokyo_pt = (base_pt[0] + 365 / 111195.0, base_pt[1] - 297 / (111195.0 * 0.819), base_pt[2])
++shutter = datetime.fromisoformat("2013-09-19T18:29:32+09:00")
++arows = []
++for label, obs in (("as_published_wgs84_reading", base_pt), ("tokyo_datum_reading", tokyo_pt)):
++    best = None
++    for s in range(-3600, 3601, 5):
++        t = shutter + timedelta(seconds=s)
++        r = calculate("SKY-0038", obs, KEN, t, a.Body.Moon)
++        m = r[-1] - r[-3]
++        if best is None or m < best[1]: best = (t, m)
++    r0 = calculate("SKY-0038", obs, KEN, shutter, a.Body.Moon)
++    arows.append([label, round(obs[0], 6), round(obs[1], 6), obs[2], round(best[1], 3),
++                  best[0].isoformat(timespec="seconds"), round(r0[-1] - r0[-3], 3)])
++with (HERE / "asagiri_reproduction.csv").open("w", newline="") as f:
++    w = csv.writer(f, lineterminator="\n")
++    w.writerow(["reading", "lat", "lon", "observer_height_m", "min_margin_deg", "min_margin_jst", "margin_at_shutter_deg"])
++    w.writerows(arows)
++print(yrows)
++print(arows)
+
+```
+
 ### docs/research/scenic-sakidori/2026-12-08/candidate_followup.md
 
 ```text
@@ -2955,5 +12979,2006 @@ index 000000000..a7e5be317
 +"https://yamanakako.info/photo_diamond.php","山中湖のダイヤモンド富士","候補の現象・撮影または現地案内","掲載元を開いて本文・見出しを確認","リンクと個別事実の要約。写真・図表・予測値の一括転用は行わない。","2026-12-08"
 +"https://shigaphotocon.biwako-visitors.jp/contestdetail?contest=2019&photo=645","しがのフォトコン!! ダイヤモンド伊吹と琵琶湖","候補の現象・撮影または現地案内","掲載元を開いて本文・見出しを確認","リンクと個別事実の要約。写真・図表・予測値の一括転用は行わない。","2026-12-08"
 +"https://sankei-nara-iga.jp/news/archives/13142","産経新聞奈良県専売会 檜原神社","候補の現象・撮影または現地案内","掲載元を開いて本文・見出しを確認","リンクと個別事実の要約。写真・図表・予測値の一
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/feedback_design.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/feedback_design.md b/docs/research/scenic-sakidori/2026-12-09-round-14/feedback_design.md
+new file mode 100644
+index 000000000..732b89d7d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/feedback_design.md
+@@ -0,0 +1,63 @@
++# フィードバックによる答え合わせの設計（第14回・設計のみ）
++
++VISION-021 第77回の3点目「フィードバックで答え合わせ」の設計。アプリ実装はしない。公開した候補について、利用者に「見れた／見れなかった」と理由を返してもらい、雨予報と同じ検証の循環（予報→実績→理由分類→改善）で台帳と計算を改善する。
++
++## 1. 受け方
++
++- 候補カード単位で、観賞日の後（当日夜〜数日）に任意で返せる形にする。必須にしない。催促はしない（第73回：圧をかけず、次の楽しみにつなげる）。
++- 報告はスポットと観賞日に自動で紐づく（利用者が日時を入力する形にしない）。「どこから見たか（エリア内の位置の目安）」は任意項目とする。
++- 個人の報告そのものは公開しない。台帳への反映は集計としてのみ行う。
++
++## 2. 項目
++
++| 項目 | 意味 | 台帳・計算への効き方 |
++|---|---|---|
++| 見れた | 提示した幅の内側で現象が見えた | 実績の補強（§3の昇格ルール） |
++| 天候で見れなかった | 雲・霞・雨などで対象が見えなかった | スポットの確度には反映しない。気象側の答え合わせに回す |
++| 障害物があった | 樹木・建物・地形などで対象が隠れた | 遮蔽注記（§3） |
++| 予報が違った | 晴れていたのに、日にち・時刻・位置がずれていた | 幅の再計算トリガー（§3） |
++| 自由記述（任意） | 上記の補足 | 個別に記録し、分類の見直し材料にする |
++
++区分の境界を定義しておく：雲で山そのものが見えない場合は「天候」、山は見えるが手前の物で重なる部分が隠れる場合は「障害物」、対象も空も見えているのに重なりが起きない場合は「予報が違った」。
++
++## 3. 確度への反映ルール
++
++原則は第77回どおり、**単一の報告では確定せず、複数の報告が重なってから反映する**。目安の閾値は設計値であり、確定は未決定事項とする。
++
++| 報告 | 反映の目安 | 反映内容 |
++|---|---|---|
++| 見れた | 同一スポット・同一シーズンに独立した報告が2件以上 | 実績の確度を補強する。「計算のみ候補」は「実績あり」に昇格し得る（高洲型の受け皿） |
++| 障害物があった | 同一スポットに2件以上 | スポット記録に遮蔽注記を付け、案内文にも反映する。日付・時刻の幅は変えない |
++| 予報が違った | 複数の報告が同じ方向のずれ（例：いずれも「翌日が正しかった」）を示す | 視点エリア・対象定義を含めて幅を再計算する。単発は記録のみ |
++| 天候で見れなかった | 件数によらず | スポット確度には反映しない。その日の天気実績との照合（気象側の検証）にのみ使う |
++| 立入・危険に関する記述 | **1件でも** | 安全側の例外として一時保留フラグを付ける（非対称に扱う） |
++
++矛盾する報告が同程度に分かれる場合は現状を維持する。報告者の「独立性」（別々の利用者か）の判定方法は未決定事項とする。
++
++## 4. 雨予報の検証（答え合わせ）との対応
++
++さきどりの本体である雨予報の検証と、同じ型でそろえる。
++
++| 段階 | 雨予報（既存） | 絶景（本設計） |
++|---|---|---|
++| 予報 | 接近・開始の予測（エピソード単位） | 日付・時刻の幅（候補カード単位） |
++| 実績 | 実際に降ったか | 見れた／見れなかった |
++| 理由分類 | 空振り・見逃しの原因切り分け | 天候／障害物／予報違い |
++| 改善 | 予測と通知の見直し | 確度の昇降格、遮蔽注記、幅の再計算 |
++| 記録の単位 | エピソード（予報と実績の対応づけ） | 候補カード×観賞日（案内と報告の対応づけ） |
++
++MY雨通知で確立した「終了通知は接近通知済みのエピソードに限る」ような対応づけの厳密さは、こちらでは「案内を出した候補と日にだけ報告を受け付ける」形で対応する。案内していない日に届いた報告は、実績の記録としては受け取るが、予報の答え合わせには数えない。
++
++## 5. 既存の仕組みとの接続
++
++- 段階判定（第11回・第12回の stage_trial）と鮮度管理（freshness_spec）の Evidence にはフィードバックを直接入れない。反映先は台帳側の確度・注記であり、判定関数の意味論は変えない（第12回の原則を継承）。
++- 遮蔽注記と保留フラグは、候補カードの表示条件（publication_criteria_r14.md §3の区分）に効く。注記が付いたスポットは、案内文に遮蔽の可能性を添えるか、区分を見直す。
++- 「見れた」の蓄積は、次回シーズンの幅の提示（成立実績のある日として併記する等）にも使えるが、提示方法は未決定とする。
++
++## 6. 未決定事項
++
++- 受け口の画面と導線（MYページか候補カードか）。
++- 複数報告の「独立性」の判定と、同一人物の重複報告の扱い。
++- 写真添付の可否（位置情報の扱いを含む）。
++- 反映閾値（2件を目安とした設計値）の確定。
++- 報告が全く集まらないスポットの扱い（現状維持が既定）。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/national_registry.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/national_registry.csv b/docs/research/scenic-sakidori/2026-12-09-round-14/national_registry.csv
+new file mode 100644
+index 000000000..e97a4ca6d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/national_registry.csv
+@@ -0,0 +1,129 @@
++管理ID,都道府県,市区町村,視点,対象,天体,構図,撮影日時・注記,公表季節,確度,原本URL,計算分類,分類理由,完全な原資料行
++SKY-0001,北海道,様似町,親子岩を望む海岸,親子岩,太陽,海食岩の間に沈む,,12～1月,C：公開観賞情報・同一視点での撮影の照合待ち,https://hokkaido-hidaka-kankonavi.com/facility/%E8%A6%AA%E5%AD%90%E5%B2%A9%E3%81%AB%E6%B2%88%E3%82%80%E5%A4%95%E6%97%A5/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L2
++SKY-0002,青森,弘前市,大森勝山遺跡,岩木山,太陽,山頂に沈む,,冬至頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://mutsushimpo.com/news/wwvn1tsr/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L3
++SKY-0003,青森,,津軽地方の水田付近,岩木山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://hirosaki.keizai.biz/photoflash/2372/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L4
++SKY-0004,岩手,盛岡市,道の駅たみっと付近,岩手山,太陽,山頂付近に沈む,,,D：未検証候補,https://michinoku-oku.com/tamitto_z7/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L5
++SKY-0005,宮城,加美町,鳴瀬川・田川合流部（あゆの里公園付近）,薬莱山,太陽,山頂に沈む,,春分のお彼岸、17～18時頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.town.kami.miyagi.jp/soshikikarasagasu/shoukoukankou/2469.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L6
++SKY-0006,宮城,,神割崎,神割崎の奇岩,太陽,割れ目から昇る,,2月中旬・10月下旬（各10日～2週間程度）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.m-kankou.jp/kamiwari-camp/archives/19819.html/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L7
++SKY-0007,秋田,男鹿市,潮瀬崎の岩場,ゴジラ岩,太陽,口元に重なる,,4月・10月頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.tohokukanko.jp/attractions/detail_1051.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L8
++SKY-0008,山形,鶴岡市,由良海岸,白山島・白山橋,太陽,島や橋と組み合わさる夕景候補,,,D：未検証候補,https://mokkedano.net/spot/30325,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L9
++SKY-0009,福島,福島市,浄土平・吾妻小富士周辺,吾妻小富士,月,火口縁との重なり候補,,,D：未検証候補,https://note.com/ryobunkobo/n/n9a274b8a4e92,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L10
++SKY-0010,茨城,筑西市,母子島遊水地,筑波山,太陽,山頂から昇る・水面反射,,2月・10月頃,B：撮影実績あり・視点または日時未確定,https://tripre.jp/archives/1207,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L11
++SKY-0011,栃木,日光市,中禅寺湖 千手ケ浜周辺,男体山,太陽,山頂から昇る,2026-06-01 05:25頃,,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/248224,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L12
++SKY-0012,,,仙人岳付近（県境・所属未確定）,浅間山,太陽,山頂中央から昇る,2024-01-09 朝,,B：撮影実績あり・視点または日時未確定,https://kazawa.jp/fieldnote/2024-01-11-08-34-30,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L13
++SKY-0013,埼玉,川口市,荒川土手,富士山,太陽,上縁が山頂ほぼ中央に沈む,2026-01-12 16:36:15,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/131476,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L14
++SKY-0014,千葉,浦安市,舞浜海岸遊歩道（東京ディズニーシー敷地外）,富士山・東京ゲートブリッジ,太陽,富士山頂＋橋を同一構図,2016-02（作例）；2025-10-23 16:45頃（地域取材）,10月・2月に作例と公開見通しあり,B：撮影実績あり・視点または日時未確定,https://chafuka.jp/mtfuji/gallery_ama/detail.html?CN=1946,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L15
++SKY-0015,千葉,富津市,大佐和海岸,富士山,月,パール富士,2014-02-16 06:31:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/19007,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L16
++SKY-0016,千葉,千葉市,千葉Cityベイエリア,富士山,太陽,山頂に沈む,,2026年10月（地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.chibacity-ta.or.jp/special/fuji/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L17
++SKY-0017,千葉,館山市,北条海岸,富士山,太陽,山頂に沈む,,5月・7月（市内、地点別）,C：公開観賞情報・同一視点での撮影の照合待ち,https://maruchiba.jp/spot/detail_12110.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L18
++SKY-0018,千葉,船橋市,ふなばし三番瀬海浜公園,富士山,太陽,山頂に沈む,,10月27日 16:30～17:00頃（市の過去の案内）,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.funabashi.lg.jp/funabashistyle/jp/past-topics/p065136.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L19
++SKY-0019,東京,江戸川区,葛西臨海公園,シンデレラ城,太陽,城と朝日が重なる,2025-11-24 朝・2024-12-01 朝,,B：撮影実績あり・視点または日時未確定,https://hrykosd.com/archives/14636,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L20
++SKY-0020,東京,文京区,文京シビックセンター展望ラウンジ,富士山,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://bunkyo.keizai.biz/headline/554/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L21
++SKY-0021,東京,江戸川区,荒川河川敷,東京スカイツリー,月,アンテナ部分に満月が重なる,早朝,,B：撮影実績あり・視点または日時未確定,https://www.koba.photo/blog/46489.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L22
++SKY-0022,千葉,,県内のみ公表（スカイツリーと三日月）,東京スカイツリー,月,先端に三日月,4日 17:30頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://j-town.net/2024/11/07363735.html?p=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L23
++SKY-0023,,,東京タワーと満月（視点位置確認待ち）,東京タワー,月,塔身と満月,,,B：撮影実績あり・視点または日時未確定,https://nlab.itmedia.co.jp/cont/articles/3391493/amp/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L24
++SKY-0024,神奈川,寒川町,相模川・寒川取水堰周辺候補,大山（丹沢）,太陽,山頂に沈む,,夏至を挟む6月中旬～下旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.townnews.co.jp/0603/2026/06/17/841575.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L25
++SKY-0025,神奈川,秦野市,秦野市内（パール富士）,富士山,月,富士山に沈む,2013-09-20 05:34:20,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/15977,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L26
++SKY-0026,神奈川,秦野市,秦野市内（ダイヤモンド富士）,富士山,太陽,山頂に沈む,17:19頃,,B：撮影実績あり・視点または日時未確定,https://www.townnews.co.jp/0610/2024/09/27/752681.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L27
++SKY-0027,新潟,村上市,笹川流れ メガネ岩展望台,メガネ岩,太陽,岩穴・岩縁に重なる可能性,2017-11-10 夕方,,D：未検証候補,https://momokamera.exblog.jp/29641475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L28
++SKY-0028,富山,富山市,常願寺川左岸,剱岳付近の立山連峰の稜線,太陽,稜線から昇る,06:25（本文）,,B：撮影実績あり・視点または日時未確定,https://fleur.paradisia.jp/entry/2026/10/16/173139,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L29
++SKY-0029,石川,輪島市,曽々木海岸・窓岩ポケットパーク周辺,窓岩,太陽,岩穴の中に沈む,,春・秋（過去）,B：撮影実績あり・視点または日時未確定,https://monogatari.hokuriku-imageup.org/2020/10/04/%E8%BC%AA%E5%B3%B6%E5%B8%82%E6%9B%BD%E3%80%85%E6%9C%A8%E6%B5%B7%E5%B2%B8%E3%81%AE%E7%A5%9E%E7%A7%98%E3%80%82%E5%B2%A9%E3%81%AE%E9%96%93%E3%81%8B%E3%82%89%E3%80%81%E5%A4%AA%E9%99%BD%E3%81%8C%E9%A1%94/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L30
++SKY-0030,石川,羽咋郡志賀町,機具岩を望む海岸,機具岩,太陽,岩間への夕日の重なり候補,,,D：未検証候補,https://shika-guide.jp/spot/id/1166/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L31
++SKY-0031,福井,福井市,鉾島・鳥居周辺,鉾島神社の鳥居,太陽,鳥居と夕日、中心重なり未確認,,,D：未検証候補,https://www.tripadvisor.jp/LocationPhotoDirectLink-g298110-d13373166-i354517997-Hokojima-Fukui_Fukui_Prefecture_Hokuriku_Chubu.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L32
++SKY-0032,山梨,南巨摩郡富士川町,穂積・髙下の観賞区域,富士山,太陽,山頂から昇る,,冬至頃～元旦,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.yamanashi-kankou.jp/fujisan/tanosimo/daiamond_fuji/takaori.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L33
++SKY-0033,長野,松本市,松本市内（パール槍ヶ岳）,槍ヶ岳,月,山頂に沈む,2023-02-06 06:41:00,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/90925,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L34
++SKY-0034,長野,須坂市,峰の原高原サンセットテラス,槍ヶ岳,太陽,山頂に沈む,,11月上旬・2月上旬の数日,C：公開観賞情報・同一視点での撮影の照合待ち,https://db.go-nagano.net/topics_detail11/id%3D16274,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L35
++SKY-0035,岐阜,岐阜市,長良川河畔,岐阜城（金華山）,月,城の背後から昇る,17日 18:00頃（本文表記）,,B：撮影実績あり・視点または日時未確定,https://www.gifu-np.co.jp/articles/-/442265,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L36
++SKY-0036,岐阜,各務原市,ライン大橋の渡り口やや下流,犬山城,月,天守と月の重なりを狙った例,,,D：未検証候補,https://kakigon2000.blog.fc2.com/blog-entry-1350.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L37
++SKY-0037,静岡,富士宮市,田貫湖畔（東岸の撮影位置を要照合）,富士山,太陽,山頂から昇る・湖面反射,2012-04-24 06:04:16,4月・8月の下旬前後（出典参照）,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/7860,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L38
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,富士山頂付近から昇る,2013-09-19 18:29:32,,A：撮影実績・日時・公表視点,https://www.astroarts.co.jp/photo-gallery/photo/15687,計算可能,公開された視点を用いた条件付き計算。公表座標は度分・小数形式（北緯35度22.764分、東経138度34.735分、高度796m）で消費者向けGPSの読み値と整合するが、原資料に測地系の明記はなく未確認。第13回：公表値をWGS84として読む再現では月は山頂一点に接触せず（最接近2013-09-19 18:33、隔たり0.81度）、東京測地系として読むとさらに悪化する（最接近の隔たり約2.0度）。山頂近傍を通過する記録であり、再現正例にはしない。 asagiri_r13.md参照,../2026-12-08/scenic_spots.csv#L39
++SKY-0039,静岡,湖西市,湖西市内（パール富士）,富士山,月,パール富士,2025-12-05 16:47:08,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/130016,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L40
++SKY-0040,三重,伊勢市,二見興玉神社境内・二見浦,夫婦岩・富士山,太陽,岩の間・遠方の富士山方向から昇る,,5～7月。富士山との構図は夏至前後（神社）,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/gallery/1993701,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L41
++SKY-0041,三重,松阪市,曽原町の海岸堤防,神島,月,島の横の海上から昇る,4月2日（本文表記）,,B：撮影実績あり（比較事例を含む）,https://yomotto.jp/kodomo-news/%E6%B0%B4%E5%B9%B3%E7%B7%9A%E3%80%81%E7%A5%9E%E5%B3%B6%E3%81%AE%E6%A8%AA%E3%81%AB%E6%BA%80%E6%9C%88%E3%80%80%E6%9D%BE%E9%98%AA%E3%81%8B%E3%82%89%E4%BC%8A%E5%8B%A2%E6%B9%BE%E5%8F%A3%E3%80%81%E6%92%AE/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L42
++SKY-0042,滋賀,高島市,鵜川 湖岸（観賞位置未確定）,白鬚神社湖中鳥居,月,月と鳥居の構図、接触未確認,,,D：未検証候補,https://www.artefactoryimages.com/35711752/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L43
++SKY-0043,京都,京都市,嵐山 渡月橋北東端,京都タワー,月,遠方の塔と同一構図、接触未確認,,,D：未検証候補,https://www.ilovekyoto.net/diary/2016/0524-togetsukyo-kyototower-red_full_moon/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L44
++SKY-0044,大阪,大阪市,四天王寺境内・石鳥居の東側,四天王寺の石鳥居,太陽,鳥居を通して見る落日,,春分・秋分の前後,B：撮影実績あり・視点または日時未確定,https://blog.osakanight.com/article/eid666.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L45
++SKY-0045,兵庫,神戸市,舞子公園・海上プロムナード付近,明石海峡大橋,太陽,橋のシルエットとの夕景候補,,,D：未検証候補,https://www.jb-honshi.co.jp/corp_index/news/pdf/2024/240710news-1.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L46
++SKY-0046,奈良,奈良市,平城宮跡,生駒山地・史跡,太陽,山稜に沈む夕日と史跡の構図候補,,,D：未検証候補,https://www.tailpiece.jp/camera/2551/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L47
++SKY-0047,和歌山,西牟婁郡白浜町,臨海浦側の海岸（円月島対岸）,円月島（高嶋）,太陽,海食洞の穴に沈む,,春・秋,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.nankishirahama.jp/spot/528/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L48
++SKY-0048,和歌山,西牟婁郡白浜町,富田川河口周辺,カラス岩,太陽,岩のくちばしに重なる,22日 18:15頃（本文表記）,春分・秋分頃,B：撮影実績あり・視点または日時未確定,https://wakayamashimpo.co.jp/2017/03/20170324_68536.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L49
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,山頂から昇る,2026-02-21（公式写真。07:15は記事の観望目安）,2月20日・10月22日頃,B・公式観望実績,https://www.city.yonago.lg.jp/43167.htm,計算可能,公式の場所・季節案内可。第13回：2026年2月記事の07:15は主催者の予定時刻であり、山頂一点の接触窓07:12:05–07:13:45（モデル視点）との差は定義差の範囲（07:15時点でも太陽円盤は山頂近傍±0.35度に重なる）。2026年秋の観望会は荒天中止（米子市2026-10-23発表）。10月23日に市民が観測した出現（6:45頃）は稜線からの出現と整合し、山頂一点の接触ではない（一点の最接近06:43:35、隔たり0.46度）。日時予測は出さない。 yonago_r13.md参照,../2026-12-08-round-10/public_review.csv#L2
++SKY-0050,鳥取,米子市,美保湾展望駐車場,大山（中国山地）,太陽,山頂から昇る,,1月8日・12月5日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L51
++SKY-0051,鳥取,米子市,日野川河口,大山（中国山地）,太陽,山頂から昇る,,1月11日・12月2日頃,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.city.yonago.lg.jp/43167.htm,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L52
++SKY-0052,島根,出雲市,稲佐の浜,弁天島,太陽,島の頂上に沈む,,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/satorin555/entry-12985535879.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L53
++SKY-0053,岡山,総社市,備中国分寺周辺,備中国分寺五重塔,太陽,五重塔と夕景、重なりの位置未特定,,,D：未検証候補,https://www.okayama-kanko.jp/okatabi/138/page,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L54
++SKY-0054,広島,廿日市市,大野・宮島工業高校付近の展望台,弥山,太陽,山頂から昇る,,,B：撮影実績あり・視点または日時未確定,https://tabetainjya.com/archives/hatsukaichi2/post_1514/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L55
++SKY-0055,山口,下関市,角島灯台付近,角島灯台,太陽,灯台と夕景、円盤の接触未確認,2026-06-13 夕方,,D：未検証候補,https://minkara.carview.co.jp/userid/137031/blog/49151525/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L56
++SKY-0056,徳島,徳島市,徳島市沖合（海面蜃気楼の調査候補）,海の水平線,太陽,だるま朝日（大気屈折）,,,D：未検証候補,https://www.topics.or.jp/articles/-/7815,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L57
++SKY-0057,香川,丸亀市,宮池の池畔,飯野山（讃岐富士）,太陽,山頂から昇る・池面反射,,4月中旬・8月下旬の各約2週間,B：撮影実績あり・視点または日時未確定,https://www.coolkagawa.jp/news/entry-2533.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L58
++SKY-0058,愛媛,松山市,衣山 金比羅宮参道,石鎚山・松山城,太陽,山頂から昇る・城が同一構図,,,B：撮影実績あり・視点または日時未確定,https://matsuyama-guide.jp/?p=3859,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L59
++SKY-0059,愛媛,大洲市,綱掛岩対岸・海岸,綱掛岩と鳥居,太陽,鳥居の中央に沈む・光の道,,5月上旬との投稿,D：未検証候補,https://www.lemon8-app.com/daisuke_shotz.jp/7100730168863392262?region=jp,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L60
++SKY-0060,高知,宿毛市,宿毛湾周辺,海の水平線,太陽,だるま夕日（大気屈折）,,11月初旬～2月中旬（記事）,B：撮影実績あり（比較事例を含む）,https://news.webike.net/touring/281475/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L61
++SKY-0061,福岡,福津市,宮地嶽神社 参道石段上,参道の軸・玄界灘,太陽,道路の延長線上に沈む,18日 17:30過ぎ（本文表記）,2月・10月,B：撮影実績あり・視点または日時未確定,https://rkb.jp/contents/202310/202310188345/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L62
++SKY-0062,福岡,福岡市,シーサイドももち海浜公園,福岡タワー,月,塔との構図、重なり位置要確認,,,D：未検証候補,https://ameblo.jp/mitsubachi0216/entry-12525020542.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L63
++SKY-0063,佐賀,藤津郡太良町,大魚神社の海中鳥居周辺,大魚神社の海中鳥居,太陽,朝日と鳥居の重なり候補,,,D：未検証候補,https://www.asobo-saga.jp/experiences/detail/77cdd864-c6d2-43d5-9b23-b352a48ac680,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L64
++SKY-0064,長崎,南松浦郡新上五島町,矢堅目の対岸,矢堅目（トトロ岩）,太陽,とがった岩に夕日が重なる,,,B：撮影実績あり・視点または日時未確定,https://www.nagasaki-tabinet.com/houjin/photo/3124,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L65
++SKY-0065,熊本,熊本市,熊本城を望む撮影地点（要特定）,熊本城,月,天守と中秋の名月の構図,2022-09-10 夜,,B：撮影実績あり・視点または日時未確定,https://ameblo.jp/oniondx/entry-12764088661.html,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L66
++SKY-0066,大分,佐伯市,豊後二見ヶ浦の陸側,豊後二見ヶ浦の夫婦岩,太陽,夫婦岩の間の中央から昇る,,3月上旬・10月上旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.visit-oita.jp/spots/detail/5832,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L67
++SKY-0067,宮崎,宮崎市,小松台西,霧島連山,太陽,山稜との夕景候補,2018-12-08 夕方,,D：未検証候補,https://www.city.miyazaki.miyazaki.jp/fs/8/6/1/9/4/9/_/470588.pdf#page=2,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L68
++SKY-0068,宮崎,宮崎市,青島周辺（弥生橋を望む地点）,弥生橋,月,橋上に満月を重ねる構想,2020-05-07（対象日）,,D：未検証候補,https://dareyami.pmiyazaki.com/sb.cgi?day=20200507,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L69
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,山頂付近に沈む,,12月中旬,C：公開観賞情報・同一視点での撮影の照合待ち,https://visitkirishima.com/nakachaya-koen-diamond-sakurajima/,条件不足,公式の場所・季節案内可。第12回に国土地理院DEMのモデル視点（県道478号沿い・標高140–165mセル重心、公表標高約150mに対応）で稜線試算を実施。山頂近傍接触は2026年12月11日–2027年1月1日、2025年12月15日の撮影実績を参照視点で再現。視点座標は未確認のモデル点のため計算可能にはしない。 sakurajima_study.md参照 第13回：実視点の特定を試みた。霧島市・Visit霧島の公式案内は季節（11月下旬〜1月中旬、見頃は12月中〜下旬、16:55頃）と「桜島の中央辺りに沈む」目安（12月13〜15日頃）を示すが座標は示さない。公開撮影記録の撮影位置は駐車場付近・展望台・展望台下のコスモス畑など公園内に分布し、好まれる対象は稜線のV字の切れ目。座標の裏付けのある単一視点は得られず、視点未確認のまま条件不足。 nakachaya_viewpoint.md参照,../2026-12-08/scenic_spots.csv#L70
++SKY-0070,鹿児島,垂水市,牛根麓付近,桜島,太陽,山頂に沈む,,,B：撮影実績あり・視点または日時未確定,https://newsdig.tbs.co.jp/articles/mbc/1126084?display=1,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L71
++SKY-0071,沖縄,南城市,玉城城跡 郭内から石門方向,玉城城跡の石門,太陽,城門から差し込む夏至の朝日,,夏至,C：公開観賞情報・同一視点での撮影の照合待ち,https://www.kankou-nanjo.okinawa/tokusyu/tamagusuku_gusuku/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L72
++SKY-0072,群馬,吾妻郡長野原町,浅間牧場 天丸山山頂,浅間山,太陽,山頂に沈む,2019-11-01 15:50頃,11月1日と前後1日（主催者）,B：撮影実績あり・視点または日時未確定,https://kitakan-navi.jp/archives/37974,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L73
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,山頂から昇る,2018-01-07 08:02:44,,B：撮影実績あり・視点または日時未確定,https://www.astroarts.co.jp/photo-gallery/photo/45143,条件不足,公式開催枠の案内可。第12回重点検証で元旦入場の曜日不一致は主催者プレスリリース（2026年12月3日、1月1日（金））により解消。料金・事前予約不要・駐車場約1500台を確認。採用範囲は通常枠2026年12月28–30日のまま。 motosuko_focus.md参照 第13回：同プレスリリースは鑑賞時刻を公式サイトの早見表に委ねている。元旦分の早見表そのものは本回では確認できなかった（二次資料が示す8:02は前回開催＝2026年元旦分の値であり、当年度分の確認ではない）。採用範囲は通常枠2026年12月28–30日のまま変更なし。 motosuko_update.md参照,../2026-12-08/scenic_spots.csv#L74
++SKY-0074,山梨,南都留郡山中湖村,山中湖交流プラザきらら前・湖畔,富士山,太陽,山頂に沈む,,10月下旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://lake-yamanakako.com/feature/diamondfuji,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L75
++SKY-0075,山梨,南都留郡山中湖村,長池親水公園,富士山,太陽,山頂に沈む,,11月上旬の例（地点による）,C：公開観賞情報・同一視点での撮影の照合待ち,https://yamanakako.info/photo_diamond.php,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L76
++SKY-0076,滋賀,大津市,北小松水泳場,伊吹山・琵琶湖の魞漁・桟橋跡,太陽,山頂の近くから昇る,,,B：撮影実績あり（比較事例を含む）,https://shigaphotocon.biwako-visitors.jp/contestdetail?contest=2019&photo=645,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L77
++SKY-0077,奈良,桜井市,檜原神社 しめ縄の鳥居付近,二上山の馬の背・檜原神社の鳥居,太陽,二峰間の鞍部に沈む・鳥居内から撮影,2017-03-09 18:00過ぎ,春分・秋分頃（記事）,B：撮影実績あり・視点または日時未確定,https://sankei-nara-iga.jp/news/archives/13142,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L78
++SKY-0078,佐賀,唐津市,西の浜海水浴場付近,唐津城,月,天守背後から昇る観賞候補,,2025年中秋の名月前後の案内,C：公開観賞情報・同一視点での撮影の照合待ち,https://kbc.co.jp/wish/article/43339/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L79
++SKY-0079,沖縄,国頭郡本部町,備瀬・本部町西岸,伊江島の城山（タッチュー）,太陽,山頂への夕日の重なり候補,,,D：未検証候補,https://okinawanext.life/2026/06/18/%E6%B2%96%E7%B8%84%E3%81%AE%E7%B5%B6%E6%99%AF%EF%BC%81%E4%BC%8A%E6%B1%9F%E5%B3%B6%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E3%82%BF%E3%83%83%E3%83%81%E3%83%A5%E3%83%BC%E3%81%AE%E6%99%82/,条件不足,確定視点・対象部位の座標/高さ・観測時刻を原本と照合,../2026-12-08/scenic_spots.csv#L80
++SKY-0080,山形,酒田市,飛島・勝浦港周辺（観賞案内）,鳥海山,太陽,山頂から昇る,2024-10-18（飛島の写真）,2月22日・10月19日頃（勝浦港周辺）,B,https://chokaitobishima.com/column/%E3%80%90%E7%AC%AC120%E5%9B%9E%E3%80%91%E3%83%80%E3%82%A4%E3%83%A4%E3%83%A2%E3%83%B3%E3%83%89%E9%B3%A5%E6%B5%B7%E3%81%AF%E3%81%84%E3%81%A4%E3%81%A9%E3%81%93%E3%81%8B%E3%82%89.html,条件不足,公式の場所・季節情報を確認。早朝立入と施設境界は未確認。 official_evidence.csv参照。第12回：酒
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/pilot_area_calc.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_area_calc.py b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_area_calc.py
+new file mode 100644
+index 000000000..df00384d2
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_area_calc.py
+@@ -0,0 +1,594 @@
++"""Round 14 pilot: viewpoint-AREA date/time widths for four scenic candidates.
++
++Research only. Nothing computed here is published or announced anywhere.
++
++Basis: VISION-021 #77 (owner concept) - fix the viewpoint first as an AREA
++with published sources, treat photo records as track record and computation
++as forecast, and express the result as an honest date/time width instead of
++requiring an exact reproduction of a past photograph.
++
++Method (continuous with rounds 3-13):
++- Sun positions: Astronomy Engine 2.1.19, Refraction.Normal, solar radius
++  from the ephemeris distance (same sun_cache construction as round 12
++  sakurajima.py).
++- Contact definitions (rounds 3/9-13): summit_point = angular gap between
++  the apparent sun centre and the summit point <= solar radius;
++  summit_ridge = distance from the sun centre to the ridgeline segments
++  within +/-0.35 deg of the summit azimuth <= solar radius. Windows are
++  found with the round-9 continuous search (multi_contact.search, slope
++  bound 0.012, coarse scan every 30 s, search triggered at coarse <= 0.1,
++  the round-12 convention).
++- Shared-sun approximation: within one pilot area (extent <= ~600 m) the
++  sun's apparent position is evaluated once at the area reference observer
++  and shared by all samples of that area; only the target direction varies
++  per sample. The solar parallax across 600 m is ~1e-6 deg. Check V5 in
++  pilot_validation.csv quantifies the window-boundary effect on the most
++  distant sample. Validations V1-V4 and V6 use per-sample observers and
++  reproduce the established round 3/5/12/13 results before any pilot
++  number is trusted.
++
++Area definitions (sources are documented in pilot_cards.md):
++- nakachaya: GSI DEM (z14) cells with elevation 140-165 m (the published
++  park elevation is about 150 m), within 300 m of prefectural road 478
++  (round-12 corridor definition) and within 300 m of the round-12 model
++  reference viewpoint, thinned to >= 40 m spacing. Eye height = DEM
++  ground + 1.6 m. The round-12 reference viewpoint is included as a
++  sample. Subset "core" = samples within 100 m of the reference point.
++- maihama: sample points every 25 m along the round-4 aerial-photo trace
++  of the promenade (GSI seamlessphoto), eye height 5.0 m (round-3/4
++  convention). The round-3 reference point is included as a sample.
++- yonago: 5 m grid over +/-15 m around the round-10/13 model viewpoint
++  (the tenshu-dai platform vicinity), height fixed at the published
++  91.6 m model value.
++- takasu: the 40 park-path samples of round 5 (GSI aerial-photo trace +
++  DEM5A ground heights), eye height = ground + 1.6 m (round-5 nominal).
++
++Usage:
++  python pilot_area_calc.py <sakurajima_tile_dir> <fukuyama_tile_dir> <out_dir>
++The tile directories hold the round-12 GSI DEM z14 text tiles
++(9 sakurajima + 8 fukuyama files, SHA-256 listed in pilot_dem_manifest.csv).
++"""
++import csv
++import hashlib
++import json
++import math
++import sys
++from datetime import datetime, timedelta, timezone
++from pathlib import Path
++
++import numpy as np
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parent
++sys.path.insert(0, str(ROOT / "2026-12-08-round-03"))
++sys.path.insert(0, str(ROOT / "2026-12-08-round-08"))
++sys.path.insert(0, str(ROOT / "2026-12-08-round-09"))
++
++from scenic_round3_calc import a, angles, ecef, gap  # noqa: E402
++from multi_contact import search  # noqa: E402
++
++JST = timezone(timedelta(hours=9))
++FUJI = (35.360833, 138.7275, 3776.0)
++DAISEN = (35 + 22 / 60 + 16 / 3600, 133 + 32 / 60 + 46 / 3600, 1729.0)
++SAKURAJIMA = (31 + 35 / 60 + 33 / 3600, 130 + 39 / 60 + 24 / 3600, 1117.0)
++NAKACHAYA_REF = (31.675219, 130.825175, 154.34)
++MAIHAMA_REF = (35.625914, 139.872945, 5.0)
++YONAGO_VIEW = (35.42495, 133.32446, 91.6)
++ROAD_A = (31.670861, 130.818694)   # road 478 Fukuyama foot (round 12)
++ROAD_B = (31.707000, 130.879056)   # road 478 Kareigawa end (round 12)
++KX, KY = 95300.0, 111132.0         # metric factors used in rounds 10-12
++
++
++def write(out, header, rows):
++    with out.open("w") as f:
++        w = csv.writer(f, lineterminator="\n")
++        w.writerow(header)
++        w.writerows(rows)
++
++
++def iso(base, seconds):
++    if seconds is None:
++        return ""
++    return (base + timedelta(seconds=round(seconds, 3))).astimezone(JST).isoformat(timespec="milliseconds")
++
++
++def make_sun(base, observer):
++    """Sun (az, alt, radius) at t seconds after base; same as round 12."""
++    epoch = a.Time.Parse(base.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
++    cache = {}
++
++    def at(t):
++        if t not in cache:
++            ts = epoch.AddDays(t / 86400)
++            eq = a.Equator(a.Body.Sun, ts, observer, True, True)
++            sky = a.Horizon(ts, observer, eq.ra, eq.dec, a.Refraction.Normal)
++            radius = math.degrees(math.asin(695700 / (149597870.7 * eq.dist)))
++            cache[t] = (sky.azimuth, sky.altitude, radius)
++        return cache[t]
++
++    return at
++
++
++def point_margin(az, el, at):
++    def margin(t):
++        x, y, r = at(t)
++        return gap(az, el, x, y) - r
++    return margin
++
++
++def segment_distance_np(px, py, seg):
++    """Vectorised point-to-segment distance; seg is (n,2,2) [x already scaled]."""
++    x1, y1 = seg[:, 0, 0], seg[:, 0, 1]
++    x2, y2 = seg[:, 1, 0], seg[:, 1, 1]
++    dx, dy = x2 - x1, y2 - y1
++    l2 = dx * dx + dy * dy
++    s = np.where(l2 > 0, ((px - x1) * dx + (py - y1) * dy) / np.maximum(l2, 1e-30), 0.0)
++    s = np.clip(s, 0.0, 1.0)
++    return float(np.hypot(px - (x1 + s * dx), py - (y1 + s * dy)).min())
++
++
++def ridge_margin(az, el, seg, at):
++    scale = math.cos(math.radians(el))
++
++    def margin(t):
++        x, y, r = at(t)
++        xx = ((x - az + 180) % 360 - 180) * scale
++        return segment_distance_np(xx, y, seg) - r
++    return margin
++
++
++def run_windows(margin, domain):
++    coarse = min(margin(t) for t in range(domain[0], domain[1] + 1, 30))
++    if coarse > 0.1:
++        return coarse, []
++    found, _, _ = search(margin, domain[0], domain[1], 0.012)
++    return coarse, found
++
++
++# ---------------------------------------------------------------- DEM tiles
++def read_tiles(folder):
++    """Same parsing as round-12 sakurajima.py; returns (manifest, cells)."""
++    manifest, cells = [], []
++    for tile in sorted(folder.glob("*.txt")):
++        ix, iy = map(int, tile.stem.split("_"))
++        raw = tile.read_bytes()
++        manifest.append([ix, iy, hashlib.sha256(raw).hexdigest(), len(raw)])
++        rows = raw.decode().splitlines()
++        if len(rows) != 256:
++            raise ValueError(tile)
++        for j, row in enumerate(rows):
++            lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (iy + (j + 0.5) / 256) / 16384))))
++            values = row.split(",")
++            if len(values) != 256:
++                raise ValueError(tile)
++            for i, h in enumerate(values):
++                if h in ("e", ""):
++                    continue
++                lon = (ix + (i + 0.5) / 256) / 16384 * 360 - 180
++                cells.append((lat, lon, float(h)))
++    return manifest, cells
++
++
++def corridor_distance_m(lat, lon):
++    """Round-12 definition: distance to the road-478 segment."""
++    px, py = (lon - ROAD_A[1]) * KX, (lat - ROAD_A[0]) * KY
++    bx, by = (ROAD_B[1] - ROAD_A[1]) * KX, (ROAD_B[0] - ROAD_A[0]) * KY
++    t = max(0.0, min(1.0, (px * bx + py * by) / (bx * bx + by * by)))
++    return math.hypot(px - t * bx, py - t * by)
++
++
++def dist_m(p, q):
++    return math.hypot((p[0] - q[0]) * KY, (p[1] - q[1]) * KX)
++
++
++# ------------------------------------------------- Sakurajima ridgeline data
++def sakurajima_points(cells):
++    pts = [(lat, lon, h) for lat, lon, h in cells
++           if h >= 700 and math.hypot((lat - SAKURAJIMA[0]) * KY, (lon - SAKURAJIMA[1]) * KX) <= 3000]
++    assert pts
++    return (np.array([p[0] for p in pts]), np.array([p[1] for p in pts]),
++            np.array([p[2] for p in pts]))
++
++
++def angles_np(obs, lats, lons, hs):
++    """Vectorised form of round-3 angles() (identical ECEF formulae)."""
++    ox, oy, oz = ecef(*obs)
++    p = np.radians(lats)
++    l = np.radians(lons)
++    e2 = 0.00669437999014
++    n = 6378137 / np.sqrt(1 - e2 * np.sin(p) ** 2)
++    x = (n + hs) * np.cos(p) * np.cos(l) - ox
++    y = (n + hs) * np.cos(p) * np.sin(l) - oy
++    z = (n * (1 - e2) + hs) * np.sin(p) - oz
++    po, lo = math.radians(obs[0]), math.radians(obs[1])
++    east = -x * math.sin(lo) + y * math.cos(lo)
++    north = -math.sin(po) * (x * math.cos(lo) + y * math.sin(lo)) + z * math.cos(po)
++    up = math.cos(po) * (x * math.cos(lo) + y * math.sin(lo)) + z * math.sin(po)
++    az = np.degrees(np.arctan2(east, north)) % 360
++    el = np.degrees(np.arctan2(up, np.hypot(east, north)))
++    return az, el
++
++
++def profile_segments(points, view):
++    """Ridgeline bins exactly as round-12 make_profile; returns (all, summit)
++    segment arrays with azimuth offsets pre-scaled by cos(summit elevation)."""
++    lats, lons, hs = points
++    aim = angles(view, SAKURAJIMA)[0]
++    az, el = angles_np(view, lats, lons, hs)
++    off = (az - aim + 180) % 360 - 180
++    keep = np.abs(off) <= 2
++    off, el = off[keep], el[keep]
++    bins = {}
++    for o, e in zip(off.tolist(), el.tolist()):
++        n = round(o / 0.05)
++        if n not in bins or e > bins[n][1]:
++            bins[n] = (o, e)
++    keys = sorted(bins)
++    _, summit_el = angles(view, SAKURAJIMA)
++    scale = math.cos(math.radians(summit_el))
++    pts = [(bins[k][0] * scale, bins[k][1]) for k in keys]
++    all_seg, summit_seg = [], []
++    for (k1, p), (k2, q) in zip(zip(keys, pts), zip(keys[1:], pts[1:])):
++        if k2 == k1 + 1:
++            all_seg.append((p, q))
++            if max(abs(p[0]), abs(q[0])) <= 0.35 * scale:
++                summit_seg.append((p, q))
++    return (np.array(all_seg, dtype=float).reshape(-1, 2, 2),
++            np.array(summit_seg, dtype=float).reshape(-1, 2, 2),
++            bins, scale)
++
++
++# ------------------------------------------------------------------- samples
++class Sample:
++    def __init__(self, sid, view, subset, note=""):
++        self.id, self.view, self.subset, self.note = sid, view, subset, note
++
++
++def nakachaya_samples(fukuyama_cells):
++    band = [(lat, lon, h) for lat, lon, h in fukuyama_cells
++            if 140 <= h <= 165 and corridor_distance_m(lat, lon) <= 300
++            and dist_m((lat, lon), NAKACHAYA_REF) <= 300]
++    band.sort()
++    kept = [NAKACHAYA_REF]
++    samples = [Sample("NK-REF", NAKACHAYA_REF, "core", "round-12 model reference viewpoint")]
++    for lat, lon, h in band:
++        if all(dist_m((lat, lon), k) >= 40 for k in kept):
++            kept.append((lat, lon))
++            d = dist_m((lat, lon), NAKACHAYA_REF)
++            samples.append(Sample(f"NK-{len(samples):03d}", (lat, lon, h + 1.6),
++                                  "core" if d <= 100 else "area",
++                                  f"DEM cell {h:.1f} m + eye 1.6 m; {d:.0f} m from reference"))
++    return samples
++
++
++def maihama_samples():
++    geo = json.loads((ROOT / "2026-12-08-round-04" / "viewing_corridors.geojson").read_text())
++    line = []
++    for f in geo["features"]:
++        if f["properties"].get("case") == "maihama_observed" and f["properties"].get("kind") == "aerial_trace":
++            def flat(x):
++                if isinstance(x[0], (int, float)):
++                    return [(x[1], x[0])]  # -> (lat, lon)
++                out = []
++                for y in x:
++                    out += flat(y)
++                return out
++            line = flat(f["geometry"]["coordinates"])
++    assert len(line) >= 2
++    samples = [Sample("MH-REF", MAIHAMA_REF, "area", "round-3 reference viewpoint")]
++    total, prev = 0.0, line[0]
++    marks = [line[0]]
++    for pt in line[1:]:
++        seg = dist_m(pt, prev)
++        while total + seg >= 25 * len(marks) and seg > 0:
++            frac = (25 * len(marks) - total) / seg
++            marks.append((prev[0] + (pt[0] - prev[0]) * frac, prev[1] + (pt[1] - prev[1]) * frac))
++        total += seg
++        prev = pt
++    for i, (lat, lon) in enumerate(marks):
++        samples.append(Sample(f"MH-{i:02d}", (lat, lon, 5.0), "area",
++                              "promenade trace resampled every 25 m; eye height 5.0 m"))
++    return samples
++
++
++def yonago_samples():
++    samples = []
++    for n in range(-15, 16, 5):
++        for e in range(-15, 16, 5):
++            lat = YONAGO_VIEW[0] + n / KY
++            lon = YONAGO_VIEW[1] + e / (111320.0 * math.cos(math.radians(YONAGO_VIEW[0])))
++            sid = "YN-REF" if (n, e) == (0, 0) else f"YN-{n:+03d}-{e:+03d}"
++            samples.append(Sample(sid, (lat, lon, YONAGO_VIEW[2]), "area",
++                                  f"platform grid offset N{n:+d} m E{e:+d} m; height 91.6 m"))
++    return samples
++
++
++def takasu_samples():
++    samples = []
++    with (ROOT / "2026-12-08-round-05" / "takasu_park_dem.csv").open() as f:
++        for row in csv.DictReader(f):
++            lat, lon, g = float(row["lat"]), float(row["lon"]), float(row["ground_m"])
++            samples.append(Sample(f"TK-{int(row['sample']):02d}", (lat, lon, g + 1.6), "area",
++                                  f"round-5 park path sample; DEM5A ground {g:.2f} m + eye 1.6 m"))
++    return samples
++
++
++# -------------------------------------------------------------- season runner
++def season_point(pilot, samples, target, sun_observer, first_day, n_days, base_hm, domain):
++    daily, windows = [], []
++    for d in range(n_days):
++        day = first_day + timedelta(days=d)
++        base = datetime(day.year, day.month, day.day, base_hm[0], base_hm[1], tzinfo=JST)
++        at = make_sun(base, sun_observer)
++        for s in samples:
++            az, el = angles(s.view, target)
++            coarse, found = run_windows(point_margin(az, el, at), domain)
++            daily.append([pilot, s.id, day.isoformat(), "summit_point", round(coarse, 6)])
++            if coarse <= 0.1:
++                for first, last, state in found or [(None, None, "none")]:
++                    windows.append([pilot, s.id, day.isoformat(), "summit_point",
++                                    iso(base, first), iso(base, last), state])
++    return daily, windows
++
++
++def season_nakachaya(samples, points, first_day, n_days):
++    daily, windows = [], []
++    profiles = {}
++    for s in samples:
++        all_seg, summit_seg, _, _ = profile_segments(points, s.view)
++        profiles[s.id] = (all_seg, summit_seg)
++    for d in range(n_days):
++        day = first_day + timedelta(days=d)
++        base = datetime(day.year, day.month, day.day, 17, 0, tzinfo=JST)
++        at = make_sun(base, a.Observer(*NAKACHAYA_REF))
++        for s in samples:
++            az, el = angles(s.view, SAKURAJIMA)
++            all_seg, summit_seg = profiles[s.id]
++            for definition, margin in (
++                    ("summit_point", point_margin(az, el, at)),
++                    ("summit_ridge", ridge_margin(az, el, summit_seg, at))):
++                coarse, found = run_windows(margin, (-2400, 2400))
++                daily.append(["nakachaya", s.id, day.isoformat(), definition, round(coarse, 6)])
++                if coarse <= 0.1:
++                    for first, last, state in found or [(None, None, "none")]:
++                        windows.append(["nakachaya", s.id, day.isoformat(), definition,
++                                        iso(base, first), iso(base, last), state])
++    return daily, windows
++
++
++# ---------------------------------------------------------------- validation
++def validation(sakura_cells, points, out):
++    rows = []
++
++    def check(name, expected, computed, ok):
++        rows.append([name, expected, computed, "match" if ok else "MISMATCH"])
++
++    # V6: numpy profile vs round-12 saved profile (reference view).
++    _, _, bins, _ = profile_segments(points, NAKACHAYA_REF)
++    saved = {}
++    with (ROOT / "2026-12-08-round-12" / "sakurajima_profile.csv").open() as f:
++        for r in csv.DictReader(f):
++            if r["view"] == "reference":
++                saved[int(r["bin"])] = (float(r["az_offset_deg"]), float(r["el_deg"]))
++    common = set(bins) & set(saved)
++    max_el = max(abs(bins[k][1] - saved[k][1]) for k in common)
++    max_off = max(abs(bins[k][0] - saved[k][0]) for k in common)
++    check("V6_profile_vs_round12", "max |dEl| < 1e-4 deg over common bins",
++          f"max|dEl|={max_el:.2e}, max|dOff|={max_off:.2e}, bins={len(common)}/{len(saved)}",
++          max_el < 1e-4 and len(common) == len(saved))
++
++    # V1: round-12 reference-view windows, per-sample observer, from saved CSV.
++    expected = {}
++    with (ROOT / "2026-12-08-round-12" / "sakurajima_windows.csv").open() as f:
++        for r in csv.DictReader(f):
++            if r["view"] == "reference":
++                expected[(r["case"], r["geometry"])] = r
++    az, el = angles(NAKACHAYA_REF, SAKURAJIMA)
++    all_seg, summit_seg, _, _ = profile_segments(points, NAKACHAYA_REF)
++    for case, base_iso in (("photo_2025_12_15", "2025-12-15T17:00:00+09:00"),):
++        base = datetime.fromisoformat(base_iso)
++        at = make_sun(base, a.Observer(*NAKACHAYA_REF))
++        for definition, margin in (("summit_point", point_margin(az, el, at)),
++                                   ("summit_ridge", ridge_margin(az, el, summit_seg, at))):
++            _, found = run_windows(margin, (-2400, 2400))
++            got = [(iso(base, f), iso(base, l)) for f, l, st in found if st == "interval"]
++            exp = expected[(case, definition)]
++            exp_pair = [(exp["first_jst"], exp["last_jst"])]
++            ok = len(got) == 1 and abs((datetime.fromisoform
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/pilot_cards.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_cards.md b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_cards.md
+new file mode 100644
+index 000000000..9137f7cc8
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_cards.md
+@@ -0,0 +1,57 @@
++# 第14回パイロット候補カード
++
++新基準（publication_criteria_r14.md）で実際に「出せる形」まで作った候補カード4件。いずれも研究上の候補であり、どこにも公開・告知していない。計算は pilot_area_calc.py（生成物：pilot_samples.csv、pilot_daily.csv、pilot_windows.csv、pilot_summary.csv）。計算基盤は検証 V1–V6（pilot_validation.csv）で第3回・第5回・第12回・第13回の確立済み結果を再現してから使用した。太陽位置はエリア代表点で計算し全サンプルで共有した（基線600m以下での視差は窓の境界で最大0.7秒、V5で実測）。
++
++接触の定義は従来どおり：山頂一点＝太陽中心と山頂点の角距離が視半径以下、山頂近傍（稜線）＝山頂方位±0.35度の稜線区間への距離が視半径以下。大気差は標準大気差、探索は連続時間探索（第9回）。
++
++---
++
++## カード1：中茶屋公園 × ダイヤモンド桜島（SKY-0069）
++
++- **実績**：2025年12月10日（南日本新聞、16:51頃から山頂付近、約5分間）と同12月15日（朝日新聞）の撮影実績が同公園にある。公式案内：霧島市「11月下旬から1月中旬、見頃は稜線の中央付近に沈む12月中旬から下旬、16:55頃から」、霧島市観光協会「12月13〜15日頃、桜島の中央辺りに太陽が沈む」。
++- **視点エリア**：公園一帯の台地ゾーン。地理院DEM（z14）で、標高140–165m（公表標高は約150m：鹿児島県観光）、県道478号から300m以内（第12回の回廊定義）、第12回のモデル参照視点から300m以内、のセルを40m間隔に間引いた65サンプル。眼高は地表＋1.6m。根拠：公園住所（霧島市福山町福山字並木添1762、霧島市・県観光）、配置の公式記述（入口は駐車場、その奥は芝生、芝生の先は展望台：地元紙の公園紹介と市の案内）。**公園敷地の実測境界は公表されていないため、エリアは再現可能なモデル定義であり、以下の幅はこの同定の不確かさを含む前提で読む。**
++- **計算結果（2026–2027年シーズン）**：
++- 山頂近傍（稜線）接触の日付の幅：エリア全体で **12月5日〜1月7日（34日）**。中心部（参照視点）では **12月11日〜1月1日（22日）**。日ごとの成立サンプル数は12月20〜23日に最大54/65、半数以上が成立するのは12月12〜31日。
++- 山頂一点接触の日付の幅：エリア全体で12月6日〜1月6日（32日）、参照視点では12月14〜29日（16日）。
++- 時刻の幅：稜線接触の最良日（12月20日）でエリア外接 16:55:53〜17:00:22、各地点の継続は中央値162秒。公式目安の16:55頃と一致する。
++- **公式情報との突き合わせ**：市の見頃「12月中旬〜下旬」は、稜線接触の成立サンプル数が最大になる期間（12月14〜29日に45以上）と重なる。観光協会の「中央辺りに沈む12月13〜15日」は対象定義（稜線中央）が異なるため、数値の一致・不一致としては扱わない（第13回の整理を継承）。
++- **不確かさの内訳**：エリア内位置 ±約1週間（エリア34日 vs 中心部22日）が最大の要因。対象定義の差は2日。遮蔽（園内の樹木・東屋・地形の細部）は未確認で、幅には含めていない。
++- **出せる形（文言例）**：「12月中旬から下旬にかけて、中茶屋公園では夕日が桜島の山頂付近に沈む頃です。16時55分ごろから数分間。公園のどこに立つかで、日が少し前後します」
++- **残る条件**：遮蔽の現地確認（フィードバックによる事後検証でも可）。エリアはモデル定義であることの明示を外さない。
++
++## カード2：舞浜海岸遊歩道 × ダイヤモンド富士（SKY-0014）
++
++- **実績**：2016年2月の作例、2025年10月23日16:45頃の地域取材記録。千葉県ダイヤモンド富士Map（ふなばし三番瀬環境学習館）に舞浜海岸遊歩道が掲載され、参考日時は10月24日16:40・2月18日17:10。
++- **視点エリア**：遊歩道の線状エリア。第4回が地理院空中写真から読み取った遊歩道トレース（全長約250m）に25m間隔で置いた13サンプル（第3回の参照視点を含む）。眼高5.0m（第3回・第4回の慣例）。
++- **計算結果（次の窓・2027年2月）**：山頂一点接触は **2月17日・18日の2日間のみ**で、両日とも全13サンプルが成立する。時刻の幅は2月17日でエリア外接 17:13:14〜17:14:57（2月18日は17:12:55〜17:15:13）、各地点の継続は中央値84秒。公表参考日（2月18日）は計算の幅の中にある。
++- **不確かさの内訳**：エリア内位置による日付の広がりは0日（対象まで約110kmと遠く、250mの線状エリアでは日付が動かない）。主たる不確かさは遮蔽（東京ゲートブリッジ・市街地・樹木）と当日の大気差・視程であり、幅には含めていない。
++- **出せる形（文言例）**：「2月17〜18日ごろ、舞浜の海岸遊歩道では、夕日が富士山の山頂に重なります。17時13分ごろから1〜2分ほどです」
++- **注意**：登録上の構図は「富士山頂＋東京ゲートブリッジ」。計算対象は富士山頂一点であり、橋との重なりは対象にしていない。遮蔽の現地確認が残る。
++
++## カード3：米子城天守跡 × 大山（SKY-0049）
++
++- **実績**：米子市公式の観望実績（2026年2月21日の観望会と公式写真）。市の公表季節は「2月20日・10月22日頃」。
++- **視点エリア**：天守台一帯。第10〜13回のモデル視点（市の公表に基づく座標・標高91.6m）を中心に±15mを5m格子で覆う49サンプル。高さは91.6mで固定（台上の高さ変化はこの範囲では小さいという前提を明記する）。
++- **計算結果（次の窓・2027年2月）**：山頂一点接触は **2月20日・21日の2日間**。20日は49点中27点、21日は全49点が成立する。時刻の幅は21日でエリア外接 07:11:41〜07:14:02、各地点の継続は中央値127秒。参照視点では20日の窓は21秒（07:12:48〜07:13:09）しかない。
++- **公式情報との突き合わせ**：市の「2月20日頃」という幅のある案内に対し、計算のエリア幅は2月20〜21日で、「頃」の内実が裏付けられた。20日は台の一部でのみ一点接触し、21日は全域になる、という違いまで計算で区別できる。稜線接触では第11回の3視点資産で2月22日にも成立しており、対象定義（一点か稜線か）で幅が1日違う。
++- **不確かさの内訳**：エリア内位置の影響は日付では0日、時刻で最大約2分。モデル視点の実測裏付けが引き続き未確認（第13回から継続）。
++- **出せる形（文言例）**：「2月20日ごろ、米子城跡では日の出の太陽が大山の山頂に重なります。21日の朝も見られます。7時12分ごろから2分ほどです」
++- **残る条件**：モデル視点の実測裏付け。2027年の観望会告知が出たら公式情報として記録する（第13回の引き継ぎ）。
++
++## カード4：高洲海浜公園 × ダイヤモンド富士（対照例・計算のみ候補）
++
++台帳128行には含まれない、第4回・第5回・第7回の予測研究の候補。新基準でも**幅つき公開候補にはしない**ことを示す対照例。
++
++- **実績**：なし。撮影実績のない、計算のみの候補である。
++- **視点エリア**：園内の園路。第5回が地理院空中写真の園路トレースに置いた40サンプル（DEM5Aの地盤高＋眼高1.6m）。浦安市は公園とウォーキングコース、終日利用可を案内している。
++- **計算結果（2027年2月）**：山頂一点接触は **2月18日の1日のみ**、全40サンプルで成立。時刻の幅はエリア外接 17:13:34〜17:16:05、各地点の継続は中央値140秒。計算の上では4件の中で最も幅が狭く、日付は1日に定まる。
++- **扱いが分かれる理由**：不足しているのは計算の精度ではなく、裏付けの種類である。①検証された観賞記録（実績）がない、②園路沿いの樹木・工作物の高さによる遮蔽が未確認（第5回）。新基準は「実績のない計算は予報として出さない」ことを線引きとしており、本件はその適用例。フィードバックの仕組みは公開後の検証の受け皿であり、公開前の実績の代替にはしない。
++- **再判定の条件**：2027年2月18日に現地確認または検証可能な観賞記録が得られれば、「実績あり」として再判定する。
++
++---
++
++## パイロット全体の所見
++
++- 日付の幅を決める最大の要因は、計算の精度ではなく**エリアの広さと対象までの距離**だった。エリアが広く対象が近い中茶屋では±約1週間、エリアが狭い・対象が遠い残り3件では0〜1日に収まる。幅は候補ごとに計算して初めて分かるものであり、一律の「±◯日」を当てることはしない。
++- 公式の「頃」案内（米子）と自前計算の幅は、対象定義をそろえれば突き合わせ可能であり、矛盾ではなく裏付けとして働いた。
++- 4件とも、遮蔽は幅の外に残る。ここがフィードバック（feedback_design.md）で検証する対象になる。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/pilot_daily.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_daily.csv b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_daily.csv
+new file mode 100644
+index 000000000..17682c2ca
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_daily.csv
+@@ -0,0 +1,8129 @@
++pilot,sample_id,date,definition,coarse_min_margin_deg
++nakachaya,NK-REF,2026-12-01,summit_point,1.345515
++nakachaya,NK-REF,2026-12-01,summit_ridge,1.149256
++nakachaya,NK-001,2026-12-01,summit_point,0.654142
++nakachaya,NK-001,2026-12-01,summit_ridge,0.462273
++nakachaya,NK-002,2026-12-01,summit_point,0.654537
++nakachaya,NK-002,2026-12-01,summit_ridge,0.459783
++nakachaya,NK-003,2026-12-01,summit_point,0.839589
++nakachaya,NK-003,2026-12-01,summit_ridge,0.645024
++nakachaya,NK-004,2026-12-01,summit_point,0.638511
++nakachaya,NK-004,2026-12-01,summit_ridge,0.44721
++nakachaya,NK-005,2026-12-01,summit_point,0.958534
++nakachaya,NK-005,2026-12-01,summit_ridge,0.76435
++nakachaya,NK-006,2026-12-01,summit_point,0.759926
++nakachaya,NK-006,2026-12-01,summit_ridge,0.567639
++nakachaya,NK-007,2026-12-01,summit_point,0.880838
++nakachaya,NK-007,2026-12-01,summit_ridge,0.686044
++nakachaya,NK-008,2026-12-01,summit_point,0.766046
++nakachaya,NK-008,2026-12-01,summit_ridge,0.573055
++nakachaya,NK-009,2026-12-01,summit_point,1.061731
++nakachaya,NK-009,2026-12-01,summit_ridge,0.863892
++nakachaya,NK-010,2026-12-01,summit_point,0.895616
++nakachaya,NK-010,2026-12-01,summit_ridge,0.701463
++nakachaya,NK-011,2026-12-01,summit_point,0.875737
++nakachaya,NK-011,2026-12-01,summit_ridge,0.682112
++nakachaya,NK-012,2026-12-01,summit_point,1.016048
++nakachaya,NK-012,2026-12-01,summit_ridge,0.821104
++nakachaya,NK-013,2026-12-01,summit_point,0.874299
++nakachaya,NK-013,2026-12-01,summit_ridge,0.681467
++nakachaya,NK-014,2026-12-01,summit_point,1.165726
++nakachaya,NK-014,2026-12-01,summit_ridge,0.966995
++nakachaya,NK-015,2026-12-01,summit_point,1.146498
++nakachaya,NK-015,2026-12-01,summit_ridge,0.950069
++nakachaya,NK-016,2026-12-01,summit_point,1.025714
++nakachaya,NK-016,2026-12-01,summit_ridge,0.831771
++nakachaya,NK-017,2026-12-01,summit_point,0.987931
++nakachaya,NK-017,2026-12-01,summit_ridge,0.79403
++nakachaya,NK-018,2026-12-01,summit_point,1.164168
++nakachaya,NK-018,2026-12-01,summit_ridge,0.968106
++nakachaya,NK-019,2026-12-01,summit_point,1.219045
++nakachaya,NK-019,2026-12-01,summit_ridge,1.021969
++nakachaya,NK-020,2026-12-01,summit_point,1.185968
++nakachaya,NK-020,2026-12-01,summit_ridge,0.989984
++nakachaya,NK-021,2026-12-01,summit_point,1.302236
++nakachaya,NK-021,2026-12-01,summit_ridge,1.102883
++nakachaya,NK-022,2026-12-01,summit_point,1.251777
++nakachaya,NK-022,2026-12-01,summit_ridge,1.054621
++nakachaya,NK-023,2026-12-01,summit_point,1.350864
++nakachaya,NK-023,2026-12-01,summit_ridge,1.151136
++nakachaya,NK-024,2026-12-01,summit_point,1.266847
++nakachaya,NK-024,2026-12-01,summit_ridge,1.068151
++nakachaya,NK-025,2026-12-01,summit_point,1.414459
++nakachaya,NK-025,2026-12-01,summit_ridge,1.217221
++nakachaya,NK-026,2026-12-01,summit_point,1.506421
++nakachaya,NK-026,2026-12-01,summit_ridge,1.307928
++nakachaya,NK-027,2026-12-01,summit_point,1.472347
++nakachaya,NK-027,2026-12-01,summit_ridge,1.276533
++nakachaya,NK-028,2026-12-01,summit_point,1.559652
++nakachaya,NK-028,2026-12-01,summit_ridge,1.361728
++nakachaya,NK-029,2026-12-01,summit_point,1.618722
++nakachaya,NK-029,2026-12-01,summit_ridge,1.41848
++nakachaya,NK-030,2026-12-01,summit_point,1.711806
++nakachaya,NK-030,2026-12-01,summit_ridge,1.511534
++nakachaya,NK-031,2026-12-01,summit_point,1.112389
++nakachaya,NK-031,2026-12-01,summit_ridge,0.917431
++nakachaya,NK-032,2026-12-01,summit_point,1.200866
++nakachaya,NK-032,2026-12-01,summit_ridge,1.006653
++nakachaya,NK-033,2026-12-01,summit_point,1.812508
++nakachaya,NK-033,2026-12-01,summit_ridge,1.610799
++nakachaya,NK-034,2026-12-01,summit_point,1.183991
++nakachaya,NK-034,2026-12-01,summit_ridge,0.991118
++nakachaya,NK-035,2026-12-01,summit_point,1.556711
++nakachaya,NK-035,2026-12-01,summit_ridge,1.358004
++nakachaya,NK-036,2026-12-01,summit_point,1.2986
++nakachaya,NK-036,2026-12-01,summit_ridge,1.104808
++nakachaya,NK-037,2026-12-01,summit_point,1.530498
++nakachaya,NK-037,2026-12-01,summit_ridge,1.332509
++nakachaya,NK-038,2026-12-01,summit_point,1.694811
++nakachaya,NK-038,2026-12-01,summit_ridge,1.497703
++nakachaya,NK-039,2026-12-01,summit_point,1.518725
++nakachaya,NK-039,2026-12-01,summit_ridge,1.32078
++nakachaya,NK-040,2026-12-01,summit_point,1.417512
++nakachaya,NK-040,2026-12-01,summit_ridge,1.222052
++nakachaya,NK-041,2026-12-01,summit_point,1.848518
++nakachaya,NK-041,2026-12-01,summit_ridge,1.647355
++nakachaya,NK-042,2026-12-01,summit_point,1.796583
++nakachaya,NK-042,2026-12-01,summit_ridge,1.597218
++nakachaya,NK-043,2026-12-01,summit_point,1.284758
++nakachaya,NK-043,2026-12-01,summit_ridge,1.089863
++nakachaya,NK-044,2026-12-01,summit_point,1.670511
++nakachaya,NK-044,2026-12-01,summit_ridge,1.471055
++nakachaya,NK-045,2026-12-01,summit_point,1.590186
++nakachaya,NK-045,2026-12-01,summit_ridge,1.392038
++nakachaya,NK-046,2026-12-01,summit_point,1.494109
++nakachaya,NK-046,2026-12-01,summit_ridge,1.296301
++nakachaya,NK-047,2026-12-01,summit_point,1.362152
++nakachaya,NK-047,2026-12-01,summit_ridge,1.167266
++nakachaya,NK-048,2026-12-01,summit_point,1.937887
++nakachaya,NK-048,2026-12-01,summit_ridge,1.73625
++nakachaya,NK-049,2026-12-01,summit_point,1.783417
++nakachaya,NK-049,2026-12-01,summit_ridge,1.585628
++nakachaya,NK-050,2026-12-01,summit_point,1.579393
++nakachaya,NK-050,2026-12-01,summit_ridge,1.381243
++nakachaya,NK-051,2026-12-01,summit_point,1.7541
++nakachaya,NK-051,2026-12-01,summit_ridge,1.557274
++nakachaya,NK-052,2026-12-01,summit_point,1.571403
++nakachaya,NK-052,2026-12-01,summit_ridge,1.373198
++nakachaya,NK-053,2026-12-01,summit_point,1.382303
++nakachaya,NK-053,2026-12-01,summit_ridge,1.187677
++nakachaya,NK-054,2026-12-01,summit_point,1.848945
++nakachaya,NK-054,2026-12-01,summit_ridge,1.649449
++nakachaya,NK-055,2026-12-01,summit_point,1.74103
++nakachaya,NK-055,2026-12-01,summit_ridge,1.544281
++nakachaya,NK-056,2026-12-01,summit_point,1.478504
++nakachaya,NK-056,2026-12-01,summit_ridge,1.283416
++nakachaya,NK-057,2026-12-01,summit_point,1.458786
++nakachaya,NK-057,2026-12-01,summit_ridge,1.264379
++nakachaya,NK-058,2026-12-01,summit_point,1.828401
++nakachaya,NK-058,2026-12-01,summit_ridge,1.630639
++nakachaya,NK-059,2026-12-01,summit_point,1.640131
++nakachaya,NK-059,2026-12-01,summit_ridge,1.441607
++nakachaya,NK-060,2026-12-01,summit_point,1.826706
++nakachaya,NK-060,2026-12-01,summit_ridge,1.628474
++nakachaya,NK-061,2026-12-01,summit_point,1.532955
++nakachaya,NK-061,2026-12-01,summit_ridge,1.337969
++nakachaya,NK-062,2026-12-01,summit_point,1.598435
++nakachaya,NK-062,2026-12-01,summit_ridge,1.401679
++nakachaya,NK-063,2026-12-01,summit_point,1.92446
++nakachaya,NK-063,2026-12-01,summit_ridge,1.725568
++nakachaya,NK-064,2026-12-01,summit_point,1.634143
++nakachaya,NK-064,2026-12-01,summit_ridge,1.436708
++nakachaya,NK-REF,2026-12-02,summit_point,1.1966
++nakachaya,NK-REF,2026-12-02,summit_ridge,0.999511
++nakachaya,NK-001,2026-12-02,summit_point,0.505832
++nakachaya,NK-001,2026-12-02,summit_ridge,0.312305
++nakachaya,NK-002,2026-12-02,summit_point,0.504676
++nakachaya,NK-002,2026-12-02,summit_ridge,0.311186
++nakachaya,NK-003,2026-12-02,summit_point,0.691063
++nakachaya,NK-003,2026-12-02,summit_ridge,0.495859
++nakachaya,NK-004,2026-12-02,summit_point,0.490366
++nakachaya,NK-004,2026-12-02,summit_ridge,0.297411
++nakachaya,NK-005,2026-12-02,summit_point,0.809697
++nakachaya,NK-005,2026-12-02,summit_ridge,0.614449
++nakachaya,NK-006,2026-12-02,summit_point,0.610357
++nakachaya,NK-006,2026-12-02,summit_ridge,0.419683
++nakachaya,NK-007,2026-12-02,summit_point,0.731105
++nakachaya,NK-007,2026-12-02,summit_ridge,0.537679
++nakachaya,NK-008,2026-12-02,summit_point,0.617393
++nakachaya,NK-008,2026-12-02,summit_ridge,0.423973
++nakachaya,NK-009,2026-12-02,summit_point,0.911909
++nakachaya,NK-009,2026-12-02,summit_ridge,0.715128
++nakachaya,NK-010,2026-12-02,summit_point,0.746013
++nakachaya,NK-010,2026-12-02,summit_ridge,0.553312
++nakachaya,NK-011,2026-12-02,summit_point,0.72741
++nakachaya,NK-011,2026-12-02,summit_ridge,0.532933
++nakachaya,NK-012,2026-12-02,summit_point,0.866785
++nakachaya,NK-012,2026-12-02,summit_ridge,0.672962
++nakachaya,NK-013,2026-12-02,summit_point,0.724896
++nakachaya,NK-013,2026-12-02,summit_ridge,0.533589
++nakachaya,NK-014,2026-12-02,summit_point,1.016567
++nakachaya,NK-014,2026-12-02,summit_ridge,0.817736
++nakachaya,NK-015,2026-12-02,summit_point,0.997485
++nakachaya,NK-015,2026-12-02,summit_ridge,0.80048
++nakachaya,NK-016,2026-12-02,summit_point,0.876701
++nakachaya,NK-016,2026-12-02,summit_ridge,0.682352
++nakachaya,NK-017,2026-12-02,summit_point,0.838604
++nakachaya,NK-017,2026-12-02,summit_ridge,0.646122
++nakachaya,NK-018,2026-12-02,summit_point,1.015201
++nakachaya,NK-018,2026-12-02,summit_ridge,0.818259
++nakachaya,NK-019,2026-12-02,summit_point,1.070153
++nakachaya,NK-019,2026-12-02,summit_ridge,0.872125
++nakachaya,NK-020,2026-12-02,summit_point,1.036949
++nakachaya,NK-020,2026-12-02,summit_ridge,0.840307
++nakachaya,NK-021,2026-12-02,summit_point,1.152603
++nakachaya,NK-021,2026-12-02,summit_ridge,0.954198
++nakachaya,NK-022,2026-12-02,summit_point,1.102586
++nakachaya,NK-022,2026-12-02,summit_ridge,0.905456
++nakachaya,NK-023,2026-12-02,summit_point,1.201713
++nakachaya,NK-023,2026-12-02,summit_ridge,1.001785
++nakachaya,NK-024,2026-12-02,summit_point,1.116951
++nakachaya,NK-024,2026-12-02,summit_ridge,0.919147
++nakachaya,NK-025,2026-12-02,summit_point,1.264715
++nakachaya,NK-025,2026-12-02,summit_ridge,1.068079
++nakachaya,NK-026,2026-12-02,summit_point,1.357352
++nakachaya,NK-026,2026-12-02,summit_ridge,1.158216
++nakachaya,NK-027,2026-12-02,summit_point,1.323165
++nakachaya,NK-027,2026-12-02,summit_ridge,1.126666
++nakachaya,NK-028,2026-12-02,summit_point,1.409984
++nakachaya,NK-028,2026-12-02,summit_ridge,1.212995
++nakachaya,NK-029,2026-12-02,summit_point,1.468881
++nakachaya,NK-029,2026-12-02,summit_ridge,1.269578
++nakachaya,NK-030,2026-12-02,summit_point,1.562687
++nakachaya,NK-030,2026-12-02,summit_ridge,1.361812
++nakachaya,NK-031,2026-12-02,summit_point,0.962776
++nakachaya,NK-031,2026-12-02,summit_ridge,0.768833
++nakachaya,NK-032,2026-12-02,summit_point,1.051948
++nakachaya,NK-032,2026-12-02,summit_ridge,0.857499
++nakachaya,NK-033,2026-12-02,summit_point,1.6631
++nakachaya,NK-033,2026-12-02,summit_ridge,1.461432
++nakachaya,NK-034,2026-12-02,summit_point,1.034572
++nakachaya,NK-034,2026-12-02,summit_ridge,0.842916
++nakachaya,NK-035,2026-12-02,summit_point,1.407799
++nakachaya,NK-035,2026-12-02,summit_ridge,1.208318
++nakachaya,NK-036,2026-12-02,summit_point,1.149617
++nakachaya,NK-036,2026-12-02,summit_ridge,0.955012
++nakachaya,NK-037,2026-12-02,summit_point,1.381119
++nakachaya,NK-037,2026-12-02,summit_ridge,1.183623
++nakachaya,NK-038,2026-12-02,summit_point,1.545853
++nakachaya,NK-038,2026-12-02,summit_ridge,1.348103
++nakachaya,NK-039,2026-12-02,summit_point,1.369132
++nakachaya,NK-039,2026-12-02,summit_ridge,1.172093
++nakachaya,NK-040,2026-12-02,summit_point,1.268197
++nakachaya,NK-040,2026-12-02,summit_ridge,1.073045
++nakachaya,NK-041,2026-12-02,summit_point,1.699173
++nakachaya,NK-041,2026-12-02,summit_ridge,1.497981
++nakachaya,NK-042,2026-12-02,summit_point,1.647302
++nakachaya,NK-042,2026-12-02,summit_ridge,1.447394
++nakachaya,NK-043,2026-12-02,summit_point,1.134945
++nakachaya,NK-043,2026-12-02,summit_ridge,0.940997
++nakachaya,NK-044,2026-12-02,summit_point,1.521257
++nakachaya,NK-044,2026-12-02,summit_ridge,1.321385
++nakachaya,NK-045,2026-12-02,summit_point,1.440941
++nakachaya,NK-045,2026-12-02,summit_ridge,1.242311
++nakachaya,NK-046,2026-12-02,summit_point,1.344273
++nakachaya,NK-046,2026-12-02,summit_ridge,1.147308
++nakachaya,NK-047,2026-12-02,summit_point,1.213473
++nakachaya,NK-047,2026-12-02,summit_ridge,1.017776
++nakachaya,NK-048,2026-12-02,summit_point,1.788645
++nakachaya,NK-048,2026-12-02,summit_ridge,1.586451
++nakachaya,NK-049,2026-12-02,summit_point,1.633937
++nakachaya,NK-049,2026-12-02,summit_ridge,1.436211
++nakachaya,NK-050,2026-12-02,summit_point,1.429905
++nakachaya,NK-050,2026-12-02,summit_ridge,1.232547
++nakachaya,NK-051,2026-12-02,summit_point,1.60467
++nakachaya,NK-051,2026-12-02,summit_ridge,1.407608
++nakachaya,NK-052,2026-12-02,summit_point,1.422479
++nakachaya,NK-052,2026-12-02,summit_ridge,1.223753
++nakachaya,NK-053,2026-12-02,summit_point,1.233582
++nakachaya,NK-053,2026-12-02,summit_ridge,1.038169
++nakachaya,NK-054,2026-12-02,summit_point,1.699585
++nakachaya,NK-054,2026-12-02,summit_ridge,1.499539
++nakachaya,NK-055,2026-12-02,summit_point,1.591407
++nakachaya,NK-055,2026-12-02,summit_ridge,1.395436
++nakachaya,NK-056,2026-12-02,summit_point,1.329176
++nakachaya,NK-056,2026-12-02,summit_ridge,1.134122
++nakachaya,NK-057,2026-12-02,summit_point,1.309733
++nakachaya,NK-057,2026-12-02,summit_ridge,1.114625
++nakachaya,NK-058,2026-12-02,summit_point,1.678803
++nakachaya,NK-058,2026-12-02,summit_ridge,1.481469
++nakachaya,NK-059,2026-12-02,summit_point,1.491322
++nakachaya,NK-059,2026-12-02,summit_ridge,1.292032
++nakachaya,NK-060,2026-12-02,summit_point,1.676777
++nakachaya,NK-060,2026-12-02,summit_ridge,1.479295
++nakachaya,NK-061,2026-12-02,summit_point,1.38374
++nakachaya,NK-061,2026-12-02,summit_ridge,1.188147
++nakachaya,NK-062,2026-12-02,summit_point,1.448923
++nakachaya,NK-062,2026-12-02,summit_ridge,1.25296
++nakachaya,NK-063,2026-12-02,summit_point,1.775097
++nakachaya,NK-063,2026-12-02,summit_ridge,1.576047
++nakachaya,NK-064,2026-12-02,summit_point,1.484369
++nakachaya,NK-064,2026-12-02,summit_ridge,1.28775
++nakachaya,NK-REF,2026-12-03,summit_point,1.055057
++nakachaya,NK-REF,2026-12-03,summit_ridge,0.857101
++nakachaya,NK-001,2026-12-03,summit_point,0.365392
++nakachaya,NK-001,2026-12-03,summit_ridge,0.169734
++nakachaya,NK-002,2026-12-03,summit_point,0.362215
++nakachaya,NK-002,2026-12-03,summit_ridge,0.170571
++nakachaya,NK-003,2026-12-03,summit_point,0.548172
++nakachaya,NK-003,2026-12-03,summit_ridge,0.354292
++nakachaya,NK-004,2026-12-03,summit_point,0.34981
++nakachaya,NK-004,2026-12-03,summit_ridge,0.155037
++nakachaya,NK-005,2026-12-03,summit_point,0.668376
++nakachaya,NK-005,2026-12-03,summit_ridge,0.471918
++nakachaya,NK-006,2026-12-03,summit_point,0.468239
++nakachaya,NK-006,2026-12-03,summit_ridge,0.279125
++nakachaya,NK-007,2026-12-03,summit_point,0.58876
++nakachaya,NK-007,2026-12-03,summit_ridge,0.397111
++nakachaya,NK-008,2026-12-03,summit_point,0.476384
++nakachaya,NK-008,2026-12-03,summit_ridge,0.28132
++nakachaya,NK-009,2026-12-03,summit_point,0.769425
++nakachaya,NK-009,2026-12-03,summit_ridge,0.573929
++nakachaya,NK-010,2026-12-03,summit_point,0.603816
++nakachaya,NK-010,2026-12-03,summit_ridge,0.412153
++nakachaya,NK-011,2026-12-03,summit_point,0.584506
++nakachaya,NK-011,2026-12-03,summit_ridge,0.391318
++nakachaya,NK-012,2026-12-03,summit_point,0.724939
++nakachaya,NK-012,2026-12-03,summit_ridge,0.530133
++nakachaya,NK-013,2026-12-03,summit_point,0.582927
++nakachaya,NK-013,2026-12-03,summit_ridge,0.391806
++nakachaya,NK-014,2026-12-03,summit_point,0.873775
++nakachaya,NK-014,2026-12-03,summit_ridge,0.675917
++nakachaya,NK-015,2026-12-03,summit_point,0.855892
++nakachaya,NK-015,2026-12-03,summit_ridge,0.657873
++nakachaya,NK-016,2026-12-03,summit_point,0.735141
++nakachaya,NK-016,2026-12-03,summit_ridge,0.539745
++nakachaya,NK-017,2026-12-03,summit_point,0.696695
++nakachaya,NK-017,2026-12-03,summit_ridge,0.503245
++nakachaya,NK-018,2026-12-03,summit_point,0.873653
++nakachaya,NK-018,2026-12-03,summit_ridge,0.675711
++nakachaya,NK-019,2026-12-03,summit_point,0.928683
++nakachaya,NK-019,2026-12-03,summit_ridge,0.729631
++nakachaya,NK-020,2026-12-03,summit_point,0.895336
++nakachaya,NK-020,2026-12-03,summit_ridge,0.697734
++nakachaya,NK-021,2026-12-03,summit_point,1.010297
++nakachaya,NK-021,2026-12-03,summit_ridge,0.812512
++nakachaya,NK-022,2026-12-03,summit_point,0.960771
++nakachaya,NK-022,2026-12-03,summit_ridge,0.762721
++nakachaya,NK-023,2026-12-03,summit_point,1.058903
++nakachaya,NK-023,2026-12-03,summit_ridge,0.859815
++nakachaya,NK-024,2026-12-03,summit_point,0.974354
++nakachaya,NK-024,2026-12-03,summit_ridge,0.777583
++nakachaya,NK-025,2026-12-03,summit_point,1.121974
++nakachaya,NK-025,2026-12-03,summit_ridge,0.926337
++nakachaya,NK-026,2026-12-03,summit_point,1.215606
++nakachaya,NK-026,2026-12-03,summit_ridge,1.015834
++nakachaya,NK-027,2026-12-03,summit_point,1.181313
++nakachaya,NK-027,2026-12-03,summit_ridge,0.984109
++nakachaya,NK-028,2026-12-03,summit_point,1.267603
++nakachaya,NK-028,2026-12-03,summit_ridge,1.070586
++nakachaya,NK-029,2026-12-03,summit_point,1.326314
++nakachaya,NK-029,2026-12-03,summit_ridge,1.12743
++nakachaya,NK-030,2026-12-03,summit_point,1.420624
++nakachaya,NK-030,2026-12-03,summit_ridge,1.219393
++nakachaya,NK-031,2026-12-03,summit_point,0.820502
++nakachaya,NK-031,2026-12-03,summit_ridge,0.627775
++nakachaya,NK-032,2026-12-03,summit_point,0.9092
++nakachaya,NK-032,2026-12-03,summit_ridge,0.715767
++nakachaya,NK-033,2026-12-03,summit_point,1.520237
++nakachaya,NK-033,2026-12-03,summit_ridge,1.319375
++nakachaya,NK-034,2026-12-03,summit_point,0.892509
++nakachaya,NK-034,2026-12-03,summit_ridge,0.700299
++nakachaya,NK-035,2026-12-03,summit_point,1.26563
++nakachaya,NK-035,2026-12-03,summit_ridge,1.065945
++nakachaya,NK-036,2026-12-03,summit_point,1.008007
++nakachaya,NK-036,2026-12-03,summit_ridge,0.81254
++nakachaya,NK-037,2026-12-03,summit_point,1.239043
++nakachaya,NK-037,2026-12-03,summit_ridge,1.040829
++nakachaya,NK-038,2026-12-03,summit_point,1.403434
++nakachaya,NK-038,2026-12-03,summit_ridge,1.205809
++nakachaya,NK-039,2026-12-03,summit_point,1.22683
++nakachaya,NK-039,2026-12-03,summit_ridge,1.029903
++nakachaya,NK-040,2026-12-03,summit_point,1.126204
++nakachaya,NK-040,2026-12-03,summit_ridge,0.930331
++nakachaya,NK-041,2026-12-03,summit_point,1.556303
++nakachaya,NK-041,2026-12-03,summit_ridge,1.35591
++nakachaya,NK-042,2026-12-03,summit_point,1.505298
++nakachaya,NK-042,2026-12-03,summit_ridge,1.304854
++nakachaya,NK-043,2026-12-03,su
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/pilot_dem_manifest.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_dem_manifest.csv b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_dem_manifest.csv
+new file mode 100644
+index 000000000..878059a11
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_dem_manifest.csv
+@@ -0,0 +1,18 @@
++x,y,sha256,bytes
++14137,6674,5bfc77421356d2c0b6d20676f6c2df5193704f3031102fa134cb0d5af4992817,447774
++14137,6675,b4d02f0bcf86b55d2466cf9868d27b792724be6c850a8d430607eca66f2e9163,458752
++14137,6676,4eb340f5462822c0de33dea738955b9e9397678c6adb4f6aa3a9522710a2c862,452477
++14138,6674,514fd028c9b621cb0c7362d9c8b27be2f2b3bd67b828edcae8acccf21f0843ce,458752
++14138,6675,737b4619de0394ae2c8815f3d6d0968fa567005219427844ea317986592ec638,468807
++14138,6676,d013d20e3e6347917bd31052162e1a8b1447c4089c6a4cb264af9a6e8c5d4492,459330
++14139,6674,c46fef81f1ac14ed08de341fbd07edb749f9d0df02ed5f3b06edaba5da00715f,454633
++14139,6675,2c058aeb932fba7a6192b4590abd50833b8c316c0ab822a52ef94ad5451374b6,458752
++14139,6676,2b2ab94efaa9d79d25d1cfaf570944c22ff5c8a0ed3233520813ce277653c773,457370
++14144,6669,8ca49e0a3790edc17abd2dac5ef2e98eef00e413cbc72a3bc2ac3929c7891530,245689
++14144,6670,33f76b58edf1696f4b62c166ad0f4dacc5943a3d745707dbff6a1c2ecefd83b5,144093
++14145,6669,a484ac73ec45b5188e41ea397c3a402d36dc8167971875cedaec9a7babe0fd36,449560
++14145,6670,3806d7ada38461267d1086c0c3049e9b3a271794701fe950697fea4c19e1b2cc,314344
++14145,6671,658e4e5613cd2a16c517e6175098d48a2f6446786f9b9c3614559a566d8d1549,181290
++14146,6669,2f5e46835bc1b319fa108ae1308af728121cd8094f5702e83d9d85195ba53bff,458752
++14146,6670,be2dc018ba2b58822b614d4d5d71ae519f8a089250bb53cc481bee7aa19567cc,458693
++14146,6671,60ea7c315a8690c8535c7ce6fcd9eed4d33647d7733983c098f1000ab4d1b054,455594
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/pilot_samples.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_samples.csv b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_samples.csv
+new file mode 100644
+index 000000000..97d9cedbb
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_samples.csv
+@@ -0,0 +1,168 @@
++pilot,sample_id,lat,lon,height_m,subset,basis
++nakachaya,NK-REF,31.675219,130.825175,154.34,core,round-12 model reference viewpoint
++nakachaya,NK-001,31.672558,130.825324,141.74,area,DEM cell 140.1 m + eye 1.6 m; 296 m from reference
++nakachaya,NK-002,31.672631,130.825753,155.82,area,DEM cell 154.2 m + eye 1.6 m; 293 m from reference
++nakachaya,NK-003,31.672704,130.824037,147.63,area,DEM cell 146.0 m + eye 1.6 m; 300 m from reference
++nakachaya,NK-004,31.672704,130.826182,162.51,area,DEM cell 160.9 m + eye 1.6 m; 295 m from reference
++nakachaya,NK-005,31.672924,130.823522,152.79,area,DEM cell 151.2 m + eye 1.6 m; 300 m from reference
++nakachaya,NK-006,31.672924,130.825238,144.97,area,DEM cell 143.4 m + eye 1.6 m; 255 m from reference
++nakachaya,NK-007,31.672997,130.824294,145.84,area,DEM cell 144.2 m + eye 1.6 m; 261 m from reference
++nakachaya,NK-008,31.672997,130.825667,163.17,area,DEM cell 161.6 m + eye 1.6 m; 251 m from reference
++nakachaya,NK-009,31.673143,130.823178,158.44,area,DEM cell 156.8 m + eye 1.6 m; 299 m from reference
++nakachaya,NK-010,31.673216,130.824637,144.7,area,DEM cell 143.1 m + eye 1.6 m; 228 m from reference
++nakachaya,NK-011,31.673289,130.825067,148.95,area,DEM cell 147.3 m + eye 1.6 m; 215 m from reference
++nakachaya,NK-012,31.673362,130.824208,165.07,area,DEM cell 163.5 m + eye 1.6 m; 226 m from reference
++nakachaya,NK-013,31.673362,130.825496,163.12,area,DEM cell 161.5 m + eye 1.6 m; 209 m from reference
++nakachaya,NK-014,31.673435,130.822835,155.54,area,DEM cell 153.9 m + eye 1.6 m; 298 m from reference
++nakachaya,NK-015,31.673508,130.823264,160.91,area,DEM cell 159.3 m + eye 1.6 m; 263 m from reference
++nakachaya,NK-016,31.673581,130.824552,161.32,area,DEM cell 159.7 m + eye 1.6 m; 191 m from reference
++nakachaya,NK-017,31.673654,130.824981,156.19,area,DEM cell 154.6 m + eye 1.6 m; 175 m from reference
++nakachaya,NK-018,31.673727,130.823607,161.44,area,DEM cell 159.8 m + eye 1.6 m; 223 m from reference
++nakachaya,NK-019,31.673946,130.823264,142.24,area,DEM cell 140.6 m + eye 1.6 m; 231 m from reference
++nakachaya,NK-020,31.673946,130.823951,164.19,area,DEM cell 162.6 m + eye 1.6 m; 183 m from reference
++nakachaya,NK-021,31.674092,130.822835,142.23,area,DEM cell 140.6 m + eye 1.6 m; 256 m from reference
++nakachaya,NK-022,31.674165,130.823607,150.81,area,DEM cell 149.2 m + eye 1.6 m; 190 m from reference
++nakachaya,NK-023,31.674311,130.823178,159.06,area,DEM cell 157.5 m + eye 1.6 m; 215 m from reference
++nakachaya,NK-024,31.674311,130.824037,163.96,area,DEM cell 162.4 m + eye 1.6 m; 148 m from reference
++nakachaya,NK-025,31.674384,130.822492,143.29,area,DEM cell 141.7 m + eye 1.6 m; 272 m from reference
++nakachaya,NK-026,31.674604,130.822148,143.75,area,DEM cell 142.2 m + eye 1.6 m; 296 m from reference
++nakachaya,NK-027,31.674604,130.822835,165.64,area,DEM cell 164.0 m + eye 1.6 m; 233 m from reference
++nakachaya,NK-028,31.674823,130.822492,163.17,area,DEM cell 161.6 m + eye 1.6 m; 259 m from reference
++nakachaya,NK-029,31.674969,130.822062,150.3,area,DEM cell 148.7 m + eye 1.6 m; 298 m from reference
++nakachaya,NK-030,31.675334,130.822062,152.38,area,DEM cell 150.8 m + eye 1.6 m; 297 m from reference
++nakachaya,NK-031,31.67548,130.828156,166.44,area,DEM cell 164.8 m + eye 1.6 m; 286 m from reference
++nakachaya,NK-032,31.675553,130.82747,165.34,area,DEM cell 163.7 m + eye 1.6 m; 222 m from reference
++nakachaya,NK-033,31.675699,130.822148,163.13,area,DEM cell 161.5 m + eye 1.6 m; 293 m from reference
++nakachaya,NK-034,31.675772,130.827813,147.77,area,DEM cell 146.2 m + eye 1.6 m; 259 m from reference
++nakachaya,NK-035,31.675845,130.824809,164.64,core,DEM cell 163.0 m + eye 1.6 m; 78 m from reference
++nakachaya,NK-036,31.675845,130.827212,165.62,area,DEM cell 164.0 m + eye 1.6 m; 206 m from reference
++nakachaya,NK-037,31.675918,130.825238,166.22,core,DEM cell 164.6 m + eye 1.6 m; 78 m from reference
++nakachaya,NK-038,31.676064,130.824037,164.78,area,DEM cell 163.2 m + eye 1.6 m; 144 m from reference
++nakachaya,NK-039,31.676064,130.825667,165.9,area,DEM cell 164.3 m + eye 1.6 m; 105 m from reference
++nakachaya,NK-040,31.676064,130.826612,166.5,area,DEM cell 164.9 m + eye 1.6 m; 166 m from reference
++nakachaya,NK-041,31.676138,130.822835,166.18,area,DEM cell 164.6 m + eye 1.6 m; 245 m from reference
++nakachaya,NK-042,31.676138,130.823264,164.16,area,DEM cell 162.6 m + eye 1.6 m; 209 m from reference
++nakachaya,NK-043,31.676138,130.827641,144.66,area,DEM cell 143.1 m + eye 1.6 m; 256 m from reference
++nakachaya,NK-044,31.676211,130.824552,163.23,area,DEM cell 161.6 m + eye 1.6 m; 125 m from reference
++nakachaya,NK-045,31.676211,130.824981,145.51,area,DEM cell 143.9 m + eye 1.6 m; 112 m from reference
++nakachaya,NK-046,31.676211,130.826182,163.51,area,DEM cell 161.9 m + eye 1.6 m; 146 m from reference
++nakachaya,NK-047,31.676211,130.827041,142.61,area,DEM cell 141.0 m + eye 1.6 m; 209 m from reference
++nakachaya,NK-048,31.676284,130.82232,164.48,area,DEM cell 162.9 m + eye 1.6 m; 297 m from reference
++nakachaya,NK-049,31.676284,130.823693,163.57,area,DEM cell 162.0 m + eye 1.6 m; 184 m from reference
++nakachaya,NK-050,31.676357,130.82541,145.85,area,DEM cell 144.2 m + eye 1.6 m; 128 m from reference
++nakachaya,NK-051,31.67643,130.824122,154.43,area,DEM cell 152.8 m + eye 1.6 m; 168 m from reference
++nakachaya,NK-052,31.67643,130.825839,156.95,area,DEM cell 155.3 m + eye 1.6 m; 149 m from reference
++nakachaya,NK-053,31.67643,130.827384,144.98,area,DEM cell 143.4 m + eye 1.6 m; 250 m from reference
++nakachaya,NK-054,31.676503,130.823264,145.07,area,DEM cell 143.5 m + eye 1.6 m; 231 m from reference
++nakachaya,NK-055,31.676576,130.824552,153.75,area,DEM cell 152.2 m + eye 1.6 m; 162 m from reference
++nakachaya,NK-056,31.676722,130.827127,144.32,area,DEM cell 142.7 m + eye 1.6 m; 250 m from reference
++nakachaya,NK-057,31.676722,130.827641,163.49,area,DEM cell 161.9 m + eye 1.6 m; 288 m from reference
++nakachaya,NK-058,31.676795,130.824037,142.01,area,DEM cell 140.4 m + eye 1.6 m; 206 m from reference
++nakachaya,NK-059,31.676795,130.825753,141.83,area,DEM cell 140.2 m + eye 1.6 m; 184 m from reference
++nakachaya,NK-060,31.676941,130.824466,147.25,area,DEM cell 145.7 m + eye 1.6 m; 203 m from reference
++nakachaya,NK-061,31.677014,130.827384,150.96,area,DEM cell 149.4 m + eye 1.6 m; 290 m from reference
++nakachaya,NK-062,31.677087,130.826783,141.9,area,DEM cell 140.3 m + eye 1.6 m; 258 m from reference
++nakachaya,NK-063,31.677306,130.824294,142.58,area,DEM cell 141.0 m + eye 1.6 m; 247 m from reference
++nakachaya,NK-064,31.677306,130.827127,152.71,area,DEM cell 151.1 m + eye 1.6 m; 297 m from reference
++maihama,MH-REF,35.625914,139.872945,5.0,area,round-3 reference viewpoint
++maihama,MH-00,35.625995,139.872694,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-01,35.625771,139.872717,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-02,35.625646,139.872878,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-03,35.625589,139.873132,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-04,35.62553,139.873385,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-05,35.625471,139.873638,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-06,35.625413,139.873891,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-07,35.62535,139.874143,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-08,35.625287,139.874395,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-09,35.625224,139.874647,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-10,35.625163,139.874899,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++maihama,MH-11,35.625101,139.875152,5.0,area,promenade trace resampled every 25 m; eye height 5.0 m
++yonago,YN--15--15,35.424815,133.324295,91.6,area,platform grid offset N-15 m E-15 m; height 91.6 m
++yonago,YN--15--10,35.424815,133.32435,91.6,area,platform grid offset N-15 m E-10 m; height 91.6 m
++yonago,YN--15--05,35.424815,133.324405,91.6,area,platform grid offset N-15 m E-5 m; height 91.6 m
++yonago,YN--15-+00,35.424815,133.32446,91.6,area,platform grid offset N-15 m E+0 m; height 91.6 m
++yonago,YN--15-+05,35.424815,133.324515,91.6,area,platform grid offset N-15 m E+5 m; height 91.6 m
++yonago,YN--15-+10,35.424815,133.32457,91.6,area,platform grid offset N-15 m E+10 m; height 91.6 m
++yonago,YN--15-+15,35.424815,133.324625,91.6,area,platform grid offset N-15 m E+15 m; height 91.6 m
++yonago,YN--10--15,35.42486,133.324295,91.6,area,platform grid offset N-10 m E-15 m; height 91.6 m
++yonago,YN--10--10,35.42486,133.32435,91.6,area,platform grid offset N-10 m E-10 m; height 91.6 m
++yonago,YN--10--05,35.42486,133.324405,91.6,area,platform grid offset N-10 m E-5 m; height 91.6 m
++yonago,YN--10-+00,35.42486,133.32446,91.6,area,platform grid offset N-10 m E+0 m; height 91.6 m
++yonago,YN--10-+05,35.42486,133.324515,91.6,area,platform grid offset N-10 m E+5 m; height 91.6 m
++yonago,YN--10-+10,35.42486,133.32457,91.6,area,platform grid offset N-10 m E+10 m; height 91.6 m
++yonago,YN--10-+15,35.42486,133.324625,91.6,area,platform grid offset N-10 m E+15 m; height 91.6 m
++yonago,YN--05--15,35.424905,133.324295,91.6,area,platform grid offset N-5 m E-15 m; height 91.6 m
++yonago,YN--05--10,35.424905,133.32435,91.6,area,platform grid offset N-5 m E-10 m; height 91.6 m
++yonago,YN--05--05,35.424905,133.324405,91.6,area,platform grid offset N-5 m E-5 m; height 91.6 m
++yonago,YN--05-+00,35.424905,133.32446,91.6,area,platform grid offset N-5 m E+0 m; height 91.6 m
++yonago,YN--05-+05,35.424905,133.324515,91.6,area,platform grid offset N-5 m E+5 m; height 91.6 m
++yonago,YN--05-+10,35.424905,133.32457,91.6,area,platform grid offset N-5 m E+10 m; height 91.6 m
++yonago,YN--05-+15,35.424905,133.324625,91.6,area,platform grid offset N-5 m E+15 m; height 91.6 m
++yonago,YN-+00--15,35.42495,133.324295,91.6,area,platform grid offset N+0 m E-15 m; height 91.6 m
++yonago,YN-+00--10,35.42495,133.32435,91.6,area,platform grid offset N+0 m E-10 m; height 91.6 m
++yonago,YN-+00--05,35.42495,133.324405,91.6,area,platform grid offset N+0 m E-5 m; height 91.6 m
++yonago,YN-REF,35.42495,133.32446,91.6,area,platform grid offset N+0 m E+0 m; height 91.6 m
++yonago,YN-+00-+05,35.42495,133.324515,91.6,area,platform grid offset N+0 m E+5 m; height 91.6 m
++yonago,YN-+00-+10,35.42495,133.32457,91.6,area,platform grid offset N+0 m E+10 m; height 91.6 m
++yonago,YN-+00-+15,35.42495,133.324625,91.6,area,platform grid offset N+0 m E+15 m; height 91.6 m
++yonago,YN-+05--15,35.424995,133.324295,91.6,area,platform grid offset N+5 m E-15 m; height 91.6 m
++yonago,YN-+05--10,35.424995,133.32435,91.6,area,platform grid offset N+5 m E-10 m; height 91.6 m
++yonago,YN-+05--05,35.424995,133.324405,91.6,area,platform grid offset N+5 m E-5 m; height 91.6 m
++yonago,YN-+05-+00,35.424995,133.32446,91.6,area,platform grid offset N+5 m E+0 m; height 91.6 m
++yonago,YN-+05-+05,35.424995,133.324515,91.6,area,platform grid offset N+5 m E+5 m; height 91.6 m
++yonago,YN-+05-+10,35.424995,133.32457,91.6,area,platform grid offset N+5 m E+10 m; height 91.6 m
++yonago,YN-+05-+15,35.424995,133.324625,91.6,area,platform grid offset N+5 m E+15 m; height 91.6 m
++yonago,YN-+10--15,35.42504,133.324295,91.6,area,platform grid offset N+10 m E-15 m; height 91.6 m
++yonago,YN-+10--10,35.42504,133.32435,91.6,area,platform grid offset N+10 m E-10 m; height 91.6 m
++yonago,YN-+10--05,35.42504,133.324405,91.6,area,platform grid offset N+10 m E-5 m; height 91.6 m
++yonago,YN-+10-+00,35.42504,133.32446,91.6,area,platform grid offset N+10 m E+0 m; height 91.6 m
++yonago,YN-+10-+05,35.42504,133.324515,91.6,area,platform grid offset N+10 m E+5 m; height 91.6 m
++yonago,YN-+10-+10,35.42504,133.32457,91.6,area,platform grid offset N+10 m E+10 m; height 91.6 m
++yonago,YN-+10-+15,35.42504,133.324625,91.6,area,platform grid offset N+10 m E+15 m; height 91.6 m
++yonago,YN-+15--15,35.425085,133.324295,91.6,area,platform grid offset N+15 m E-15 m; height 91.6 m
++yonago,YN-+15--10,35.425085,133.32435,91.6,area,platform grid offset N+15 m E-10 m; height 91.6 m
++yonago,YN-+15--05,35.425085,133.324405,91.6,area,platform grid offset N+15 m E-5 m; height 91.6 m
++yonago,YN-+15-+00,35.425085,133.32446,91.6,area,platform grid offset N+15 m E+0 m; height 91.6 m
++yonago,YN-+15-+05,35.425085,133.324515,91.6,area,platform grid offset N+15 m E+5 m; height 91.6 m
++yonago,YN-+15-+10,35.425085,133.32457,91.6,area,platform grid offset N+15 m E+10 m; height 91.6 m
++yonago,YN-+15-+15,35.425085,133.324625,91.6,area,platform grid offset N+15 m E+15 m; height 91.6 m
++takasu,TK-01,35.632326,139.920083,4.28,area,round-5 park path sample; DEM5A ground 2.68 m + eye 1.6 m
++takasu,TK-02,35.632284,139.920062,4.28,area,round-5 park path sample; DEM5A ground 2.68 m + eye 1.6 m
++takasu,TK-03,35.632243,139.92004,4.29,area,round-5 park path sample; DEM5A ground 2.69 m + eye 1.6 m
++takasu,TK-04,35.632202,139.920019,4.61,area,round-5 park path sample; DEM5A ground 3.01 m + eye 1.6 m
++takasu,TK-05,35.63216,139.919997,4.56,area,round-5 park path sample; DEM5A ground 2.96 m + eye 1.6 m
++takasu,TK-06,35.632121,139.920022,4.43,area,round-5 park path sample; DEM5A ground 2.83 m + eye 1.6 m
++takasu,TK-07,35.632083,139.920047,4.33,area,round-5 park path sample; DEM5A ground 2.73 m + eye 1.6 m
++takasu,TK-08,35.632044,139.920071,4.5,area,round-5 park path sample; DEM5A ground 2.90 m + eye 1.6 m
++takasu,TK-09,35.632006,139.920096,4.56,area,round-5 park path sample; DEM5A ground 2.96 m + eye 1.6 m
++takasu,TK-10,35.631967,139.92012,4.6,area,round-5 park path sample; DEM5A ground 3.00 m + eye 1.6 m
++takasu,TK-11,35.631928,139.920145,4.6,area,round-5 park path sample; DEM5A ground 3.00 m + eye 1.6 m
++takasu,TK-12,35.63189,139.920169,4.73,area,round-5 park path sample; DEM5A ground 3.13 m + eye 1.6 m
++takasu,TK-13,35.631865,139.920208,4.82,area,round-5 park path sample; DEM5A ground 3.22 m + eye 1.6 m
++takasu,TK-14,35.631839,139.920248,4.85,area,round-5 park path sample; DEM5A ground 3.25 m + eye 1.6 m
++takasu,TK-15,35.631814,139.920287,4.96,area,round-5 park path sample; DEM5A ground 3.36 m + eye 1.6 m
++takasu,TK-16,35.631789,139.920326,5.11,area,round-5 park path sample; DEM5A ground 3.51 m + eye 1.6 m
++takasu,TK-17,35.631764,139.920366,5.3,area,round-5 park path sample; DEM5A ground 3.70 m + eye 1.6 m
++takasu,TK-18,35.631739,139.920405,5.3,area,round-5 park path sample; DEM5A ground 3.70 m + eye 1.6 m
++takasu,TK-19,35.631713,139.920444,5.44,area,round-5 park path sample; DEM5A ground 3.84 m + eye 1.6 m
++takasu,TK-20,35.631688,139.920484,5.55,area,round-5 park path sample; DEM5A ground 3.95 m + eye 1.6 m
++takasu,TK-21,35.631663,139.920523,5.68,area,round-5 park path sample; DEM5A ground 4.08 m + eye 1.6 m
++takasu,TK-22,35.63165,139.920572,5.74,area,round-5 park path sample; DEM5A ground 4.14 m + eye 1.6 m
++takasu,TK-23,35.631636,139.920621,5.77,area,round-5 park path sample; DEM5A ground 4.17 m + eye 1.6 m
++takasu,TK-24,35.631623,139.920669,5.87,area,round-5 park path sample; DEM5A ground 4.27 m + eye 1.6 m
++takasu,TK-25,35.631609,139.920718,5.99,area,round-5 park path sample; DEM5A ground 4.39 m + eye 1.6 m
++takasu,TK-26,35.631596,139.920767,6.0,area,round-5 park path sample; DEM5A ground 4.40 m + eye 1.6 m
++takasu,TK-27,35.631583,139.920815,6.04,area,round-5 park path sample; DEM5A ground 4.44 m + eye 1.6 m
++takasu,TK-28,35.631569,139.920864,6.1,area,round-5 park path sample; DEM5A ground 4.50 m + eye 1.6 m
++takasu,TK-29,35.631556,139.920913,6.17,area,round-5 park path sample; DEM5A ground 4.57 m + eye 1.6 m
++takasu,TK-30,35.631542,139.920961,6.18,area,round-5 park path sample; DEM5A ground 4.58 m + eye 1.6 m
++takasu,TK-31,35.631529,139.92101,6.22,area,round-5 park path sample; DEM5A ground 4.62 m + eye 1.6 m
++takasu,TK-32,35.631515,139.921059,6.35,area,round-5 park path sample; DEM5A ground 4.75 m + eye 1.6 m
++takasu,TK-33,35.631502,139.921107,6.5,area,round-5 park path sample; DEM5A ground 4.90 m + eye 1.6 m
++takasu,TK-34,35.631489,139.921156,6.6,area,round-5 park path sample; DEM5A ground 5.00 m + eye 1.6 m
++takasu,TK-35,35.63149,139.921208,6.67,area,round-5 park path sample; DEM5A ground 5.07 m + eye 1.6 m
++takasu,TK-36,35.631492,139.92126,6.7,area,round-5 park path sample; DEM5A ground 5.10 m + eye 1.6 m
++takasu,TK-37,35.631493,139.921312,6.65,area,round-5 park path sample; DEM5A ground 5.05 m + eye 1.6 m
++takasu,TK-38,35.631494,139.921364,6.66,area,round-5 park path sample; DEM5A ground 5.06 m + eye 1.6 m
++takasu,TK-39,35.631496,139.921415,6.64,area,round-5 park path sample; DEM5A ground 5.04 m + eye 1.6 m
++takasu,TK-40,35.631497,139.921467,6.64,area,round-5 park path sample; DEM5A ground 5.04 m + eye 1.6 m
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/pilot_summary.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_summary.csv b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_summary.csv
+new file mode 100644
+index 000000000..79af034e2
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_summary.csv
+@@ -0,0 +1,12 @@
++pilot,definition,subset,n_samples,union_first_date,union_last_date,union_n_dates,intersection_n_dates,best_date,best_date_n_samples,best_date_earliest_first,best_date_latest_last,best_date_median_duration_sec
++nakachaya,summit_point,area,65,2026-12-06,2027-01-06,32,0,2026-12-21,33,16:56:19,17:00:17,122.8
++nakachaya,summit_point,reference,1,2026-12-14,2026-12-29,16,16,2026-12-14,1,16:54:12,16:55:21,69.4
++nakachaya,summit_point,core,3,2026-12-14,2026-12-29,16,6,2026-12-19,3,16:56:03,16:58:27,77.9
++nakachaya,summit_ridge,area,65,2026-12-05,2027-01-07,34,0,2026-12-20,54,16:55:53,17:00:22,161.6
++nakachaya,summit_ridge,reference,1,2026-12-11,2027-01-01,22,22,2026-12-11,1,16:54:08,16:55:05,56.3
++nakachaya,summit_ridge,core,3,2026-12-11,2027-01-01,22,16,2026-12-14,3,16:54:08,16:57:16,81.4
++maihama,summit_point,area,13,2027-02-17,2027-02-18,2,2,2027-02-17,13,17:13:14,17:14:57,83.5
++maihama,summit_point,reference,1,2027-02-17,2027-02-18,2,2,2027-02-17,1,17:13:17,17:14:57,99.2
++yonago,summit_point,area,49,2027-02-20,2027-02-21,2,1,2027-02-21,49,07:11:41,07:14:02,126.8
++yonago,summit_point,reference,1,2027-02-20,2027-02-21,2,2,2027-02-20,1,07:12:48,07:13:09,20.7
++takasu,summit_point,area,40,2027-02-18,2027-02-18,1,1,2027-02-18,40,17:13:34,17:16:05,140.2
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/pilot_validation.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_validation.csv b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_validation.csv
+new file mode 100644
+index 000000000..2809d341c
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_validation.csv
+@@ -0,0 +1,10 @@
++check,expected,computed,result
++V6_profile_vs_round12,max |dEl| < 1e-4 deg over common bins,"max|dEl|=1.06e-05, max|dOff|=1.66e-06, bins=81/81",match
++V1_photo_2025_12_15_summit_point,2025-12-15T16:54:26.587+09:00 .. 2025-12-15T16:56:19.407+09:00,2025-12-15T16:54:26.590+09:00 .. 2025-12-15T16:56:19.423+09:00,match
++V1_photo_2025_12_15_summit_ridge,2025-12-15T16:54:29.166+09:00 .. 2025-12-15T16:57:53.205+09:00,2025-12-15T16:54:29.171+09:00 .. 2025-12-15T16:57:53.215+09:00,match
++V1c_season_summit_point,2026-12-14..2026-12-29 (16d),2026-12-14..2026-12-29 (16d),match
++V1c_season_summit_ridge,2026-12-11..2027-01-01 (22d),2026-12-11..2027-01-01 (22d),match
++V2_yonago_2026-02-21_point,2026-02-21 07:12:05 .. 07:13:45 (round 13),2026-02-21T07:12:02.479+09:00 .. 2026-02-21T07:13:45.228+09:00,match
++V3_maihama_2026-02-18_mingap,min apparent gap 0.228125 deg (round 3),min gap 0.227512 deg at 2026-02-18T17:13:50.000+09:00,match
++V4_takasu_2027-02-18_union,17:13:35 .. 17:16:05 (round 5 nominal),2027-02-18T17:13:34.541+09:00 .. 2027-02-18T17:16:05.257+09:00,match
++V5_shared_sun_approximation,window boundary shift <= 2 s on the most distant sample,"sample NK-005 (300 m), 2026-12-17: |dFirst|=0.65 s, |dLast|=0.66 s",match
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/pilot_windows.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_windows.csv b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_windows.csv
+new file mode 100644
+index 000000000..167760e7a
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/pilot_windows.csv
+@@ -0,0 +1,2588 @@
++pilot,sample_id,date,definition,first_jst,last_jst,state
++nakachaya,NK-001,2026-12-04,summit_ridge,,,none
++nakachaya,NK-002,2026-12-04,summit_ridge,,,none
++nakachaya,NK-004,2026-12-04,summit_ridge,,,none
++nakachaya,NK-001,2026-12-05,summit_ridge,2026-12-05T16:52:45.940+09:00,2026-12-05T16:54:50.054+09:00,interval
++nakachaya,NK-002,2026-12-05,summit_ridge,2026-12-05T16:53:02.130+09:00,2026-12-05T16:55:07.066+09:00,interval
++nakachaya,NK-003,2026-12-05,summit_ridge,,,none
++nakachaya,NK-004,2026-12-05,summit_point,,,none
++nakachaya,NK-004,2026-12-05,summit_ridge,2026-12-05T16:53:06.764+09:00,2026-12-05T16:55:22.164+09:00,interval
++nakachaya,NK-006,2026-12-05,summit_ridge,,,none
++nakachaya,NK-008,2026-12-05,summit_ridge,,,none
++nakachaya,NK-001,2026-12-06,summit_point,2026-12-06T16:52:35.280+09:00,2026-12-06T16:53:30.692+09:00,interval
++nakachaya,NK-001,2026-12-06,summit_ridge,2026-12-06T16:52:28.521+09:00,2026-12-06T16:55:33.079+09:00,interval
++nakachaya,NK-002,2026-12-06,summit_point,2026-12-06T16:52:52.064+09:00,2026-12-06T16:53:48.380+09:00,interval
++nakachaya,NK-002,2026-12-06,summit_ridge,2026-12-06T16:52:45.499+09:00,2026-12-06T16:55:50.081+09:00,interval
++nakachaya,NK-003,2026-12-06,summit_ridge,2026-12-06T16:53:09.022+09:00,2026-12-06T16:54:14.821+09:00,interval
++nakachaya,NK-004,2026-12-06,summit_point,2026-12-06T16:52:56.403+09:00,2026-12-06T16:54:08.617+09:00,interval
++nakachaya,NK-004,2026-12-06,summit_ridge,2026-12-06T16:52:52.958+09:00,2026-12-06T16:56:02.847+09:00,interval
++nakachaya,NK-005,2026-12-06,summit_ridge,,,none
++nakachaya,NK-006,2026-12-06,summit_point,,,none
++nakachaya,NK-006,2026-12-06,summit_ridge,2026-12-06T16:52:46.230+09:00,2026-12-06T16:55:00.077+09:00,interval
++nakachaya,NK-007,2026-12-06,summit_ridge,,,none
++nakachaya,NK-008,2026-12-06,summit_point,,,none
++nakachaya,NK-008,2026-12-06,summit_ridge,2026-12-06T16:53:09.747+09:00,2026-12-06T16:55:21.156+09:00,interval
++nakachaya,NK-010,2026-12-06,summit_ridge,,,none
++nakachaya,NK-011,2026-12-06,summit_ridge,,,none
++nakachaya,NK-013,2026-12-06,summit_ridge,,,none
++nakachaya,NK-001,2026-12-07,summit_point,2026-12-07T16:52:27.374+09:00,2026-12-07T16:54:32.734+09:00,interval
++nakachaya,NK-001,2026-12-07,summit_ridge,2026-12-07T16:52:31.587+09:00,2026-12-07T16:56:00.441+09:00,interval
++nakachaya,NK-002,2026-12-07,summit_point,2026-12-07T16:52:44.500+09:00,2026-12-07T16:54:50.139+09:00,interval
++nakachaya,NK-002,2026-12-07,summit_ridge,2026-12-07T16:52:48.717+09:00,2026-12-07T16:56:17.448+09:00,interval
++nakachaya,NK-003,2026-12-07,summit_point,,,none
++nakachaya,NK-003,2026-12-07,summit_ridge,2026-12-07T16:52:40.406+09:00,2026-12-07T16:55:13.146+09:00,interval
++nakachaya,NK-004,2026-12-07,summit_point,2026-12-07T16:52:54.654+09:00,2026-12-07T16:55:04.599+09:00,interval
++nakachaya,NK-004,2026-12-07,summit_ridge,2026-12-07T16:52:59.127+09:00,2026-12-07T16:56:28.613+09:00,interval
++nakachaya,NK-005,2026-12-07,summit_ridge,2026-12-07T16:53:17.927+09:00,2026-12-07T16:54:18.945+09:00,interval
++nakachaya,NK-006,2026-12-07,summit_point,2026-12-07T16:52:39.873+09:00,2026-12-07T16:53:45.115+09:00,interval
++nakachaya,NK-006,2026-12-07,summit_ridge,2026-12-07T16:52:35.142+09:00,2026-12-07T16:55:40.947+09:00,interval
++nakachaya,NK-007,2026-12-07,summit_point,,,none
++nakachaya,NK-007,2026-12-07,summit_ridge,2026-12-07T16:52:48.434+09:00,2026-12-07T16:54:57.563+09:00,interval
++nakachaya,NK-008,2026-12-07,summit_point,2026-12-07T16:53:03.865+09:00,2026-12-07T16:54:01.137+09:00,interval
++nakachaya,NK-008,2026-12-07,summit_ridge,2026-12-07T16:52:57.497+09:00,2026-12-07T16:56:02.773+09:00,interval
++nakachaya,NK-009,2026-12-07,summit_ridge,,,none
++nakachaya,NK-010,2026-12-07,summit_ridge,2026-12-07T16:52:55.750+09:00,2026-12-07T16:54:51.906+09:00,interval
++nakachaya,NK-011,2026-12-07,summit_point,,,none
++nakachaya,NK-011,2026-12-07,summit_ridge,2026-12-07T16:52:54.911+09:00,2026-12-07T16:55:06.876+09:00,interval
++nakachaya,NK-012,2026-12-07,summit_ridge,,,none
++nakachaya,NK-013,2026-12-07,summit_point,,,none
++nakachaya,NK-013,2026-12-07,summit_ridge,2026-12-07T16:53:11.822+09:00,2026-12-07T16:55:25.162+09:00,interval
++nakachaya,NK-016,2026-12-07,summit_ridge,,,none
++nakachaya,NK-017,2026-12-07,summit_ridge,,,none
++nakachaya,NK-001,2026-12-08,summit_point,2026-12-08T16:52:45.299+09:00,2026-12-08T16:55:09.833+09:00,interval
++nakachaya,NK-001,2026-12-08,summit_ridge,2026-12-08T16:52:49.123+09:00,2026-12-08T16:56:15.226+09:00,interval
++nakachaya,NK-002,2026-12-08,summit_point,2026-12-08T16:53:02.525+09:00,2026-12-08T16:55:27.191+09:00,interval
++nakachaya,NK-002,2026-12-08,summit_ridge,2026-12-08T16:53:06.308+09:00,2026-12-08T16:56:32.232+09:00,interval
++nakachaya,NK-003,2026-12-08,summit_point,2026-12-08T16:52:35.784+09:00,2026-12-08T16:54:04.164+09:00,interval
++nakachaya,NK-003,2026-12-08,summit_ridge,2026-12-08T16:52:34.990+09:00,2026-12-08T16:55:49.232+09:00,interval
++nakachaya,NK-004,2026-12-08,summit_point,2026-12-08T16:53:14.488+09:00,2026-12-08T16:55:39.880+09:00,interval
++nakachaya,NK-004,2026-12-08,summit_ridge,2026-12-08T16:53:17.569+09:00,2026-12-08T16:56:41.284+09:00,interval
++nakachaya,NK-005,2026-12-08,summit_point,,,none
++nakachaya,NK-005,2026-12-08,summit_ridge,2026-12-08T16:52:51.120+09:00,2026-12-08T16:55:18.359+09:00,interval
++nakachaya,NK-006,2026-12-08,summit_point,2026-12-08T16:52:37.078+09:00,2026-12-08T16:54:42.900+09:00,interval
++nakachaya,NK-006,2026-12-08,summit_ridge,2026-12-08T16:52:41.323+09:00,2026-12-08T16:56:08.423+09:00,interval
++nakachaya,NK-007,2026-12-08,summit_point,2026-12-08T16:52:48.069+09:00,2026-12-08T16:53:35.393+09:00,interval
++nakachaya,NK-007,2026-12-08,summit_ridge,2026-12-08T16:52:39.295+09:00,2026-12-08T16:55:39.153+09:00,interval
++nakachaya,NK-008,2026-12-08,summit_point,2026-12-08T16:52:58.197+09:00,2026-12-08T16:55:01.859+09:00,interval
++nakachaya,NK-008,2026-12-08,summit_ridge,2026-12-08T16:53:02.228+09:00,2026-12-08T16:56:30.779+09:00,interval
++nakachaya,NK-009,2026-12-08,summit_ridge,2026-12-08T16:53:26.681+09:00,2026-12-08T16:54:33.633+09:00,interval
++nakachaya,NK-010,2026-12-08,summit_point,,,none
++nakachaya,NK-010,2026-12-08,summit_ridge,2026-12-08T16:52:42.273+09:00,2026-12-08T16:55:35.918+09:00,interval
++nakachaya,NK-011,2026-12-08,summit_point,2026-12-08T16:52:53.500+09:00,2026-12-08T16:53:47.731+09:00,interval
++nakachaya,NK-011,2026-12-08,summit_ridge,2026-12-08T16:52:46.459+09:00,2026-12-08T16:55:47.900+09:00,interval
++nakachaya,NK-012,2026-12-08,summit_ridge,2026-12-08T16:53:24.512+09:00,2026-12-08T16:55:11.248+09:00,interval
++nakachaya,NK-013,2026-12-08,summit_point,2026-12-08T16:53:10.285+09:00,2026-12-08T16:54:05.725+09:00,interval
++nakachaya,NK-013,2026-12-08,summit_ridge,2026-12-08T16:53:03.512+09:00,2026-12-08T16:56:06.150+09:00,interval
++nakachaya,NK-014,2026-12-08,summit_ridge,,,none
++nakachaya,NK-015,2026-12-08,summit_ridge,,,none
++nakachaya,NK-016,2026-12-08,summit_ridge,2026-12-08T16:53:27.694+09:00,2026-12-08T16:55:04.373+09:00,interval
++nakachaya,NK-017,2026-12-08,summit_point,,,none
++nakachaya,NK-017,2026-12-08,summit_ridge,2026-12-08T16:53:10.731+09:00,2026-12-08T16:55:18.621+09:00,interval
++nakachaya,NK-018,2026-12-08,summit_ridge,,,none
++nakachaya,NK-020,2026-12-08,summit_ridge,,,none
++nakachaya,NK-031,2026-12-08,summit_ridge,,,none
++nakachaya,NK-034,2026-12-08,summit_ridge,,,none
++nakachaya,NK-001,2026-12-09,summit_point,2026-12-09T16:53:14.998+09:00,2026-12-09T16:55:35.965+09:00,interval
++nakachaya,NK-001,2026-12-09,summit_ridge,2026-12-09T16:53:10.351+09:00,2026-12-09T16:56:06.037+09:00,interval
++nakachaya,NK-002,2026-12-09,summit_point,2026-12-09T16:53:32.307+09:00,2026-12-09T16:55:53.293+09:00,interval
++nakachaya,NK-002,2026-12-09,summit_ridge,2026-12-09T16:53:27.547+09:00,2026-12-09T16:56:23.060+09:00,interval
++nakachaya,NK-003,2026-12-09,summit_point,2026-12-09T16:52:42.118+09:00,2026-12-09T16:54:53.590+09:00,interval
++nakachaya,NK-003,2026-12-09,summit_ridge,2026-12-09T16:52:46.747+09:00,2026-12-09T16:56:14.551+09:00,interval
++nakachaya,NK-004,2026-12-09,summit_point,2026-12-09T16:53:45.768+09:00,2026-12-09T16:56:04.518+09:00,interval
++nakachaya,NK-004,2026-12-09,summit_ridge,2026-12-09T16:53:38.674+09:00,2026-12-09T16:56:26.504+09:00,interval
++nakachaya,NK-005,2026-12-09,summit_point,2026-12-09T16:52:50.894+09:00,2026-12-09T16:54:02.765+09:00,interval
++nakachaya,NK-005,2026-12-09,summit_ridge,2026-12-09T16:52:47.379+09:00,2026-12-09T16:55:56.015+09:00,interval
++nakachaya,NK-006,2026-12-09,summit_point,2026-12-09T16:52:55.765+09:00,2026-12-09T16:55:20.015+09:00,interval
++nakachaya,NK-006,2026-12-09,summit_ridge,2026-12-09T16:52:59.882+09:00,2026-12-09T16:56:25.113+09:00,interval
++nakachaya,NK-007,2026-12-09,summit_point,2026-12-09T16:52:40.359+09:00,2026-12-09T16:54:38.846+09:00,interval
++nakachaya,NK-007,2026-12-09,summit_ridge,2026-12-09T16:52:43.770+09:00,2026-12-09T16:56:08.577+09:00,interval
++nakachaya,NK-008,2026-12-09,summit_point,2026-12-09T16:53:16.065+09:00,2026-12-09T16:55:39.856+09:00,interval
++nakachaya,NK-008,2026-12-09,summit_ridge,2026-12-09T16:53:20.457+09:00,2026-12-09T16:56:48.096+09:00,interval
++nakachaya,NK-009,2026-12-09,summit_point,,,none
++nakachaya,NK-009,2026-12-09,summit_ridge,2026-12-09T16:53:03.974+09:00,2026-12-09T16:55:30.210+09:00,interval
++nakachaya,NK-010,2026-12-09,summit_point,2026-12-09T16:52:41.469+09:00,2026-12-09T16:54:33.772+09:00,interval
++nakachaya,NK-010,2026-12-09,summit_ridge,2026-12-09T16:52:44.032+09:00,2026-12-09T16:56:06.880+09:00,interval
++nakachaya,NK-011,2026-12-09,summit_point,2026-12-09T16:52:48.345+09:00,2026-12-09T16:54:48.655+09:00,interval
++nakachaya,NK-011,2026-12-09,summit_ridge,2026-12-09T16:52:51.982+09:00,2026-12-09T16:56:16.947+09:00,interval
++nakachaya,NK-012,2026-12-09,summit_point,,,none
++nakachaya,NK-012,2026-12-09,summit_ridge,2026-12-09T16:53:11.614+09:00,2026-12-09T16:55:57.283+09:00,interval
++nakachaya,NK-013,2026-12-09,summit_point,2026-12-09T16:53:05.565+09:00,2026-12-09T16:55:06.264+09:00,interval
++nakachaya,NK-013,2026-12-09,summit_ridge,2026-12-09T16:53:09.237+09:00,2026-12-09T16:56:35.184+09:00,interval
++nakachaya,NK-014,2026-12-09,summit_ridge,2026-12-09T16:53:31.566+09:00,2026-12-09T16:54:34.532+09:00,interval
++nakachaya,NK-015,2026-12-09,summit_ridge,2026-12-09T16:53:34.217+09:00,2026-12-09T16:54:54.533+09:00,interval
++nakachaya,NK-016,2026-12-09,summit_point,,,none
++nakachaya,NK-016,2026-12-09,summit_ridge,2026-12-09T16:53:10.960+09:00,2026-12-09T16:55:52.320+09:00,interval
++nakachaya,NK-017,2026-12-09,summit_point,2026-12-09T16:53:18.319+09:00,2026-12-09T16:53:48.828+09:00,interval
++nakachaya,NK-017,2026-12-09,summit_ridge,2026-12-09T16:53:04.193+09:00,2026-12-09T16:56:00.317+09:00,interval
++nakachaya,NK-018,2026-12-09,summit_ridge,2026-12-09T16:53:42.235+09:00,2026-12-09T16:54:45.048+09:00,interval
++nakachaya,NK-019,2026-12-09,summit_ridge,,,none
++nakachaya,NK-020,2026-12-09,summit_ridge,2026-12-09T16:54:00.995+09:00,2026-12-09T16:54:27.332+09:00,interval
++nakachaya,NK-022,2026-12-09,summit_ridge,,,none
++nakachaya,NK-024,2026-12-09,summit_ridge,,,none
++nakachaya,NK-031,2026-12-09,summit_ridge,2026-12-09T16:53:57.434+09:00,2026-12-09T16:55:47.357+09:00,interval
++nakachaya,NK-032,2026-12-09,summit_ridge,,,none
++nakachaya,NK-034,2026-12-09,summit_ridge,2026-12-09T16:54:10.426+09:00,2026-12-09T16:54:30.008+09:00,interval
++nakachaya,NK-043,2026-12-09,summit_ridge,,,none
++nakachaya,NK-REF,2026-12-10,summit_ridge,,,none
++nakachaya,NK-001,2026-12-10,summit_point,2026-12-10T16:53:54.865+09:00,2026-12-10T16:55:52.657+09:00,interval
++nakachaya,NK-001,2026-12-10,summit_ridge,2026-12-10T16:53:28.495+09:00,2026-12-10T16:56:03.422+09:00,interval
++nakachaya,NK-002,2026-12-10,summit_point,2026-12-10T16:54:12.271+09:00,2026-12-10T16:56:09.938+09:00,interval
++nakachaya,NK-002,2026-12-10,summit_ridge,2026-12-10T16:53:45.479+09:00,2026-12-10T16:56:20.756+09:00,interval
++nakachaya,NK-003,2026-12-10,summit_point,2026-12-10T16:53:03.549+09:00,2026-12-10T16:55:28.657+09:00,interval
++nakachaya,NK-003,2026-12-10,summit_ridge,2026-12-10T16:53:07.111+09:00,2026-12-10T16:56:30.179+09:00,interval
++nakachaya,NK-004,2026-12-10,summit_point,2026-12-10T16:54:27.697+09:00,2026-12-10T16:56:19.230+09:00,interval
++nakachaya,NK-004,2026-12-10,summit_ridge,2026-12-10T16:53:54.842+09:00,2026-12-10T16:56:32.029+09:00,interval
++nakachaya,NK-005,2026-12-10,summit_point,2026-12-10T16:52:53.381+09:00,2026-12-10T16:54:56.741+09:00,interval
++nakachaya,NK-005,2026-12-10,summit_ridge,2026-12-10T16:52:57.432+09:00,2026-12-10T16:56:23.989+09:00,interval
++nakachaya,NK-006,2026-12-10,summit_point,2026-12-10T16:53:24.757+09:00,2026-12-10T16:55:47.560+09:00,interval
++nakachaya,NK-006,2026-12-10,summit_ridge,2026-12-10T16:53:22.055+09:00,2026-12-10T16:56:24.380+09:00,interval
++nakachaya,NK-007,2026-12-10,summit_point,2026-12-10T16:52:57.179+09:00,2026-12-10T16:55:18.510+09:00,interval
++nakachaya,NK-007,2026-12-10,summit_ridge,2026-12-10T16:53:02.177+09:00,2026-12-10T16:56:29.085+09:00,interval
++nakachaya,NK-008,2026-12-10,summit_point,2026-12-10T16:53:44.431+09:00,2026-12-10T16:56:08.085+09:00,interval
++nakachaya,NK-008,2026-12-10,summit_ridge,2026-12-10T16:53:42.643+09:00,2026-12-10T16:56:49.095+09:00,interval
++nakachaya,NK-009,2026-12-10,summit_point,2026-12-10T16:53:08.487+09:00,2026-12-10T16:54:09.405+09:00,interval
++nakachaya,NK-009,2026-12-10,summit_ridge,2026-12-10T16:53:02.857+09:00,2026-12-10T16:56:08.114+09:00,interval
++nakachaya,NK-010,2026-12-10,summit_point,2026-12-10T16:52:56.331+09:00,2026-12-10T16:55:15.391+09:00,interval
++nakachaya,NK-010,2026-12-10,summit_ridge,2026-12-10T16:53:01.413+09:00,2026-12-10T16:56:28.983+09:00,interval
++nakachaya,NK-011,2026-12-10,summit_point,2026-12-10T16:53:05.757+09:00,2026-12-10T16:55:27.750+09:00,interval
++nakachaya,NK-011,2026-12-10,summit_ridge,2026-12-10T16:53:10.650+09:00,2026-12-10T16:56:37.046+09:00,interval
++nakachaya,NK-012,2026-12-10,summit_point,2026-12-10T16:53:12.167+09:00,2026-12-10T16:54:49.518+09:00,interval
++nakachaya,NK-012,2026-12-10,summit_ridge,2026-12-10T16:53:12.667+09:00,2026-12-10T16:56:30.700+09:00,interval
++nakachaya,NK-013,2026-12-10,summit_point,2026-12-10T16:53:23.098+09:00,2026-12-10T16:55:45.287+09:00,interval
++nakachaya,NK-013,2026-12-10,summit_ridge,2026-12-10T16:53:27.962+09:00,2026-12-10T16:56:55.263+09:00,interval
++nakachaya,NK-014,2026-12-10,summit_point,,,none
++nakachaya,NK-014,2026-12-10,summit_ridge,2026-12-10T16:53:11.583+09:00,2026-12-10T16:55:31.541+09:00,interval
++nakachaya,NK-015,2026-12-10,summit_point,,,none
++nakachaya,NK-015,2026-12-10,summit_ridge,2026-12-10T16:53:16.516+09:00,2026-12-10T16:55:46.113+09:00,interval
++nakachaya,NK-016,2026-12-10,summit_point,2026-12-10T16:53:11.540+09:00,2026-12-10T16:54:42.731+09:00,interval
++nakachaya,NK-016,2026-12-10,summit_ridge,2026-12-10T16:53:11.146+09:00,2026-12-10T16:56:26.729+09:00,interval
++nakachaya,NK-017,2026-12-10,summit_point,2026-12-10T16:53:05.846+09:00,2026-12-10T16:54:57.787+09:00,interval
++nakachaya,NK-017,2026-12-10,summit_ridge,2026-12-10T16:53:08.339+09:00,2026-12-10T16:56:31.151+09:00,interval
++nakachaya,NK-018,2026-12-10,summit_point,,,none
++nakachaya,NK-018,2026-12-10,summit_ridge,2026-12-10T16:53:22.368+09:00,2026-12-10T16:55:42.141+09:00,interval
++nakachaya,NK-019,2026-12-10,summit_ridge,2026-12-10T16:53:18.471+09:00,2026-12-10T16:54:56.795+09:00,interval
++nakachaya,NK-020,2026-12-10,summit_ridge,2026-12-10T16:53:33.849+09:00,2026-12-10T16:55:38.152+09:00,interval
++nakachaya,NK-021,2026-12-10,summit_ridge,,,none
++nakachaya,NK-022,2026-12-10,summit_ridge,2026-12-10T16:53:39.977+09:00,2026-12-10T16:54:48.159+09:00,interval
++nakachaya,NK-023,2026-12-10,summit_ridge,,,none
++nakachaya,NK-024,2026-12-10,summit_ridge,2026-12-10T16:54:01.905+09:00,2026-12-10T16:54:52.579+09:00,interval
++nakachaya,NK-031,2026-12-10,summit_point,,,none
++nakachaya,NK-031,2026-12-10,summit_ridge,2026-12-10T16:53:47.331+09:00,2026-12-10T16:56:32.706+09:00,interval
++nakachaya,NK-032,2026-12-10,summit_ridge,2026-12-10T16:54:01.412+09:00,2026-12-10T16:55:52.359+09:00,interval
++nakachaya,NK-034,2026-12-10,summit_point,,,none
++nakachaya,NK-034,2026-12-10,summit_ridge,2026-12-10T16:53:39.886+09:00,2026-12-10T16:55:43.763+09:00,interval
++nakachaya,NK-036,2026-12-10,summit_ridge,,,none
++nakachaya,NK-043,2026-12-10,summit_ridge,,,none
++nakachaya,NK-047,2026-12-10,summit_ridge,,,none
++nakachaya,NK-REF,2026-12-11,summit_ridge,2026-12-11T16:54:08.760+09:00,2026-12-11T16:55:05.019+09:00,interval
++nakachaya,NK-001,2026-12-11,summit_point,2026-12-11T16:54:50.554+09:00,2026-12-11T16:55:54.178+09:00,interval
++nakachaya,NK-001,2026-12-11,summit_ridge,2026-12-11T16:53:44.328+09:00,2026-12-11T16:56:25.401+09:00,interval
++nakachaya,NK-002,2026-12-11,summit_point,2026-12-11T16:55:08.175+09:00,2026-12-11T16:56:11.290+09:00,interval
++nakachaya,NK-002,2026-12-11,summit_ridge,2026-12-11T16:54:01.452+09:00,2026-12-11T16:56:42.752+09:00,interval
++nakachaya,NK-003,2026-12-11,summit_point,2026-12-11T16:53:33.518+09:00,2026-12-11T16:55:55.846+09:00,interval
++nakachaya,NK-003,2026-12-11,summit_ridge,2026-12-11T16:53:30.551+09:00,2026-12-11T16:56:29.064+09:00,interval
++nakachaya,NK-004,2026-12-11,summit_point,2026-12-11T16:55:30.578+09:00,2026-12-11T16:56:13.633+09:00,interval
++nakachaya,NK-004,2026-12-11,summit_ridge,2026-12-11T16:54:12.476+09:00,2026-12-11T16:56:53.998+09:00,interval
++nakachaya,NK-005,2026-12-11,summit_point,2026-12-11T16:53:12.524+09:00,2026-12-11T16:55:34.725+09:00,interval
++nakachaya,NK-005,2026-12-11,summit_ridge,2026-12-11T16:53:17.442+09:00,2026-12-11T16:56:44.358+09:00,interval
++nakachaya,NK-006,2026-12-11,summit_point,2026-12-11T16:54:02.055+09:00,2026-12-11T16:56:0
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/prefecture_progress.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/prefecture_progress.csv b/docs/research/scenic-sakidori/2026-12-09-round-14/prefecture_progress.csv
+new file mode 100644
+index 000000000..dfcfd2f01
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/prefecture_progress.csv
+@@ -0,0 +1,48 @@
++都道府県,公式情報検索語,索引先（採用根拠とは別）,取得,到達点
++北海道,北海道 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://jozankei.jp/spot/mt-asahi/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++青森,青森 灯台 夕日 観賞 時期 市 観光 公式,https://aomori-tourism.com/spot/detail_9712.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岩手,岩手 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.morioka.iwate.jp/kanko_sports_bunka/rkeishi_bunkazai/shiwajou/1009524.html,取得,久慈市公式の海岸・洞門を照合
++宮城,宮城 橋 夕日 公園 季節 市 観光 公式,https://www.miyagi-kankou.or.jp/theme/detail.php?id=11741,取得,公開索引を確認。現象固有の公式案内の判定は継続
++秋田,秋田 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://akita.travel/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山形,山形 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kankou.yamagata.yamagata.jp/migoro/migoro.cgi?key=96959294219711,取得,飛島公式のアクセス情報を照合
++福島,福島 灯台 夕日 観賞 時期 市 観光 公式,https://www.iwaki-city-callcenter.jp/faq/detail.aspx?id=3300,取得,公開索引を確認。現象固有の公式案内の判定は継続
++茨城,茨城 城 月 天守 観賞 観望会 市 観光 公式,https://www.ibarakiguide.jp/spot.php?code=697&mode=detail,取得,公開索引を確認。現象固有の公式案内の判定は継続
++栃木,栃木 橋 夕日 公園 季節 市 観光 公式,https://www.tochigiji.or.jp/spot/s11162,取得,公開索引を確認。現象固有の公式案内の判定は継続
++群馬,群馬 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://gunma-kanko.jp/spots/1320,取得,公開索引を確認。現象固有の公式案内の判定は継続
++埼玉,埼玉 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.ktr.mlit.go.jp/chiiki/chiiki00000111.html?from=singlemessage&isappinstalled=0,取得,公開索引を確認。現象固有の公式案内の判定は継続
++千葉,千葉 灯台 夕日 観賞 時期 市 観光 公式,https://maruchiba.jp/feature/detail_66.html,取得,浦安市の開放と既存園路を照合
++東京,東京 城 月 天守 観賞 観望会 市 観光 公式,https://www.gotokyo.org/jp/spot/74/index.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++神奈川,神奈川 橋 夕日 公園 季節 市 観光 公式,https://www.city.yokohama.lg.jp/konan/kenko-iryo-fukushi/kenko_iryo/kenkozukuri/walkingmap.files/0038_20241108.pdf#page=18,取得,松田町の稜線幅を追加比較（第12回：湘南平SKY-0128を国交省公式の日付目安で追加）
++新潟,新潟 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://niigata-kankou.or.jp/spot/detail_7335.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++富山,富山 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.toyamashi-kankoukyoukai.jp/file_upload/102785/_main/102785_05.pdf#page=2,取得,公開索引を確認。現象固有の公式案内の判定は継続
++石川,石川 灯台 夕日 観賞 時期 市 観光 公式,https://www.hot-ishikawa.jp/spot/detail_21876.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++福井,福井 城 月 天守 観賞 観望会 市 観光 公式,https://www.fuku-e.com/spot/detail_1016.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山梨,山梨 橋 夕日 公園 季節 市 観光 公式,https://www.city.minami-alps.yamanashi.jp/sisetsu/shisetsu/koen-tokakyo/,取得,主催の確定開催日を既存候補へ接続（第12回：本栖湖の重点検証で曜日不一致を解消、採用範囲は通常枠のまま）
++長野,長野 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://yamabiko.okaya-park.com/wp/wp-content/uploads/2026/08/SKM_C251i26081209480.pdf#page=1,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岐阜,岐阜 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kankou-gifu.jp/spot/detail_1150.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++静岡,静岡 灯台 夕日 観賞 時期 市 観光 公式,https://www.tokokai.org/tourlight/tourlight07/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++愛知,愛知 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.nagoya.jp/kankou/kankouinfo/1013751/1013961.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++三重,三重 橋 夕日 公園 季節 市 観光 公式,https://www.pref.mie.lg.jp/TOPICS/m0040100090.htm,取得,伊勢市観光協会の夫婦岩の観賞目印を継承
++滋賀,滋賀 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.pref.shiga.lg.jp/ra00/549.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++京都,京都 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.pref.kyoto.jp/shizen-koen/kas.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++大阪,大阪 灯台 夕日 観賞 時期 市 観光 公式,https://osaka-info.jp/osaka/basic/seasons-autumn/,取得,てんしばと通天閣の営業時間・別施設を確認
++兵庫,兵庫 城 月 天守 観賞 観望会 市 観光 公式,https://www.hyogo-tourism.jp/universal/spot/detail_1054.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++奈良,奈良 橋 夕日 公園 季節 市 観光 公式,https://narashikanko.or.jp/feature/narapark,取得,公開索引を確認。現象固有の公式案内の判定は継続
++和歌山,和歌山 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.wakayama-kanko.or.jp/spots/detail_107.html,取得,円月島の春分・秋分公式案内を取得
++鳥取,鳥取 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.fnn.jp/articles/-/1138023,取得,観望会中止と登城路を再確認・稜線計算（第12回：機会抽出試験の起点に採用）
++島根,島根 灯台 夕日 観賞 時期 市 観光 公式,https://www.kankou-shimane.com/?p=5089,取得,公開索引を確認。現象固有の公式案内の判定は継続
++岡山,岡山 城 月 天守 観賞 観望会 市 観光 公式,https://okayama-kanko.net/sightseeing/spot/38/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++広島,広島 橋 夕日 公園 季節 市 観光 公式,https://dive-hiroshima.com/explore/2614/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++山口,山口 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://yamaguchi-tourism.jp/course/detail_22.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++徳島,徳島 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.city.tokushima.tokushima.jp/smph/kankou/keikan/bizan.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++香川,香川 灯台 夕日 観賞 時期 市 観光 公式,https://www.my-kagawa.jp/night,取得,公開索引を確認。現象固有の公式案内の判定は継続
++愛媛,愛媛 城 月 天守 観賞 観望会 市 観光 公式,https://www.city.matsuyama.ehime.jp/kanko/kankoguide/shitestukoen/matsuyamajyo/tensyu.html,取得,公開索引を確認。現象固有の公式案内の判定は継続
++高知,高知 橋 夕日 公園 季節 市 観光 公式,https://kochi-tabi.jp/search_spot_activity.html?id=467,取得,公開索引を確認。現象固有の公式案内の判定は継続
++福岡,福岡 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.crossroadfukuoka.jp/spot/16955,取得,岩屋神社の公式見頃と指定駐車場・工事注記
++佐賀,佐賀 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.asobo-saga.jp/experiences/detail/0178edbe-1ae8-4493-82ad-3bfe91254300,取得,公開索引を確認。現象固有の公式案内の判定は継続
++長崎,長崎 灯台 夕日 観賞 時期 市 観光 公式,https://www.at-nagasaki.jp/spot/61056,取得,公開索引を確認。現象固有の公式案内の判定は継続
++熊本,熊本 城 月 天守 観賞 観望会 市 観光 公式,https://castle.kumamoto-guide.jp/illumination/,取得,公開索引を確認。現象固有の公式案内の判定は継続
++大分,大分 橋 夕日 公園 季節 市 観光 公式,https://www.visit-oita.jp/spots/detail/6085,取得,公開索引を確認。現象固有の公式案内の判定は継続
++宮崎,宮崎 鳥居 朝日 夕日 岩穴 見頃 市 観光 公式,https://www.miyazaki-city.tourism.or.jp/feature/miyazaki_spot,取得,公開索引を確認。現象固有の公式案内の判定は継続
++鹿児島,鹿児島 朝日 山頂 ダイヤモンド 見頃 観望 市 観光 公式,https://www.kagoshima-kankou.com/guide/50972,取得,中茶屋公園の公式案内と新規の市公認眺望スポット（第12回：DEMモデル視点で稜線試算、視点座標は未確認）
++沖縄,沖縄 灯台 夕日 観賞 時期 市 観光 公式,https://www.okinawastory.jp/news/tourism/3921,取得,公開索引を確認。現象固有の公式案内の判定は継続
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/preflight.json
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/preflight.json b/docs/research/scenic-sakidori/2026-12-09-round-14/preflight.json
+new file mode 100644
+index 000000000..a2fae7339
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/preflight.json
+@@ -0,0 +1 @@
++{"decisions":[{"decision":"reuse","evidence":"https://github.com/miyazaki1016/emergencyalert/tree/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-13","id":"round-13-baseline","reason":"第13回保存コミット8da805dae6fa805d121d85ece2f94234bce3eec3を再開基準とし、着手前にブランチHEADの一致を確認した。第13回の台帳128行・復帰記録・検証資料を再取得して再利用し、台帳の分類そのものは変更しない。"},{"decision":"extend","evidence":"https://github.com/miyazaki1016/emergencyalert/blob/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-09/publication_criteria.md","id":"publication-criteria-redesign","reason":"第9回の公開判定基準案を土台に、VISION-021第77回（スポット起点の計算／写真は実績・計算は予報／フィードバックで答え合わせ）で組み替える設計を行った。外接幅と継続幅の区別、未確認を視界良好と扱わない原則、精密値を出さない原則は第9回・第10回から継承した。"},{"decision":"reuse","evidence":"https://github.com/miyazaki1016/emergencyalert/blob/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-12/sakurajima.py","id":"round-3-9-12-calc-stack","reason":"計算は第3回のscenic_round3_calc（angles/gap）、第9回のmulti_contact連続時間探索、第12回の稜線定義（山頂近傍±0.35度）とDEMタイルを再利用した。新規の計算基盤は作らず、利用前に検証V1–V6で第3回・第5回・第12回・第13回の確立済み結果の再現を確認した。"},{"decision":"extend","evidence":"https://github.com/miyazaki1016/emergencyalert/blob/docs/scenic-sakidori-research/docs/research/scenic-sakidori/2026-12-08-round-12/freshness_spec.md","id":"feedback-and-freshness-linkage","reason":"フィードバック設計は第11回・第12回の段階判定（stage_trial）と鮮度管理（freshness_spec）の枠組みに接続する形で設計し、判定関数の意味論は変更していない。反映先は台帳側の確度・注記とした。"}]}
+\ No newline at end of file
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/publication_criteria_r14.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/publication_criteria_r14.md b/docs/research/scenic-sakidori/2026-12-09-round-14/publication_criteria_r14.md
+new file mode 100644
+index 000000000..4667bc9b9
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/publication_criteria_r14.md
+@@ -0,0 +1,106 @@
++# 観賞案内の判定基準の組み替え設計（第14回）
++
++第9回の「観賞案内の判定基準案」を、VISION-021 第77回（所有者構想：スポット起点の計算／写真は実績・計算は予報／フィードバックで答え合わせ）に基づいて組み替える設計文書。第9回基準の後継案であり、研究文書であって、公開・実装の判断は含まない。
++
++## 1. 何が変わるか：物差しの組み替え（基準の緩和ではない）
++
++| 論点 | 第9回基準（旧） | 本設計（新） |
++|---|---|---|
++| 公開の単位 | 過去の撮影記録を再現できた「正例」 | 実績のあるスポット（視点エリア）×計算による次の機会の幅 |
++| 写真記録の役割 | 再現の対象（視点・時刻・部位の完全な復元が要る） | 実績の証明（その場所で現象が起きたことの裏付け） |
++| 計算の役割 | 再現の成否を判定する道具 | 予報そのもの（ISS・スターリンクトレインの予報と同じ構造） |
++| 精度の出し方 | 正例にならなければ公開できない | 日付・時刻の幅として不確かさを内訳つきで提示する |
++| 事後の扱い | 現地検証済みでなければ格上げしない | 利用者フィードバックで答え合わせし、確度に反映する（feedback_design.md） |
++
++組み替えの要点は2つある。
++
++- **実績の要求は変えない。** 撮影実績（または公式の観望実績）が確認できないスポットは、計算がどれだけ精密でも公開候補にしない。第14回の対照例（高洲海浜公園：計算では2027年2月18日の1日だけに全40点で成立するが、撮影実績がないため公開候補にしない）が、この線引きを示す。
++- **完全一致の要求を外し、代わりに2つの義務を課す。** ①幅とその不確かさの内訳を正直に提示すること（§5）。②公開後はフィードバックで答え合わせし、ずれを台帳と計算に反映すること。旧基準の「再現できなければ出さない」は、「幅で出し、後で検証する」に置き換わるのであって、検証そのものがなくなるのではない。
++
++## 2. 公開単位
++
++公開の単位は「スポット（視点エリア）×対象×現象×季節」とする。視点は代表点ではなくエリアとして扱い（§4）、日時は点ではなく幅として扱う（§5）。季節は暦の上で繰り返す単位であり、年ごとの計算で幅を更新する。
++
++## 3. 区分体系（新）
++
++| 区分 | 必要な条件 | 扱い |
++|---|---|---|
++| 幅つき公開候補 | 撮影・観望の実績あり／視点エリアが出典つきで設定できる／エリア全域で計算した日付・時刻の幅が出せる／立入可能な公開空間とエリアが重なる | 幅と内訳を添えて公開できる（文言は§6） |
++| 公式情報で案内可能 | 主催者・自治体等の公式情報が場所・季節または日時を示している | 公式情報の鮮度管理（第12回 freshness_spec）を前提に案内する。自前計算の幅と矛盾しない範囲に限る |
++| 計算のみ候補 | 実績がない。計算のみで幾何が成立する | 公開しない。実績（検証された観賞記録・現地確認）が得られたら再判定する |
++| 保留 | 公表情報と計算の食い違いが未解消（松田型、§8）／視点が立入不可・危険（§7） | 公開候補から外す。理由の切り分けまたは状況の解消まで |
++| 記録のみ・対象外 | 比較記録、雲で撮れなかった記録など | 従来どおり正例集計から除外し、参考として保持 |
++
++## 4. （a）視点エリアの定義方法
++
++エリアは「その範囲のどこに立っても、提示する幅の内側で現象が起きる」ことを主張する範囲であり、根拠なしに広げてはならない。定義の類型は次の4つとし、いずれも出典を記録する。
++
++| 類型 | 定義の根拠 | 第14回の適用例 |
++|---|---|---|
++| 施設敷地型 | 施設・公園の公式案内（住所・配置・管理者資料）と地形データで敷地一帯を再現可能に定義する | 中茶屋公園（住所・公表標高約150m・配置の公式記述＋地理院DEMの標高帯） |
++| 線状施設型 | 遊歩道・園路など線状施設のトレース（空中写真・管理者図）上にサンプル点を置く | 舞浜海岸遊歩道（地理院空中写真トレース、第4回）、高洲海浜公園の園路（第5回） |
++| 地点確定型 | 視点の公表座標がある場合は、その地点を含む小範囲（施設の構造物一帯など） | 米子城天守跡（市の公表に基づくモデル点±15mの天守台一帯） |
++| 台地・広場型 | 公表標高と地形データから、立つことのできる平坦部を定義する | （今回は適用例なし） |
++
++記録項目：エリアの根拠出典、サンプル点の生成方法（間隔・眼高の扱い）、エリアの同定誤差（実測境界かモデル定義か）。**モデル定義のエリアは、その旨を内訳に明示する**（中茶屋公園：公園敷地の実測境界は公表されていないため、エリアはDEMと公表標高から再現可能に定義したモデルであり、提示する幅はこの同定の不確かさを含む前提で読む）。
++
++エリアが設定できない候補（視点の場所自体が特定できない記録）は、実績があっても「エリア未設定」として公開候補にしない（再分類試算の最大の母数はここに残る）。
++
++## 5. （b）日付・時刻の幅の算出と不確かさの内訳
++
++算出方法（第14回パイロットで実施した手順を標準とする）：
++
++1. エリア全域にサンプル点を置き、各点で接触（山頂一点／山頂近傍の稜線、第12回 ridge_spec の定義）を連続時間探索で求める。
++2. **日付の幅**＝いずれかのサンプルで接触が成立する日の和集合。あわせて「エリア全サンプルで成立する日」と「成立サンプル数」を併記し、「エリアのどこでも」と「一部で」の違いを幅の中に埋もれさせない（米子の例：2027年2月20日は49点中27点、21日は全49点）。
++3. **時刻の幅**＝各日について、サンプル間の最早開始・最遅終了（外接幅）と、各地点での継続時間（中央値）を分けて示す（第9回基準の区別を継承する）。
++4. 幅は不確かさを小さく見せる方向に丸めない。「◯日ごろ」は幅の言い換えであり、幅の外側に余裕を足す表現ではない。
++
++不確かさの内訳（パイロットの実測つき）：
++
++| 要因 | 内容 | パイロットでの大きさ |
++|---|---|---|
++| エリア内位置 | エリア内の立つ位置で日付・時刻がずれる | 中茶屋：稜線接触の日付幅34日（エリア）に対し中心部22日（±約1週間）。米子：日付は不変、時刻が最大約2分。舞浜・高洲：日付は不変 |
++| 対象定義 | 山頂一点か、近傍・稜線かで幅が変わる | 中茶屋：一点32日／稜線34日。米子：一点は2月21日まで、稜線は第11回の資産で2月22日にも成立 |
++| 視点エリアの同定 | エリア自体がモデル定義の場合のずれ | 中茶屋のエリア幅はこの不確かさを含む。公表座標のあるエリア（米子・舞浜）では小さい |
++| 大気差・計算モデル | 標準大気差で固定した計算と実際の差 | 第5回の感度資産では、眼高・大気差のシナリオで窓の端が最大約40秒変動。時刻幅の端は分単位の余裕で読む |
++| 遮蔽 | 樹木・建物・地形の遮り | **幅には含めない。** 別の確度軸として保持し、現地確認とフィードバックで検証する（未確認を「見える」と扱わない原則は第9回から継承） |
++
++## 6. （c）公開文言の型
++
++原則は空のさきどりの基本思想（第73回）：今いる場所を起点にする、生活リズムを崩さない、移動を促さない、見逃すことへの焦りを生まない、次の楽しみにつなげる。観賞が難しい日は案内を出さなくてよい（静けさの許容）。
++
++文型は4つとする（文面そのものは例示であり、確定文案ではない）。
++
++1. **季節の誘い**（幅が広い候補・季節の入口）：「12月中旬から下旬にかけて、中茶屋公園では夕日が桜島の山頂付近に沈む頃です」
++2. **日付の幅**（幅が数日に収まる候補）：「2月20日ごろ、米子城跡では日の出の太陽が大山の山頂に重なります。21日も見られます」
++3. **当日の見込み**（当日朝の案内。天気の鮮度判定と組み合わせる）：「今夜は空を見上げてみませんか。17時ごろ、夕日が富士山に重なる日です」
++4. **見えなかった日**（現象が終わった・見えなかった後の案内）：「次の楽しみを待ちましょう」＋次回の幅を静かに示す。失敗として扱わない
++
++精密な予測秒・分は利用者に出さない（第9回・第10回から継承し、研究ログにのみ保持する）。時刻は「17時ごろ」の粒度を基本とし、幅がある場合は幅として述べる。
++
++## 7. （d）一般の人が立てる場所でない視点の扱い
++
++写真の視点が私有地・立入不可区域・危険な位置（車道、柵の外、石垣の縁など）である場合、その記録は**実績としては保持するが、公開スポットにはしない**。エリアが公開空間と部分的に重なる場合は、重なる部分だけをエリアとして再定義し、公開空間の側だけで幅を計算し直す。重ならない場合は「記録のみ」とする。撮影位置の推定だけで立入可否を判断しない（第6回以降の運用を継承）。
++
++## 8. （e）松田型：公表情報と計算が食い違う事例の扱い
++
++公表情報（自治体の公表日など）と自前計算が食い違う候補は、**どちらかに合わせて数値を寄せず、公開候補から外して保留**とする。手順は第13回の切り分けを標準形とする：①公表値の定義（予定時刻か実測か、対象は一点か稜線か）を確認する、②視点・測地系・基準年・対象部位の仮説を検証可能な形で立て、棄却した仮説も記録する、③原因の所在が切り分けられても、当時の計算条件（地形データ・版・設定）が未取得なら未解消として扱う。公式情報のみで案内する場合でも、自前計算と矛盾する日時は案内に使わない。
++
++## 9. 鮮度管理・段階判定との接続
++
++第11回・第12回の段階判定（stage_trial）と鮮度管理（freshness_spec）の枠組みは維持し、Evidence の読み替えだけを行う。
++
++- `geometry` の意味を「一点の幾何が確定した」から「視点エリアが設定され、日付・時刻の幅が算出済みである」に拡張する。エリア未設定・幅未算出は `geometry_unavailable` のまま。
++- 公式情報の鮮度（公開日・対象年・有効期限・変更中止）は従来どおり `dated_announcement` 系の項目で管理する。自前計算の幅には鮮度の概念はなく、代わりに「計算した季節と計算コードの版」を台帳に記録する。
++- 第12回に記録した未解決事項（中止と幾何条件の優先順位）は本設計でも変更しない。利用者向け表示の順序見直しは、実装フェーズの判断事項として残す。
++
++## 10. 事後検証
++
++公開した候補は、利用者フィードバックで答え合わせする（feedback_design.md）。「見れた」の蓄積は実績の確度を補強し、「障害物があった」は遮蔽注記に、「予報が違った」の蓄積は幅の再計算につながる。フィードバックは段階判定の Evidence には直接入れず、台帳側の確度・注記の更新として扱う（判定関数の意味論を変えない、第12回の原則を継承）。
++
++## 11. 残る未決定
++
++- 公開の実施そのものの判断、画面・通知への接続方法。
++- エリア設定の作業手順の標準化（類型ごとのサンプル間隔・眼高の既定値）。
++- 「成立サンプル数」を案内文にどう反映するか（例：「公園のどこからでも」と言える条件）。
++- フィードバックの反映閾値の確定（feedback_design.md の目安は設計値）。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_summary.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_summary.md b/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_summary.md
+new file mode 100644
+index 000000000..2bdd82607
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_summary.md
+@@ -0,0 +1,29 @@
++# 再分類の試算まとめ（第14回・焦点4）
++
++新基準（publication_criteria_r14.md）を現行台帳128行に当てはめた試算。台帳そのものの分類は変更していない。試算表は reclassification_trial.csv（生成は reclassification_trial.py）。
++
++## 試算の方法と限界
++
++- 台帳のテキスト項目（確度・計算分類・分類理由）への機械的なルール適用と、第12〜14回の研究で状態が確立した案件への明示的な上書き（パイロット4件・松田・本栖湖・朝霧）の組み合わせ。ルールの全文はスクリプト冒頭に記載した。
++- **個別行の再検証はしていない。** 「実績あり・エリア未設定」に数えた行は、視点エリアを出典から同定する作業が別途必要であり、その過程で実績の強さや視点の立入可否が変わり得る。件数は「なり得る母数」の試算である。
++
++## 結果
++
++| 新基準試算区分 | 件数 | 意味 |
++|---|---:|---|
++| 幅つき公開候補（パイロット検証済み） | 3 | 第14回でエリアと幅を計算済み（SKY-0014舞浜、SKY-0049米子、SKY-0069中茶屋） |
++| 幅つき公開候補（条件付き・要エリア計算） | 1 | SKY-0038朝霧。測地系の確定と対象定義の再検討が前提 |
++| 公式情報で案内可能（日時指定） | 1 | SKY-0073本栖湖（主催者公式の開催枠、通常枠2026-12-28–30） |
++| 実績あり・エリア未設定 | 62 | 撮影実績（確度B）はあるが視点エリアが未同定。エリア設定の作業を経れば幅つき公開候補になり得る母数 |
++| 公開情報あり・実績照合待ち | 24 | 公開の観賞情報（確度C）はあるが撮影実績との照合が未了 |
++| 手がかりのみ | 20 | 確度D。実績の裏付け自体が不足 |
++| 保留（松田型） | 5 | SKY-0119–0123。公表情報と計算の食い違いが未解消 |
++| 対象外（比較・参考記録） | 12 | 従来どおり |
++| 合計 | 128 | （重複を除いた候補数は127、SKY-0111＝SKY-0049） |
++
++## 読み方
++
++- 幅つき公開候補に**なり得る母数は最大66件**（パイロット3＋条件付き1＋実績あり・エリア未設定62）。ただし62件はエリア設定という実作業が前提であり、今回の試算はその作業の代わりにはならない。
++- 実績あり・エリア未設定62件の内訳は、太陽40件・月19件・不明3件。うち**時刻つきの撮影実績があるのは13件**で、エリア設定の優先候補になる（時刻があると、記録の地点と計算を突き合わせてエリアを同定しやすい）。
++- 不足条件の分布は新基準でも変わらない構造を示す：律速は計算ではなく、①視点エリアの同定（62件）、②実績の照合・裏付け（24＋20件）、③食い違いの切り分け（5件）の順である。第76回の方針（ショートリストの深掘り＋台帳はオンデマンド）と整合する。
++- 旧分類との対応で見ると、旧「条件不足」109件のうち、新基準で前に進めるのは実績の種類に応じた経路（エリア設定／実績照合）を持つ67件（パイロット2・本栖湖1・62＋条件付き朝霧は計算可能側）であり、残りは実績の裏付け待ち（44件）と保留・対象外に残る。基準を組み替えても、裏付けのないものが前に出ることはない。
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.csv
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.csv b/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.csv
+new file mode 100644
+index 000000000..b7777501c
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.csv
+@@ -0,0 +1,129 @@
++管理ID,都道府県,市区町村,視点,対象,天体,旧確度,旧計算分類,新基準試算区分,不足条件,根拠メモ
++SKY-0001,北海道,様似町,親子岩を望む海岸,親子岩,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0002,青森,弘前市,大森勝山遺跡,岩木山,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0003,青森,,津軽地方の水田付近,岩木山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0004,岩手,盛岡市,道の駅たみっと付近,岩手山,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0005,宮城,加美町,鳴瀬川・田川合流部（あゆの里公園付近）,薬莱山,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0006,宮城,,神割崎,神割崎の奇岩,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0007,秋田,男鹿市,潮瀬崎の岩場,ゴジラ岩,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0008,山形,鶴岡市,由良海岸,白山島・白山橋,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0009,福島,福島市,浄土平・吾妻小富士周辺,吾妻小富士,月,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0010,茨城,筑西市,母子島遊水地,筑波山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0011,栃木,日光市,中禅寺湖 千手ケ浜周辺,男体山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0012,,,仙人岳付近（県境・所属未確定）,浅間山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0013,埼玉,川口市,荒川土手,富士山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0014,千葉,浦安市,舞浜海岸遊歩道（東京ディズニーシー敷地外）,富士山・東京ゲートブリッジ,太陽,B：撮影実績あり・視点または日時未確定,条件不足,幅つき公開候補（パイロット検証済み）,遮蔽（橋・市街地）の現地確認。対象定義は富士山頂（構図は橋を含む）,第14回パイロットで視点エリアと日付・時刻の幅を計算済み／時刻つき実績あり（エリア設定の優先候補）
++SKY-0015,千葉,富津市,大佐和海岸,富士山,月,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0016,千葉,千葉市,千葉Cityベイエリア,富士山,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0017,千葉,館山市,北条海岸,富士山,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0018,千葉,船橋市,ふなばし三番瀬海浜公園,富士山,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0019,東京,江戸川区,葛西臨海公園,シンデレラ城,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0020,東京,文京区,文京シビックセンター展望ラウンジ,富士山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0021,東京,江戸川区,荒川河川敷,東京スカイツリー,月,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0022,千葉,,県内のみ公表（スカイツリーと三日月）,東京スカイツリー,月,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0023,,,東京タワーと満月（視点位置確認待ち）,東京タワー,月,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0024,神奈川,寒川町,相模川・寒川取水堰周辺候補,大山（丹沢）,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0025,神奈川,秦野市,秦野市内（パール富士）,富士山,月,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0026,神奈川,秦野市,秦野市内（ダイヤモンド富士）,富士山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0027,新潟,村上市,笹川流れ メガネ岩展望台,メガネ岩,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0028,富山,富山市,常願寺川左岸,剱岳付近の立山連峰の稜線,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0029,石川,輪島市,曽々木海岸・窓岩ポケットパーク周辺,窓岩,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0030,石川,羽咋郡志賀町,機具岩を望む海岸,機具岩,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0031,福井,福井市,鉾島・鳥居周辺,鉾島神社の鳥居,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0032,山梨,南巨摩郡富士川町,穂積・髙下の観賞区域,富士山,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0033,長野,松本市,松本市内（パール槍ヶ岳）,槍ヶ岳,月,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0034,長野,須坂市,峰の原高原サンセットテラス,槍ヶ岳,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0035,岐阜,岐阜市,長良川河畔,岐阜城（金華山）,月,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0036,岐阜,各務原市,ライン大橋の渡り口やや下流,犬山城,月,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0037,静岡,富士宮市,田貫湖畔（東岸の撮影位置を要照合）,富士山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0038,静岡,富士宮市,朝霧高原（撮影者記録の地点）,富士山,月,A：撮影実績・日時・公表視点,計算可能,幅つき公開候補（条件付き・要エリア計算）,測地系の確定と対象定義の再検討,第13回：公表座標では山頂一点に接触しない。再現正例にはしない／時刻つき実績あり（エリア設定の優先候補）
++SKY-0039,静岡,湖西市,湖西市内（パール富士）,富士山,月,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0040,三重,伊勢市,二見興玉神社境内・二見浦,夫婦岩・富士山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0041,三重,松阪市,曽原町の海岸堤防,神島,月,B：撮影実績あり（比較事例を含む）,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0042,滋賀,高島市,鵜川 湖岸（観賞位置未確定）,白鬚神社湖中鳥居,月,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0043,京都,京都市,嵐山 渡月橋北東端,京都タワー,月,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0044,大阪,大阪市,四天王寺境内・石鳥居の東側,四天王寺の石鳥居,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0045,兵庫,神戸市,舞子公園・海上プロムナード付近,明石海峡大橋,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0046,奈良,奈良市,平城宮跡,生駒山地・史跡,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0047,和歌山,西牟婁郡白浜町,臨海浦側の海岸（円月島対岸）,円月島（高嶋）,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0048,和歌山,西牟婁郡白浜町,富田川河口周辺,カラス岩,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0049,鳥取,米子市,米子城天守跡,大山（中国山地）,太陽,B・公式観望実績,計算可能,幅つき公開候補（パイロット検証済み）,モデル視点の実測裏付け。公式の場所・季節案内と併用可,第14回パイロットで視点エリアと日付・時刻の幅を計算済み
++SKY-0050,鳥取,米子市,美保湾展望駐車場,大山（中国山地）,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0051,鳥取,米子市,日野川河口,大山（中国山地）,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0052,島根,出雲市,稲佐の浜,弁天島,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0053,岡山,総社市,備中国分寺周辺,備中国分寺五重塔,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0054,広島,廿日市市,大野・宮島工業高校付近の展望台,弥山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0055,山口,下関市,角島灯台付近,角島灯台,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0056,徳島,徳島市,徳島市沖合（海面蜃気楼の調査候補）,海の水平線,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0057,香川,丸亀市,宮池の池畔,飯野山（讃岐富士）,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0058,愛媛,松山市,衣山 金比羅宮参道,石鎚山・松山城,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0059,愛媛,大洲市,綱掛岩対岸・海岸,綱掛岩と鳥居,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0060,高知,宿毛市,宿毛湾周辺,海の水平線,太陽,B：撮影実績あり（比較事例を含む）,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0061,福岡,福津市,宮地嶽神社 参道石段上,参道の軸・玄界灘,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0062,福岡,福岡市,シーサイドももち海浜公園,福岡タワー,月,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0063,佐賀,藤津郡太良町,大魚神社の海中鳥居周辺,大魚神社の海中鳥居,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0064,長崎,南松浦郡新上五島町,矢堅目の対岸,矢堅目（トトロ岩）,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0065,熊本,熊本市,熊本城を望む撮影地点（要特定）,熊本城,月,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0066,大分,佐伯市,豊後二見ヶ浦の陸側,豊後二見ヶ浦の夫婦岩,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0067,宮崎,宮崎市,小松台西,霧島連山,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0068,宮崎,宮崎市,青島周辺（弥生橋を望む地点）,弥生橋,月,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0069,鹿児島,霧島市,中茶屋公園,桜島,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,幅つき公開候補（パイロット検証済み）,視点エリアはDEMによるモデル定義（公園敷地の実測境界ではない）。遮蔽の現地確認,第14回パイロットで視点エリアと日付・時刻の幅を計算済み
++SKY-0070,鹿児島,垂水市,牛根麓付近,桜島,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0071,沖縄,南城市,玉城城跡 郭内から石門方向,玉城城跡の石門,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0072,群馬,吾妻郡長野原町,浅間牧場 天丸山山頂,浅間山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0073,山梨,,富士本栖湖リゾート（園内）,富士山,太陽,B：撮影実績あり・視点または日時未確定,条件不足,公式情報で案内可能（日時指定）,—（公式情報の鮮度管理が前提）,主催者公式の開催枠。通常枠2026-12-28–30を採用済み／時刻つき実績あり（エリア設定の優先候補）
++SKY-0074,山梨,南都留郡山中湖村,山中湖交流プラザきらら前・湖畔,富士山,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0075,山梨,南都留郡山中湖村,長池親水公園,富士山,太陽,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0076,滋賀,大津市,北小松水泳場,伊吹山・琵琶湖の魞漁・桟橋跡,太陽,B：撮影実績あり（比較事例を含む）,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0077,奈良,桜井市,檜原神社 しめ縄の鳥居付近,二上山の馬の背・檜原神社の鳥居,太陽,B：撮影実績あり・視点または日時未確定,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0078,佐賀,唐津市,西の浜海水浴場付近,唐津城,月,C：公開観賞情報・同一視点での撮影の照合待ち,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0079,沖縄,国頭郡本部町,備瀬・本部町西岸,伊江島の城山（タッチュー）,太陽,D：未検証候補,条件不足,手がかりのみ,実績の裏付け,
++SKY-0080,山形,酒田市,飛島・勝浦港周辺（観賞案内）,鳥海山,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0081,秋田,にかほ市,JR上浜駅付近,鳥海山,太陽,C,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0082,秋田,にかほ市,象潟町洗釜付近,鳥海山,太陽,C,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0083,愛媛,今治市,来島海峡第一大橋2P主塔塔頂（管理者同行事例）,来島海峡大橋の主塔列,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0084,千葉,銚子市,犬吠埼周辺,犬吠埼灯台,月,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0085,福島,会津若松市,鶴ヶ城の石垣・天守が見える地点（未特定）,鶴ヶ城天守・石垣,月,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0086,京都,京都市,鴨川の北大路橋～紫明通周辺,比叡山,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0087,和歌山,串本町,橋杭岩を望む陸側（立ち位置未特定）,大小のおがみ岩・ハサミ岩（投稿者表記）,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0088,北海道,ニセコ町（施設所在地の追加照合待ち）,ニセコアンビシャスの窓・玄関付近,羊蹄山,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0089,愛知,田原市,日出海岸・岸の石門前,岸の石門,太陽,C,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0090,高知,土佐清水市,足摺岬沖・サンセットクルーズ,トオルマの海食洞,太陽,C,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0091,高知,土佐清水市,トオルマの旧陸上撮影地点（利用停止）,トオルマの海食洞,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0092,山口,下松市,笠戸島・夕日岬,大島半島と古島・はなぐり岩,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0093,岐阜,岐阜市,高橋尚子ロード・長良川防災・健康ステーション前周辺,岐阜城,月,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0094,岐阜,岐阜市,長良川左岸河川敷・金華橋付近,岐阜城,月,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0095,東京,葛飾区,荒川・西新小岩側の平井大橋付近,東京スカイツリー先端,月,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0096,東京,葛飾区,四つ木・荒川左岸,東京スカイツリー,月,B,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外／時刻つき実績あり（エリア設定の優先候補）
++SKY-0097,東京,府中市（撮影欄）,多摩川南岸（本文）・正確な視点は未特定,東京スカイツリー・東京都庁,月,B,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外／時刻つき実績あり（エリア設定の優先候補）
++SKY-0098,茨城,大洗町,大洗・神磯の鳥居を望む海岸の区間,神磯の鳥居,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0099,大阪,大阪市,天王寺公園内の橋付近,通天閣,月,B（比較）,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0100,,,犬山城を望む地点（観賞地点の県未特定）,犬山城,月,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0101,岩手,宮古市,浄土ヶ浜,岩の間から昇る朝日,,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0102,和歌山,和歌山市,加太（陸上の細かな視点は不明）,満月と灯台・海面反射,,B（同一構図）,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0103,福岡,糸島市,桜井二見ヶ浦の沿岸歩道周辺,夫婦岩の間に沈む夕日,,B／観賞案内あり,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0104,,,唐津城を望む立ち位置不明,細い月が沈む場面と唐津城の同一構図,,B（比較）,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外
++SKY-0105,長崎,五島市,大瀬埼灯台を望む現地（厳密地点保留）,大瀬埼灯台に夕陽が当たる写真特集,,B（比較）,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外
++SKY-0106,岩手,久慈市,小袖海岸付近,つりがね洞,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0107,福井,坂井市,三国港周辺,三国港突堤（エッセル堤）,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0108,宮崎,宮崎市,青島周辺,青島の海岸の鳥居,太陽,B（比較）,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外
++SKY-0109,,,瀬戸大橋を望む撮影地点未同定,瀬戸大橋の橋脚,月,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0110,三重,伊勢市,二見浦の陸側候補,二見浦の夫婦岩,月,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0111,鳥取,米子市,米子市周辺,大山,太陽,C,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外
++SKY-0112,秋田,仙北市,田沢湖周辺,御座石神社の鳥居,太陽,B（比較）,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外
++SKY-0113,栃木,茂木町,茂木町内,男体山,月,B（比較）,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外
++SKY-0114,東京,豊島区,サンシャイン60展望台,東京スカイツリー,月,B（雲で計画構図不可）,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外／時刻つき実績あり（エリア設定の優先候補）
++SKY-0115,長崎,長崎市,女神大橋展望SAの掲載群,女神大橋,月,B（比較）,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外
++SKY-0116,千葉,市川市,曽谷の高台（範囲）,富士山と東京スカイツリー,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,時刻つき実績あり（エリア設定の優先候補）
++SKY-0117,宮城,仙台市,マーブルロードおおまち（通りの範囲）,街路と建物間の開口,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0118,大阪,堺市,旧堺燈台前の視点範囲,旧堺燈台,太陽,B（比較）,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外
++SKY-0119,神奈川,足柄上郡松田町,シダンゴ山の公表モデル点,富士山剣ヶ峯,太陽,C（公表シミュレーション）,計算可能,保留（松田型）,公表情報と計算の食い違いの切り分け,第13回で原因の所在は切り分け済み。切り分け完了まで公開候補にしない
++SKY-0120,神奈川,足柄上郡松田町,最明寺史跡公園の公表モデル点,富士山剣ヶ峯,太陽,C（公表シミュレーション）,計算可能,保留（松田型）,公表情報と計算の食い違いの切り分け,第13回で原因の所在は切り分け済み。切り分け完了まで公開候補にしない
++SKY-0121,神奈川,足柄上郡松田町,松田山の公表モデル点,富士山剣ヶ峯,太陽,C（公表シミュレーション）,計算可能,保留（松田型）,公表情報と計算の食い違いの切り分け,第13回で原因の所在は切り分け済み。切り分け完了まで公開候補にしない
++SKY-0122,神奈川,足柄上郡松田町,西平畑公園の公表モデル点,富士山剣ヶ峯,太陽,C（公表シミュレーション）,計算可能,保留（松田型）,公表情報と計算の食い違いの切り分け,第13回で原因の所在は切り分け済み。切り分け完了まで公開候補にしない
++SKY-0123,神奈川,足柄上郡松田町,三角堤公園の公表モデル点,富士山剣ヶ峯,太陽,C（公表シミュレーション）,計算可能,保留（松田型）,公表情報と計算の食い違いの切り分け,第13回で原因の所在は切り分け済み。切り分け完了まで公開候補にしない
++SKY-0124,石川,加賀市,加佐ノ岬付近（撮影位置未同定）,加佐岬灯台,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0125,三重,志摩市,賢島大橋周辺（橋上の立ち位置未同定）,英虞湾の島影・水平線,太陽,B（比較）,計算対象外,対象外（比較・参考記録）,—,従来どおり計算の正例集計から除外
++SKY-0126,福岡,朝倉郡東峰村,岩屋キャンプ場入口付近の岩屋神社参道,岩屋神社一の鳥居,太陽,B,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
++SKY-0127,鹿児島,霧島市,惣陣ヶ丘公園の公表案内範囲,桜島,太陽,C,条件不足,公開情報あり・実績照合待ち,撮影実績との照合（実績の確定）,
++SKY-0128,神奈川,平塚市,湘南平（高麗山公園）,富士山,太陽,B（国機関公式）,条件不足,実績あり・エリア未設定,視点エリアの同定（記録・公式資料から）,
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.py
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.py b/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.py
+new file mode 100644
+index 000000000..c1ce1f09d
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/reclassification_trial.py
+@@ -0,0 +1,97 @@
++"""Round 14 trial: apply the redesigned (VISION-021 #77) publication
++criteria to the round-13 national registry (128 rows) WITHOUT changing the
++registry itself. The output is a trial table only.
++
++The rules are mechanical applications of the new criteria to the registry's
++own text fields (evidence grade, calculation class, recorded reason), plus
++explicit overrides for the cases whose status was established by the
++round 12-14 research itself. They are NOT a per-row re-verification: a row
++counted as "実績あり・エリア未設定" still needs its viewpoint area to be
++identified from sources before it can become a publishable candidate.
++
++Rule order (first match wins):
++ 1. calculation class = out of scope      -> 対象外（比較・参考記録）
++ 2. Matsuda cluster SKY-0119..0123        -> 保留（松田型：公表と計算の食い違い未解消）
++ 3. SKY-0073 (Motosuko)                   -> 公式情報で案内可能（日時指定）
++ 4. Pilots SKY-0014 / 0049 / 0069         -> 幅つき公開候補（パイロット検証済み）
++ 5. SKY-0038 (Asagiri)                    -> 幅つき公開候補（条件付き・要エリア計算）
++ 6. grade B, calculation class lacking    -> 実績あり・エリア未設定
++ 7. grade C, calculation class lacking    -> 公開情報あり・実績照合待ち
++ 8. grade D, calculation class lacking    -> 手がかりのみ
++ 9. anything else                         -> 要個別確認 (must stay empty; asserted)
++
++Usage: python reclassification_trial.py <out_dir>
++Reads ../2026-12-08-round-13/national_registry.csv.
++"""
++import csv
++import re
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parent
++
++MATSUDA = {f"SKY-{n:04d}" for n in range(119, 124)}
++PILOTS = {
++    "SKY-0014": "遮蔽（橋・市街地）の現地確認。対象定義は富士山頂（構図は橋を含む）",
++    "SKY-0049": "モデル視点の実測裏付け。公式の場所・季節案内と併用可",
++    "SKY-0069": "視点エリアはDEMによるモデル定義（公園敷地の実測境界ではない）。遮蔽の現地確認",
++}
++DATETIME_RE = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}")
++
++
++def classify(row):
++    sid = row["管理ID"]
++    grade = row["確度"][:1]
++    calc = row["計算分類"]
++    if calc == "計算対象外":
++        return "対象外（比較・参考記録）", "—", "従来どおり計算の正例集計から除外"
++    if sid in MATSUDA:
++        return "保留（松田型）", "公表情報と計算の食い違いの切り分け", \
++            "第13回で原因の所在は切り分け済み。切り分け完了まで公開候補にしない"
++    if sid == "SKY-0073":
++        return "公式情報で案内可能（日時指定）", "—（公式情報の鮮度管理が前提）", \
++            "主催者公式の開催枠。通常枠2026-12-28–30を採用済み"
++    if sid in PILOTS:
++        return "幅つき公開候補（パイロット検証済み）", PILOTS[sid], \
++            "第14回パイロットで視点エリアと日付・時刻の幅を計算済み"
++    if sid == "SKY-0038":
++        return "幅つき公開候補（条件付き・要エリア計算）", \
++            "測地系の確定と対象定義の再検討", \
++            "第13回：公表座標では山頂一点に接触しない。再現正例にはしない"
++    if calc == "条件不足" and grade == "B":
++        return "実績あり・エリア未設定", "視点エリアの同定（記録・公式資料から）", ""
++    if calc == "条件不足" and grade == "C":
++        return "公開情報あり・実績照合待ち", "撮影実績との照合（実績の確定）", ""
++    if calc == "条件不足" and grade == "D":
++        return "手がかりのみ", "実績の裏付け", ""
++    return "要個別確認", "", "ルール未適用：試算の前提が崩れるため要確認"
++
++
++def main():
++    out = Path(sys.argv[1])
++    out.mkdir(parents=True, exist_ok=True)
++    with (ROOT / "2026-12-08-round-13" / "national_registry.csv").open() as f:
++        rows = list(csv.DictReader(f))
++    result = []
++    for row in rows:
++        category, missing, note = classify(row)
++        if DATETIME_RE.search(row["撮影日時・注記"]):
++            note = (note + "／" if note else "") + "時刻つき実績あり（エリア設定の優先候補）"
++        result.append([row["管理ID"], row["都道府県"], row["市区町村"], row["視点"], row["対象"],
++                       row["天体"], row["確度"], row["計算分類"], category, missing, note])
++    assert all(r[8] != "要個別確認" for r in result), "unclassified rows remain"
++    with (out / "reclassification_trial.csv").open("w") as f:
++        w = csv.writer(f, lineterminator="\n")
++        w.writerow(["管理ID", "都道府県", "市区町村", "視点", "対象", "天体",
++                    "旧確度", "旧計算分類", "新基準試算区分", "不足条件", "根拠メモ"])
++        w.writerows(result)
++    from collections import Counter
++    counts = Counter(r[8] for r in result)
++    print(f"total: {len(result)}")
++    for k, v in counts.most_common():
++        print(f"  {k}: {v}")
++
++
++if __name__ == "__main__":
++    main()
+
+```
+
+### docs/research/scenic-sakidori/2026-12-09-round-14/resume.md
+
+```text
+diff --git a/docs/research/scenic-sakidori/2026-12-09-round-14/resume.md b/docs/research/scenic-sakidori/2026-12-09-round-14/resume.md
+new file mode 100644
+index 000000000..ca70e5428
+--- /dev/null
++++ b/docs/research/scenic-sakidori/2026-12-09-round-14/resume.md
+@@ -0,0 +1,48 @@
++# 絶景のさきどり第14回 中断・復帰記録
++
++## 再開基準と照合
++
++- 再開基準は研究ブランチ `docs/scenic-sakidori-research` の第13回保存コミット `8da805dae6fa805d121d85ece2f94234bce3eec3`。着手前に GitHub API でブランチ HEAD の一致を確認した。親コミットはこの基準コミットである。
++- 第14回の土台は VISION-021 第77回（所有者構想、PR #466 で登録中）：①スポット起点の計算、②写真は実績・計算は予報（公開は日付の幅で正直に出す）、③フィードバックで答え合わせ。第13回までの土台資料（第9回 publication_criteria、第10回 visitor_spec、第11回 stage_trial、第12回 freshness_spec・ridge_spec・桜島計算、第13回台帳と検証資料）を再取得して使用した。
++- 全国台帳の新規巡回・候補追加は行っていない。本台帳（national_registry.csv）の分類も変更していない（第13回から無変更で引き継ぎ）。
++
++## 第14回の焦点と結論
++
++1. **公開基準の組み替え（設計）**（publication_criteria_r14.md）。公開の単位を「再現正例」から「実績のあるスポット（視点エリア）×計算による日付・時刻の幅」へ組み替えた。実績の要求は変えず、完全一致の要求を「幅と不確かさの内訳の提示＋フィードバックによる事後検証」に置き換えたことが要点であり、基準の緩和ではないと明記した。視点エリアの定義類型（施設敷地型・線状施設型・地点確定型・台地広場型）、幅の算出方法と不確かさの内訳（エリア内位置／対象定義／エリア同定／大気差・モデル／遮蔽は幅に含めない）、文言の型（第73回の基本思想に沿う4文型）、立てる場所でない視点の扱い、松田型の保留手順（第13回の切り分けを標準化）を含む。
++2. **パイロット計算**（pilot_cards.md、pilot_area_calc.py）。新基準で4件の候補カードを「出せる形」まで作成した。
++   - 中茶屋公園×ダイヤモンド桜島（SKY-0069）：公園一帯の台地ゾーンを視点エリア（DEM標高帯＋公表標高約150m、65サンプル）とし、稜線接触の日付の幅はエリア全体で2026年12月5日〜2027年1月7日（34日）、中心部では12月11日〜1月1日（22日）。成立サンプル数は12月20〜23日に最大54/65。市の見頃（12月中旬〜下旬）と整合する。
++   - 舞浜海岸遊歩道×ダイヤモンド富士（SKY-0014）：遊歩道トレース13サンプルで、2027年2月は17日・18日の2日間のみ、全サンプル両日成立。公表参考日（2月18日）は幅の中にある。
++   - 米子城天守跡×大山（SKY-0049）：天守台±15mの49サンプルで、2027年2月20日（27/49点）・21日（全49点）。市の「2月20日頃」の内実が計算のエリア幅（20〜21日）で裏付けられた。
++   - 高洲海浜公園×ダイヤモンド富士（対照例）：園路40サンプルで2027年2月18日の1日のみ全点成立するが、撮影実績がないため新基準でも公開候補にしない。不足は計算精度ではなく実績と遮蔽確認である。
++   - 計算基盤は検証 V1–V6（pilot_validation.csv、全て一致）で第3回・第5回・第12回・第13回の結果を再現してから使用した。太陽位置のエリア内共有近似は、最遠サンプルでも窓の境界が最大0.7秒しか動かないことを V5 で実測した。
++3. **フィードバック設計**（feedback_design.md、設計のみ）。項目（見れた／天候で見れなかった／障害物があった／予報が違った＋任意の自由記述）、反映ルール（単一報告では確定しない。見れた複数で実績の補強・昇格、障害物複数で遮蔽注記、予報違いの同方向の蓄積で幅の再計算、天候はスポット確度に反映しない、立入・危険は1件で一時保留）、雨予報の検証との対応表を定めた。段階判定の Evidence には直接入れず、台帳側の確度・注記への反映とする。
++4. **再分類の試算**（reclassification_trial.csv、reclassification_summary.md）。本台帳は変更せず、別表の試算に留めた。128行の内訳：幅つき公開候補（パイロット検証済み）3、幅つき公開候補（条件付き）1、公式情報で案内可能（日時指定）1、実績あり・エリア未設定62、公開情報あり・実績照合待ち24、手がかりのみ20、保留（松田型）5、対象外12。幅つき公開候補になり得る母数は最大66件で、律速は従来どおり視点エリアの同定（62件）である。
++
++## 件数
++
++| 項目 | 件数 |
++|---|---:|
++| 全国候補台帳の行数（第13回から変更なし） | 128 |
++| 重複を除いた候補数（SKY-0111はSKY-0049と同一地点の重複登録） | 127 |
++| 条件付き計算可能（変更なし） | 7 |
++| 条件不足（変更なし） | 109 |
++| 計算対象外（変更なし） | 12 |
++| 公式情報による場所・季節の案内可能（変更なし） | 2（SKY-0049、SKY-0069） |
++| 公式日時指定（変更なし） | 1（SKY-0073、通常枠2026-12-28–30） |
++| 独自予測による日時指定（変更なし） | 0 |
++| 新基準試算：幅つき公開候補（パイロット検証済み） | 3 |
++| 新基準試算：幅つき公開候補になり得る母数 | 最大66 |
++
++## 再現手順
++
++- 前提：第3回（scenic_round3_calc.py）、第8回（contact.py）、第9回（multi_contact.py）、第5回（takasu_park_dem.csv）、第4回（viewing_corridors.geojson）、第12回（sakurajima_profile.csv、sakurajima_windows.csv）、第13回（national_registry.csv）のフォルダを本フォルダと同階層に置く。Python 3.12、astronomy-engine 2.1.19、numpy が必要。
++- DEMタイルは第12回と同じ地理院DEM（z14）テキストタイル17件（桜島9＋福山8）を用いる。SHA-256 は pilot_dem_manifest.csv と一致すること。
++- `python pilot_area_calc.py <桜島タイルのフォルダ> <福山タイルのフォルダ> .` → pilot_validation.csv、pilot_samples.csv、pilot_daily.csv、pilot_windows.csv、pilot_summary.csv、pilot_dem_manifest.csv を再生成（約40秒）。
++- `python reclassification_trial.py .` → reclassification_trial.csv を再生成。
++
++## 次回への引き継ぎ（未完了・保留）
++
++- 第13回から継続：本栖湖の早見表（2027年1月1日分）の直接確認。松田はカシミール3Dの当時の地形データ・版・設定が得られれば仮説検証が可能。中茶屋は座標の出典ある視点情報が得られた場合のみ再判定（本回のエリアはモデル定義のまま）。米子は2027年の観望会告知の記録。朝霧は撮影者の続報が出た場合のみ再判定。
++- 第14回で新規：実績あり・エリア未設定62件のエリア設定は未着手（時刻つき実績のある13件が優先候補）。エリア設定の作業手順の標準化（publication_criteria_r14.md §11）が先に要る。
++- 公開基準の組み替えは設計まで。公開の実施判断、画面・通知への接続、フィードバックの受け口と反映閾値の確定は未決定（所有者判断事項）。
++- 中茶屋公園の今シーズン（稜線接触の幅は2027年1月7日まで）は進行中だが、本研究の候補はどこにも公開・告知していない。
+
 ```
 
