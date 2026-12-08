@@ -36,7 +36,7 @@
 
 ## 実入力の出典
 
-- 北海道は海上保安庁公表値 N43°14′18″ E141°00′56″、水面上灯火50m。塔高10m。 [灯台の紹介](https://toudai.uminohi.jp/toudai/hiyoriyama/)
+- 北海道は小樽観光協会掲載の一般公開案内の要目 N43°14′18″ E141°00′56″、水面上灯火50m。塔高10m。同案内では施設は通常関係者以外の立入不可。 [一般公開案内と要目](https://otaru.gr.jp/tourist/%EF%BD%A2wear%E3%80%80it%EF%BC%81%EF%BD%A3-%E5%8F%8A%E3%81%B3%E6%97%A5%E5%92%8C%E5%B1%B1%E7%81%AF%E5%8F%B0%E4%B8%80%E8%88%AC%E5%85%AC%E9%96%8B69%EF%BC%89) · [灯台の紹介](https://toudai.uminohi.jp/toudai/hiyoriyama/)
 - 東北は気象庁の三角点、九州は気象庁の標高点。 [岩木山](https://ds.data.jma.go.jp/vois/data/sendai/volcanosn.html) · [桜島](https://www.data.jma.go.jp/vois/data/fukuoka/506_Sakurajima/506_index.html)
 - 関東は第5回の標高補正済み園路1番、中部は第3回の岐阜城近似入力。 [第5回](../2026-12-08-round-05/takasu_park_dem.csv) · [第3回](../2026-12-08-round-03/scenic_round3_inputs.csv)
 - 明石・来島の橋梁代表位置はモデル上の仮定。主塔位置の精密座標は未取得。明石は約300mという諸元の近似298.3m、来島は3Pの塔高149mをモデルに使用。 [明石](https://www.jb-honshi.co.jp/corp_index/technology/introduction/introduction_akashi.html) · [来島](https://www.jb-honshi.co.jp/shimanami/about/shimanami/p07.html)
