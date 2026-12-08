@@ -1,0 +1,9 @@
+target,criterion,adaptive_first_s,adaptive_last_s,state,dense_first_s,dense_last_s,calls,leaves
+ridge,limb_touches_ridge,4.724441,18.388787,interval,4.725,18.388,162,12
+ridge,limb_touches_ridge,34.187533,46.878079,interval,34.188,46.878,162,12
+castle,disk_overlaps_keep,6.158521,40.508141,interval,6.159,40.508,73,4
+tower,disk_overlaps_top,17.916666,29.583335,interval,17.917,29.583,67,4
+bridge,disk_overlaps_piers,8.750001,20.416664,interval,8.751,20.416,128,8
+bridge,disk_overlaps_piers,31.25,42.916668,interval,31.251,42.916,128,8
+torii,disk_inside_opening,17.916666,32.083332,interval,17.917,32.083,68,4
+sea_cave,disk_inside_opening,18.749999,31.25,interval,18.751,31.249,68,4
