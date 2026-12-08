@@ -187,8 +187,8 @@
       "status": "active",
       "updated": "2026-12-08",
       "blocked_by": [],
-      "next": "Draft PR #328 の最新HEADの必要CIを確認する。GitHub連携済みの通常チャットで自発保存と別チャット復元を実施し、Museの独立レビュー後に所有者承認に基づいてmainへ統合する。",
-      "completion": "旧総覧の個別移行確認、構想と実装の差異記録、通常チャット間の自発保存・再取得・再引継ぎ検証、最新CI成功、正式導入の承認。自動化は別案件で追跡。",
+      "next": "main統合後の棚卸しと着手前照合を確認する。GitHub連携タスク再開時に、通常チャットの自発保存試験を実施し、保存先URL・コミットSHA・再取得結果を #428 に報告する。",
+      "completion": "文書受入：旧総覧の移行、構想・実装の差異記録、独立通常チャットの復元、最新CI、Muse受入、main統合後の確認。自発保存試験は所有者判断により連携再開時の残件。過去の試験は未達。",
       "evidence": [
         "https://github.com/miyazaki1016/emergencyalert/commit/1f09d8e3b2ad05a028f82334dad62929dd669956",
         "https://github.com/miyazaki1016/emergencyalert/commit/ceb71e535bcf2634f5f16e0998a1e08aa971cf08",
@@ -202,13 +202,15 @@
         "https://github.com/miyazaki1016/emergencyalert/commit/20a58cefdf98bfed0fc18982b292f5998db95982",
         "https://github.com/miyazaki1016/emergencyalert/blob/docs/vision-continuity-327/docs/VISION_MIGRATION_LEDGER.md",
         "https://github.com/miyazaki1016/emergencyalert/commit/426163a2a3a4f32b92dcffa786e03ed46cdf8d58",
-        "https://github.com/miyazaki1016/emergencyalert/actions/runs/47966673243"
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/47966673243",
+        "https://github.com/miyazaki1016/emergencyalert/commit/24035f46bd863c6f63e0ef1f65d888da3c046cf7",
+        "https://github.com/miyazaki1016/emergencyalert/issues/428#issuecomment-7503866742"
       ],
       "stages": {
         "implementation": {
-          "status": "unconfirmed",
+          "status": "passed",
           "evidence": [
-            "https://github.com/miyazaki1016/emergencyalert/pull/328"
+            "https://github.com/miyazaki1016/emergencyalert/issues/428#issuecomment-7503866742"
           ]
         },
         "verification": {
@@ -223,8 +225,10 @@
           ]
         },
         "main": {
-          "status": "unconfirmed",
-          "evidence": []
+          "status": "passed",
+          "evidence": [
+            "https://github.com/miyazaki1016/emergencyalert/commit/24035f46bd863c6f63e0ef1f65d888da3c046cf7"
+          ]
         },
         "production": {
           "status": "not_applicable",
@@ -240,7 +244,7 @@
         }
       },
       "pause_reason": "",
-      "review_when": "通常チャットの試験証拠およびMuseの最新HEADレビュー取得時。ブラウザは未ログインのため試験は未実施。"
+      "review_when": "GitHub連携タスク再開時に自発保存を再試験し、未達の場合はフォローアップとして扱う。"
     }
   ]
 }
