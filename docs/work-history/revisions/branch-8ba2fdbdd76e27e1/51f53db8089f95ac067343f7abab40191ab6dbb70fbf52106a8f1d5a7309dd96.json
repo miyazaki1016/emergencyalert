@@ -1,0 +1,28 @@
+{
+  "id": "branch-8ba2fdbdd76e27e1",
+  "title": "docs/vision-021-sky-philosophy",
+  "head": "e37efe1759a4ef126db892bbf8ad8c656bf81589",
+  "head_ref": "docs/vision-021-sky-philosophy",
+  "linked_prs": [
+    462
+  ],
+  "files": [
+    {
+      "path": "docs/PRODUCT_VISION_INDEX.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/e37efe1759a4ef126db892bbf8ad8c656bf81589/docs/PRODUCT_VISION_INDEX.md"
+    }
+  ],
+  "commits": "e37efe1759a4ef126db892bbf8ad8c656bf81589 第60回→第73回に番号を訂正（既存の第60回と重複していたため）\n35d09ecba9b76fdd56c4442c3be31f9985cc1594 VISION-021に空のさきどりの基本思想を登録（第60回、所有者決定2026-12-08）",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "24df5f67548c9f14220345d0398b9ed9003639389973f05dd30bd326d477793d",
+  "collected_at": "2026-12-08T08:40:07.155365+00:00"
+}
