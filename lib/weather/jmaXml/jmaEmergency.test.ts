@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyTelegram, isEmergencyActive, parseTelegram, purgeExpired, targetAreas, toEmergencyView,
+  applyTelegram, isEmergencyActive, levelOfKindName, parseTelegram, purgeExpired, targetAreas,
+  tierFor, toEmergencyView,
   type EmergencyRow,
 } from "./jmaEmergency";
 
@@ -529,9 +530,11 @@ const riverReleased = `<?xml version="1.0" encoding="UTF-8"?>
 </Report>`;
 
 // The same Chikugo-river zone at warning level, in the real telegram's
-// shape: only the kind name, the headline and the time differ.
+// shape: only the kind name, the headline and the time differ. The
+// kind name is the one current telegrams print (レベル３氾濫警報,
+// confirmed against the production telegram store 2026-12-08).
 const riverAlert = riverReleased
-  .replaceAll("レベル２氾濫注意報解除", "レベル３氾濫警戒情報")
+  .replaceAll("レベル２氾濫注意報解除", "レベル３氾濫警報")
   .replace("筑後川上中流部では、氾濫注意水位を下回る", "筑後川上中流部では、氾濫のおそれがあります");
 
 // A weather telegram carrying warning kinds next to advisories, in the
@@ -626,6 +629,10 @@ describe("case #431: every warning kind", () => {
     expect(targetAreas(issued).filter(target => !target.remove)).toHaveLength(5);
     let rows = applyTelegram([], issued);
     expect(rows.filter(row => !row.cancelled_at)).toHaveLength(5);
+    // The state records the telegram's own current official name,
+    // not the product name: the Head title prints
+    // 佐賀県レベル４土砂災害危険警報.
+    expect(rows.every(row => row.kind_name === "レベル４土砂災害危険警報")).toBe(true);
     rows = applyTelegram(rows, mustParse(sedimentPartialLift));
     const karatsu = rows.find(row => row.area_name === "唐津市");
     expect(karatsu?.cancelled_at).not.toBeNull();
@@ -638,7 +645,7 @@ describe("case #431: every warning kind", () => {
     const alert = mustParse(riverAlert);
     expect(alert.category).toBe("river_flood");
     expect(targetAreas(alert)).toEqual([
-      { areaCode: "890906000104", areaName: "筑後川上中流部", kindName: "レベル３氾濫警戒情報" },
+      { areaCode: "890906000104", areaName: "筑後川上中流部", kindName: "レベル３氾濫警報" },
     ]);
     let rows = applyTelegram([], alert);
     expect(rows.filter(row => !row.cancelled_at)).toHaveLength(1);
@@ -667,13 +674,15 @@ describe("case #431: every warning kind", () => {
     expect(bandView.bandActive).toBe(true);
     expect(bandView.items.find(item => item.category === "sediment")?.tier).toBe("band");
     expect(bandView.items.find(item => item.category === "sediment")?.point).toEqual([33.3, 130.4]);
-    // A river zone at 氾濫危険情報 (level 4) is band tier as well.
-    const riverDanger = riverAlert.replaceAll("レベル３氾濫警戒情報", "レベル４氾濫危険情報");
+    // A river zone at レベル４氾濫危険警報 (level 4) is band tier as well.
+    const riverDanger = riverAlert.replaceAll("レベル３氾濫警報", "レベル４氾濫危険警報");
     const dangerView = toEmergencyView(applyTelegram([], mustParse(riverDanger)), at, pointFor);
     expect(dangerView.faceActive).toBe(false);
     expect(dangerView.bandActive).toBe(true);
-    // 氾濫発生情報 (level 5) and 特別警報 take the face.
-    const riverOccurred = riverAlert.replaceAll("レベル３氾濫警戒情報", "レベル５氾濫発生情報");
+    // A level-5 river kind and 特別警報 take the face. (The level-5
+    // river name follows the same levelled naming pattern; the tier
+    // comes from the level prefix, not the name's tail.)
+    const riverOccurred = riverAlert.replaceAll("レベル３氾濫警報", "レベル５氾濫発生警報");
     const occurredView = toEmergencyView(applyTelegram([], mustParse(riverOccurred)), at, pointFor);
     expect(occurredView.faceActive).toBe(true);
     const special = applyTelegram([], mustParse(weatherSpecial));
@@ -820,5 +829,59 @@ describe("case #447: 線状降水帯直前予測", () => {
     expect(rows[0].first_report_datetime).toBe("2026-12-06T17:28:00+09:00");
     expect(purgeExpired(rows, Date.parse("2026-12-06T21:27:00+09:00"))).toHaveLength(1);
     expect(purgeExpired(rows, Date.parse("2026-12-06T21:29:00+09:00"))).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The 2026 levelled kind names: the level prefix the telegrams print
+// decides capture and tier (owner decision 2026-12-08: names unify
+// to the current official ones; LIVE JAPAN shows level 4, Emergency
+// Mode shows level 5).
+// ---------------------------------------------------------------------------
+
+describe("levelled kind names (2026 revision)", () => {
+  it("reads the level out of a kind name, full- or half-width", () => {
+    expect(levelOfKindName("レベル４大雨危険警報")).toBe(4);
+    expect(levelOfKindName("レベル3氾濫警報")).toBe(3);
+    expect(levelOfKindName("レベル５大雨特別警報")).toBe(5);
+    expect(levelOfKindName("大雨警報")).toBeNull();
+    expect(levelOfKindName("土砂災害警戒情報")).toBeNull();
+  });
+
+  it("tiers the new warning kinds by their level prefix", () => {
+    expect(tierFor("weather", "レベル４大雨危険警報")).toBe("band");
+    expect(tierFor("weather", "レベル４高潮危険警報")).toBe("band");
+    expect(tierFor("weather", "レベル３大雨警報")).toBe("layer");
+    expect(tierFor("weather", "レベル３土砂災害警報")).toBe("layer");
+    expect(tierFor("weather", "レベル５大雨特別警報")).toBe("face");
+    expect(tierFor("river_flood", "レベル３氾濫警報")).toBe("layer");
+    expect(tierFor("river_flood", "レベル４氾濫危険警報")).toBe("band");
+    expect(tierFor("river_flood", "レベル５氾濫発生警報")).toBe("face");
+    expect(tierFor("sediment", "レベル４土砂災害危険警報")).toBe("band");
+    // Unprefixed names keep the pre-revision rules.
+    expect(tierFor("weather", "大雨警報")).toBe("layer");
+    expect(tierFor("sediment", "土砂災害警戒情報")).toBe("band");
+  });
+
+  it("captures a レベル４大雨危険警報 as a band-tier weather row", () => {
+    const heavy = weatherWarnings.replace("<Name>大雨警報</Name>", "<Name>レベル４大雨危険警報</Name>");
+    const parsed = mustParse(heavy);
+    expect(targetAreas(parsed)).toContainEqual(
+      { areaCode: "0720100", areaName: "福島市", kindName: "レベル４大雨危険警報" },
+    );
+    const view = toEmergencyView(
+      applyTelegram([], parsed), Date.parse("2026-12-01T13:30:00+09:00"), () => [37.7, 140.4],
+    );
+    expect(view.bandActive).toBe(true);
+    expect(view.faceActive).toBe(false);
+    expect(view.items.find(item => item.kindName === "レベル４大雨危険警報")?.tier).toBe("band");
+  });
+
+  it("clears a river zone downgraded to レベル２氾濫注意報", () => {
+    let rows = applyTelegram([], mustParse(riverAlert));
+    expect(rows.filter(row => !row.cancelled_at)).toHaveLength(1);
+    const downgrade = riverAlert.replaceAll("レベル３氾濫警報", "レベル２氾濫注意報");
+    rows = applyTelegram(rows, mustParse(downgrade));
+    expect(rows.every(row => row.cancelled_at)).toBe(true);
   });
 });
