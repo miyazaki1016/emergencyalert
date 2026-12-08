@@ -1,0 +1,682 @@
+{
+  "schema_version": 1,
+  "repository": "miyazaki1016/emergencyalert",
+  "task": "絶景のさきどり 第9回 dfdf654継承 複数極小境界の連続探索 松田町の公表日比較 全国品質 非富士山 高洲飛島 案内基準 PR464研究ブランチのみ",
+  "task_sha256": "cf76297759d36b15db3f76d318b15c0ee7d1c8568288a55ab11efcc7cdec8f9d",
+  "paths": [],
+  "history_generated_at": "2026-12-08T11:51:46.733725+00:00",
+  "history_revision": "b11cd3623dc33939d8099db238eab1499173a950",
+  "checked_at": "2026-12-08T13:33:50.000523+00:00",
+  "coverage": {
+    "prs": 337,
+    "pr_cases": 337,
+    "branches": 131,
+    "errors": [],
+    "api_calls": 15
+  },
+  "status": "REVIEW_RECORDED",
+  "problems": [],
+  "required_ids": [
+    "pr-464"
+  ],
+  "unresolved": [],
+  "decisions": [
+    {
+      "id": "pr-464",
+      "decision": "extend",
+      "reason": "PRの15件と舞浜の近似試算を原本で確認。研究ブランチ123行の続きとして複数極小、松田の差異、案内基準を追加する。台帳原本には書き込まない。",
+      "evidence": "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "pr-464",
+      "title": "絶景のさきどり候補台帳（基礎調査）を docs/research/scenic-sakidori に登録",
+      "score": 88.08,
+      "review_required": true,
+      "matched_concepts": [],
+      "matched_paths": [],
+      "matched_terms": [
+        "の公表",
+        "公表日",
+        "表日",
+        "公表",
+        "絶景",
+        "景のさ",
+        "富士",
+        "絶景の",
+        "景の",
+        "のさ",
+        "のさき",
+        "どり"
+      ],
+      "summary": "開発資産の把握・引継ぎ・レビューを支援する変更",
+      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "archived": false,
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-464.md",
+        "https://github.com/miyazaki1016/emergencyalert/pull/464",
+        "https://github.com/miyazaki1016/emergencyalert/blob/a77fedc8432e00fea8a62b6df06402fa46ee748d/docs/research/scenic-sakidori/candidate-registry.md"
+      ],
+      "implementation_decisions": [],
+      "runs": [
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940102"
+        },
+        {
+          "name": "CI",
+          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940063"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018940184"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "a77fedc8432e00fea8a62b6df06402fa46ee748d",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48018931122"
+        },
+        {
+          "name": "CI",
+          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+          "conclusion": null,
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022218976"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+          "conclusion": null,
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219238"
+        },
+        {
+          "name": "Ledger facts proposal PR (review required)",
+          "head_sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+          "conclusion": null,
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022219128"
+        }
+      ]
+    },
+    {
+      "id": "pr-251",
+      "title": "全国30mm/h大雨予報とMYアメふる監視の5分起動をActionsへ移行 (#250)",
+      "score": 21.64,
+      "review_required": false,
+      "matched_concepts": [
+        "全国雨量",
+        "比較検証"
+      ],
+      "matched_paths": [],
+      "matched_terms": [
+        "複数",
+        "基準",
+        "65",
+        "全国",
+        "64",
+        "のみ"
+      ],
+      "summary": "全国30mm/h大雨予報とMYアメふる監視の5分起動をGitHub Actionsへ移行",
+      "conclusion": "PR #243のLRPM・全画素走査と現行watch-rainを再利用。全国予報は6フレーム完走と基準時刻から10分未満を保存条件とする。30mm/h閾値と最高階級のローカル検証、保存SQL、監視呼出しの模擬検証を実施。本番相当の複数枠と通知動作の受入は残課題。",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "archived": false,
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-251.md",
+        "https://github.com/miyazaki1016/emergencyalert/pull/251",
+        "https://github.com/miyazaki1016/emergencyalert/issues/250",
+        "https://github.com/miyazaki1016/emergencyalert/blob/feat/rain-actions-schedule-250/docs/NATIONAL_RAIN_ACTIONS_250.md",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/.github/workflows/ci.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/.github/workflows/my-rain-watch-schedule.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/.github/workflows/national-heavy-rain-schedule.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/app/api/rain/national-forecast/route.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/docs/DEVELOPMENT_LEDGER.md",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/docs/NATIONAL_RAIN_ACTIONS_250.md",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/docs/sql/national-rain-forecast-snapshot.sql",
+        "https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/docs/work-history/curated.json"
+      ],
+      "implementation_decisions": [],
+      "runs": [
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873827853"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873827890"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852375457"
+        },
+        {
+          "name": "CI",
+          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852199653"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852199775"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852199649"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "d26c68a898983160b0071cbd841b023dcb14afd2",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43852199713"
+        }
+      ]
+    },
+    {
+      "id": "pr-217",
+      "title": "[Draft] 1mm/h全国雨域検証の独立スキャナ（Issue #216）",
+      "score": 21.02,
+      "review_required": false,
+      "matched_concepts": [
+        "全国雨量",
+        "比較検証"
+      ],
+      "matched_paths": [],
+      "matched_terms": [
+        "連続",
+        "基準",
+        "54",
+        "ラン",
+        "46",
+        "全国",
+        "のみ"
+      ],
+      "summary": "雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更",
+      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "state": "open",
+      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "archived": false,
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-217.md",
+        "https://github.com/miyazaki1016/emergencyalert/pull/217",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/.github/workflows/jma-light-rain-proof.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/.github/workflows/light-rain-bluesky-issue-219.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/.github/workflows/light-rain-nationwide-n03-acquisition.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/.github/workflows/light-rain-official-n03-proof.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainAdministrativeAreas.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainBlueskyDelivery.test.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainBlueskyDelivery.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainMunicipalities.test.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainMunicipalities.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/30a28687f1d45435ead0ec6fd43b77957bc9feb8/lib/weather/rain/lightRainN03LocalProof.test.ts"
+      ],
+      "implementation_decisions": [],
+      "runs": [
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43648047050"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835586"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835606"
+        },
+        {
+          "name": "Official N03 light rain proof (read-only)",
+          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835627"
+        },
+        {
+          "name": "CI",
+          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835613"
+        },
+        {
+          "name": "Nationwide official N03 acquisition and audit (read-only)",
+          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602835654"
+        },
+        {
+          "name": "Issue 219 one-time Bluesky forecast",
+          "head_sha": "30a28687f1d45435ead0ec6fd43b77957bc9feb8",
+          "conclusion": "skipped",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43602826728"
+        }
+      ]
+    },
+    {
+      "id": "pr-181",
+      "title": "fix: exhaustive z4 heavy-rain scan and fail-closed missing tiles (PR #62 evidence)",
+      "score": 20.72,
+      "review_required": false,
+      "matched_concepts": [
+        "全国雨量",
+        "比較検証"
+      ],
+      "matched_paths": [],
+      "matched_terms": [
+        "研究",
+        "全国"
+      ],
+      "summary": "PR #62の見逃し実測を受け、全国z4候補抽出を全画素にし欠損を雨なしにしない修正案。",
+      "conclusion": "PR #59をベースとする未統合案。PR #62の研究根拠を再測定からやり直す前に参照する。MY Pushの通知処理へ同じ変更を適用したと推定しない。受入テストとmainへの統合はこの案件の最新状態で確認。",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "state": "open",
+      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "archived": false,
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-181.md",
+        "https://github.com/miyazaki1016/emergencyalert/pull/181",
+        "https://github.com/miyazaki1016/emergencyalert/pull/62",
+        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/app/api/rain/national-preview/route.test.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/app/api/rain/national-preview/route.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/app/api/rain/national-queue/route.test.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/app/api/rain/national-queue/route.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/docs/NATIONAL_Z4_STRIDE_EVIDENCE_20261109.md"
+      ],
+      "implementation_decisions": [],
+      "runs": [
+        {
+          "name": ".github/workflows/n03-administrative-area-proof.yml",
+          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43210567125"
+        },
+        {
+          "name": ".github/workflows/national-forecast-lowzoom-proof.yml",
+          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43210565057"
+        },
+        {
+          "name": "CI",
+          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/42583678808"
+        },
+        {
+          "name": ".github/workflows/national-forecast-lowzoom-proof.yml",
+          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/42583672587"
+        },
+        {
+          "name": ".github/workflows/n03-administrative-area-proof.yml",
+          "head_sha": "011ca047241641a2af4c4bf12412063e19d0e5bd",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/42583671100"
+        }
+      ]
+    },
+    {
+      "id": "pr-59",
+      "title": "Add nationwide heavy-rain scan proof",
+      "score": 20.64,
+      "review_required": false,
+      "matched_concepts": [
+        "全国雨量",
+        "比較検証"
+      ],
+      "matched_paths": [],
+      "matched_terms": [
+        "基準",
+        "54",
+        "全国",
+        "のみ"
+      ],
+      "summary": "全国大雨候補から詳細タイル・自治体照合へ進む処理と、N03分割・キャッシュ・負荷を検証。",
+      "conclusion": "readiness資料は代表4県83照合ケースを定義し、座標と穴を保った自治体コード順序の一致を受入条件とする。128MiB想定の復号済み幾何LRUは採用せず、32MiBの符号化バイトLRUを実証用に採用。岩手の最大不可分要素4.13MiBに対し1MiBは梱包目標であり絶対上限ではない。HTTP遅延80/250msと帯域8/2MiB/sは仮定で、本番Storage実測ではない。JMA PNGは合成、DB RPCはスタブ。スケジューラ・スループットの受入は未完了。",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "state": "open",
+      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "archived": false,
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-59.md",
+        "https://github.com/miyazaki1016/emergencyalert/pull/59",
+        "https://github.com/miyazaki1016/emergencyalert/blob/feat/national-heavy-rain-preview/docs/NATIONAL_RAIN_READINESS_PROOF.md",
+        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a6d52a992/.github/workflows/ci.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a6d52a992/.github/workflows/n03-administrative-area-proof.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a6d52a992/.github/workflows/n03-all47-real-conversion-proof.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a6d52a992/.github/workflows/n03-national-index-proof.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a6d52a992/.github/workflows/national-all47-ownership-proof.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a6d52a992/.github/workflows/national-forecast-lowzoom-proof.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a6d52a992/.github/workflows/national-lowzoom-max-rank-proof.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a6d52a992/.github/workflows/national-rain-proof.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/0f5ec30e20bf53f470cdff621f31436a6d52a992/.github/workflows/upload-n03-prepared-data.yml"
+      ],
+      "implementation_decisions": [],
+      "runs": [
+        {
+          "name": ".github/workflows/national-forecast-lowzoom-proof.yml",
+          "head_sha": "0f5ec30e20bf53f470cdff621f31436a6d52a992",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/42576503128"
+        },
+        {
+          "name": ".github/workflows/n03-administrative-area-proof.yml",
+          "head_sha": "0f5ec30e20bf53f470cdff621f31436a6d52a992",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/42576501268"
+        },
+        {
+          "name": ".github/workflows/national-forecast-lowzoom-proof.yml",
+          "head_sha": "0f5ec30e20bf53f470cdff621f31436a6d52a992",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/38886360812"
+        },
+        {
+          "name": ".github/workflows/n03-administrative-area-proof.yml",
+          "head_sha": "0f5ec30e20bf53f470cdff621f31436a6d52a992",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/38886362000"
+        },
+        {
+          "name": "JMA z4 to z10 screening proof",
+          "head_sha": "0f5ec30e20bf53f470cdff621f31436a6d52a992",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/38831518849"
+        },
+        {
+          "name": "National rain proof",
+          "head_sha": "0f5ec30e20bf53f470cdff621f31436a6d52a992",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/38831518394"
+        },
+        {
+          "name": "N03 national prefecture index proof",
+          "head_sha": "0f5ec30e20bf53f470cdff621f31436a6d52a992",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/38831518491"
+        },
+        {
+          "name": "N03 all47 real conversion proof",
+          "head_sha": "0f5ec30e20bf53f470cdff621f31436a6d52a992",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/38831518406"
+        }
+      ]
+    },
+    {
+      "id": "pr-164",
+      "title": "feat: Vercelデプロイ履歴の読み取り専用監視（自動制御前段階）",
+      "score": 14.64,
+      "review_required": false,
+      "matched_concepts": [
+        "比較検証"
+      ],
+      "matched_paths": [],
+      "matched_terms": [
+        "複数",
+        "ンチの",
+        "チの",
+        "の公",
+        "境界",
+        "ランチ",
+        "ンチ",
+        "ブラン",
+        "基準",
+        "ブラ",
+        "54",
+        "研究"
+      ],
+      "summary": "Vercelデプロイ履歴を読み取り専用で監視する準備",
+      "conclusion": "日本語見出しは変更目的の案内。受入完了・本番反映の認定ではない。差分・検証・残課題を原本で確認。 2026-11-10追記：アメふる（miyazaki1016/emergencyalert）Draft PR #164で、既存Issue #163・既存PR/ブランチを再利用して引継ぎを継続した成功事例を確認。前任7e61e6c7から56fe1fc8まで3コミット。引継ぎ成功と再利用成功は確認できたが、報告対象HEAD 56fe1fc85725c7f88931e5e77ed353a540a2e5eb のActions・check-runsは今回のAPI確認で0件で、新規変更の検証は未完了。Issue照合run42746003789のREVIEW_RECORDEDはmainの072cf6d7に対する照合であり、対象コードのCI合格ではない。正式使用量・残量取得等が未解決で案件は未完成。後続のCI確認は日時・SHA・実行URLを別途追記し、この記録を消さない。",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "state": "open",
+      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "archived": false,
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-164.md",
+        "https://github.com/miyazaki1016/emergencyalert/pull/164",
+        "https://github.com/miyazaki1016/emergencyalert/issues/163",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/42746003789",
+        "https://github.com/miyazaki1016/emergencyalert/compare/7e61e6c7fc653735dcc327fa2e1ade34beb4dab1...56fe1fc85725c7f88931e5e77ed353a540a2e5eb",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2a4c0eeffcb8127d1cc9f3e01614d0729540a3e8/.github/workflows/vercel-quota-monitor-tests.yml",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2a4c0eeffcb8127d1cc9f3e01614d0729540a3e8/docs/operations/VERCEL_SHARED_DEPLOYMENT_POLICY_20261106.md",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2a4c0eeffcb8127d1cc9f3e01614d0729540a3e8/scripts/vercel_quota_monitor.py",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2a4c0eeffcb8127d1cc9f3e01614d0729540a3e8/scripts/vercel_release_request_journal.py",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2a4c0eeffcb8127d1cc9f3e01614d0729540a3e8/scripts/vercel_release_request_policy.py",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2a4c0eeffcb8127d1cc9f3e01614d0729540a3e8/scripts/vercel_release_request_simulation.py",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2a4c0eeffcb8127d1cc9f3e01614d0729540a3e8/tests/rainLabGrade.test.ts"
+      ],
+      "implementation_decisions": [],
+      "runs": []
+    },
+    {
+      "id": "pr-252",
+      "title": "さきどりトップに250m・1kmの全国大雨カードと雨雲再生を追加 (#209)",
+      "score": 14.29,
+      "review_required": false,
+      "matched_concepts": [
+        "全国雨量",
+        "比較検証"
+      ],
+      "matched_paths": [],
+      "matched_terms": [
+        "の連続",
+        "の連",
+        "町の",
+        "どり",
+        "さきど",
+        "きど",
+        "きどり",
+        "さき",
+        "連続",
+        "ブラ",
+        "研究",
+        "比較"
+      ],
+      "summary": "雨量判定・予測・全国候補抽出に関する変更／開発資産の把握・引継ぎ・レビューを支援する変更",
+      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "archived": false,
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-252.md",
+        "https://github.com/miyazaki1016/emergencyalert/pull/252",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/app/components/NationalHeavyRainForecast.tsx",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/app/components/national-heavy-rain-forecast.module.css",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/docs/DEVELOPMENT_LEDGER.md",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/docs/NATIONAL_FORECAST_HOME_209.md",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/docs/sql/national-rain-forecast-snapshot.sql",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/lib/weather/rain/nationalForecastRadar.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/lib/weather/rain/nationalForecastSnapshot.test.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/lib/weather/rain/nationalForecastSnapshot.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/scripts/national-heavy-rain-scan.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/43b7a640eb730bf56edfce78c20f2ef1c15b683f/scripts/render-national-rain-mp4.ts"
+      ],
+      "implementation_decisions": [],
+      "runs": [
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873943792"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873943692"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43873867134"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872920914"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872796257"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872698004"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872486990"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "43b7a640eb730bf56edfce78c20f2ef1c15b683f",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43872486964"
+        }
+      ]
+    },
+    {
+      "id": "pr-211",
+      "title": "さきどりのトップにアメふるの全国大雨予報を表示",
+      "score": 13.52,
+      "review_required": false,
+      "matched_concepts": [
+        "全国雨量"
+      ],
+      "matched_paths": [],
+      "matched_terms": [
+        "どり",
+        "さきど",
+        "きど",
+        "きどり",
+        "さき",
+        "継承",
+        "の公",
+        "65",
+        "全国",
+        "64"
+      ],
+      "summary": "雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更",
+      "conclusion": "結論未確認。根拠のコード・検証資料を読む",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "archived": false,
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-211.md",
+        "https://github.com/miyazaki1016/emergencyalert/pull/211",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/app/api/rain/national-forecast/route.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/app/components/NationalHeavyRainForecast.tsx",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/app/layout.tsx",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/app/page.tsx",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/lib/weather/rain/nationalForecastSnapshot.test.ts",
+        "https://github.com/miyazaki1016/emergencyalert/blob/2257cf75011bdef9f1f4e2cd511ec4a63031a256/lib/weather/rain/nationalForecastSnapshot.ts"
+      ],
+      "implementation_decisions": [],
+      "runs": [
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213424990"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213424992"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213359036"
+        },
+        {
+          "name": "CI",
+          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213051763"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
+          "conclusion": "success",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213051532"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "2257cf75011bdef9f1f4e2cd511ec4a63031a256",
+          "conclusion": "failure",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/43213051535"
+        }
+      ]
+    }
+  ],
+  "vision_candidates": [
+    {
+      "id": "VISION-021",
+      "title": "暮らしを見守り、いいことをさきどりする",
+      "source": "main",
+      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L26",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
+      "history": []
+    }
+  ],
+  "notice": "類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。"
+}
