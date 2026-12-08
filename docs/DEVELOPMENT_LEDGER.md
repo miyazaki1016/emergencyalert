@@ -164,6 +164,22 @@
           "reason": "DB関数とバックエンド復旧。実機UI変更なし。Gmail APIで管理者INBOX受信を確認。"
         }
       }
+    },
+    {
+      "issue": 429,
+      "goal": "着手前照合と構想・思想継承の統合",
+      "status": "review",
+      "updated": "2026-12-04",
+      "pause_reason": "",
+      "blocked_by": [],
+      "next": "最新HEADの必要CIとMuse独立レビューを確認し、指摘対応後に同じHEADを再検証する。",
+      "completion": "両案件の必要CIとMuseレビュー合格、main統合後の棚卸し・着手前照合確認、窓口報告。",
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/issues/429",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/47177395370",
+        "https://github.com/miyazaki1016/emergencyalert/pull/328",
+        "https://github.com/miyazaki1016/emergencyalert/pull/430"
+      ]
     }
   ]
 }
@@ -514,7 +530,7 @@
 | #422 | JMA XML取り込みの起動元をCloudflare Cronへ切り替える受け口（#407） | merged | `7eec7d396bf289e6397004984c27585f9a2b3df9` | 2026-12-02T01:51:13Z |
 | #425 | 箱根ガイド公開終了 (#424) | merged | `02d46c1d7d82680aa2b984c56be9f662800770d4` | 2026-12-02T08:02:27Z |
 | #427 | Draft: 全国大雨実況先行保存の隔離実装 (#426) | open | `a06d20e876b73f529e3f578e8830b688f71662b9` | 2026-12-03T11:23:15Z |
-| #430 | 着手前照合と構想・思想継承を統合 | open | `63405e9456e8404417c251977f1968feb9690a2c` | 2026-12-03T18:58:02Z |
+| #430 | 着手前照合と構想・思想継承を統合 | merged | `63405e9456e8404417c251977f1968feb9690a2c` | 2026-12-08T01:44:21Z |
 | #433 | エマージェンシーモード Phase 2：指定緊急避難場所＋給水ポイント（GPS連動・近い順） (#432) | merged | `188299bce7339131a30910970a49a027ccd38999` | 2026-12-06T14:31:48Z |
 | #434 | エマージェンシー取り込み拡張：警報全種別・土砂災害警戒情報・指定河川洪水予報（#431） | merged | `f896e5571351c1c544a11f225195427a66f4fc29` | 2026-12-07T02:20:25Z |
 | #435 | 緊急帯がヘッダーに隠れる不具合の修正（#431 フォローアップ） | merged | `b20240a7aa4a8a208dd927d22fb414fe3e6e9e6e` | 2026-12-07T02:29:50Z |

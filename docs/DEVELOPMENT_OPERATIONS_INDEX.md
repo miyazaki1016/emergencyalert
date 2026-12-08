@@ -62,7 +62,6 @@
 | #331 | 構想研究：いいことのさきどり — 空・季節・暮らしとLIVE JAPAN（Issue #329） | docs/good-things-sakidori-329 |
 | #421 | CI復旧：通常チャットからの代替起動 (#420) | feat/ci-recovery-420 |
 | #427 | Draft: 全国大雨実況先行保存の隔離実装 (#426) | feat/national-rain-observation-cache-426 |
-| #430 | 着手前照合と構想・思想継承を統合 | feat/vision-preflight-429 |
 
 全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。
 既存案件ID・判断欄は変更しません。
