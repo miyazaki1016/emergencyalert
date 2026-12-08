@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "repository": "miyazaki1016/emergencyalert",
+  "task": "絶景のさきどり 第6回。bcd2a96 から継続。全国写真候補、調査不足地域、全国ランドマーク公開データ、年間太陽と月の事前計算、年24日仮説の見逃し率、空間インデックス、公共空間、9地域未来予測、高洲海浜公園と飛島の遮蔽と時刻、アメふると天体計算再利用、気象照合と運用費。研究専用ブランチのみ。",
+  "task_sha256": "9f12083526c406f5e25c1fec69a46e8df843b7c9a802e8287007bf2558953957",
+  "paths": [],
+  "history_generated_at": "2026-12-08T11:51:46.733725+00:00",
+  "history_revision": "b11cd3623dc33939d8099db238eab1499173a950",
+  "checked_at": "2026-12-08T12:14:00.440771+00:00",
+  "coverage": {
+    "prs": 337,
+    "pr_cases": 337,
+    "branches": 131,
+    "errors": [],
+    "api_calls": 15
+  },
+  "status": "NO_STRONG_MATCH",
+  "problems": [],
+  "required_ids": [],
+  "unresolved": [],
+  "decisions": [],
+  "candidates": [],
+  "vision_candidates": [
+    {
+      "id": "VISION-002",
+      "title": "MYアメふる：登録地点の雨を見守る",
+      "source": "main",
+      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L7",
+      "labels": [
+        "ユーザー確定事項"
+      ],
+      "detail": "確定 ／ 製品憲章 §2-A",
+      "history": []
+    },
+    {
+      "id": "VISION-015",
+      "title": "固定気象データ費ゼロ、資金確保後の有料GRIB2検討",
+      "source": "main",
+      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L20",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "歴史的方針・現行再確認 ／ M-033、M-039",
+      "history": []
+    },
+    {
+      "id": "VISION-021",
+      "title": "暮らしを見守り、いいことをさきどりする",
+      "source": "main",
+      "sha": "02b4fe4c38404698391d21f648f34f5ccfc527ec",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/02b4fe4c38404698391d21f648f34f5ccfc527ec/docs/PRODUCT_VISION_INDEX.md#L26",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
+      "history": []
+    }
+  ],
+  "notice": "類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。"
+}

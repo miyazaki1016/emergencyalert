@@ -1,0 +1,82 @@
+{
+  "intersections": {
+    "hirai_observed": {
+      "polygons": 2,
+      "lines": 1,
+      "full_pair_checks": 2,
+      "indexed_envelope_pairs": 0,
+      "exact_intersections": 0
+    },
+    "maihama_observed": {
+      "polygons": 22,
+      "lines": 1,
+      "full_pair_checks": 22,
+      "indexed_envelope_pairs": 5,
+      "exact_intersections": 5
+    },
+    "takasu_forecast": {
+      "polygons": 23,
+      "lines": 2,
+      "full_pair_checks": 46,
+      "indexed_envelope_pairs": 8,
+      "exact_intersections": 8
+    }
+  },
+  "ephemeris": {
+    "observer_pairs": 3024,
+    "geovectors_direct": 3024,
+    "geovectors_shared": 336,
+    "ra_difference_deg": 0.0,
+    "dec_difference_deg": 0.0,
+    "distance_difference_AU": 0.0,
+    "direct_seconds": 0.13,
+    "shared_seconds": 0.022
+  },
+  "takasu": {
+    "nominal": {
+      "points": 40,
+      "point_span_seconds": [
+        130,
+        140
+      ],
+      "all_points_envelope": [
+        "2027-02-18T17:13:35+09:00",
+        "2027-02-18T17:16:05+09:00"
+      ],
+      "common_envelope": [
+        "2027-02-18T17:13:50+09:00",
+        "2027-02-18T17:15:55+09:00"
+      ]
+    },
+    "some": {
+      "points": 40,
+      "point_span_seconds": [
+        155,
+        180
+      ],
+      "all_points_envelope": [
+        "2027-02-18T17:12:55+09:00",
+        "2027-02-18T17:16:05+09:00"
+      ],
+      "common_envelope": [
+        "2027-02-18T17:13:25+09:00",
+        "2027-02-18T17:15:55+09:00"
+      ]
+    },
+    "all": {
+      "points": 40,
+      "point_span_seconds": [
+        15,
+        40
+      ],
+      "all_points_envelope": [
+        "2027-02-18T17:13:35+09:00",
+        "2027-02-18T17:14:15+09:00"
+      ],
+      "common_envelope": [
+        "2027-02-18T17:13:50+09:00",
+        "2027-02-18T17:14:05+09:00"
+      ]
+    }
+  }
+}
