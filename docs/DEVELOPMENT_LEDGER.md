@@ -180,6 +180,67 @@
         "https://github.com/miyazaki1016/emergencyalert/pull/328",
         "https://github.com/miyazaki1016/emergencyalert/pull/430"
       ]
+    },
+    {
+      "issue": 327,
+      "goal": "構想・基本思想を復元し、継続保存と実装整合性照合を検証する",
+      "status": "active",
+      "updated": "2026-12-08",
+      "blocked_by": [],
+      "next": "Draft PR #328 の最新HEADの必要CIを確認する。GitHub連携済みの通常チャットで自発保存と別チャット復元を実施し、Museの独立レビュー後に所有者承認に基づいてmainへ統合する。",
+      "completion": "旧総覧の個別移行確認、構想と実装の差異記録、通常チャット間の自発保存・再取得・再引継ぎ検証、最新CI成功、正式導入の承認。自動化は別案件で追跡。",
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/commit/1f09d8e3b2ad05a028f82334dad62929dd669956",
+        "https://github.com/miyazaki1016/emergencyalert/commit/ceb71e535bcf2634f5f16e0998a1e08aa971cf08",
+        "https://github.com/miyazaki1016/emergencyalert/issues/327",
+        "https://github.com/miyazaki1016/emergencyalert/pull/328",
+        "https://github.com/miyazaki1016/emergencyalert/commit/8995c91244a1cf3a8a691c4e9cfe142b42c3a433",
+        "https://github.com/miyazaki1016/emergencyalert/issues/327#issuecomment-7238805021",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/46120887723",
+        "https://github.com/miyazaki1016/emergencyalert/blob/docs/vision-continuity-327/docs/PRODUCT_VISION_INDEX.md",
+        "https://github.com/miyazaki1016/emergencyalert/commit/172716a415d7e378cebf19d670514ab697b2eb2e",
+        "https://github.com/miyazaki1016/emergencyalert/commit/20a58cefdf98bfed0fc18982b292f5998db95982",
+        "https://github.com/miyazaki1016/emergencyalert/blob/docs/vision-continuity-327/docs/VISION_MIGRATION_LEDGER.md",
+        "https://github.com/miyazaki1016/emergencyalert/commit/426163a2a3a4f32b92dcffa786e03ed46cdf8d58",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/47966673243"
+      ],
+      "stages": {
+        "implementation": {
+          "status": "unconfirmed",
+          "evidence": [
+            "https://github.com/miyazaki1016/emergencyalert/pull/328"
+          ]
+        },
+        "verification": {
+          "status": "unconfirmed",
+          "pr": 328,
+          "head_sha": "20a58cefdf98bfed0fc18982b292f5998db95982",
+          "evidence": [
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46158653174",
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46158653150",
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46158653154",
+            "https://github.com/miyazaki1016/emergencyalert/actions/runs/46158653212"
+          ]
+        },
+        "main": {
+          "status": "unconfirmed",
+          "evidence": []
+        },
+        "production": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/emergencyalert/issues/327"
+          ]
+        },
+        "device": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/emergencyalert/issues/327"
+          ]
+        }
+      },
+      "pause_reason": "",
+      "review_when": "通常チャットの試験証拠およびMuseの最新HEADレビュー取得時。ブラウザは未ログインのため試験は未実施。"
     }
   ]
 }
@@ -478,7 +539,7 @@
 | #321 | 大雨事案に紐づくBluesky投稿計画とMP4添付を準備 (#317) | merged | `13f66483a22fb42f912c3acc4bbc4db3016b56b7` | 2026-11-27T19:06:34Z |
 | #323 | 事案ページで先頭コマが未取得でもレーダーを再生できるようにする (#322) | merged | `a8752fed8e89904111f3344c3e17d2612c7fd000` | 2026-11-28T04:18:43Z |
 | #325 | 大雨事案の未取得判定を自治体のタイル取得状況に合わせる (#324) | merged | `e392dfe747315ac0f6bda7a1bb92c3763808c587` | 2026-11-28T04:19:09Z |
-| #328 | 構想・思想の継承：旧総覧の移行照合台帳（第1段階） | open | `df4af160bb82e1058db6b2ca8c9921ea7853ea95` | 2026-12-03T17:39:13Z |
+| #328 | 構想・思想の継承：旧総覧の移行照合台帳（第1段階） | merged | `591ced3231a4b6ba34cb442d5563597b3771e6da` | 2026-12-08T04:30:13Z |
 | #330 | 構想研究：いいことのさきどり — 空・季節・暮らし | open | `bf4684e12cd12456394d92366781241d9e25a923` | 2026-11-28T12:19:49Z |
 | #331 | 構想研究：いいことのさきどり — 空・季節・暮らしとLIVE JAPAN（Issue #329） | open | `e2effda6c3970fe28a756384c79a9719d4e0226d` | 2026-11-28T14:17:55Z |
 | #333 | 全国大雨スキャンで予算切れのタイルを次回へ先送りする (#332) | merged | `ab1fe5e65f0f2a291f915431edf2db1890eb7081` | 2026-11-30T19:41:30Z |

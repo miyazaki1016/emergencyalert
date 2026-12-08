@@ -57,7 +57,6 @@
 | #276 | Cloudflare起動へ一本化：雨監視2ワークフローのGitHub scheduleを削除 | fix/cloudflare-only-rain-actions-trigger |
 | #290 | さきどり フロント担当の作業窓口 | ops/sakidori-frontend |
 | #291 | さきどり データ・通知担当の作業窓口 | ops/sakidori-data-notifications |
-| #328 | 構想・思想の継承：旧総覧の移行照合台帳（第1段階） | docs/vision-continuity-327 |
 | #330 | 構想研究：いいことのさきどり — 空・季節・暮らし | docs/good-things-vision-329 |
 | #331 | 構想研究：いいことのさきどり — 空・季節・暮らしとLIVE JAPAN（Issue #329） | docs/good-things-sakidori-329 |
 | #421 | CI復旧：通常チャットからの代替起動 (#420) | feat/ci-recovery-420 |
