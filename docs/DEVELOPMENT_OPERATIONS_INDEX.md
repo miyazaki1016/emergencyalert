@@ -61,6 +61,8 @@
 | #331 | 構想研究：いいことのさきどり — 空・季節・暮らしとLIVE JAPAN（Issue #329） | docs/good-things-sakidori-329 |
 | #421 | CI復旧：通常チャットからの代替起動 (#420) | feat/ci-recovery-420 |
 | #427 | Draft: 全国大雨実況先行保存の隔離実装 (#426) | feat/national-rain-observation-cache-426 |
+| #463 | VISION-021「絶景のさきどり」提案とスポット登録構想を登録（第74回・第75回） | docs/zeppan-sakidori-proposal |
+| #464 | 絶景のさきどり候補台帳（基礎調査）を docs/research/scenic-sakidori に登録 | docs/scenic-sakidori-registry |
 
 全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。
 既存案件ID・判断欄は変更しません。
