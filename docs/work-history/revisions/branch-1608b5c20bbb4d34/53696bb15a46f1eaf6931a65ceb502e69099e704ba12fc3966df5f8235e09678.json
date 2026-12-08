@@ -1,0 +1,28 @@
+{
+  "id": "branch-1608b5c20bbb4d34",
+  "title": "ops/sakidori-frontend",
+  "head": "f8379abbd20450c31f12b8c7d62af575fd00d7f9",
+  "head_ref": "ops/sakidori-frontend",
+  "linked_prs": [
+    290
+  ],
+  "files": [
+    {
+      "path": "docs/operations/sakidori-frontend.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/f8379abbd20450c31f12b8c7d62af575fd00d7f9/docs/operations/sakidori-frontend.md"
+    }
+  ],
+  "commits": "f8379abbd20450c31f12b8c7d62af575fd00d7f9 docs: record Sakidori frontend intake",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "710aaf0cdf6a25d1c59b5aa101546b7620b4becbef97c211e9b4e98321c52bfd",
+  "collected_at": "2026-12-08T01:44:45.351725+00:00"
+}
