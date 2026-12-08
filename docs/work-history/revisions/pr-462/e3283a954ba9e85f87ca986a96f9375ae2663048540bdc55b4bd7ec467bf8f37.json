@@ -1,0 +1,189 @@
+{
+  "id": "pr-462",
+  "number": 462,
+  "title": "VISION-021 空のさきどりの基本思想を登録（第73回）",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\n所有者との構想相談（2026-12-08）で生まれた「空のさきどり」の基本思想を、構想・思想継承ルール（応答終了条件）に基づき Muse が VISION-021 へ登録するもの。所有者の決定と未確定事項を区別して記録し、実装・仕様の決定は含まない。\n\n## 変更（docs/PRODUCT_VISION_INDEX.md のみ）\n\n- 第73回を追加：基本思想「『空を見に行く』のではなく『暮らしの中で空を楽しむ』案内」、設計思想5点（今いる場所が起点／生活リズムを崩さない／移動を促さない／焦りや残念を生まない／次の楽しみにつなげる）、案内イメージ3型（例示）、静けさの許容（案内を出さない日があってよい）、本質の対比（災害＝暮らしを守る／空＝暮らしを豊かにする）、適用範囲（満月・流星群・スターリンクトレイン・夕焼け）。\n- 未確定として明記：データ源、観賞可能性の判定基準、通知方法は未決定。\n- VISION-021 の索引行の状態を「基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中」に更新。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-328\", \"decision\": \"extend\", \"reason\": \"構想・思想継承システムと VISION-021 の登録先そのものであり、本変更はその継承ルール（応答終了条件）に基づいて同じ台帳へ所有者決定を追記する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/328\"}, {\"id\": \"pr-331\", \"decision\": \"extend\", \"reason\": \"VISION-021 の根拠となる楽しみのさきどり研究であり、本変更はその研究が接続された構想IDへ所有者の基本思想を登録するもので、研究内容は変更しない\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/331\"}, {\"id\": \"pr-330\", \"decision\": \"extend\", \"reason\": \"VISION-021 へ接続された引継ぎメモの系統であり、本変更は同じ構想の決定登録としてその流れを継ぐ\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/330\"}]} -->\n",
+  "snapshot_head": "e37efe1759a4ef126db892bbf8ad8c656bf81589",
+  "snapshot_consistent": true,
+  "head": "e37efe1759a4ef126db892bbf8ad8c656bf81589",
+  "base": "fd5765242591ef27899c23c25715789beb65860d",
+  "base_ref": "main",
+  "head_ref": "docs/vision-021-sky-philosophy",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-08T08:39:44Z",
+  "merge_commit_sha": "c3ccdf1f194b81e0bb8207993b63b3886b1db032",
+  "updated_at": "2026-12-08T08:42:59Z",
+  "code_facts": [],
+  "files": [
+    {
+      "path": "docs/PRODUCT_VISION_INDEX.md",
+      "status": "modified",
+      "additions": 14,
+      "deletions": 1,
+      "patch": "diff --git a/docs/PRODUCT_VISION_INDEX.md b/docs/PRODUCT_VISION_INDEX.md\nindex 556919653..685ce93f0 100644\n--- a/docs/PRODUCT_VISION_INDEX.md\n+++ b/docs/PRODUCT_VISION_INDEX.md\n@@ -23,7 +23,7 @@ Issue #327 / Draft PR #328。2026-11-28。製品方針の正本は [製品憲章\n | VISION-018 | 自動答え合わせ優先・現地回答任意 | 確定要求 | M-003、M-005、M-063。対象有効時刻と時間ずれを区別 |\n | VISION-019 | MY大雨30mm/h初回独立通知 | 確定要求 | M-003、M-062。通常通知済みでも独立、強度上昇で追加しない。全国投稿とは別 |\n | VISION-020 | 正式公開前の通知配信安全性検証 | 歴史的必須方針・現行要照合 | M-022、M-024、Issue #64。現行対策の証拠確認待ち |\n-| VISION-021 | 暮らしを見守り、いいことをさきどりする | ユーザー方針・個別設計は検討中 | 第53回、Issue #329、PR #330/#331 |\n+| VISION-021 | 暮らしを見守り、いいことをさきどりする | 基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 | 第53回、第73回、Issue #329、PR #330/#331 |\n \n ## 継承ルール案\n - IDは永続。未実装・保留・撤回でも削除せず理由、日付、決定者、根拠を追記する。\n@@ -594,3 +594,16 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler\n | 大雨候補の時間範囲 | 旧テストにも当時の大雨選択関数に30分上限がないと明記。[現行の大雨候補選択](https://github.com/miyazaki1016/emergencyalert/blob/4f1eb371cf1d3d49c35923e5da07d6994a3d9e78/supabase/functions/watch-rain/forecastEpisode.ts#L26) も有効時刻が現在以降の候補を対象にし、関数内に30分上限はない。 |\n \n 静的照合。新規テスト・通知ルール変更・本番確認は実施していない。残る継承検証は、独立した通常チャットでの自発保存と別チャットでの復元、およびDraft PR #328の最新HEADのCI。\n+\n+## 第73回：VISION-021 空のさきどりの基本思想（2026-12-08）\n+\n+所有者との構想相談で生まれた基本思想を、所有者の決定として登録する（本登録は継承ルールに基づき Muse が行った。データ源・判定基準・通知方法の決定や実装変更は含まない）。\n+\n+- **ユーザー決定（2026-12-08）** 空のさきどりは「空を見に行く」のではなく、「暮らしの中で空を楽しむ」案内にする。観賞できることだけを価値にするのではなく、無理なく楽しめる機会を届けることを大切にする。これを空のさきどりの基本思想とする。\n+- **設計思想** （1）今いる場所を起点にする。（2）仕事帰りや夕食後など、普段の生活リズムを崩さない。（3）見られる可能性が低くても、別の場所への移動を促さない。（4）見逃すことへの焦りや残念な気持ちを生まない。（5）次の楽しみにつなげる。\n+- **案内のイメージ（例示であり、確定した文面・仕様ではない）** 「今夜は空を見上げてみませんか？」——夕食後、帰り道や自宅の窓から楽しめる機会を知らせる。／「雲の切れ間に期待できそう」——雲が多めでも、気が向いたときに見上げる程度に留める。／「次の楽しみを待ちましょう」——観賞が難しそうな日は、無理に案内しない。\n+- **静けさの許容** 観賞が難しい日は、必ずしも案内を出す必要はない。何も知らされずに過ごす日があってもいい。\n+- **本質の対比（ユーザー言葉）** 災害のさきどりが「暮らしを守る」ものなら、空のさきどりは「暮らしを豊かにする」もの。いつもの一日に、ちょっとした楽しみを届ける。\n+- **適用範囲** 満月、流星群、スターリンクトレイン、夕焼けなどにも、この考え方を共通して適用する方向（ユーザー発言）。\n+- **未確定** データ源、観賞可能性の判定基準、通知方法は未決定（2026-12-08 時点）。Issue #327 への書き込みや実装変更は行っていない。\n+- **照合メモ（登録時の Muse 所見）** 「静けさの許容」は製品憲章 §6 の原点「必要でなければ、静かに見守る」と連続する思想である。\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/e37efe1759a4ef126db892bbf8ad8c656bf81589/docs/PRODUCT_VISION_INDEX.md",
+      "source": {
+        "path": "docs/PRODUCT_VISION_INDEX.md",
+        "coverage": "サイズ上限120KB・原本リンク参照"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "35d09ecba9b76fdd56c4442c3be31f9985cc1594",
+      "message": "VISION-021に空のさきどりの基本思想を登録（第60回、所有者決定2026-12-08）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/35d09ecba9b76fdd56c4442c3be31f9985cc1594"
+    },
+    {
+      "sha": "e37efe1759a4ef126db892bbf8ad8c656bf81589",
+      "message": "第60回→第73回に番号を訂正（既存の第60回と重複していたため）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/e37efe1759a4ef126db892bbf8ad8c656bf81589"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "e37efe1759a4ef126db892bbf8ad8c656bf81589",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48003906011",
+      "id": 48003906011,
+      "updated_at": "2026-12-08T06:38:57Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "e37efe1759a4ef126db892bbf8ad8c656bf81589",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48003751838",
+      "id": 48003751838,
+      "updated_at": "2026-12-08T06:37:54Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "e37efe1759a4ef126db892bbf8ad8c656bf81589",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48003751725",
+      "id": 48003751725,
+      "updated_at": "2026-12-08T06:37:41Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "e37efe1759a4ef126db892bbf8ad8c656bf81589",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48003751839",
+      "id": 48003751839,
+      "updated_at": "2026-12-08T06:37:51Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "e37efe1759a4ef126db892bbf8ad8c656bf81589",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48003751726",
+      "id": 48003751726,
+      "updated_at": "2026-12-08T06:38:31Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "c3ccdf1f194b81e0bb8207993b63b3886b1db032",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48021899463",
+      "id": 48021899463,
+      "updated_at": "2026-12-08T08:41:00Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "c3ccdf1f194b81e0bb8207993b63b3886b1db032",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48021899692",
+      "id": 48021899692,
+      "updated_at": "2026-12-08T08:41:22Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "c3ccdf1f194b81e0bb8207993b63b3886b1db032",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48021899462",
+      "id": 48021899462,
+      "updated_at": "2026-12-08T08:41:51Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Schedule heartbeat diagnostic (no external calls)",
+      "head_sha": "c3ccdf1f194b81e0bb8207993b63b3886b1db032",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48021813224",
+      "id": 48021813224,
+      "updated_at": "2026-12-08T08:40:30Z",
+      "event": "schedule"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "c3ccdf1f194b81e0bb8207993b63b3886b1db032",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48021714662",
+      "id": 48021714662,
+      "updated_at": "2026-12-08T08:40:14Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "c3ccdf1f194b81e0bb8207993b63b3886b1db032",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48021714663",
+      "id": 48021714663,
+      "updated_at": "2026-12-08T08:40:50Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "c3ccdf1f194b81e0bb8207993b63b3886b1db032",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48021714877",
+      "id": 48021714877,
+      "updated_at": "2026-12-08T08:43:01Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "0515039eceb4c5b56a4e3048c4af6e1782da1ef8f3743f189961ea96ed0c5344",
+  "ci_digest": "f94948110f3b278c3278d4226239189d84f63c0bcce7fff0a42b488384ad78f9",
+  "collected_at": "2026-12-08T08:43:16.524161+00:00",
+  "decisions": []
+}

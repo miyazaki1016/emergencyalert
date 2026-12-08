@@ -1,0 +1,144 @@
+{
+  "id": "pr-465",
+  "number": 465,
+  "title": "VISION-021「絶景のさきどり」提案とスポット登録構想を登録（第74回・第75回）",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\n「絶景のさきどり」関連の2件を、構想・思想継承ルールに基づき VISION-021 に登録するもの。旧 PR #463 は base 付け替え後の競合解消のためブランチを作り直した際に自動クローズされたため、本PRに引き継ぐ（内容は同一）。\n\n- 第74回：ChatGPT側ソラの提案「絶景のさきどり」（**AI提案・検討中**、所有者の決定ではない）\n- 第75回：それを受けた所有者自身の構想「スポット登録×天体のクロス」（**ユーザー構想・検討中**）\n\n## 変更（docs/PRODUCT_VISION_INDEX.md のみ、main への追記）\n\n- 第74回：提案内容（天体とランドマークの重なりの逆算）、第73回の基本思想との関係、Muse の計算検証（舞浜海岸付近から富士山頂への方位約253.9°、日没のダイヤモンド富士は年2回＝2026年は2/16–17頃・10/25–26頃で、所有者の実地の知見と一致）、未確定事項。\n- 第75回：日本全国の観賞スポットを事前登録し、スターリンクトレインの通過予測のようにスポットと太陽・月を LIVE JAPAN のマップ上でクロスさせ、数日前に知らせる形。未確定事項（スポットの選定・出典、告知条件、天気との組み合わせ等）。\n\n## 注意\n\n- 登録番号の訂正：当初、第60回・第61回として登録したが、台帳の既存番号（第72回まで使用済み）と重複していたため、第73–75回へ訂正済み（第73回は PR #462 でマージ済み）。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-328\", \"decision\": \"extend\", \"reason\": \"構想・思想継承システムの台帳への登録であり、本変更はそのルールに基づいて同じ台帳へAI提案とユーザー構想を状態区分つきで追記する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/328\"}, {\"id\": \"pr-462\", \"decision\": \"extend\", \"reason\": \"VISION-021 第73回（基本思想の所有者決定）の登録PRであり、本登録はその基本思想を前提とする関連提案・構想として直後に接続する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/462\"}]} -->\n",
+  "snapshot_head": "a97999306fd1c1ca2b465cad0d4bdc93e71d14eb",
+  "snapshot_consistent": true,
+  "head": "a97999306fd1c1ca2b465cad0d4bdc93e71d14eb",
+  "base": "c3ccdf1f194b81e0bb8207993b63b3886b1db032",
+  "base_ref": "main",
+  "head_ref": "docs/zeppan-sakidori-proposal",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-08T08:42:48Z",
+  "merge_commit_sha": "ff2e25b3e769158d6b8f654f9bdb0ac5a1bf6db3",
+  "updated_at": "2026-12-08T08:43:00Z",
+  "code_facts": [],
+  "files": [
+    {
+      "path": "docs/PRODUCT_VISION_INDEX.md",
+      "status": "modified",
+      "additions": 17,
+      "deletions": 0,
+      "patch": "diff --git a/docs/PRODUCT_VISION_INDEX.md b/docs/PRODUCT_VISION_INDEX.md\nindex 685ce93f0..ca4adb8e9 100644\n--- a/docs/PRODUCT_VISION_INDEX.md\n+++ b/docs/PRODUCT_VISION_INDEX.md\n@@ -607,3 +607,20 @@ Issue #327 の照合 [46813823644](https://github.com/miyazaki1016/emergencyaler\n - **適用範囲** 満月、流星群、スターリンクトレイン、夕焼けなどにも、この考え方を共通して適用する方向（ユーザー発言）。\n - **未確定** データ源、観賞可能性の判定基準、通知方法は未決定（2026-12-08 時点）。Issue #327 への書き込みや実装変更は行っていない。\n - **照合メモ（登録時の Muse 所見）** 「静けさの許容」は製品憲章 §6 の原点「必要でなければ、静かに見守る」と連続する思想である。\n+\n+## 第74回：VISION-021 関連提案「絶景のさきどり」（2026-12-08、AI提案・検討中）\n+\n+ChatGPT側ソラの提案を、所有者が Muse に共有したもの。所有者の決定ではない。採用の是非そのものが未決定である。\n+\n+- **提案内容** 天体（太陽・月）とランドマーク（富士山、スカイツリー等）が重なって見える日時と観賞地点を逆算し、特別な景色に出会える機会を先回りして届ける。例：ダイヤモンド富士、パール富士、スカイツリーと満月、ランドマークと夕日。分類案として、空のさきどり（満月・流星群・ISS・スターリンクトレイン）、日常の空のさきどり（夕焼け・朝焼け・虹）に対する「絶景のさきどり」。海外の撮影計画アプリ（PhotoPills 等）は利用者が自分で調べる型であり、さきどりでは登録地点・生活圏から機会を発見して知らせる型を目指す。\n+- **基本思想との関係** 第73回の基本思想（暮らしの中で楽しむ、今いる場所が起点、移動を促さない、焦りを生まない）が前提。景色の機会も「見に行く」のではなく、暮らしの場所から出会えるものを届ける範囲で扱う。\n+- **実現可能性の所見（Muse の計算検証、2026-12-08）** 太陽・月の位置は暦の計算で予測でき、固定されたランドマークへの方位・見かけ高度との一致で日時と視点の範囲を逆算できる。実証として、舞浜海岸付近（北緯35.640、東経139.890）から富士山頂への方位は約253.9°、日没時に太陽の中心が山頂の方位・見かけ高度と重なる日は年2回（2026年は2月16–17日頃と10月25–26日頃、±1日程度）となり、所有者の実地の知見（夢の国から見た富士山は年に二回、日没にダイヤモンド富士になる）と一致した。視点の正確な位置、大気差、地形で日時は前後する。\n+- **未確定** 採用するか否か。ランドマークの座標・標高の出典、視界を遮る地形・建物と立入可能地点の扱い、月の位置計算の精度、天気・視程（富士山の見え方）との組み合わせ、画面・通知方法はすべて未検討。天文計算は観測データの創作ではなく暦の計算だが、データ原則との関係は採用検討時に憲章と照合して整理する。\n+\n+## 第75回：VISION-021 スポット登録×天体のクロス（2026-12-08、ユーザー構想・検討中）\n+\n+第74回のAI提案を受けて、所有者自身が発展させた構想。決定ではなく検討中の方向として記録する。\n+\n+- **ユーザー構想（2026-12-08）** 日本全国の観賞スポットをあらかじめ登録しておき、スターリンクトレインの通過予測と同じように、スポットと太陽・月を LIVE JAPAN のマップ上でクロスさせ、重なりが見られる数日前に教えてあげる形にできないか。\n+- **要点** スポット（視点）とランドマークと天体の位置関係は登録制で事前に計算できる。告知は数日前（暮らしの予定に無理なく組み込める早さ）。舞台は LIVE JAPAN のマップ。第73回の基本思想（今いる場所が起点、移動を促さない、焦りを生まない）が前提になる。\n+- **未確定** スポットの選定と座標・標高の出典、登録を増やしていく方法、告知の条件と段取り、天気・視程との組み合わせ、対象とする重なりの種類の範囲。\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a97999306fd1c1ca2b465cad0d4bdc93e71d14eb/docs/PRODUCT_VISION_INDEX.md",
+      "source": {
+        "path": "docs/PRODUCT_VISION_INDEX.md",
+        "coverage": "サイズ上限120KB・原本リンク参照"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "a97999306fd1c1ca2b465cad0d4bdc93e71d14eb",
+      "message": "VISION-021「絶景のさきどり」提案とスポット登録構想を登録（第74回・第75回）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/a97999306fd1c1ca2b465cad0d4bdc93e71d14eb"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "a97999306fd1c1ca2b465cad0d4bdc93e71d14eb",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022014668",
+      "id": 48022014668,
+      "updated_at": "2026-12-08T08:42:07Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "a97999306fd1c1ca2b465cad0d4bdc93e71d14eb",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022014743",
+      "id": 48022014743,
+      "updated_at": "2026-12-08T08:41:51Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "a97999306fd1c1ca2b465cad0d4bdc93e71d14eb",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022014700",
+      "id": 48022014700,
+      "updated_at": "2026-12-08T08:42:05Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "a97999306fd1c1ca2b465cad0d4bdc93e71d14eb",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022014928",
+      "id": 48022014928,
+      "updated_at": "2026-12-08T08:42:33Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "a97999306fd1c1ca2b465cad0d4bdc93e71d14eb",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48021875096",
+      "id": 48021875096,
+      "updated_at": "2026-12-08T08:43:08Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "ff2e25b3e769158d6b8f654f9bdb0ac5a1bf6db3",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022202870",
+      "id": 48022202870,
+      "updated_at": "2026-12-08T08:42:55Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "ff2e25b3e769158d6b8f654f9bdb0ac5a1bf6db3",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022202945",
+      "id": 48022202945,
+      "updated_at": "2026-12-08T08:43:03Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "ff2e25b3e769158d6b8f654f9bdb0ac5a1bf6db3",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48022202740",
+      "id": 48022202740,
+      "updated_at": "2026-12-08T08:43:11Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "f1aab0c39160d84ed46e6ccf542670a4cb9cf52c239cdfb3a87958c536f65adf",
+  "ci_digest": "42b8b83c35175c752cd78d94bb1e3436f7c7d6ddddf61b43020b547c3be3bf2c",
+  "collected_at": "2026-12-08T08:43:16.524161+00:00",
+  "decisions": []
+}
