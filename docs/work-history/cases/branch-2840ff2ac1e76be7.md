@@ -18,19 +18,13 @@
 
 関連PR：[#328](https://github.com/miyazaki1016/emergencyalert/pull/328)
 
-根拠取得日時 (UTC)：2026-12-08T01:44:45.351725+00:00
+根拠取得日時 (UTC)：2026-12-08T04:31:07.905123+00:00
 
 
 ## 実際の変更処理（コードから抽出）
 
 差分・ソースを参照
 
-- [AGENTS.md](https://github.com/miyazaki1016/emergencyalert/blob/df4af160bb82e1058db6b2ca8c9921ea7853ea95/AGENTS.md)：同一HEADのPR案件に原文収録
-- [docs/DEVELOPMENT_LEDGER.md](https://github.com/miyazaki1016/emergencyalert/blob/df4af160bb82e1058db6b2ca8c9921ea7853ea95/docs/DEVELOPMENT_LEDGER.md)：同一HEADのPR案件に原文収録
-- [docs/PRODUCT_VISION_INDEX.md](https://github.com/miyazaki1016/emergencyalert/blob/df4af160bb82e1058db6b2ca8c9921ea7853ea95/docs/PRODUCT_VISION_INDEX.md)：同一HEADのPR案件に原文収録
-- [docs/PROJECT_OVERVIEW.md](https://github.com/miyazaki1016/emergencyalert/blob/df4af160bb82e1058db6b2ca8c9921ea7853ea95/docs/PROJECT_OVERVIEW.md)：同一HEADのPR案件に原文収録
-- [docs/SAKIKURU_PRODUCT_CHARTER.md](https://github.com/miyazaki1016/emergencyalert/blob/df4af160bb82e1058db6b2ca8c9921ea7853ea95/docs/SAKIKURU_PRODUCT_CHARTER.md)：同一HEADのPR案件に原文収録
-- [docs/VISION_MIGRATION_LEDGER.md](https://github.com/miyazaki1016/emergencyalert/blob/df4af160bb82e1058db6b2ca8c9921ea7853ea95/docs/VISION_MIGRATION_LEDGER.md)：同一HEADのPR案件に原文収録
 
 ## 検証実行の事実
 
