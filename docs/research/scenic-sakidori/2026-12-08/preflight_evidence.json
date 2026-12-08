@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "repository": "miyazaki1016/emergencyalert",
+  "task": "絶景のさきどり 全国47都道府県の太陽・月とランドマークの重なり。ダイヤモンド富士・パール富士・タワー・城・橋・鳥居・灯台・自然地形。公開写真原本、WGS84観賞視点とランドマーク座標、撮影日時、利用条件、根拠A/B/C/D。天体位置から過去再現、次回順算、観賞位置逆算、形状、地形遮蔽、月視差、大気差、曲率、誤差、気象の研究。VISION-021、空のさきどり、満月・流星群・ISS・スターリンクと天体・地理・気象エンジンの再利用を確認。スポット候補台帳と進捗・出典・未確定・技術研究・再利用・復帰記録。GitHub変更や実装なし。",
+  "task_sha256": "3d220bd4127ed4abb605cb2b011e98ba6f684fd395fd4ef76a52061ad97d444a",
+  "paths": [],
+  "history_generated_at": "2026-12-08T04:31:07.905123+00:00",
+  "history_revision": "58b22ea6d9609a298bbf4abcae572785f2515fe7",
+  "checked_at": "2026-12-08T06:55:24.976704+00:00",
+  "coverage": {
+    "prs": 333,
+    "pr_cases": 333,
+    "branches": 130,
+    "errors": [],
+    "api_calls": 19
+  },
+  "status": "NO_STRONG_MATCH",
+  "problems": [],
+  "required_ids": [],
+  "unresolved": [],
+  "decisions": [],
+  "candidates": [],
+  "vision_candidates": [
+    {
+      "id": "VISION-021",
+      "title": "暮らしを見守り、いいことをさきどりする",
+      "source": "main",
+      "sha": "fd5765242591ef27899c23c25715789beb65860d",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/fd5765242591ef27899c23c25715789beb65860d/docs/PRODUCT_VISION_INDEX.md#L26",
+      "labels": [
+        "ユーザー確定事項",
+        "検討中"
+      ],
+      "detail": "ユーザー方針・個別設計は検討中 ／ 第53回、Issue #329、PR #330/#331",
+      "history": []
+    }
+  ],
+  "notice": "類似度は重複・完成・本番反映の認定ではない。候補なしも新規実装の安全証明ではない。原本を読んで判断する。"
+}
