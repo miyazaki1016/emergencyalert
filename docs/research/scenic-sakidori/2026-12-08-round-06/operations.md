@@ -15,7 +15,7 @@
 | `moon.ts` | 月相・観賞表現・既存の座標計算 | 同一の9視点と時刻を第3回Astronomy Engine、国立天文台等と比較して角度残差・視差・大気差を確認。現段階は研究計算の再利用を優先 |
 | 衛星の `passes.ts` と関連コード | 観測者からの方位・仰角の作法、通過時間の概念 | TLE/SGP4を太陽・月の位置に使わない |
 | `JmaRainProvider.ts`、GRIB2、N03分割 | 発表時刻と対象時刻、タイル座標、降雨判定、鮮度、地域ごとの取得重複排除 | 人の目線の雲・視程の測定ではない。気象契約、データ種別、利用枠を確認し別評価 |
- 
+
 [既存エンジンの原本一覧](../2026-12-08/existing_engine_reuse.md) · [気象業務支援センター配信計画](https://www.jmbsc.or.jp/jp/about-us/koukai/keikaku.pdf#page=5) · [配信負担金表（領域制度）](https://www.jmbsc.or.jp/jp/online/c-onlineF_area_210401.html)
 
 ## 費用試算と測定範囲
