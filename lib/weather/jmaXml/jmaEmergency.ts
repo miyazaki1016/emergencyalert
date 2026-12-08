@@ -3,7 +3,10 @@
 // "currently in effect" state for every disaster-level warning —
 //   weather:   every 警報 kind in the VPWW53 telegrams (大雨・洪水・
 //              大雪・暴風・暴風雪・波浪・高潮, plus every 特別警報 kind)
-//   sediment:  土砂災害警戒情報 (VXWW50)
+//   sediment:  土砂災害警戒情報 (VXWW50) — the telegrams' own titles
+//              carry the current official name, レベル４土砂災害
+//              危険警報, which is what the state records (see
+//              sedimentDisplayKindName below)
 //   tsunami:   津波警報・大津波警報
 //   river:     指定河川洪水予報 at 氾濫警戒情報 and above (VXKO53/54)
 //   senjo:     線状降水帯直前予測 (VPBS50, case #447) — a timed
@@ -28,8 +31,12 @@ export const TSUNAMI_MAJOR_KIND = "大津波警報";
 export const TSUNAMI_WARNING_KIND = "津波警報";
 export const EMERGENCY_HOLD_MS = 10 * 60_000; // D3: hold the face 10 min after full cancellation.
 
-// River-flood kinds at warning level and above, as the telegrams print
-// them (with or without a レベルN prefix). 氾濫注意情報 stays out.
+// River-flood kinds at warning level and above, in the pre-2026
+// names the telegrams used to print (氾濫警戒情報 and above;
+// 氾濫注意情報 stays out). Current telegrams print the levelled
+// names (レベル３氾濫警報, レベル４氾濫危険警報), which the
+// level rule in targetAreas captures; these markers remain for
+// the older names.
 const RIVER_ALERT_MARKERS = ["氾濫警戒情報", "氾濫危険情報", "氾濫発生情報"];
 
 // A weather kind is warning-level when its name ends with 警報 — which
@@ -50,12 +57,34 @@ export function isWarningKind(kindName: string): boolean {
 //           treatment, which would cheapen the level-5 moment.
 //   layer — level 3: plain 警報 kinds and 氾濫警戒情報. Map markers
 //           and the /emergency list only.
+// Since the 2026 revision of the disaster-prevention information
+// system, kind names themselves carry the alert level as a prefix
+// (レベル３氾濫警報, レベル４大雨危険警報, レベル４土砂災害
+// 危険警報). When a name carries that prefix, the prefix decides
+// the tier: it is the JMA's own grading, so the display follows it
+// rather than a mapping of ours. Names without a prefix keep the
+// rules above.
 export type EmergencyTier = "face" | "band" | "layer";
+
+const FULLWIDTH_DIGITS = "１２３４５";
+
+// The alert level a kind name carries as its レベルN prefix, or
+// null when the name carries none.
+export function levelOfKindName(kindName: string): number | null {
+  const match = kindName.match(/レベル([1-5１-５])/);
+  if (!match) return null;
+  const digit = match[1];
+  return digit >= "1" && digit <= "5" ? Number(digit) : FULLWIDTH_DIGITS.indexOf(digit) + 1;
+}
 
 export function tierFor(category: EmergencyCategory, kindName: string): EmergencyTier {
   if (category === "tsunami") return "face";
   if (kindName.endsWith("特別警報")) return "face";
   if (category === "river_flood" && kindName.includes("氾濫発生情報")) return "face";
+  const level = levelOfKindName(kindName);
+  if (level === 5) return "face";
+  if (level === 4) return "band";
+  if (level === 3) return "layer";
   if (category === "sediment") return "band";
   if (category === "river_flood" && kindName.includes("氾濫危険情報")) return "band";
   // 線状降水帯直前予測 (case #447): a linear rain band is predicted
@@ -78,6 +107,11 @@ export interface TelegramItem {
 
 export interface ParsedTelegram {
   controlTitle: string;
+  // The Head block's own Title: for sediment telegrams this is
+  // "<prefecture><official kind name>" (佐賀県レベル４土砂災害
+  // 危険警報) — the current official name lives here, while the
+  // Control title and InfoKind keep the product name.
+  headTitle: string;
   publishingOffice: string;
   infoType: string; // 発表 / 訂正 / 取消
   infoKind: string;
@@ -129,6 +163,7 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
   const head = xml.match(/<Head[\s>]([\s\S]*?)<\/Head>/)?.[1] ?? "";
   if (!control || !head) return null;
   const controlTitle = text(control, "Title");
+  const headTitle = text(head, "Title");
   const infoKind = text(head, "InfoKind");
   const headline = head.match(/<Headline>([\s\S]*?)<\/Headline>/)?.[1] ?? "";
   const headlineText = text(headline, "Text");
@@ -179,6 +214,7 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
 
   return {
     controlTitle,
+    headTitle,
     publishingOffice: text(control, "PublishingOffice"),
     infoType: text(head, "InfoType"),
     infoKind,
@@ -188,6 +224,16 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
     category,
     items,
   };
+}
+
+// The kind name a sediment telegram puts into the state: the
+// official current name as the telegram's own Head title prints it
+// (レベル４土砂災害危険警報 — the prefecture prefix is not part
+// of the kind name). Titles without a level prefix (older format)
+// fall back to the product name.
+export function sedimentDisplayKindName(headTitle: string): string {
+  const at = headTitle.indexOf("レベル");
+  return at >= 0 ? headTitle.slice(at).trim() : SEDIMENT_KIND;
 }
 
 export interface TelegramTarget {
@@ -220,10 +266,14 @@ export function targetAreas(parsed: ParsedTelegram): TelegramTarget[] {
     } else if (parsed.category === "sediment") {
       // A sediment item's kind name is its status: 警戒 keeps the area
       // in the state, 解除 lifts it. One telegram can carry both.
+      // The row's kind name is the telegram's official name (see
+      // sedimentDisplayKindName); a sediment row's identity is its
+      // area alone, so the name never affects matching.
+      const displayKind = sedimentDisplayKindName(parsed.headTitle);
       if (item.kindNames.includes("解除")) {
-        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SEDIMENT_KIND, remove: true });
+        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: displayKind, remove: true });
       } else if (item.kindNames.includes("警戒")) {
-        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SEDIMENT_KIND });
+        targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: displayKind });
       }
     } else if (parsed.category === "senjo_forecast") {
       // The tag item's kind name is just 情報タグ; the warning kind is
@@ -231,9 +281,10 @@ export function targetAreas(parsed: ParsedTelegram): TelegramTarget[] {
       targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SENJO_FORECAST_KIND });
     } else if (parsed.category === "river_flood") {
       const rawKind = item.kindNames[0] ?? "";
+      const level = levelOfKindName(rawKind);
       if (rawKind.includes("解除")) {
         targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind, remove: true });
-      } else if (RIVER_ALERT_MARKERS.some(marker => rawKind.includes(marker))) {
+      } else if ((level !== null && level >= 3) || RIVER_ALERT_MARKERS.some(marker => rawKind.includes(marker))) {
         targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: rawKind });
       } else if (rawKind) {
         // A downgrade to 氾濫注意情報 clears the zone's warning rows.

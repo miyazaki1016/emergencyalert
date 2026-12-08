@@ -46,10 +46,26 @@ export type NotifyPlan = {
   ledgerDeletes: string[];
 };
 
+const FULLWIDTH_DIGITS = "１２３４５";
+
+// The alert level a kind name carries as its レベルN prefix, or
+// null when the name carries none. Mirrors `levelOfKindName` in
+// lib/weather/jmaXml/jmaEmergency.ts.
+export function levelOfKindName(kindName: string): number | null {
+  const match = kindName.match(/レベル([1-5１-５])/);
+  if (!match) return null;
+  const digit = match[1];
+  return digit >= "1" && digit <= "5" ? Number(digit) : FULLWIDTH_DIGITS.indexOf(digit) + 1;
+}
+
 export function tierFor(category: string, kindName: string): EmergencyTier {
   if (category === "tsunami") return "face";
   if (kindName.endsWith("特別警報")) return "face";
   if (category === "river_flood" && kindName.includes("氾濫発生情報")) return "face";
+  const level = levelOfKindName(kindName);
+  if (level === 5) return "face";
+  if (level === 4) return "band";
+  if (level === 3) return "layer";
   if (category === "sediment") return "band";
   if (category === "river_flood" && kindName.includes("氾濫危険情報")) return "band";
   if (category === "senjo_forecast") return "band";
