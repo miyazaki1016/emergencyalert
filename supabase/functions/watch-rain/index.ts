@@ -6,7 +6,7 @@ import { makeSnapshot, timestamp, type Frame } from "../_shared/rainReplay.ts";
 import { bestEffort } from "../_shared/replayRecording.ts";
 
 type RainEvent = { schemaVersion:1; eventType:string; urgency:"INFO"|"LIFESTYLE_ACTION"; suggestedAction:string; startsAt:string|null; actionableAt:string|null; endingAt:string|null; source:string; checkedAt:string; sourceValidAt:string|null; };
-import {advanceForecastEpisode,forecastEpisodeDecision,forecastSignal,bootstrapForecastEpisode,severeForecast,type ForecastEpisode} from './forecastEpisode.ts';
+import {advanceForecastEpisode,closeForecastEpisodeAfterEnding,forecastEpisodeDecision,forecastSignal,bootstrapForecastEpisode,severeForecast,type ForecastEpisode} from './forecastEpisode.ts';
 import {guardedPush} from './deliveryGuard.ts';
 type Rgba = { r:number; g:number; b:number; a:number };
 type RainResponse = { checkedAt?:string; sourceValidAt?:string|null; event?:RainEvent|null; interpretationEnabled?:boolean; interpretation?:unknown; diagnostic?:unknown; observation?:Frame[]; forecast?:Array<{baseTime?:string;validTime?:string;status?:string;intensityClass?:string|null;rgba?:Rgba|null}>; };
@@ -43,6 +43,16 @@ Deno.serve(async(req:Request)=>{
    if(recent.error)throw Error('EPISODE_BOOTSTRAP_FAILED');
    episode=bootstrapForecastEpisode(crypto.randomUUID(),previous,recent.data??[],signal.validAt??rain.sourceValidAt??null);
   }
+  const acceptedAttempt=async(eventKey:string)=>{
+   const result=await db.from('rain_push_attempts').select('id').eq('target_id',target.id)
+    .eq('event_key',eventKey).eq('status','ACCEPTED').limit(1);
+   if(result.error)throw Error('PUSH_ACCEPTED_ATTEMPT_READ_FAILED');
+   return Boolean(result.data?.length);
+  };
+  // Recover an accepted ending if the previous invocation stopped before persisting closure.
+  if(episode.active&&await acceptedAttempt(`${episode.id}/ENDING`)){
+   episode=closeForecastEpisodeAfterEnding(episode);
+  }
   episode=advanceForecastEpisode(episode,signal.signal,signal.validAt,crypto.randomUUID());
   await persist(episode);
   if(!rain.interpretationEnabled||!rain.event){results.push({id:target.id,status:'UNKNOWN'});continue;}
@@ -59,7 +69,12 @@ Deno.serve(async(req:Request)=>{
   const initialRaining=false;
   const rainEnding=!episodeClosed&&rain.event.eventType==="RAIN_ENDING"&&previousEvent?.eventType!=="RAIN_ENDING"&&!previous?.rain_ending_notified&&previous?.confirmed_weather==="RAINING";
   const confirmedAndEnding=!episodeClosed&&rainConfirmed&&rain.event.eventType==="RAIN_ENDING"&&!previous?.rain_ending_notified;
-  const decision=forecastEpisodeDecision(episode,Boolean(target.notifications_enabled),actionable,severeLevel,rainEnding||confirmedAndEnding);
+  const endingEvent=rain.event.eventType==="RAIN_ENDING";
+  const endingEligible=rainEnding||confirmedAndEnding;
+  const approachAccepted=Boolean(target.notifications_enabled)&&episode.active&&endingEligible&&!severeEscalation
+   &&await acceptedAttempt(`${episode.id}/APPROACH`);
+  const decision=forecastEpisodeDecision(episode,Boolean(target.notifications_enabled),
+   actionable&&!endingEvent,severeLevel,endingEligible,approachAccepted);
   const shouldNotify=decision.notify;let intentRecorded=false;
 
   let delivered=0,failed=0;
@@ -86,7 +101,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(shouldNotify){const {data:subscriptions,error:subscriptionError}=await db.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("owner_id",target.owner_id);
    subscriptionCount=subscriptions?.length??0;subscriptionQueryFailed=Boolean(subscriptionError);
-   const payload=JSON.stringify({title:severeEscalation?"🚨 大雨警戒":(notificationEventType==="RAIN_ENDING"?"🌤️ 雨がやみそう":"🌧️ 雨が降りそう"),body,url:"/",data:{targetId:target.id,eventType:notificationEventType}});
+   const payload=JSON.stringify({title:severeEscalation?"☔️ 大雨警戒":(notificationEventType==="RAIN_ENDING"?"🌤️ 雨がやみそう":"🌧️ 雨が降りそう"),body,url:"/",data:{targetId:target.id,eventType:notificationEventType}});
    if(subscriptionError)throw Error('SUBSCRIPTION_QUERY_FAILED');
    for(const sub of subscriptions??[]){
     const outcome=await guardedPush({
@@ -100,12 +115,17 @@ Deno.serve(async(req:Request)=>{
    if(subscriptions?.length){
     // All subscriptions have durable intents/results. A crash before this point
     // resumes remaining subscriptions; unique attempts skip those already sent.
-    episode={...episode,approachNotified:episode.approachNotified||actionable||severeEscalation,peakSevere:Math.max(episode.peakSevere,severeLevel)};await persist(episode);intentRecorded=true;
+    if(notificationEventType==="RAIN_ENDING"){
+     if(delivered>0)episode=closeForecastEpisodeAfterEnding(episode);
+    }else{
+     episode={...episode,approachNotified:episode.approachNotified||actionable||severeEscalation,peakSevere:Math.max(episode.peakSevere,severeLevel)};
+    }
+    await persist(episode);intentRecorded=true;
    }
   }
   const now=new Date().toISOString();
   let replayNotificationId:number|null=null,replayHistoryFailed=false;
-  if(delivered>0){const deliveryResult=await db.from("notification_deliveries").insert({owner_id:target.owner_id,target_id:target.id,event_type:notificationEventType,urgency:notificationUrgency,title:severeEscalation?"🚨 大雨警戒":(notificationEventType==="RAIN_ENDING"?"🌤️ 雨がやみそう":"🌧️ 雨が降りそう"),body,delivered_at:now,delivered_count:delivered}).select("id").single();replayNotificationId=deliveryResult.data?.id??null;replayHistoryFailed=Boolean(deliveryResult.error);}
+  if(delivered>0){const deliveryResult=await db.from("notification_deliveries").insert({owner_id:target.owner_id,target_id:target.id,event_type:notificationEventType,urgency:notificationUrgency,title:severeEscalation?"☔️ 大雨警戒":(notificationEventType==="RAIN_ENDING"?"🌤️ 雨がやみそう":"🌧️ 雨が降りそう"),body,delivered_at:now,delivered_count:delivered}).select("id").single();replayNotificationId=deliveryResult.data?.id??null;replayHistoryFailed=Boolean(deliveryResult.error);}
   const notifiedAt=nextLastNotifiedAt({delivered,actionable,previousLastNotifiedAt:previous?.last_notified_at,now});
   const endingNotified=episodeClosed?false:nextRainEndingNotified({previousRainEndingNotified:Boolean(previous?.rain_ending_notified),rainStreak,endingDelivered:!severeEscalation&&(rainEnding||confirmedAndEnding)&&delivered>0});
   const rainConfirmedNotified=clearStreak>=3?false:(Boolean(previous?.rain_confirmed_notified)||rainConfirmed);

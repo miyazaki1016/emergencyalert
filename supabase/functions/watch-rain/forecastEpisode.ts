@@ -27,10 +27,15 @@ export function severeForecast(frames:Frame[],now:number){
  const rank=(v?:string|null)=>v==='GTE_80'?3:v==='50_TO_80'?2:v==='30_TO_50'?1:0;
  return [...frames].filter(f=>f.status==='RAIN'&&timestamp(f.baseTime)!==null&&timestamp(f.baseTime)!<=now&&timestamp(f.validTime)!==null&&timestamp(f.validTime)!>=now&&rank(f.intensityClass)>0).sort((a,b)=>rank(b.intensityClass)-rank(a.intensityClass)||timestamp(a.validTime)!-timestamp(b.validTime)!)[0]??null;
 }
-export function forecastEpisodeDecision(state:ForecastEpisode,enabled:boolean,actionable:boolean,severeLevel:number,ending:boolean){
+export function closeForecastEpisodeAfterEnding(state:ForecastEpisode):ForecastEpisode{
+ return {...state,active:false,approachNotified:false,clearForecasts:0};
+}
+
+export function forecastEpisodeDecision(state:ForecastEpisode,enabled:boolean,actionable:boolean,severeLevel:number,ending:boolean,approachAccepted=false){
  const severe=enabled&&severeLevel>0&&state.peakSevere===0;
- const approach=enabled&&state.active&&actionable&&!state.approachNotified;
- return {notify:severe||approach||(enabled&&ending),severe,key:`${state.id}/${severe?'SEVERE':ending?'ENDING':'APPROACH'}`};
+ const sendEnding=enabled&&state.active&&ending&&approachAccepted&&!severe;
+ const approach=enabled&&state.active&&actionable&&!ending&&!state.approachNotified;
+ return {notify:severe||approach||sendEnding,severe,key:`${state.id}/${severe?'SEVERE':sendEnding?'ENDING':'APPROACH'}`};
 }
 
 export function bootstrapForecastEpisode(id:string,legacy:Parameters<typeof seedForecastEpisode>[1],recent:Array<{source_valid_at:string|null;event_type:string|null;checked_at:string}>,currentAt:string|null):ForecastEpisode{

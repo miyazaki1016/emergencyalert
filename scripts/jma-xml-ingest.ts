@@ -1,6 +1,8 @@
-// Emergency Mode Phase 1 (case #407): poll the JMA disaster-prevention
-// XML PULL feeds, store new telegrams, and fold them into the "currently
-// in effect" state for heavy-rain special warnings and tsunami warnings.
+// Emergency Mode (Phase 1: case #407; capture expansion: case #431):
+// poll the JMA disaster-prevention XML PULL feeds, store new telegrams,
+// and fold them into the "currently in effect" state for every
+// disaster-level warning — all 警報 kinds, sediment-disaster alerts,
+// tsunami warnings and river-flood warnings at 氾濫警戒情報 and above.
 //
 // This is the only fetcher for these feeds (JMA asks heavy consumers to
 // stay well under its published access guidance). Two scale guards keep
@@ -47,11 +49,28 @@ function feedEntries(xml: string): FeedEntry[] {
   return entries;
 }
 
-// Phase 1 watches weather-warning telegrams (the VPWW53 series carries
-// special warnings) and every tsunami telegram. Other telegrams are not
-// downloaded at all.
+// The watched families: weather-warning telegrams (VPWW53), tsunami
+// telegrams, sediment-disaster alerts (VXWW50), designated-river
+// flood forecasts (VXKO53/54) and 線状降水帯直前予測 telegrams
+// (VPBS50 府県気象防災速報, case #447). Weather-information
+// telegrams (VPFJ50/VPCJ50) are also downloaded, capped per run:
+// they carry the 線状降水帯 occurrence information, and until that
+// is captured and folded (a follow-up to #447) any telegram whose
+// headline mentions 線状降水帯 is logged with its raw XML kept, so
+// the next real occurrence is never missed. Other telegrams are
+// not downloaded.
+const TRAP_TITLES = new Set(["府県気象情報", "地方気象情報"]);
+const TRAP_PER_RUN = 40;
 function isCandidate(entry: FeedEntry): boolean {
-  return entry.title.includes("気象特別警報・警報・注意報") || entry.title.includes("津波");
+  return entry.title.includes("気象特別警報・警報・注意報")
+    || entry.title.includes("津波")
+    || entry.title.includes("土砂災害警戒情報")
+    || entry.title.includes("指定河川洪水予報")
+    || entry.title.includes("府県気象防災速報")
+    || TRAP_TITLES.has(entry.title);
+}
+function isTrap(entry: FeedEntry): boolean {
+  return TRAP_TITLES.has(entry.title);
 }
 
 // Telegram URLs look like .../20261201041821_0_VPWW53_070000.xml — the
@@ -132,15 +151,25 @@ async function main() {
   const fresh = [...candidates.values()].filter(({ entry }) => !knownUrls.has(entry.url));
   const weatherByOffice = new Map<string, { entry: FeedEntry; feed: string }>();
   const toFetch: { entry: FeedEntry; feed: string }[] = [];
+  const trapPool: { entry: FeedEntry; feed: string }[] = [];
   for (const item of fresh) {
     const office = urlOffice(item.entry.url);
     if (!item.entry.title.includes("津波") && office) {
       const current = weatherByOffice.get(office);
       if (!current || urlStamp(item.entry.url) > urlStamp(current.entry.url)) weatherByOffice.set(office, item);
+    } else if (isTrap(item.entry)) {
+      trapPool.push(item);
     } else {
       toFetch.push(item);
     }
   }
+  // Weather-information telegrams are a sample trap (see isCandidate):
+  // newest first, capped per run — the rest stay unknown and the
+  // long feed offers them again on later runs.
+  trapPool.sort((a, b) => urlStamp(b.entry.url).localeCompare(urlStamp(a.entry.url)));
+  const trapItems = trapPool.slice(0, TRAP_PER_RUN);
+  const trapUrls = new Set(trapItems.map(item => item.entry.url));
+  toFetch.push(...trapItems);
   // Groups whose newest telegram is not newer than the office's
   // watermark can never change the state — skip them without
   // downloading (they are re-checked cheaply on every run).
@@ -156,7 +185,12 @@ async function main() {
     try {
       const raw = await fetchText(entry.url, 30_000);
       const parsed = parseTelegram(raw);
-      if (parsed && parsed.category !== "other") parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });
+      // Trap telegrams are logged even when they parse to "other", so
+      // their URLs dedupe like every other telegram; the raw XML is
+      // kept only when the headline mentions 線状降水帯 (see keepRaw).
+      if (parsed && (parsed.category !== "other" || trapUrls.has(entry.url))) {
+        parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });
+      }
     } catch {
       // A telegram that cannot be fetched now stays unknown (never read
       // as "no warning"); the long feed offers it again next run.
@@ -171,7 +205,8 @@ async function main() {
   let rows = (current.data ?? []) as unknown as EmergencyRow[];
   const liveOffices = new Set(rows.map(row => row.publishing_office));
   const keepRaw = ({ parsed }: { parsed: ParsedTelegram }) =>
-    parsed.category === "tsunami" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice);
+    parsed.category !== "weather_warning" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice)
+    || parsed.headlineText.includes("線状降水帯");
 
   let applied = 0;
   let skippedStale = 0;
@@ -184,7 +219,7 @@ async function main() {
       item.raw = "";
       continue;
     }
-    if (parsed.category === "tsunami" && parsed.eventId && reportMs <= (eventWatermark.get(parsed.eventId) ?? 0)) {
+    if (parsed.category !== "weather_warning" && parsed.eventId && reportMs <= (eventWatermark.get(parsed.eventId) ?? 0)) {
       skippedStale++;
       item.raw = "";
       continue;
@@ -214,14 +249,15 @@ async function main() {
     if (insert.error) throw new Error(`TELEGRAM_LOG_INSERT_FAILED:${insert.error.message}`);
   }
   if (rows.length) {
-    const upsert = await db.from("jma_emergency_current").upsert(rows, { onConflict: "category,area_code" }).abortSignal(deadline);
+    const upsert = await db.from("jma_emergency_current").upsert(rows, { onConflict: "category,area_code,kind_name" }).abortSignal(deadline);
     if (upsert.error) throw new Error(`CURRENT_STATE_UPSERT_FAILED:${upsert.error.message}`);
   }
-  const keep = new Set(rows.map(row => `${row.category}:${row.area_code}`));
-  const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}`));
+  const keep = new Set(rows.map(row => `${row.category}:${row.area_code}:${row.kind_name}`));
+  const stale = (current.data ?? []).filter(row => !keep.has(`${row.category}:${row.area_code}:${row.kind_name}`));
   for (const row of stale) {
     await db.from("jma_emergency_current").delete()
-      .eq("category", row.category as string).eq("area_code", row.area_code as string).abortSignal(deadline);
+      .eq("category", row.category as string).eq("area_code", row.area_code as string)
+      .eq("kind_name", row.kind_name as string).abortSignal(deadline);
   }
 
   console.log(JSON.stringify({

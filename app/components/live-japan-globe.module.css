@@ -369,18 +369,22 @@
   color: #7cc4ff;
 }
 
-/* Emergency Mode headline band (case #407): JMA's headline, verbatim,
-   over the top of the globe while a Phase 1 warning is in effect. */
+/* Emergency Mode headline band (cases #407 / #431): JMA's headline,
+   verbatim, over the top of the globe while a face- or band-tier
+   warning is in effect. It hangs below the brand menu and the view
+   toggle (both occupy the top corners at phone widths, and the band
+   ran underneath them when it sat at the very top — field check
+   2026-12-07). */
 .globeEmergencyBand {
   position: absolute;
-  top: 10px;
+  top: 64px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 900;
   display: flex;
   gap: 10px;
   align-items: center;
-  max-width: min(92%, 760px);
+  width: min(92%, 760px);
   padding: 8px 14px;
   border-radius: 10px;
   background: rgba(165, 12, 12, 0.94);
@@ -394,7 +398,14 @@
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
+/* While the emergency band is up, the layer column and the satellite
+   notice move below it so the widened band never runs under them. */
+.globeWrapBand .globeSide { top: 150px; }
+.globeWrapBand .globeSatNotice { top: 142px; }
+
 .globeEmergencyHeadline {
+  flex: 1;
+  min-width: 0;
   font-size: 13px;
   line-height: 1.5;
   overflow: hidden;

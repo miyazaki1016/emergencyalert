@@ -296,5 +296,21 @@ class LiveEventTests(unittest.TestCase):
         self.assertTrue(request.call_args_list[0].args[0].full_url.endswith('/issues/304'))
 
 
+
+
+class VisionPreflightTests(unittest.TestCase):
+    def test_vision_hit_preserves_existing_gate(self):
+        state = {'repository':'test/repo','generated_at':NOW.isoformat(),
+                 'coverage':{'prs':1,'pr_cases':1,'branches':0,'errors':[]},
+                 'cases':{'pr-7':case(7, 'unrelated')},
+                 'visions':[{'id':'VISION-002','title':'登録地点の雨を見守る','source':'Draft PR #328'}]}
+        report = p.inspect(state, 'VISION-002 を利用して登録地点一覧を更新する', now=NOW)
+        self.assertEqual(report['status'], 'NO_STRONG_MATCH')
+        self.assertEqual(report['vision_candidates'], state['visions'])
+        self.assertEqual(report['required_ids'], [])
+        state['coverage']['errors'] = [{'id':'pr-10'}]
+        self.assertEqual(p.inspect(state, 'VISION-002 を更新する', now=NOW)['status'], 'INCOMPLETE')
+
+
 if __name__ == '__main__':
     unittest.main()

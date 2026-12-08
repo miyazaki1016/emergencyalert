@@ -45,3 +45,14 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node --import tsx scripts/jma-xml-ingest.ts
+      # Emergency Mode notifications (case #448): after the state is
+      # rebuilt, push newly appeared face/band items. Gated by the
+      # EMERGENCY_NOTIFY_ENABLED repository variable so this step stays
+      # off until the emergency-notify Edge Function has been deployed;
+      # enabling it before the deploy would fail every run.
+      - name: Send Emergency Mode notifications for new face/band items
+        if: vars.EMERGENCY_NOTIFY_ENABLED == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          WATCH_CRON_TOKEN: ${{ secrets.WATCH_CRON_TOKEN }}
+        run: node scripts/run-emergency-notify.mjs

@@ -774,9 +774,12 @@ export default function LiveJapanGlobe({
     }
 
     // Rain dots from the live forecast frame. Drawn additively with a
-    // wide, dense halo (case #369) so they pop against the dark disc the
-    // way the flat map's box-shadow glow does. No blinking: rain stays a
-    // sustained glow in the face's light grammar.
+    // halo (case #369), calmed toward the flat map's rendering on
+    // 2026-12-07 (owner's field check: the wide dense halo and the
+    // white-hot centre read neon against the dark disc, and stacked
+    // halos washed dense areas out): the halo is tighter and weaker,
+    // and the centre is a whisper, not a lamp. No blinking: rain stays
+    // a sustained glow in the face's light grammar.
     const frame = frameRef.current;
     if (frame && layersRef.current.rain) {
       ctx.save();
@@ -794,10 +797,10 @@ export default function LiveJapanGlobe({
             : area.minimumMmPerHour === 50
               ? 3.8
               : 3.0;
-        const haloR = core * 5;
+        const haloR = core * 3.5;
         const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
-        halo.addColorStop(0, `${color}B3`);
-        halo.addColorStop(0.35, `${color}59`);
+        halo.addColorStop(0, `${color}80`);
+        halo.addColorStop(0.35, `${color}40`);
         halo.addColorStop(1, `${color}00`);
         ctx.fillStyle = halo;
         ctx.beginPath();
@@ -807,26 +810,28 @@ export default function LiveJapanGlobe({
         ctx.beginPath();
         ctx.arc(p.x, p.y, core, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, core * 0.45, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, core * 0.32, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
 
-    // Emergency Mode (case #407): while a heavy-rain special warning or
-    // a tsunami warning is in effect, the warned municipalities glow in
-    // a sustained warning red — the strongest steady light in the face's
-    // grammar, never blinking — and the satellite / sky layers step
-    // aside below. Tsunami forecast zones have no representative point
-    // in Phase 1; they ride on the headline band alone.
+    // Emergency Mode (case #407; tiers: case #431): while a face-tier
+    // warning (alert level 5) is in effect, its
+    // municipalities glow in a sustained warning red — the strongest
+    // steady light in the face's grammar, never blinking — and the
+    // satellite / sky layers step aside below. Level-3 items (plain
+    // 警報 kinds, 氾濫警戒情報) are layer items only: they never take
+    // over the face. Tsunami forecast zones have no representative
+    // point; they ride on the headline band alone.
     const emergencyView = emergencyRef.current;
-    if (emergencyView?.active) {
+    if (emergencyView?.faceActive) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (const item of emergencyView.items) {
-        if (!item.point || item.cancelled) continue;
+        if (!item.point || item.cancelled || item.tier !== "face") continue;
         const p = projectPoint(item.point[0], item.point[1], view.lat, view.lon, R, cx, cy);
         if (!p.visible) continue;
         const core = 5.6;
@@ -858,7 +863,7 @@ export default function LiveJapanGlobe({
     // predictions from CelesTrak TLE, recomputed on every draw.
     const sat = satRef.current;
     satHitsRef.current = [];
-    if (sat && layersRef.current.sat && !emergencyRef.current?.active) {
+    if (sat && layersRef.current.sat && !emergencyRef.current?.faceActive) {
       const drawTrack = (entry: TleEntry) => {
         const track = groundTrack(entry, now, 45, 60);
         ctx.beginPath();
@@ -922,7 +927,7 @@ export default function LiveJapanGlobe({
     // point, and — inside the Geminids window — a star at the radiant's
     // zenith point. Taps on either open the sky panel (see onUp).
     skyHitsRef.current = [];
-    if (layersRef.current.sky && !emergencyRef.current?.active) {
+    if (layersRef.current.sky && !emergencyRef.current?.faceActive) {
       const skyNow = new Date();
       // Moon track (case #399): the sub-lunar point's ±12h path at
       // 30-minute steps, so the photo marker reads as moving along it.
@@ -1251,12 +1256,12 @@ export default function LiveJapanGlobe({
         if (!response.ok) return;
         const view = (await response.json()) as EmergencyView;
         if (!alive) return;
-        const wasActive = emergencyRef.current?.active ?? false;
+        const wasActive = emergencyRef.current?.faceActive ?? false;
         emergencyRef.current = view;
         setEmergency(view);
-        if (view.active && !wasActive && !emergencyFramedRef.current) {
+        if (view.faceActive && !wasActive && !emergencyFramedRef.current) {
           const areas = [...new Map(view.items
-            .filter(item => item.point)
+            .filter(item => item.point && item.tier === "face")
             .map(item => [item.areaCode.slice(0, 5), { code: item.areaCode.slice(0, 5), minimumMmPerHour: 80 as const }]))
             .values()];
           const { w, h } = sizeRef.current;
@@ -1271,7 +1276,7 @@ export default function LiveJapanGlobe({
             emergencyFramedRef.current = true;
           }
         }
-        if (!view.active) emergencyFramedRef.current = false;
+        if (!view.faceActive) emergencyFramedRef.current = false;
         draw();
       } catch {
         // Keep the previous state; the next refresh retries.
@@ -1545,9 +1550,16 @@ export default function LiveJapanGlobe({
         timeZone: "Asia/Tokyo",
       }).format(nextPass.start)}ごろ`
     : "48時間以内に日本付近の通過はありません";
+  // Emergency band (levels 5 and 4): when a face-tier item exists the
+  // band speaks for it alone; a band-tier item (level 4) gets the band
+  // without the takeover.
+  const bandItems = (emergency?.items ?? []).filter(item => item.tier !== "layer");
+  const bandShown = bandItems.some(item => item.tier === "face")
+    ? bandItems.filter(item => item.tier === "face")
+    : bandItems;
 
   return (
-    <div ref={wrapRef} className={styles.globeWrap}>
+    <div ref={wrapRef} className={emergency?.bandActive ? `${styles.globeWrap} ${styles.globeWrapBand}` : styles.globeWrap}>
       <canvas
         ref={glCanvasRef}
         className={styles.globeGlCanvas}
@@ -1558,13 +1570,13 @@ export default function LiveJapanGlobe({
         className={styles.globeCanvas}
         aria-label="LIVE JAPAN 地球儀"
       />
-      {emergency?.active && (
+      {emergency?.bandActive && (
         <a href="/emergency" className={styles.globeEmergencyBand}>
           <span className={styles.globeEmergencyKind}>
-            緊急 {[...new Set(emergency.items.map(item => item.kindName))].join("・")}
+            緊急 {[...new Set(bandShown.map(item => item.kindName))].join("・")}
           </span>
           <span className={styles.globeEmergencyHeadline}>
-            {emergency.items.find(item => !item.cancelled)?.headline ?? emergency.items[0]?.headline}
+            {bandShown.find(item => !item.cancelled)?.headline ?? bandShown[0]?.headline}
           </span>
         </a>
       )}

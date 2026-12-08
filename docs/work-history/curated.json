@@ -426,14 +426,20 @@
       "evidence": [
         "https://github.com/miyazaki1016/emergencyalert/pull/59",
         "https://github.com/miyazaki1016/emergencyalert/blob/feat/national-heavy-rain-preview/docs/NATIONAL_RAIN_READINESS_PROOF.md"
-      ]
+      ],
+      "vision_links": {
+        "VISION-003": "研究"
+      }
     },
     "60": {
       "summary": "docs: 美咲との気象・防災連携契約案（未実装）",
       "conclusion": "日本語見出しは変更目的の案内。受入完了・本番反映の認定ではない。差分・検証・残課題を原本で確認。",
       "evidence": [
         "https://github.com/miyazaki1016/emergencyalert/pull/60"
-      ]
+      ],
+      "vision_links": {
+        "VISION-006": "研究"
+      }
     },
     "61": {
       "summary": "LIVE JAPANの日本地図・昼夜・地域・災害表示を試作。",
@@ -441,7 +447,11 @@
       "evidence": [
         "https://github.com/miyazaki1016/emergencyalert/pull/61",
         "https://github.com/miyazaki1016/emergencyalert/blob/feat/live-japan-experience-prototype/docs/LIVE_JAPAN_REAL_DATA_INTEGRATION_PLAN.md"
-      ]
+      ],
+      "vision_links": {
+        "VISION-004": "研究",
+        "VISION-005": "研究"
+      }
     },
     "62": {
       "summary": "ズーム4全画素走査と1ピクセル飛ばしを実JMA画像6時刻で比較。全画素177画素・独立雨域88に対し、間引き45画素・47雨域を完全見逃し。",
@@ -632,7 +642,10 @@
       "conclusion": "日本語見出しは変更目的の案内。受入完了・本番反映の認定ではない。差分・検証・残課題を原本で確認。",
       "evidence": [
         "https://github.com/miyazaki1016/emergencyalert/pull/91"
-      ]
+      ],
+      "vision_links": {
+        "VISION-019": "検証"
+      }
     },
     "92": {
       "summary": "docs: アメふる精度最優先の開発順序を総覧へ登録",
@@ -1067,7 +1080,10 @@
       "evidence": [
         "https://github.com/miyazaki1016/emergencyalert/pull/155",
         "https://github.com/miyazaki1016/emergencyalert/blob/feat/jaspic-admin-monitor/docs/research/JASPIC_ADMIN_MONITOR_20261110.md"
-      ]
+      ],
+      "vision_links": {
+        "VISION-017": "検証"
+      }
     },
     "156": {
       "summary": "docs(web): JASPIC OAuth向け公開説明・プライバシーページ",

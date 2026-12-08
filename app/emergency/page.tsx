@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { readEmergencyView } from "./loadEmergency";
+import NearbySupport from "./NearbySupport";
+import { layersForEmergency } from "../../lib/emergency/shelters";
 import type { EmergencyView, EmergencyViewItem } from "../../lib/weather/jmaXml/jmaEmergency";
 
-// Emergency layer top (case #407): the list of Phase 1 warnings currently
-// in effect — heavy-rain special warnings and tsunami warnings — exactly
-// as the Japan Meteorological Agency issued them. Headlines are JMA's
-// own text, unaltered; this page adds no judgement of its own.
+// Emergency layer top (case #407; scope widened by case #431): the list
+// of disaster-level warnings currently in effect — every 警報 kind
+// (特別警報 included), sediment-disaster alerts, tsunami warnings and
+// river-flood warnings — exactly as the Japan Meteorological Agency
+// issued them. Headlines are JMA's own text, unaltered; this page adds
+// no judgement of its own.
 export const metadata: Metadata = {
-  title: "発令中の警報（大雨特別警報・津波警報） | さきどり",
+  title: "発令中の警報・土砂災害警戒情報・津波警報 | さきどり",
   description:
-    "気象庁が発表中の大雨特別警報と津波警報・大津波警報の一覧。見出しは気象庁の原文のまま掲載しています。",
+    "気象庁が発表中の警報（特別警報を含む）、土砂災害警戒情報、津波警報、指定河川洪水予報の一覧。見出しは気象庁の原文のまま掲載しています。",
   alternates: { canonical: "https://emergencyalert.news/emergency" },
 };
 export const dynamic = "force-dynamic";
@@ -48,13 +52,18 @@ function groupEvents(items: EmergencyViewItem[]): EmergencyEvent[] {
 }
 
 export default async function EmergencyPage() {
-  let view: EmergencyView = { active: false, items: [], generatedAt: new Date().toISOString() };
+  let view: EmergencyView = { active: false, faceActive: false, bandActive: false, items: [], generatedAt: new Date().toISOString() };
   try {
     view = await readEmergencyView();
   } catch {
     // Storage not ready yet (migration pending) — show the quiet state.
   }
   const events = groupEvents(view.items);
+  // Phase 2 (case #432): shelter filtering follows the hazards currently
+  // in effect. Cancelled (held) items no longer filter.
+  const activeItems = view.items.filter(item => !item.cancelled);
+  const activeLayers = layersForEmergency(activeItems);
+  const activeKindNames = [...new Set(activeItems.map(item => item.kindName))];
 
   return (
     <main
@@ -71,13 +80,13 @@ export default async function EmergencyPage() {
       <div style={{ maxWidth: 720, marginInline: "auto" }}>
         <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>発令中の警報</h1>
         <p style={{ fontSize: 14, opacity: 0.85, margin: "0 0 20px" }}>
-          気象庁が発表している大雨特別警報と、津波警報・大津波警報の一覧です。
+          気象庁が発表している警報（特別警報を含む）、土砂災害警戒情報、津波警報と、指定河川洪水予報のうち氾濫警戒情報以上の一覧です。
           見出しは気象庁の発表文をそのまま載せています。解除されたものは、解除から10分間だけ「解除」と示して残ります。
         </p>
 
         {events.length === 0 ? (
           <p style={{ fontSize: 15, padding: "16px 18px", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 10 }}>
-            現在、発令中の大雨特別警報・津波警報はありません。
+            現在、発令中の警報・土砂災害警戒情報・津波警報はありません。
           </p>
         ) : (
           events.map(event => (
@@ -119,6 +128,8 @@ export default async function EmergencyPage() {
             </section>
           ))
         )}
+
+        <NearbySupport activeLayers={activeLayers} activeKindNames={activeKindNames} />
 
         <p style={{ marginTop: 32, fontSize: 13 }}>
           <Link href="/" style={{ color: "#fda4a4" }}>トップ（LIVE JAPAN）に戻る</Link>

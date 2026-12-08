@@ -4,6 +4,23 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## MYアメふる本体の棚卸し・本番受入（2026-12-07）
+
+[Issue #452](https://github.com/miyazaki1016/emergencyalert/issues/452) · [着手前照合合格](https://github.com/miyazaki1016/emergencyalert/actions/runs/47768953918) · [窓口報告](https://github.com/miyazaki1016/emergencyalert/issues/428#issuecomment-7474576379)  
+確認時の main は `4e29af4125b825c0b3b0d40395b38e28788e2052`。本番の稼働・配信記録・端末表示はそれぞれの証拠で判断する。
+
+| 機能・エンジン | 確認した仕様・状態 | 残りの受入・精査 |
+| --- | --- | --- |
+| 登録地点・監視設定 | 有効地点16/16が観測時点の直近10分以内に更新。 | 地点登録・編集・無効化・通知切替・位置検索の現行UIと端末動作を確認。 |
+| 5分監視 | [#256](https://github.com/miyazaki1016/emergencyalert/issues/256#issuecomment-7474581739)。Cloudflare経由へ移行した運用を再利用。15:05:55〜16:00:55 JSTの12枠が5分間隔でActions成功。最新の関数呼出し成功、最新地点更新16:02:07 JST。 | Cloudflare側の起動ログとの直接突合、長期欠落率と復旧手順の確認。 |
+| 実況・予報と行動判定 | [#205](https://github.com/miyazaki1016/emergencyalert/issues/205) のC案は実況の鮮度と直前の確定天気を再利用し、対象の弱雨・洗濯物通知の本文を分岐する。 | 現行の観測欠損、予報更新、雨量境界と通知可否を各入口の実装・試験へ対応づける。 |
+| 雨通知C案 | [#206](https://github.com/miyazaki1016/emergencyalert/pull/206) は統合・配備済み。本番 `watch-rain` v50 ACTIVE にC案あり。成功配信記録はDRY文言17件、RAINING文言3件、最新12/07 07:21:31 JST。 | 実機の表示と、旧版との件数・時刻の同等性は未確認。 |
+| エピソード・終了通知・強雨格上げ | 既存の予測エピソードは [#104](https://github.com/miyazaki1016/emergencyalert/pull/104) を再利用。[#449](https://github.com/miyazaki1016/emergencyalert/issues/449) が終了通知の順序不整合を追跡。タイトルはMuseの [#450](https://github.com/miyazaki1016/emergencyalert/pull/450) が統合済み。タイトルは本番v51に配備済み。 | 項目1の自然な格上げ通知で表示を確認する。項目2は[担当確認](https://github.com/miyazaki1016/emergencyalert/issues/428#issuecomment-7474787352)後に[Draft PR #454](https://github.com/miyazaki1016/emergencyalert/pull/454)へ実装。Museの独立検証と本番受入が残る。 |
+| Web Push・重複抑止 | [#104](https://github.com/miyazaki1016/emergencyalert/pull/104) の地点単位リースと購読別送信権。過去24時間に同一地点・イベントキー・購読の重複記録0件。 | 別イベントキー間の意味上の重複と購読先端末の受信は別途確認。 |
+| 通知履歴・実天気フィードバック・判定根拠 | [#65](https://github.com/miyazaki1016/emergencyalert/pull/65) は7日間の配信履歴と回答の第1段階を統合。固有の通知履歴への遷移や判定根拠には [#63](https://github.com/miyazaki1016/emergencyalert/pull/63) の未統合成果がある。 | 現行の本番API・保存・再表示・実機遷移を照合し、#63の要素が後続PRで取り込まれたかを確認。旧WIPをそのまま統合しない。 |
+
+棚卸しは初回の記録。MY画面・認証と購読、雨の予測／実況入力、履歴／評価の各入口を現行mainでたどり、機能ごとに仕様とテストの対応、既存PR、未完了の受入を埋める。新規変更と配備は案件ごとの担当・承認に従う。
+
 ## JASPIC分割継続の移設後認証修復（2026-11-29）
 
 - [Issue #338](https://github.com/miyazaki1016/emergencyalert/issues/338)、[着手前照合合格](https://github.com/miyazaki1016/emergencyalert/actions/runs/46164373856)。11/27は広島21件中20件SENT、1件PREPARED。11/28は古いキューを検出して安全停止。
@@ -149,14 +166,28 @@
       }
     },
     {
+      "issue": 429,
+      "goal": "着手前照合と構想・思想継承の統合",
+      "status": "review",
+      "updated": "2026-12-04",
+      "pause_reason": "",
+      "blocked_by": [],
+      "next": "最新HEADの必要CIとMuse独立レビューを確認し、指摘対応後に同じHEADを再検証する。",
+      "completion": "両案件の必要CIとMuseレビュー合格、main統合後の棚卸し・着手前照合確認、窓口報告。",
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/issues/429",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/47177395370",
+        "https://github.com/miyazaki1016/emergencyalert/pull/328",
+        "https://github.com/miyazaki1016/emergencyalert/pull/430"
+      ]
+    },
+    {
       "issue": 327,
       "goal": "構想・基本思想を復元し、継続保存と実装整合性照合を検証する",
-      "status": "paused",
-      "updated": "2026-12-04",
-      "blocked_by": [
-        420
-      ],
-      "next": "第72回で旧降雨境界を固定mainと静的照合済み。次は独立通常チャットでの自発保存と別チャット復元、およびDraft #328最新HEADのCI。CI未起動の調査は既存 #420/#421 を参照。main・本番・機能変更禁止。",
+      "status": "active",
+      "updated": "2026-12-08",
+      "blocked_by": [],
+      "next": "Draft PR #328 の最新HEADの必要CIを確認する。GitHub連携済みの通常チャットで自発保存と別チャット復元を実施し、Museの独立レビュー後に所有者承認に基づいてmainへ統合する。",
       "completion": "旧総覧の個別移行確認、構想と実装の差異記録、通常チャット間の自発保存・再取得・再引継ぎ検証、最新CI成功、正式導入の承認。自動化は別案件で追跡。",
       "evidence": [
         "https://github.com/miyazaki1016/emergencyalert/commit/1f09d8e3b2ad05a028f82334dad62929dd669956",
@@ -170,7 +201,8 @@
         "https://github.com/miyazaki1016/emergencyalert/commit/172716a415d7e378cebf19d670514ab697b2eb2e",
         "https://github.com/miyazaki1016/emergencyalert/commit/20a58cefdf98bfed0fc18982b292f5998db95982",
         "https://github.com/miyazaki1016/emergencyalert/blob/docs/vision-continuity-327/docs/VISION_MIGRATION_LEDGER.md",
-        "https://github.com/miyazaki1016/emergencyalert/commit/426163a2a3a4f32b92dcffa786e03ed46cdf8d58"
+        "https://github.com/miyazaki1016/emergencyalert/commit/426163a2a3a4f32b92dcffa786e03ed46cdf8d58",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/47966673243"
       ],
       "stages": {
         "implementation": {
@@ -207,8 +239,8 @@
           ]
         }
       },
-      "pause_reason": "Draft PR #328の競合解消後も最新コミットのCIが起動しておらず、独立した通常チャットでの引き継ぎ試験も未完了。",
-      "review_when": "PR #328の最新コミットでCI結果を取得し、独立した通常チャットの自発保存と復元の証拠を確認する。"
+      "pause_reason": "",
+      "review_when": "通常チャットの試験証拠およびMuseの最新HEADレビュー取得時。ブラウザは未ログインのため試験は未実施。"
     }
   ]
 }
