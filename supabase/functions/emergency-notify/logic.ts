@@ -69,6 +69,7 @@ export function tierFor(category: string, kindName: string): EmergencyTier {
   if (category === "sediment") return "band";
   if (category === "river_flood" && kindName.includes("氾濫危険情報")) return "band";
   if (category === "senjo_forecast") return "band";
+  if (category === "snow_flash") return "band";
   return "layer";
 }
 
@@ -89,6 +90,11 @@ export function itemKey(item: EmergencyItem): string {
 //   table is at hand. v1 does not match them rather than inventing a
 //   mapping (the project's data principle: never create data). They
 //   still show on the face/band and the /emergency list.
+// - snow_flash: the telegram speaks only of the prefecture, and its
+//   notification hookup (matching rule and wording) is a separate
+//   later step (case #474 Phase 2). Until that step decides, it does
+//   not match — like river_flood and tsunami, it still shows on the
+//   band and the /emergency list.
 export function matchesTarget(item: EmergencyItem, municipalityCode: string | null): boolean {
   if (!municipalityCode) return false;
   if (item.category === "weather" || item.category === "sediment") {

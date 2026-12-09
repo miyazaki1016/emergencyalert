@@ -12,6 +12,12 @@
 //   senjo:     線状降水帯直前予測 (VPBS50, case #447) — a timed
 //              forecast that lapses three hours after its latest
 //              telegram instead of being cancelled.
+//   snow:      気象防災速報（短時間大雪）(VPFJ50, case #474) — a
+//              prefecture-level flash report of snow that has
+//              already fallen in a short span and is expected to
+//              continue at warning level. Like the senjo forecast
+//              it has no cancellation telegram and lapses after
+//              its latest telegram (see SNOW_FLASH_HOLD_MS).
 // 注意報 never enter the state.
 //
 // Data principle: this code never decides what counts as a disaster. It
@@ -27,6 +33,49 @@ export const SENJO_FORECAST_KIND = "線状降水帯直前予測";
 // latest telegram and then lapses — the product has no cancellation
 // telegram, and a lapsed forecast is not a cancellation.
 export const SENJO_FORECAST_HOLD_MS = 3 * 3_600_000;
+export const SNOW_FLASH_KIND = "気象防災速報（短時間大雪）";
+// A 短時間大雪 flash reports snow that has already fallen (its
+// criteria look back over the past three and six hours) and is
+// expected to keep falling at warning level; follow-up numbers are
+// issued while the criteria hold. The product has no cancellation
+// telegram, so — like the senjo forecast — a row lapses a fixed
+// span after its latest telegram. Six hours mirrors the product's
+// own longest look-back window: if no follow-up has arrived within
+// six hours, the situation the flash described is treated as over.
+// Provisional: to be revisited once a real issuance is captured
+// (case #474, Phase B in the manner of case #447).
+export const SNOW_FLASH_HOLD_MS = 6 * 3_600_000;
+
+// The 47 prefectures in JIS X 0401 order with their two-digit
+// codes — the same codes that head every municipality and forecast
+// zone code in this project. A prefecture-level product (the snow
+// flash) is keyed by these codes; no finer code is ever derived
+// for it, because the telegram itself speaks only of the
+// prefecture (case #474).
+const PREFECTURES: readonly (readonly [string, string])[] = [
+  ["北海道", "01"], ["青森県", "02"], ["岩手県", "03"], ["宮城県", "04"], ["秋田県", "05"],
+  ["山形県", "06"], ["福島県", "07"], ["茨城県", "08"], ["栃木県", "09"], ["群馬県", "10"],
+  ["埼玉県", "11"], ["千葉県", "12"], ["東京都", "13"], ["神奈川県", "14"], ["新潟県", "15"],
+  ["富山県", "16"], ["石川県", "17"], ["福井県", "18"], ["山梨県", "19"], ["長野県", "20"],
+  ["岐阜県", "21"], ["静岡県", "22"], ["愛知県", "23"], ["三重県", "24"], ["滋賀県", "25"],
+  ["京都府", "26"], ["大阪府", "27"], ["兵庫県", "28"], ["奈良県", "29"], ["和歌山県", "30"],
+  ["鳥取県", "31"], ["島根県", "32"], ["岡山県", "33"], ["広島県", "34"], ["山口県", "35"],
+  ["徳島県", "36"], ["香川県", "37"], ["愛媛県", "38"], ["高知県", "39"], ["福岡県", "40"],
+  ["佐賀県", "41"], ["長崎県", "42"], ["熊本県", "43"], ["大分県", "44"], ["宮崎県", "45"],
+  ["鹿児島県", "46"], ["沖縄県", "47"],
+];
+
+// The prefecture a 府県 telegram's Head title names as its
+// subject prefix ("新潟県気象防災速報（短時間大雪）…"), or null
+// when the title does not open with a prefecture name — in which
+// case the telegram is not folded into the state under a guessed
+// area.
+export function prefectureFromHeadTitle(headTitle: string): { areaCode: string; areaName: string } | null {
+  for (const [name, code] of PREFECTURES) {
+    if (headTitle.startsWith(name)) return { areaCode: code, areaName: name };
+  }
+  return null;
+}
 export const TSUNAMI_MAJOR_KIND = "大津波警報";
 export const TSUNAMI_WARNING_KIND = "津波警報";
 export const EMERGENCY_HOLD_MS = 10 * 60_000; // D3: hold the face 10 min after full cancellation.
@@ -93,11 +142,17 @@ export function tierFor(category: EmergencyCategory, kindName: string): Emergenc
   // occurrence information (顕著な大雨に関する情報) will take the
   // face tier when it is captured.
   if (category === "senjo_forecast") return "band";
+  // 気象防災速報（短時間大雪）(case #474): the JMA places this
+  // flash between the heavy-snow warning (layer) and the heavy-snow
+  // special warning (face) — warning-level snow is still falling
+  // and large traffic disruption is expected, which is the band's
+  // "last stage at which people can still act".
+  if (category === "snow_flash") return "band";
   return "layer";
 }
 
-export type TelegramCategory = "weather_warning" | "tsunami" | "sediment" | "river_flood" | "senjo_forecast" | "other";
-export type EmergencyCategory = "weather" | "tsunami" | "sediment" | "river_flood" | "senjo_forecast";
+export type TelegramCategory = "weather_warning" | "tsunami" | "sediment" | "river_flood" | "senjo_forecast" | "snow_flash" | "other";
+export type EmergencyCategory = "weather" | "tsunami" | "sediment" | "river_flood" | "senjo_forecast" | "snow_flash";
 
 export interface TelegramItem {
   areaCode: string;
@@ -173,10 +228,22 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
   // and identifies itself with a structured tag in the headline:
   // an 情報タグ item whose condition is 線状降水帯直前.
   const isSenjoForecast = headline.includes("線状降水帯直前");
+  // A 気象防災速報（短時間大雪）rides the 府県気象情報 (VPFJ50)
+  // family and identifies itself by its Head title, which names
+  // the product after the prefecture — "新潟県気象防災速報
+  // （短時間大雪）" — the same subject shape the real VPBS50
+  // telegrams use for "福岡県気象防災速報（線状降水帯直前予測）"
+  // (captured 2026-12-06). No real snow-flash telegram has been
+  // captured yet: if a flash arrives in a shape this key misses,
+  // the ingest keeps its raw XML (see keepRaw there) so the key
+  // can be confirmed from the real issuance (case #474).
+  const isSnowFlash = headTitle.includes("気象防災速報") && headTitle.includes("短時間大雪");
   const category: TelegramCategory =
     isSenjoForecast
       ? "senjo_forecast"
-      : controlTitle.includes("津波") || infoKind.includes("津波")
+      : isSnowFlash
+        ? "snow_flash"
+        : controlTitle.includes("津波") || infoKind.includes("津波")
         ? "tsunami"
         : infoKind === SEDIMENT_KIND || controlTitle === SEDIMENT_KIND
           ? "sediment"
@@ -210,6 +277,15 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
       : category === "river_flood" ? all.filter(item => item.areaCode === eventId)
       : category === "senjo_forecast" ? all.filter(item => item.areaCode.length === 6)
       : all.filter(item => item.areaCode.length === 7);
+  }
+
+  if (category === "snow_flash") {
+    // A snow flash is a plain-text prefecture telegram: its
+    // headline carries no area items. Its single area is the
+    // prefecture its Head title names, at prefecture granularity —
+    // the telegram names no municipality, so none is derived.
+    const prefecture = prefectureFromHeadTitle(headTitle);
+    items = prefecture ? [{ ...prefecture, kindNames: [SNOW_FLASH_KIND] }] : [];
   }
 
   return {
@@ -279,6 +355,10 @@ export function targetAreas(parsed: ParsedTelegram): TelegramTarget[] {
       // The tag item's kind name is just 情報タグ; the warning kind is
       // the product name itself.
       targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SENJO_FORECAST_KIND });
+    } else if (parsed.category === "snow_flash") {
+      // The single item is the prefecture itself; the warning kind
+      // is the product name itself.
+      targets.push({ areaCode: item.areaCode, areaName: item.areaName, kindName: SNOW_FLASH_KIND });
     } else if (parsed.category === "river_flood") {
       const rawKind = item.kindNames[0] ?? "";
       const level = levelOfKindName(rawKind);
@@ -403,6 +483,22 @@ export function applyTelegram(rows: EmergencyRow[], parsed: ParsedTelegram): Eme
     return [...next.values()];
   }
 
+  if (parsed.category === "snow_flash") {
+    // A snow flash is event-scoped like the senjo forecast: each
+    // numbered follow-up upserts the prefecture's row, and
+    // purgeExpired lapses it after SNOW_FLASH_HOLD_MS without a
+    // follow-up — the product has no cancellation telegram, but a
+    // 取消 would lift the event's rows.
+    const eventRows = rows.filter(row => row.category === "snow_flash"
+      && (parsed.eventId ? row.event_id === parsed.eventId : row.publishing_office === parsed.publishingOffice));
+    if (parsed.infoType === "取消") {
+      for (const row of eventRows) cancel(row);
+      return [...next.values()];
+    }
+    for (const target of targetAreas(parsed)) upsert("snow_flash", target);
+    return [...next.values()];
+  }
+
   // Tsunami telegrams are event-scoped: each new telegram for an event
   // carries that event's complete current zone set.
   const eventRows = rows.filter(row => row.category === "tsunami"
@@ -419,13 +515,16 @@ export function applyTelegram(rows: EmergencyRow[], parsed: ParsedTelegram): Eme
 }
 
 // Drop cancelled rows whose hold window (D3) has passed by `nowMs`.
-// Senjo-forecast rows are never cancelled by telegram; they lapse
-// three hours after their latest telegram instead (see
-// SENJO_FORECAST_HOLD_MS).
+// Senjo-forecast and snow-flash rows are never cancelled by
+// telegram; they lapse a fixed span after their latest telegram
+// instead (see SENJO_FORECAST_HOLD_MS / SNOW_FLASH_HOLD_MS).
 export function purgeExpired(rows: EmergencyRow[], nowMs: number): EmergencyRow[] {
   return rows.filter(row => {
     if (row.category === "senjo_forecast" && !row.cancelled_at) {
       return nowMs - Date.parse(row.report_datetime) < SENJO_FORECAST_HOLD_MS;
+    }
+    if (row.category === "snow_flash" && !row.cancelled_at) {
+      return nowMs - Date.parse(row.report_datetime) < SNOW_FLASH_HOLD_MS;
     }
     return !row.cancelled_at || nowMs - Date.parse(row.cancelled_at) < EMERGENCY_HOLD_MS;
   });

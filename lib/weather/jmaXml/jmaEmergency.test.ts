@@ -833,6 +833,112 @@ describe("case #447: 線状降水帯直前予測", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Case #474: 気象防災速報（短時間大雪）fixture — no real snow-flash
+// telegram has been captured yet, so this fixture is built from the
+// real VPFJ50 structure captured by the trap on 2026-12-08 (a Tokyo
+// 気象解説情報： Control 府県気象情報, InfoKind 同一現象用平文情報,
+// Headline carrying text only) with the Head title in the subject
+// shape the JMA documents for this product — the same shape the
+// real VPBS50 telegrams use ("福岡県気象防災速報（線状降水帯
+// 直前予測）", captured 2026-12-06). The headline wording follows
+// the product's documented content (snowfall observed over the past
+// hours, warning-level snow continuing, traffic-disruption risk).
+// The identification key is to be confirmed against the first real
+// issuance captured by the trap.
+// ---------------------------------------------------------------------------
+
+const snowFlashNiigata = `<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://xml.kishou.go.jp/jmaxml1/">
+<Control>
+<Title>府県気象情報</Title>
+<DateTime>2027-01-15T08:05:12Z</DateTime>
+<Status>通常</Status>
+<EditorialOffice>新潟地方気象台</EditorialOffice>
+<PublishingOffice>気象庁</PublishingOffice>
+</Control>
+<Head xmlns="http://xml.kishou.go.jp/jmaxml1/informationBasis1/">
+<Title>新潟県気象防災速報（短時間大雪）</Title>
+<ReportDateTime>2027-01-15T17:05:00+09:00</ReportDateTime>
+<TargetDateTime>2027-01-15T17:05:00+09:00</TargetDateTime>
+<EventID>FJPNG270001</EventID>
+<InfoType>発表</InfoType>
+<Serial>1</Serial>
+<InfoKind>同一現象用平文情報</InfoKind>
+<InfoKindVersion>1.0_0</InfoKindVersion>
+<Headline>
+<Text>新潟県では、１５日１７時までの３時間に、山沿いを中心に多いところで２５センチの雪が降りました。１６日未明にかけて山沿いを中心に大雪となる見込みです。短時間の大雪により、著しい交通障害が発生するおそれが高まっています。</Text>
+</Headline>
+</Head>
+</Report>`;
+
+describe("case #474: 気象防災速報（短時間大雪）", () => {
+  it("parses a VPFJ50 snow flash by its Head title, at prefecture granularity", () => {
+    const parsed = mustParse(snowFlashNiigata);
+    expect(parsed.category).toBe("snow_flash");
+    expect(parsed.items).toEqual([
+      { areaCode: "15", areaName: "新潟県", kindNames: ["気象防災速報（短時間大雪）"] },
+    ]);
+    expect(targetAreas(parsed)).toEqual([
+      { areaCode: "15", areaName: "新潟県", kindName: "気象防災速報（短時間大雪）" },
+    ]);
+  });
+
+  it("does not treat another 気象防災速報 subject as a snow flash", () => {
+    const other = snowFlashNiigata.replaceAll("短時間大雪", "線状降水帯発生情報");
+    const parsed = mustParse(other);
+    expect(parsed.category).toBe("other");
+    expect(applyTelegram([], parsed)).toEqual([]);
+  });
+
+  it("folds nothing when the title names no prefecture", () => {
+    const noPrefecture = snowFlashNiigata.replace("新潟県気象防災速報", "気象防災速報");
+    const parsed = mustParse(noPrefecture);
+    expect(parsed.category).toBe("snow_flash");
+    expect(parsed.items).toEqual([]);
+    expect(applyTelegram([], parsed)).toEqual([]);
+  });
+
+  it("rides the band tier and lapses six hours after the latest telegram", () => {
+    const rows = applyTelegram([], mustParse(snowFlashNiigata));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].category).toBe("snow_flash");
+    const issuedMs = Date.parse("2027-01-15T17:05:00+09:00");
+    const view = toEmergencyView(rows, issuedMs + 60_000, () => null);
+    expect(view.bandActive).toBe(true);
+    expect(view.faceActive).toBe(false);
+    expect(view.items[0].tier).toBe("band");
+    expect(view.items[0].kindName).toBe("気象防災速報（短時間大雪）");
+    expect(view.items[0].areaName).toBe("新潟県");
+    expect(view.items[0].point).toBeNull();
+    expect(purgeExpired(rows, issuedMs + 5 * 3_600_000 + 59 * 60_000)).toHaveLength(1);
+    expect(purgeExpired(rows, issuedMs + 6 * 3_600_000 + 60_000)).toEqual([]);
+  });
+
+  it("a numbered follow-up refreshes the row and its lapse deadline", () => {
+    let rows = applyTelegram([], mustParse(snowFlashNiigata));
+    const followUp = snowFlashNiigata
+      .replaceAll("2027-01-15T17:05:00+09:00", "2027-01-15T20:05:00+09:00")
+      .replace("<Serial>1</Serial>", "<Serial>2</Serial>");
+    rows = applyTelegram(rows, mustParse(followUp));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].report_datetime).toBe("2027-01-15T20:05:00+09:00");
+    expect(rows[0].first_report_datetime).toBe("2027-01-15T17:05:00+09:00");
+    expect(purgeExpired(rows, Date.parse("2027-01-16T02:04:00+09:00"))).toHaveLength(1);
+    expect(purgeExpired(rows, Date.parse("2027-01-16T02:06:00+09:00"))).toEqual([]);
+  });
+
+  it("a cancellation lifts the event's rows", () => {
+    let rows = applyTelegram([], mustParse(snowFlashNiigata));
+    const cancel = snowFlashNiigata
+      .replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>")
+      .replaceAll("2027-01-15T17:05:00+09:00", "2027-01-15T18:05:00+09:00");
+    rows = applyTelegram(rows, mustParse(cancel));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].cancelled_at).toBe("2027-01-15T18:05:00+09:00");
+  });
+});
+
+// ---------------------------------------------------------------------------
 // The 2026 levelled kind names: the level prefix the telegrams print
 // decides capture and tier (owner decision 2026-12-08: names unify
 // to the current official ones; LIVE JAPAN shows level 4, Emergency
