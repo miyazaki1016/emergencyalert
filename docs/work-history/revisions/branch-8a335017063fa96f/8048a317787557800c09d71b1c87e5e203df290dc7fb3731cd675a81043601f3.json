@@ -1,0 +1,49 @@
+{
+  "id": "branch-8a335017063fa96f",
+  "title": "feat/integrated-inventory-20261209",
+  "head": "345aa93efead4aec876478a6bec574af2ff08008",
+  "head_ref": "feat/integrated-inventory-20261209",
+  "linked_prs": [
+    482
+  ],
+  "files": [
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/345aa93efead4aec876478a6bec574af2ff08008/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/WORK_HISTORY_INDEX.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/345aa93efead4aec876478a6bec574af2ff08008/docs/WORK_HISTORY_INDEX.md"
+    },
+    {
+      "path": "scripts/development_history_evidence.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/345aa93efead4aec876478a6bec574af2ff08008/scripts/development_history_evidence.py"
+    },
+    {
+      "path": "tests/test_development_history_evidence.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/345aa93efead4aec876478a6bec574af2ff08008/tests/test_development_history_evidence.py"
+    }
+  ],
+  "commits": "345aa93efead4aec876478a6bec574af2ff08008 Integrate vision, research and resume evidence into existing inventory",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "5a3f5699eb93ee569c55fd90e4da8dcb0d745b44b9ec7e23a69218efd6c39462",
+  "collected_at": "2026-12-09T10:20:44.394228+00:00"
+}
