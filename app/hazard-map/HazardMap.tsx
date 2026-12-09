@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import {
   HAZARD_ATTRIBUTION, HAZARD_COMMON_NOTES, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM, HAZARD_SOURCE_LABEL,
-  hazardLayerById, toggleHazardLayer, type HazardLayerId,
+  toggleHazardLayer, type HazardLayerId,
 } from "../../lib/weather/hazard/hazardMapLayers";
 import styles from "./hazard-map.module.css";
 
@@ -13,6 +13,15 @@ import styles from "./hazard-map.module.css";
 // existing pattern (NearbySupport / MY): it runs only when the reader
 // taps the 現在地 button, and the coordinates are used solely to centre
 // this map in the browser — they are never sent to a server or stored.
+//
+// Layout (Issue #488, owner feedback on a real device): the map itself
+// is fullscreen, and the source / coverage / caution texts live in one
+// fixed block below the map instead of floating over it — the floating
+// panel covered much of the map, and the same notes were duplicated
+// under the map. Only controls (現在地, layer toggles, zoom) stay on
+// the map.
+const SEDIMENT_NOTE =
+  "土砂災害警戒区域は、元データ（国土数値情報）の利用条件の確認が済んでいないため、現在は表示していません。";
 const japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];
 const locateZoom = 14;
 
@@ -112,16 +121,18 @@ export default function HazardMap() {
               </button>
             ))}
           </div>
-          {activeHazards.length > 0 && (
-            <div className={styles.hazardNotes}>
-              <p className={styles.hazardSource}>{HAZARD_SOURCE_LABEL}</p>
-              {activeHazards.map(id => <p key={id}>{hazardLayerById(id).coverageNote}</p>)}
-              {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}
-            </div>
-          )}
         </div>
       </div>
       {status && <p role="status" className={styles.status}>{status}</p>}
+      <section className={styles.notes} aria-label="出典と注記">
+        <p className={styles.notesSource}>{HAZARD_SOURCE_LABEL}</p>
+        <p>
+          ハザードマップポータルサイト（国土交通省・国土地理院）がオープンデータとして配信する「重ねるハザードマップ」のタイルを、表示時にそのまま読み込んでいます。
+        </p>
+        {HAZARD_LAYERS.map(layer => <p key={layer.id}>{layer.coverageNote}</p>)}
+        {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}
+        <p>{SEDIMENT_NOTE}</p>
+      </section>
     </div>
   );
 }

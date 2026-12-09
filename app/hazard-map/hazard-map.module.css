@@ -1,8 +1,10 @@
 .mapShell { position: relative; isolation: isolate; }
 .map {
-  height: clamp(380px, 62vh, 640px);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  /* Fullscreen (Issue #488): the map fills the viewport width and one
+     full viewport height. No card border or rounding — the reader is
+     here to read the map itself. */
+  height: 100vh;
+  height: 100dvh;
   background: #e8eff7;
   isolation: isolate;
 }
@@ -21,8 +23,6 @@
   left: 12px;
   bottom: 12px;
   max-width: min(78vw, 340px);
-  display: grid;
-  gap: 6px;
 }
 .hazardToggles {
   display: flex;
@@ -54,17 +54,27 @@
   font-weight: 700;
 }
 .hazardToggles button:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }
-.hazardNotes {
-  padding: 8px 10px;
-  border: 1px solid #4b6885;
-  border-radius: 10px;
-  background: rgba(16, 36, 59, 0.92);
-  color: #dbeafe;
-  font-size: .72rem;
-  line-height: 1.55;
-}
-.hazardNotes p { margin: 0 0 4px; }
-.hazardNotes p:last-child { margin-bottom: 0; }
-.hazardNotes .hazardSource { font-weight: 700; color: #eff8ff; }
 
-.status { font-size: 13px; margin: 10px 0 0; opacity: .9; }
+.status {
+  max-width: 860px;
+  margin: 10px auto 0;
+  padding: 0 clamp(16px, 5vw, 48px);
+  box-sizing: border-box;
+  font-size: 13px;
+  opacity: .9;
+}
+
+/* Source and notes live in one fixed block below the map (Issue #488),
+   never floating over it. The block aligns with the page's text column. */
+.notes {
+  max-width: 860px;
+  margin: 20px auto 0;
+  padding: 0 clamp(16px, 5vw, 48px);
+  box-sizing: border-box;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #dbeafe;
+}
+.notes p { margin: 0 0 6px; }
+.notes p:last-child { margin-bottom: 0; }
+.notes .notesSource { font-weight: 700; color: #eff8ff; }
