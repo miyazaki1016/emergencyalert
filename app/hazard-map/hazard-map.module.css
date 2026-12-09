@@ -195,8 +195,10 @@
   opacity: .9;
 }
 
-/* Source and notes live in one fixed block below the map (Issue #488),
-   never floating over it. The block aligns with the page's text column. */
+/* Source and notes live in one block at the bottom of the entrance
+   page (Issue #496; they sat below the map in Issue #488), never
+   floating over the map. The block aligns with the page's text
+   column. */
 .notes {
   max-width: 860px;
   margin: 20px auto 0;

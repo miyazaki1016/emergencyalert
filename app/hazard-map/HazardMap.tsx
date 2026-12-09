@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import {
-  HAZARD_ATTRIBUTION, HAZARD_COMMON_NOTES, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM, HAZARD_SOURCE_LABEL,
-  SEDIMENT_NOTES, SEDIMENT_SOURCE_LABEL,
+  HAZARD_ATTRIBUTION, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM,
   isSedimentLayer, toggleHazardLayer, toggleSedimentLayers, type HazardLayerId,
 } from "../../lib/weather/hazard/hazardMapLayers";
 import { HAZARD_LINK_ZOOM } from "../../lib/weather/hazard/hazardMapLink";
@@ -17,11 +16,17 @@ import styles from "./hazard-map.module.css";
 // this map in the browser — they are never sent to a server or stored.
 //
 // Layout (Issue #488, owner feedback on a real device): the map itself
-// is fullscreen, and the source / coverage / caution texts live in one
+// is fullscreen, and the source / coverage / caution texts lived in one
 // fixed block below the map instead of floating over it — the floating
 // panel covered much of the map, and the same notes were duplicated
 // under the map. Only controls (現在地, layer toggles, zoom) stay on
 // the map.
+// Layout (Issue #496, owner instruction): the map view carries no
+// heading block and no notes block at all — the notes moved to the
+// bottom of the entrance page (page.tsx renders them there), because a
+// reader who arrived from a warning link is here to read the map. The
+// Leaflet attribution control stays on the map: it is part of the tile
+// terms, not part of the moved notes.
 // Sediment layers joined in Issue #490, once their 国土数値情報 terms
 // were settled (see hazardMapLayers.ts). The toggle UI follows the
 // NHK hazard map's shape: 土砂災害 is one group switch with the three
@@ -165,16 +170,6 @@ export default function HazardMap({ center = null, zoom = null, layers = [] }: H
         </div>
       </div>
       {status && <p role="status" className={styles.status}>{status}</p>}
-      <section className={styles.notes} aria-label="出典と注記">
-        <p className={styles.notesSource}>{HAZARD_SOURCE_LABEL}</p>
-        <p>
-          ハザードマップポータルサイト（国土交通省・国土地理院）がオープンデータとして配信する「重ねるハザードマップ」のタイルを、表示時にそのまま読み込んでいます。
-        </p>
-        {HAZARD_LAYERS.map(layer => <p key={layer.id}>{layer.coverageNote}</p>)}
-        <p>{SEDIMENT_SOURCE_LABEL}</p>
-        {SEDIMENT_NOTES.map(note => <p key={note}>{note}</p>)}
-        {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}
-      </section>
     </div>
   );
 }
