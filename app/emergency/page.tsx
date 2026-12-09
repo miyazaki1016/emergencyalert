@@ -3,6 +3,7 @@ import Link from "next/link";
 import { readEmergencyView } from "./loadEmergency";
 import NearbySupport from "./NearbySupport";
 import { layersForEmergency } from "../../lib/emergency/shelters";
+import { hazardLayersForEmergency, hazardMapHref } from "../../lib/weather/hazard/hazardMapLink";
 import type { EmergencyView, EmergencyViewItem } from "../../lib/weather/jmaXml/jmaEmergency";
 
 // Emergency layer top (case #407; scope widened by case #431): the list
@@ -25,6 +26,7 @@ const timeFormat = new Intl.DateTimeFormat("ja-JP", {
 
 interface EmergencyEvent {
   key: string;
+  category: EmergencyViewItem["category"];
   kindName: string;
   headline: string;
   publishingOffice: string;
@@ -39,7 +41,7 @@ function groupEvents(items: EmergencyViewItem[]): EmergencyEvent[] {
   for (const item of items) {
     const key = [item.category, item.kindName, item.headline, item.reportDateTime, item.publishingOffice].join("|");
     const group = groups.get(key) ?? {
-      key, kindName: item.kindName, headline: item.headline, publishingOffice: item.publishingOffice,
+      key, category: item.category, kindName: item.kindName, headline: item.headline, publishingOffice: item.publishingOffice,
       reportDateTime: item.reportDateTime, firstReportDateTime: item.firstReportDateTime,
       cancelled: item.cancelled, areas: [],
     };
@@ -125,6 +127,26 @@ export default async function EmergencyPage() {
               <p style={{ fontSize: 13, margin: 0, opacity: 0.9 }}>
                 対象：{event.areas.map(area => area.areaName).join("、")}
               </p>
+              {/* Issue #490: from a warning to that municipality's hazard
+                  map, centred on its representative point with the layers
+                  matching the warning kind. Areas without a point
+                  (tsunami zones, river reaches) get no link. */}
+              {event.areas.some(area => area.point) && (
+                <p style={{ fontSize: 13, margin: "6px 0 0" }}>
+                  この地域のハザードマップ：
+                  {event.areas.filter(area => area.point).map((area, index) => (
+                    <span key={`${area.areaCode}-${area.areaName}`}>
+                      {index > 0 && "、"}
+                      <Link
+                        href={hazardMapHref(area.point!, hazardLayersForEmergency(event.category, event.kindName))}
+                        style={{ color: "#fda4a4" }}
+                      >
+                        {area.areaName}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              )}
             </section>
           ))
         )}

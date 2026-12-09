@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import {
   HAZARD_ATTRIBUTION, HAZARD_COMMON_NOTES, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM, HAZARD_SOURCE_LABEL,
-  toggleHazardLayer, type HazardLayerId,
+  SEDIMENT_NOTES, SEDIMENT_SOURCE_LABEL,
+  isSedimentLayer, toggleHazardLayer, toggleSedimentLayers, type HazardLayerId,
 } from "../../lib/weather/hazard/hazardMapLayers";
+import { HAZARD_LINK_ZOOM } from "../../lib/weather/hazard/hazardMapLink";
 import styles from "./hazard-map.module.css";
 
 // Dedicated hazard map (Issue #485): the reader checks the inundation
@@ -20,17 +22,31 @@ import styles from "./hazard-map.module.css";
 // panel covered much of the map, and the same notes were duplicated
 // under the map. Only controls (現在地, layer toggles, zoom) stay on
 // the map.
-const SEDIMENT_NOTE =
-  "土砂災害警戒区域は、元データ（国土数値情報）の利用条件の確認が済んでいないため、現在は表示していません。";
+// Sediment layers joined in Issue #490, once their 国土数値情報 terms
+// were settled (see hazardMapLayers.ts). The toggle UI follows the
+// NHK hazard map's shape: 土砂災害 is one group switch with the three
+// kinds （土石流／急傾斜地の崩壊／地すべり） as sub-toggles.
+//
+// The screen can also be opened centred on a municipality with layers
+// preselected (Issue #490): /emergency links here with the warned
+// municipality's representative point in the query. Those coordinates
+// are public reference data, not the reader's location.
 const japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];
 const locateZoom = 14;
 
-export default function HazardMap() {
+export interface HazardMapInitialView {
+  center?: [number, number] | null;
+  zoom?: number | null;
+  layers?: HazardLayerId[];
+}
+
+export default function HazardMap({ center = null, zoom = null, layers = [] }: HazardMapInitialView) {
   const element = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<LeafletMap>();
-  const [activeHazards, setActiveHazards] = useState<HazardLayerId[]>([]);
+  const [activeHazards, setActiveHazards] = useState<HazardLayerId[]>(layers);
   const [status, setStatus] = useState<string>("");
   const locating = useRef(false);
+  const initialView = useRef({ center, zoom });
 
   useEffect(() => {
     let disposed = false;
@@ -40,7 +56,12 @@ export default function HazardMap() {
       instance = L.map(element.current, {
         minZoom: 2, maxZoom: HAZARD_MAX_MAP_ZOOM, zoomSnap: 0.25, zoomControl: false,
       });
-      instance.fitBounds(japan, { padding: [18, 18], maxZoom: 5 });
+      const { center: initialCenter, zoom: initialZoom } = initialView.current;
+      if (initialCenter) {
+        instance.setView(initialCenter, initialZoom ?? HAZARD_LINK_ZOOM);
+      } else {
+        instance.fitBounds(japan, { padding: [18, 18], maxZoom: 5 });
+      }
       L.control.zoom({ position: "bottomright" }).addTo(instance);
       L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {
         attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>',
@@ -105,6 +126,10 @@ export default function HazardMap() {
     );
   };
 
+  const mainLayers = HAZARD_LAYERS.filter(layer => !isSedimentLayer(layer.id));
+  const sedimentLayers = HAZARD_LAYERS.filter(layer => isSedimentLayer(layer.id));
+  const sedimentActiveCount = sedimentLayers.filter(layer => activeHazards.includes(layer.id)).length;
+
   return (
     <div>
       <div className={styles.mapShell}>
@@ -113,13 +138,29 @@ export default function HazardMap() {
         <div className={styles.hazardPanel}>
           <div className={styles.hazardToggles} role="group" aria-label="ハザードマップの表示切替">
             <span className={styles.hazardTitle}>表示する災害</span>
-            {HAZARD_LAYERS.map(layer => (
+            {mainLayers.map(layer => (
               <button key={layer.id} type="button" aria-pressed={activeHazards.includes(layer.id)}
                 className={activeHazards.includes(layer.id) ? styles.hazardOn : undefined}
                 onClick={() => setActiveHazards(current => toggleHazardLayer(current, layer.id))}>
                 {layer.label}
               </button>
             ))}
+            <button type="button" aria-pressed={sedimentActiveCount === sedimentLayers.length}
+              className={sedimentActiveCount > 0 ? styles.hazardOn : undefined}
+              onClick={() => setActiveHazards(current => toggleSedimentLayers(current))}>
+              土砂災害
+            </button>
+            {sedimentActiveCount > 0 && (
+              <div className={styles.hazardSubToggles} role="group" aria-label="土砂災害の種類">
+                {sedimentLayers.map(layer => (
+                  <button key={layer.id} type="button" aria-pressed={activeHazards.includes(layer.id)}
+                    className={activeHazards.includes(layer.id) ? styles.hazardOn : undefined}
+                    onClick={() => setActiveHazards(current => toggleHazardLayer(current, layer.id))}>
+                    {layer.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -130,8 +171,9 @@ export default function HazardMap() {
           ハザードマップポータルサイト（国土交通省・国土地理院）がオープンデータとして配信する「重ねるハザードマップ」のタイルを、表示時にそのまま読み込んでいます。
         </p>
         {HAZARD_LAYERS.map(layer => <p key={layer.id}>{layer.coverageNote}</p>)}
+        <p>{SEDIMENT_SOURCE_LABEL}</p>
+        {SEDIMENT_NOTES.map(note => <p key={note}>{note}</p>)}
         {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}
-        <p>{SEDIMENT_NOTE}</p>
       </section>
     </div>
   );
