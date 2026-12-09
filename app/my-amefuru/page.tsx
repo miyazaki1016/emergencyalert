@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { resolvePlaceLabel } from "@/lib/places/defaultPlaceLabel";
 import DeveloperLabLink from "@/app/components/DeveloperLabLink";
 import SiteHeader from "@/app/components/SiteHeader";
 import siteStyles from "@/app/forecast-home.module.css";
@@ -526,8 +527,8 @@ export default function Home() {
   };
 
   const savePlace = async (place: typeof placeResults[number]) => {
-    const label = (placeLabels[place.id] ?? "").trim();
-    if (!label) return setPlaceStatus("この場所の名前を入れてね。");
+    // 名前が空欄なら、表示中の住所の先頭をデフォルト名として付ける（Issue #469）。
+    const label = resolvePlaceLabel(placeLabels[place.id] ?? "", place.displayAddress, place.displayName);
     setSavingPlaceId(place.id);
     setPlaceStatus("見張る場所を登録してるよ…");
     try {
@@ -749,6 +750,7 @@ export default function Home() {
               maxLength={30}
               style={{ width: "100%", boxSizing: "border-box", marginTop: 6, padding: "11px 12px", fontSize: 16, borderRadius: 12, border: "1px solid rgba(255,255,255,.14)", background: "#294f77", color: "#eaf2ff" }}
             />
+            <p style={{ marginTop: 6, fontSize: 12, color: "#b9cfe8" }}>空欄のまま登録すると、上の住所の先頭が名前になります。</p>
             <button onClick={() => void savePlace(place)} disabled={savingPlaceId !== null} style={{ marginTop: 10, padding: "9px 12px", borderRadius: 10, border: 0, background: "#5eb9ff", color: "#07111f", fontWeight: 800 }}>{savingPlaceId === place.id ? "登録中…" : "この場所を見張る"}</button>
           </div>
         ))}
