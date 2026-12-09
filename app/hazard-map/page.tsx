@@ -4,6 +4,11 @@ import Link from "next/link";
 import HazardMap from "./HazardMap";
 import HazardMapEntrance from "./HazardMapEntrance";
 import { parseHazardMapQuery } from "../../lib/weather/hazard/hazardMapLink";
+import {
+  HAZARD_COMMON_NOTES, HAZARD_LAYERS, HAZARD_SOURCE_LABEL,
+  SEDIMENT_NOTES, SEDIMENT_SOURCE_LABEL,
+} from "../../lib/weather/hazard/hazardMapLayers";
+import styles from "./hazard-map.module.css";
 
 // Hazard map screen (Issue #485): a dedicated screen, separate from the
 // national rain map, because the primary use is checking the risks
@@ -14,10 +19,16 @@ import { parseHazardMapQuery } from "../../lib/weather/hazard/hazardMapLink";
 // directly at display time; this service creates or alters no zone
 // data.
 //
-// Layout (Issue #488): the header is a compact block so the map can be
-// fullscreen (full width, one viewport height), and the source and
-// notes are consolidated in one fixed block below the map, rendered by
-// HazardMap itself.
+// Layout (Issue #488): the map is fullscreen (full width, one viewport
+// height), and the source and notes were consolidated in one fixed
+// block below the map.
+// Layout (Issue #496, owner instruction): the map view drops its
+// heading block entirely and the notes block moves to the bottom of
+// the entrance below — a reader who lands on the map (entrance,
+// warning link, MY link) gets the map itself, and the source /
+// coverage / caution texts live with the entrance, the page a reader
+// visits before choosing a place. The map's own Leaflet attribution
+// control is not part of the notes and stays on the map.
 //
 // Query parameters (Issue #490): /emergency links here with
 // ?lat=&lng=&z=&layers= to open on a warned municipality with the
@@ -65,21 +76,15 @@ export default async function HazardMapPage({
         lineHeight: 1.7,
       }}
     >
-      <div style={{ ...columnStyle, padding: "24px clamp(16px, 5vw, 48px) 16px" }}>
-        <h1 style={{ fontSize: 22, margin: "0 0 6px" }}>ハザードマップ</h1>
-        {showMap ? (
-          <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>
-            洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域と、土砂災害のおそれのある区域を表示しています。
-            「現在地」ボタンを押すと、あなたのいる場所を中心に表示します。位置情報は地図の表示にだけ使い、外部へ送ったり保存したりはしません。
-            表示する災害は地図の左下で切り替えてください。
-          </p>
-        ) : (
+      {!showMap && (
+        <div style={{ ...columnStyle, padding: "24px clamp(16px, 5vw, 48px) 16px" }}>
+          <h1 style={{ fontSize: 22, margin: "0 0 6px" }}>ハザードマップ</h1>
           <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>
             見たい場所と災害の種類を選ぶと、その場所のハザードマップを全画面で表示します。
             洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域と、土砂災害のおそれのある区域を確認できます。
           </p>
-        )}
-      </div>
+        </div>
+      )}
       {showMap ? (
         <>
           <HazardMap center={query.center} zoom={query.zoom} layers={query.layers} />
@@ -94,14 +99,32 @@ export default async function HazardMapPage({
           </div>
         </>
       ) : (
-        <div style={columnStyle}>
-          <HazardMapEntrance initialLayers={query.layers} />
-          <p style={{ marginTop: 32, fontSize: 13 }}>
-            <Link href="/emergency" style={{ color: "#fda4a4" }}>発令中の警報を見る</Link>
-            {"　"}
-            <Link href="/" style={{ color: "#fda4a4" }}>トップ（LIVE JAPAN）に戻る</Link>
-          </p>
-        </div>
+        <>
+          <div style={columnStyle}>
+            <HazardMapEntrance initialLayers={query.layers} />
+          </div>
+          {/* Source and notes (Issue #496): moved from below the map to
+              the bottom of this entrance, text unchanged. The block
+              keeps the .notes styling, which centres it on the same
+              column as the entrance above. */}
+          <section className={styles.notes} aria-label="出典と注記">
+            <p className={styles.notesSource}>{HAZARD_SOURCE_LABEL}</p>
+            <p>
+              ハザードマップポータルサイト（国土交通省・国土地理院）がオープンデータとして配信する「重ねるハザードマップ」のタイルを、表示時にそのまま読み込んでいます。
+            </p>
+            {HAZARD_LAYERS.map(layer => <p key={layer.id}>{layer.coverageNote}</p>)}
+            <p>{SEDIMENT_SOURCE_LABEL}</p>
+            {SEDIMENT_NOTES.map(note => <p key={note}>{note}</p>)}
+            {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}
+          </section>
+          <div style={columnStyle}>
+            <p style={{ marginTop: 32, fontSize: 13 }}>
+              <Link href="/emergency" style={{ color: "#fda4a4" }}>発令中の警報を見る</Link>
+              {"　"}
+              <Link href="/" style={{ color: "#fda4a4" }}>トップ（LIVE JAPAN）に戻る</Link>
+            </p>
+          </div>
+        </>
       )}
     </main>
   );
