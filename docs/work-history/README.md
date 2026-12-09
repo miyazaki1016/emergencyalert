@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-09T00:49:49.441119+00:00
+更新 (UTC): 2026-12-09T01:01:46.563768+00:00
 
 ## 全案件
 
@@ -641,6 +641,7 @@
 | [MYアメふる見張り地点登録：名前が空欄なら住所の先頭をデフォルト名にする (#469)](cases/pr-470.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [大雪のさきどり：構想台帳 第78回登録と調査レポート（#471）](cases/pr-472.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [キキクル全種取り込みの決定：構想台帳 第79回登録（#473）](cases/pr-475.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [大雪のさきどり第1段：気象防災速報（短時間大雪）の取り込みと表示](cases/pr-476.md) | 雨量・全国検知・通知・配信・開発管理・画面・表示：雨量判定・予測・全国候補抽出に関する変更／通知・メール配信とその運用に関する変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [Disambiguate duplicate notification labels with place names](cases/pr-48.md) | 雨量・全国検知・通知・配信：同じ通知名を地点名で区別 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Refresh latest alerts at Tokyo midnight](cases/pr-49.md) | 画面・表示：日本時間の午前0時に最新通知を更新 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [feat: support Japanese street address search](cases/pr-5.md) | その他の開発：日本の番地住所を検索可能にする | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -831,8 +832,8 @@
 - lib/supabase/browser.ts：[branch-b3e8dd2806e3ba6e](cases/branch-b3e8dd2806e3ba6e.md), [pr-80](cases/pr-80.md)
 - lib/weather/globeProjection.test.ts：[pr-366](cases/pr-366.md), [pr-368](cases/pr-368.md)
 - lib/weather/globeProjection.ts：[pr-366](cases/pr-366.md), [pr-368](cases/pr-368.md), [pr-376](cases/pr-376.md)
-- lib/weather/jmaXml/jmaEmergency.test.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md)
-- lib/weather/jmaXml/jmaEmergency.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md)
+- lib/weather/jmaXml/jmaEmergency.test.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md), [pr-476](cases/pr-476.md)
+- lib/weather/jmaXml/jmaEmergency.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md), [pr-476](cases/pr-476.md)
 - lib/weather/providers/jma/JmaEarlyRainForecastProvider.ts：[branch-d157f5472723004f](cases/branch-d157f5472723004f.md), [pr-20](cases/pr-20.md)
 - lib/weather/providers/jma/JmaPublicImageProvider.measurement.test.ts：[branch-06febc013000a880](cases/branch-06febc013000a880.md), [pr-98](cases/pr-98.md)
 - lib/weather/providers/jma/JmaPublicImageProvider.test.ts：[branch-60fdc910109714c5](cases/branch-60fdc910109714c5.md), [branch-c8b61bf965f00d0f](cases/branch-c8b61bf965f00d0f.md), [pr-1](cases/pr-1.md), [pr-33](cases/pr-33.md), [pr-47](cases/pr-47.md)
@@ -1015,7 +1016,7 @@
 - scripts/jma-404-delayed-retry-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/jma-404-reproduction-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/jma-sparse-tile-existence-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
-- scripts/jma-xml-ingest.ts：[pr-410](cases/pr-410.md), [pr-411](cases/pr-411.md), [pr-412](cases/pr-412.md), [pr-413](cases/pr-413.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md)
+- scripts/jma-xml-ingest.ts：[pr-410](cases/pr-410.md), [pr-411](cases/pr-411.md), [pr-412](cases/pr-412.md), [pr-413](cases/pr-413.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-476](cases/pr-476.md)
 - scripts/jma-z4-probe.ts：[branch-76d856e87cd7222d](cases/branch-76d856e87cd7222d.md), [pr-280](cases/pr-280.md)
 - scripts/light-rain-bluesky-dry-run.ts：[branch-12242ada665792be](cases/branch-12242ada665792be.md), [branch-214503f4c56a6d5e](cases/branch-214503f4c56a6d5e.md), [branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [branch-349358bb4a595e5f](cases/branch-349358bb4a595e5f.md), [branch-451605c0e2751387](cases/branch-451605c0e2751387.md), [branch-7d28c1fe1dcbf427](cases/branch-7d28c1fe1dcbf427.md), [branch-b6e5605d0721ab6f](cases/branch-b6e5605d0721ab6f.md), [branch-f21e5c06f0afa189](cases/branch-f21e5c06f0afa189.md), [pr-217](cases/pr-217.md)
 - scripts/light-rain-jma-n03-live-proof.ts：[branch-12242ada665792be](cases/branch-12242ada665792be.md), [branch-214503f4c56a6d5e](cases/branch-214503f4c56a6d5e.md), [branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [branch-349358bb4a595e5f](cases/branch-349358bb4a595e5f.md), [branch-451605c0e2751387](cases/branch-451605c0e2751387.md), [branch-7d28c1fe1dcbf427](cases/branch-7d28c1fe1dcbf427.md), [branch-b6e5605d0721ab6f](cases/branch-b6e5605d0721ab6f.md), [branch-f21e5c06f0afa189](cases/branch-f21e5c06f0afa189.md), [pr-217](cases/pr-217.md)
@@ -1130,7 +1131,7 @@
 - supabase/functions/_shared/replayJma.ts：[branch-e35c9eb31cd3459b](cases/branch-e35c9eb31cd3459b.md), [pr-99](cases/pr-99.md)
 - supabase/functions/_shared/replayRecording.ts：[branch-e35c9eb31cd3459b](cases/branch-e35c9eb31cd3459b.md), [pr-99](cases/pr-99.md)
 - supabase/functions/archive-rain/index.ts：[branch-f1539ac5fd589c69](cases/branch-f1539ac5fd589c69.md), [pr-100](cases/pr-100.md)
-- supabase/functions/emergency-notify/logic.ts：[pr-455](cases/pr-455.md), [pr-460](cases/pr-460.md)
+- supabase/functions/emergency-notify/logic.ts：[pr-455](cases/pr-455.md), [pr-460](cases/pr-460.md), [pr-476](cases/pr-476.md)
 - supabase/functions/evaluate-rain/index.ts：[branch-e35c9eb31cd3459b](cases/branch-e35c9eb31cd3459b.md), [pr-99](cases/pr-99.md)
 - supabase/functions/jaspic-hiroshima/index.ts：[branch-c32f0f97af1ba1b5](cases/branch-c32f0f97af1ba1b5.md), [pr-155](cases/pr-155.md)
 - supabase/functions/jaspic-shiga/index.ts：[branch-c32f0f97af1ba1b5](cases/branch-c32f0f97af1ba1b5.md), [pr-155](cases/pr-155.md)

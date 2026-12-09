@@ -946,13 +946,15 @@
     "pr-410",
     "pr-434",
     "pr-451",
-    "pr-460"
+    "pr-460",
+    "pr-476"
   ],
   "lib/weather/jmaXml/jmaEmergency.ts": [
     "pr-410",
     "pr-434",
     "pr-451",
-    "pr-460"
+    "pr-460",
+    "pr-476"
   ],
   "lib/weather/providers/jma/JmaEarlyRainForecastProvider.ts": [
     "branch-d157f5472723004f",
@@ -2135,7 +2137,8 @@
     "pr-412",
     "pr-413",
     "pr-434",
-    "pr-451"
+    "pr-451",
+    "pr-476"
   ],
   "scripts/jma-z4-probe.ts": [
     "branch-76d856e87cd7222d",
@@ -2846,7 +2849,8 @@
   ],
   "supabase/functions/emergency-notify/logic.ts": [
     "pr-455",
-    "pr-460"
+    "pr-460",
+    "pr-476"
   ],
   "supabase/functions/evaluate-rain/index.ts": [
     "branch-e35c9eb31cd3459b",
