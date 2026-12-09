@@ -355,7 +355,8 @@
     "pr-410",
     "pr-433",
     "pr-434",
-    "pr-487"
+    "pr-487",
+    "pr-491"
   ],
   "app/external-ai-review/page.tsx": [
     "branch-31d6803113173639",
@@ -377,15 +378,18 @@
   ],
   "app/hazard-map/HazardMap.tsx": [
     "pr-487",
-    "pr-489"
+    "pr-489",
+    "pr-491"
   ],
   "app/hazard-map/hazard-map.module.css": [
     "pr-487",
-    "pr-489"
+    "pr-489",
+    "pr-491"
   ],
   "app/hazard-map/page.tsx": [
     "pr-487",
-    "pr-489"
+    "pr-489",
+    "pr-491"
   ],
   "app/icon.tsx": [
     "branch-d8037f3cde5d4713",
@@ -956,6 +960,14 @@
     "pr-366",
     "pr-368",
     "pr-376"
+  ],
+  "lib/weather/hazard/hazardMapLayers.test.ts": [
+    "pr-487",
+    "pr-491"
+  ],
+  "lib/weather/hazard/hazardMapLayers.ts": [
+    "pr-487",
+    "pr-491"
   ],
   "lib/weather/jmaXml/jmaEmergency.test.ts": [
     "pr-410",
