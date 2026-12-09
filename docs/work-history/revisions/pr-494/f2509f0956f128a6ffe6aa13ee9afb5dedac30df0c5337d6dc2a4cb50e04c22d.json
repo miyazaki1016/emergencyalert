@@ -1,0 +1,625 @@
+{
+  "id": "pr-494",
+  "number": 494,
+  "title": "ハザードマップの入り口（検索ページ）の追加（Issue #492）",
+  "topics": [
+    "画面・表示"
+  ],
+  "purpose": "画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\nIssue #492 の実装。/hazard-map の先頭に「入り口（検索ページ）」を置き、場所と災害の種類を選んでから全画面の地図ビューへ遷移する構成にした。所有者の案（原文）：「ハザードマップの入り口を、重ねるハザードマップみたいに検索ページにしない？MYアメふるみたいに、で全画面の地図に飛ぶ」\n\n土台は PR #491（Issue #490：土砂レイヤー＋警報リンク）までの /hazard-map で、その上にレイアウトと導線だけを足す差分。\n\n## 変更内容\n\n- **入り口（`app/hazard-map/HazardMapEntrance.tsx`、新規）**：パラメータ無しで /hazard-map を開くと表示される。\n  1. 災害の種類から選ぶ：最初に表示するレイヤーの選択（洪水・内水／高潮／津波／土砂災害）。定義は `lib/weather/hazard/hazardMapLink.ts` の `HAZARD_ENTRANCE_KINDS` で既存レイヤー定義に対応付け。初期レイヤーのルールは所有者決定（2026-12-09）に従う：**種別を選んだ場合はその種別だけを初期ON、場所だけを選んだ場合（種別未選択）は全レイヤー（洪水・内水・高潮・津波・土砂3種）を初期ON**にする（`hazardEntranceInitialLayers`）。根拠は「検索してくる利用者の目的はその場所のリスクを全部見ること」で、NHKハザードマップの初期状態（全トグルON）と同じ考え方。種別チップは再タップで選択解除できる。\n  2. 住所から探す：MYアメふるの既存の住所検索（`/api/places/search` → `lib/places/searchPlaces.ts`、Nominatim）をそのまま再利用。結果を選ぶと地図へ。\n  3. 現在地から探す：ボタンで位置を取得し、そのまま地図へ。座標は外部APIに送らず、自サイト内の遷移（クエリパラメータ）にのみ使う。\n  4. 地図から選ぶ：MYの「地図の座標を指定」と同じ中央ピン方式の小さい地図（地理院タイル淡色、初期位置は東京駅・z14）。逆ジオコーディングは呼ばない。\n- **遷移の統一**：入り口からの遷移は既存の `hazardMapHref`（`?lat=&lng=&z=&layers=`、z14）を使う。警報リンク（/emergency）も現在地ボタンも従来どおりで、地図の開き方は全経路で同一。\n- **地図ビュー（`app/hazard-map/page.tsx`）**：パラメータで中心が指定された場合のみ従来の全画面地図を表示し、下部リンクに「場所を選び直す」（パラメータ無しの /hazard-map＝入り口）を追加。地図本体と注記ブロックのレイアウトは変更なし。layers のみで中心が無い場合は、入り口で対応する災害種別を初期選択する。\n- スタイルは `hazard-map.module.css` に入り口用クラスを追加（既存クラスは不変）。\n\n## 着手前照合\n\n- Issue #492 の着手前照合は **NO_STRONG_MATCH／publication_status=confirmed／preflight_job_result=success**（実行 48244093817）。Issue 側では要確認候補の提示は無かった。\n- PR 側の照合（実行 48244795039）で変更パスから pr-491／pr-487／pr-489 が提示された。いずれも本PRの土台であり、原本（各PRと main 統合後のコード：page.tsx／HazardMap.tsx／hazardMapLayers.ts／hazardMapLink.ts）を確認したうえで、下記のとおり全て extend（確定成果を土台に未解決の差分だけを追加）と判断記録する。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-491\",\"decision\":\"extend\",\"reason\":\"土砂レイヤーと警報リンクの確定成果を土台に、入り口からの遷移も同じ hazardMapHref のクエリ方式へ統一して追加する差分のみを行う。地図本体とレイヤー定義は変更しない\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/pull/491\"},{\"id\":\"pr-487\",\"decision\":\"extend\",\"reason\":\"専用画面 /hazard-map の確定成果（全画面地図・現在地ボタン・z17ズーム）を土台に、パラメータ無しの表示を入り口へ差し替える追加のみを行い、地図本体の挙動は変更しない\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/pull/487\"},{\"id\":\"pr-489\",\"decision\":\"extend\",\"reason\":\"地図の全画面化と注記の地図下固定ブロックという確定レイアウトを維持し、入り口はその手前の別表示として追加する。注記ブロックと地図のレイアウトには触れない\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/pull/489\"}]}\n-->\n",
+  "snapshot_head": "8eabf7d5b368eeab761508407f3e8485db563ab6",
+  "snapshot_consistent": true,
+  "head": "8eabf7d5b368eeab761508407f3e8485db563ab6",
+  "base": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+  "base_ref": "main",
+  "head_ref": "feat/hazard-map-entrance",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-09T08:18:01Z",
+  "merge_commit_sha": "108c9bc7c4224e4aba407bba0279b45423342ebf",
+  "updated_at": "2026-12-09T08:18:04Z",
+  "code_facts": [
+    {
+      "file": "app/hazard-map/HazardMapEntrance.tsx",
+      "kind": "関数・クラス定義",
+      "expression": "export default function HazardMapEntrance({ initialLayers = [] }: { initialLayers?: HazardLayerId[] }) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMapEntrance.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (q.length < 2) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMapEntrance.tsx",
+      "kind": "HTTP要求",
+      "expression": "const res = await fetch(`/api/places/search?q=${encodeURIComponent(q)}`, { cache: \"no-store\" });",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMapEntrance.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!res.ok) throw new Error();",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMapEntrance.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!(\"geolocation\" in navigator)) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMapEntrance.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!pickerOpen || pickerMap.current) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMapEntrance.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (disposed || !pickerElement.current || pickerMap.current) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMapEntrance.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMapEntrance.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "onKeyDown={event => { if (event.key === \"Enter\") void search(); }}",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx"
+    },
+    {
+      "file": "app/hazard-map/page.tsx",
+      "kind": "テストの期待値・条件",
+      "expression": "// around a chosen place — it centres on the place and zooms to block",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/page.tsx"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"hazard entrance kinds\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"offers the four kinds in portal order with their layer bundles\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(HAZARD_ENTRANCE_KINDS.map(kind => [kind.id, kind.label, kind.layers])).toEqual([",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(DEFAULT_HAZARD_ENTRANCE_KIND.id).toBe(\"flood-inland\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"resolves a kind by id and falls back to the default for unknown ids\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardEntranceKind(\"tsunami\").layers).toEqual([\"tsunami\"]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardEntranceKind(\"bogus\").id).toBe(DEFAULT_HAZARD_ENTRANCE_KIND.id);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"preselects the kind whose bundle matches a layers-only arrival\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardEntranceKindForLayers([\"inland-water\", \"flood\"]).id).toBe(\"flood-inland\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardEntranceKindForLayers([\"sediment-landslide\", \"sediment-debris-flow\", \"sediment-steep-slope\"]).id)",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardEntranceKindForLayers([\"flood\"]).id).toBe(\"flood-inland\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardEntranceKindForLayers([]).id).toBe(\"flood-inland\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "* /emergency links use, so every route into the map opens it the",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function hazardEntranceKind(id: string): HazardEntranceKind {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function matchHazardEntranceKind(layers: readonly HazardLayerId[]): HazardEntranceKind | null {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function hazardEntranceKindForLayers(layers: readonly HazardLayerId[]): HazardEntranceKind {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function hazardEntranceInitialLayers(kindId: HazardEntranceKindId | null): HazardLayerId[] {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (kindId === null) return [...ALL_HAZARD_LAYER_IDS];",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/hazard-map/HazardMapEntrance.tsx",
+      "status": "modified",
+      "additions": 236,
+      "deletions": 0,
+      "patch": "diff --git a/app/hazard-map/HazardMapEntrance.tsx b/app/hazard-map/HazardMapEntrance.tsx\nnew file mode 100644\nindex 000000000..63b0c8168\n--- /dev/null\n+++ b/app/hazard-map/HazardMapEntrance.tsx\n@@ -0,0 +1,236 @@\n+\"use client\";\n+\n+import { useEffect, useRef, useState } from \"react\";\n+import { useRouter } from \"next/navigation\";\n+import type { Map as LeafletMap } from \"leaflet\";\n+import {\n+  HAZARD_ENTRANCE_KINDS,\n+  hazardEntranceInitialLayers,\n+  hazardMapHref,\n+  matchHazardEntranceKind,\n+  type HazardEntranceKindId,\n+} from \"../../lib/weather/hazard/hazardMapLink\";\n+import type { HazardLayerId } from \"../../lib/weather/hazard/hazardMapLayers\";\n+import styles from \"./hazard-map.module.css\";\n+\n+// Entrance to the hazard map (Issue #492, the owner's idea): like the\n+// portal's own front door and MYアメふる's place picker, the reader\n+// first chooses a place and a hazard kind here, then moves to the\n+// fullscreen map. Every route into the map — this entrance, the\n+// /emergency warning links, the map's own 現在地 button — opens the\n+// map through the same query parameters (hazardMapLink.ts).\n+//\n+// Place search reuses MY's existing route (/api/places/search, backed\n+// by lib/places/searchPlaces.ts): only the search text leaves the\n+// browser. The current-location and map-picker coordinates are never\n+// sent to any API; they only fill this site's own /hazard-map URL so\n+// the map view can open on the chosen point.\n+\n+interface PlaceResult {\n+  id: string;\n+  displayName: string;\n+  displayAddress: string;\n+  latitude: number;\n+  longitude: number;\n+}\n+\n+// MY's picker opens on Tokyo station; the same default keeps the two\n+// pickers feeling like one site.\n+const pickerDefault: [number, number] = [35.681236, 139.767125];\n+\n+export default function HazardMapEntrance({ initialLayers = [] }: { initialLayers?: HazardLayerId[] }) {\n+  const router = useRouter();\n+  // null means the reader has not chosen a kind: a place chosen on its\n+  // own then opens the map with every layer on (owner decision,\n+  // 2026-12-09 — see hazardEntranceInitialLayers). A layers-only\n+  // arrival whose set is exactly one kind's bundle counts as that\n+  // kind chosen.\n+  const [kindId, setKindId] = useState<HazardEntranceKindId | null>(\n+    () => matchHazardEntranceKind(initialLayers)?.id ?? null,\n+  );\n+\n+  const openAt = (latitude: number, longitude: number) => {\n+    router.push(hazardMapHref([latitude, longitude], hazardEntranceInitialLayers(kindId)));\n+  };\n+\n+  // --- Address search (MY's existing search route) ---\n+  const [query, setQuery] = useState(\"\");\n+  const [results, setResults] = useState<PlaceResult[]>([]);\n+  const [searching, setSearching] = useState(false);\n+  const [searchStatus, setSearchStatus] = useState(\"\");\n+\n+  const search = async () => {\n+    const q = query.trim();\n+    if (q.length < 2) {\n+      setSearchStatus(\"住所や施設名を2文字以上入れてください。\");\n+      return;\n+    }\n+    setSearching(true);\n+    setSearchStatus(\"場所を探しています…\");\n+    setResults([]);\n+    try {\n+      const res = await fetch(`/api/places/search?q=${encodeURIComponent(q)}`, { cache: \"no-store\" });\n+      if (!res.ok) throw new Error();\n+      const json = (await res.json()) as { results: PlaceResult[] };\n+      setResults(json.results);\n+      setSearchStatus(json.results.length ? \"見たい場所を選んでください。\" : \"見つかりませんでした。住所を少し詳しくしてみてください。\");\n+    } catch {\n+      setSearchStatus(\"いま場所を検索できません。少しあとでもう一度試してください。\");\n+    } finally {\n+      setSearching(false);\n+    }\n+  };\n+\n+  // --- Current location ---\n+  const [locating, setLocating] = useState(false);\n+  const [locateStatus, setLocateStatus] = useState(\"\");\n+\n+  const openAtCurrentLocation = () => {\n+    if (!(\"geolocation\" in navigator)) {\n+      setLocateStatus(\"このブラウザでは位置情報を取得できませんでした。\");\n+      return;\n+    }\n+    setLocating(true);\n+    setLocateStatus(\"現在地を確認しています…\");\n+    navigator.geolocation.getCurrentPosition(\n+      position => {\n+        setLocating(false);\n+        openAt(position.coords.latitude, position.coords.longitude);\n+      },\n+      () => {\n+        setLocating(false);\n+        setLocateStatus(\"位置情報を取得できませんでした。ブラウザの位置情報の許可をご確認ください。\");\n+      },\n+      // Same options as the map screen's own 現在地 button.\n+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },\n+    );\n+  };\n+\n+  // --- Map picker (MY's centre-pin pattern) ---\n+  const [pickerOpen, setPickerOpen] = useState(false);\n+  const [pickerLat, setPickerLat] = useState(pickerDefault[0].toFixed(6));\n+  const [pickerLng, setPickerLng] = useState(pickerDefault[1].toFixed(6));\n+  const pickerElement = useRef<HTMLDivElement>(null);\n+  const pickerMap = useRef<LeafletMap | null>(null);\n+\n+  useEffect(() => {\n+    if (!pickerOpen || pickerMap.current) return;\n+    let disposed = false;\n+    void import(\"leaflet\").then(L => {\n+      if (disposed || !pickerElement.current || pickerMap.current) return;\n+      const instance = L.map(pickerElement.current, { center: pickerDefault, zoom: 14 });\n+      L.tileLayer(\"https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png\", {\n+        attribution: '<a href=\"https://maps.gsi.go.jp/development/ichiran.html\">地理院タイル</a>',\n+      }).addTo(instance);\n+      const syncCenter = () => {\n+        const center = instance.getCenter();\n+        setPickerLat(center.lat.toFixed(6));\n+        setPickerLng(center.lng.toFixed(6));\n+      };\n+      instance.on(\"moveend\", syncCenter);\n+      syncCenter();\n+      pickerMap.current = instance;\n+    });\n+    return () => {\n+      disposed = true;\n+      pickerMap.current?.remove();\n+      pickerMap.current = null;\n+    };\n+  }, [pickerOpen]);\n+\n+  const openAtPickerPoint = () => {\n+    const latitude = Number(pickerLat);\n+    const longitude = Number(pickerLng);\n+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;\n+    openAt(latitude, longitude);\n+  };\n+\n+  return (\n+    <div>\n+      <section className={styles.entranceCard} aria-label=\"最初に表示する災害\">\n+        <h2 className={styles.entranceTitle}>災害の種類から選ぶ</h2>\n+        <p className={styles.entranceLead}>選んだ種類だけを、地図を開いたときに最初から表示します。選ばない場合は全部の災害を表示します。あとから地図の上でも切り替えられます。</p>\n+        <div className={styles.kindRow} role=\"group\" aria-label=\"最初に表示する災害の種類\">\n+          {HAZARD_ENTRANCE_KINDS.map(candidate => (\n+            <button\n+              key={candidate.id}\n+              type=\"button\"\n+              aria-pressed={kindId === candidate.id}\n+              className={kindId === candidate.id ? styles.kindChipOn : styles.kindChip}\n+              onClick={() => setKindId(current => (current === candidate.id ? null : candidate.id))}\n+            >\n+              {candidate.label}\n+            </button>\n+          ))}\n+        </div>\n+      </section>\n+\n+      <section className={styles.entranceCard} aria-label=\"住所から探す\">\n+        <h2 className={styles.entranceTitle}>住所から探す</h2>\n+        <p className={styles.entranceLead}>住所を入力することで、その地点の災害リスクを調べることができます。</p>\n+        <div className={styles.searchRow}>\n+          <input\n+            value={query}\n+            onChange={event => setQuery(event.target.value)}\n+            onKeyDown={event => { if (event.key === \"Enter\") void search(); }}\n+            placeholder=\"例：茨城県つくば市北郷1／国土地理院\"\n+            aria-label=\"ハザードマップで見たい場所を検索\"\n+            className={styles.searchInput}\n+          />\n+          <button type=\"button\" onClick={() => void search()} disabled={searching} className={styles.actionButton}>\n+            検索\n+          </button>\n+        </div>\n+        {searchStatus && <p role=\"status\" className={styles.entranceStatus}>{searchStatus}</p>}\n+        {results.map(place => (\n+          <button\n+            key={place.id}\n+            type=\"button\"\n+            className={styles.resultItem}\n+            onClick={() => openAt(place.latitude, place.longitude)}\n+          >\n+            <span className={styles.resultName}>{place.displayName}</span>\n+            <span className={styles.resultAddress}>{place.displayAddress}</span>\n+            <span className={styles.resultGo}>この場所のハザードマップを見る →</span>\n+          </button>\n+        ))}\n+      </section>\n+\n+      <section className={styles.entranceCard} aria-label=\"現在地から探す\">\n+        <h2 className={styles.entranceTitle}>現在地から探す</h2>\n+        <p className={styles.entranceLead}>座標は、このサイトの中で地図を開くためだけに使います。外部へ送ったり、保存したりはしません。</p>\n+        <button type=\"button\" onClick={openAtCurrentLocation} disabled={locating} className={styles.primaryButton}>\n+          {locating ? \"現在地を確認しています…\" : \"現在地から探す\"}\n+        </button>\n+        {locateStatus && <p role=\"status\" className={styles.entranceStatus}>{locateStatus}</p>}\n+      </section>\n+\n+      <section className={styles.entranceCard} aria-label=\"地図から選ぶ\">\n+        <h2 className={styles.entranceTitle}>地図から選ぶ</h2>\n+        <p className={styles.entranceLead}>地図を動かして、中央のピンを調べたい場所に合わせてください。</p>\n+        <button\n+          type=\"button\"\n+          aria-expanded={pickerOpen}\n+          onClick={() => setPickerOpen(open => !open)}\n+          className={styles.actionButton}\n+        >\n+          {pickerOpen ? \"地図を閉じる\" : \"地図から選ぶ\"}\n+        </button>\n+        {pickerOpen && (\n+          <div className={styles.pickerBlock}>\n+            <div className={styles.pickerShell}>\n+              <div ref={pickerElement} className={styles.pickerMap} role=\"region\" aria-label=\"地点を選ぶ地図\" />\n+              <div aria-hidden=\"true\" className={styles.pickerPin}>📍</div>\n+            </div>\n+            <div className={styles.pickerFooter}>\n+              <span className={styles.pickerCoords}>緯度 {pickerLat} / 経度 {pickerLng}</span>\n+              <button type=\"button\" onClick={openAtPickerPoint} className={styles.primaryButton}>\n+                この地点で見る\n+              </button>\n+            </div>\n+          </div>\n+        )}\n+      </section>\n+    </div>\n+  );\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/HazardMapEntrance.tsx",
+      "source": {
+        "path": "app/hazard-map/HazardMapEntrance.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport { useEffect, useRef, useState } from \"react\";\nimport { useRouter } from \"next/navigation\";\nimport type { Map as LeafletMap } from \"leaflet\";\nimport {\n  HAZARD_ENTRANCE_KINDS,\n  hazardEntranceInitialLayers,\n  hazardMapHref,\n  matchHazardEntranceKind,\n  type HazardEntranceKindId,\n} from \"../../lib/weather/hazard/hazardMapLink\";\nimport type { HazardLayerId } from \"../../lib/weather/hazard/hazardMapLayers\";\nimport styles from \"./hazard-map.module.css\";\n\n// Entrance to the hazard map (Issue #492, the owner's idea): like the\n// portal's own front door and MYアメふる's place picker, the reader\n// first chooses a place and a hazard kind here, then moves to the\n// fullscreen map. Every route into the map — this entrance, the\n// /emergency warning links, the map's own 現在地 button — opens the\n// map through the same query parameters (hazardMapLink.ts).\n//\n// Place search reuses MY's existing route (/api/places/search, backed\n// by lib/places/searchPlaces.ts): only the search text leaves the\n// browser. The current-location and map-picker coordinates are never\n// sent to any API; they only fill this site's own /hazard-map URL so\n// the map view can open on the chosen point.\n\ninterface PlaceResult {\n  id: string;\n  displayName: string;\n  displayAddress: string;\n  latitude: number;\n  longitude: number;\n}\n\n// MY's picker opens on Tokyo station; the same default keeps the two\n// pickers feeling like one site.\nconst pickerDefault: [number, number] = [35.681236, 139.767125];\n\nexport default function HazardMapEntrance({ initialLayers = [] }: { initialLayers?: HazardLayerId[] }) {\n  const router = useRouter();\n  // null means the reader has not chosen a kind: a place chosen on its\n  // own then opens the map with every layer on (owner decision,\n  // 2026-12-09 — see hazardEntranceInitialLayers). A layers-only\n  // arrival whose set is exactly one kind's bundle counts as that\n  // kind chosen.\n  const [kindId, setKindId] = useState<HazardEntranceKindId | null>(\n    () => matchHazardEntranceKind(initialLayers)?.id ?? null,\n  );\n\n  const openAt = (latitude: number, longitude: number) => {\n    router.push(hazardMapHref([latitude, longitude], hazardEntranceInitialLayers(kindId)));\n  };\n\n  // --- Address search (MY's existing search route) ---\n  const [query, setQuery] = useState(\"\");\n  const [results, setResults] = useState<PlaceResult[]>([]);\n  const [searching, setSearching] = useState(false);\n  const [searchStatus, setSearchStatus] = useState(\"\");\n\n  const search = async () => {\n    const q = query.trim();\n    if (q.length < 2) {\n      setSearchStatus(\"住所や施設名を2文字以上入れてください。\");\n      return;\n    }\n    setSearching(true);\n    setSearchStatus(\"場所を探しています…\");\n    setResults([]);\n    try {\n      const res = await fetch(`/api/places/search?q=${encodeURIComponent(q)}`, { cache: \"no-store\" });\n      if (!res.ok) throw new Error();\n      const json = (await res.json()) as { results: PlaceResult[] };\n      setResults(json.results);\n      setSearchStatus(json.results.length ? \"見たい場所を選んでください。\" : \"見つかりませんでした。住所を少し詳しくしてみてください。\");\n    } catch {\n      setSearchStatus(\"いま場所を検索できません。少しあとでもう一度試してください。\");\n    } finally {\n      setSearching(false);\n    }\n  };\n\n  // --- Current location ---\n  const [locating, setLocating] = useState(false);\n  const [locateStatus, setLocateStatus] = useState(\"\");\n\n  const openAtCurrentLocation = () => {\n    if (!(\"geolocation\" in navigator)) {\n      setLocateStatus(\"このブラウザでは位置情報を取得できませんでした。\");\n      return;\n    }\n    setLocating(true);\n    setLocateStatus(\"現在地を確認しています…\");\n    navigator.geolocation.getCurrentPosition(\n      position => {\n        setLocating(false);\n        openAt(position.coords.latitude, position.coords.longitude);\n      },\n      () => {\n        setLocating(false);\n        setLocateStatus(\"位置情報を取得できませんでした。ブラウザの位置情報の許可をご確認ください。\");\n      },\n      // Same options as the map screen's own 現在地 button.\n      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },\n    );\n  };\n\n  // --- Map picker (MY's centre-pin pattern) ---\n  const [pickerOpen, setPickerOpen] = useState(false);\n  const [pickerLat, setPickerLat] = useState(pickerDefault[0].toFixed(6));\n  const [pickerLng, setPickerLng] = useState(pickerDefault[1].toFixed(6));\n  const pickerElement = useRef<HTMLDivElement>(null);\n  const pickerMap = useRef<LeafletMap | null>(null);\n\n  useEffect(() => {\n    if (!pickerOpen || pickerMap.current) return;\n    let disposed = false;\n    void import(\"leaflet\").then(L => {\n      if (disposed || !pickerElement.current || pickerMap.current) return;\n      const instance = L.map(pickerElement.current, { center: pickerDefault, zoom: 14 });\n      L.tileLayer(\"https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png\", {\n        attribution: '<a href=\"https://maps.gsi.go.jp/development/ichiran.html\">地理院タイル</a>',\n      }).addTo(instance);\n      const syncCenter = () => {\n        const center = instance.getCenter();\n        setPickerLat(center.lat.toFixed(6));\n        setPickerLng(center.lng.toFixed(6));\n      };\n      instance.on(\"moveend\", syncCenter);\n      syncCenter();\n      pickerMap.current = instance;\n    });\n    return () => {\n      disposed = true;\n      pickerMap.current?.remove();\n      pickerMap.current = null;\n    };\n  }, [pickerOpen]);\n\n  const openAtPickerPoint = () => {\n    const latitude = Number(pickerLat);\n    const longitude = Number(pickerLng);\n    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;\n    openAt(latitude, longitude);\n  };\n\n  return (\n    <div>\n      <section className={styles.entranceCard} aria-label=\"最初に表示する災害\">\n        <h2 className={styles.entranceTitle}>災害の種類から選ぶ</h2>\n        <p className={styles.entranceLead}>選んだ種類だけを、地図を開いたときに最初から表示します。選ばない場合は全部の災害を表示します。あとから地図の上でも切り替えられます。</p>\n        <div className={styles.kindRow} role=\"group\" aria-label=\"最初に表示する災害の種類\">\n          {HAZARD_ENTRANCE_KINDS.map(candidate => (\n            <button\n              key={candidate.id}\n              type=\"button\"\n              aria-pressed={kindId === candidate.id}\n              className={kindId === candidate.id ? styles.kindChipOn : styles.kindChip}\n              onClick={() => setKindId(current => (current === candidate.id ? null : candidate.id))}\n            >\n              {candidate.label}\n            </button>\n          ))}\n        </div>\n      </section>\n\n      <section className={styles.entranceCard} aria-label=\"住所から探す\">\n        <h2 className={styles.entranceTitle}>住所から探す</h2>\n        <p className={styles.entranceLead}>住所を入力することで、その地点の災害リスクを調べることができます。</p>\n        <div className={styles.searchRow}>\n          <input\n            value={query}\n            onChange={event => setQuery(event.target.value)}\n            onKeyDown={event => { if (event.key === \"Enter\") void search(); }}\n            placeholder=\"例：茨城県つくば市北郷1／国土地理院\"\n            aria-label=\"ハザードマップで見たい場所を検索\"\n            className={styles.searchInput}\n          />\n          <button type=\"button\" onClick={() => void search()} disabled={searching} className={styles.actionButton}>\n            検索\n          </button>\n        </div>\n        {searchStatus && <p role=\"status\" className={styles.entranceStatus}>{searchStatus}</p>}\n        {results.map(place => (\n          <button\n            key={place.id}\n            type=\"button\"\n            className={styles.resultItem}\n            onClick={() => openAt(place.latitude, place.longitude)}\n          >\n            <span className={styles.resultName}>{place.displayName}</span>\n            <span className={styles.resultAddress}>{place.displayAddress}</span>\n            <span className={styles.resultGo}>この場所のハザードマップを見る →</span>\n          </button>\n        ))}\n      </section>\n\n      <section className={styles.entranceCard} aria-label=\"現在地から探す\">\n        <h2 className={styles.entranceTitle}>現在地から探す</h2>\n        <p className={styles.entranceLead}>座標は、このサイトの中で地図を開くためだけに使います。外部へ送ったり、保存したりはしません。</p>\n        <button type=\"button\" onClick={openAtCurrentLocation} disabled={locating} className={styles.primaryButton}>\n          {locating ? \"現在地を確認しています…\" : \"現在地から探す\"}\n        </button>\n        {locateStatus && <p role=\"status\" className={styles.entranceStatus}>{locateStatus}</p>}\n      </section>\n\n      <section className={styles.entranceCard} aria-label=\"地図から選ぶ\">\n        <h2 className={styles.entranceTitle}>地図から選ぶ</h2>\n        <p className={styles.entranceLead}>地図を動かして、中央のピンを調べたい場所に合わせてください。</p>\n        <button\n          type=\"button\"\n          aria-expanded={pickerOpen}\n          onClick={() => setPickerOpen(open => !open)}\n          className={styles.actionButton}\n        >\n          {pickerOpen ? \"地図を閉じる\" : \"地図から選ぶ\"}\n        </button>\n        {pickerOpen && (\n          <div className={styles.pickerBlock}>\n            <div className={styles.pickerShell}>\n              <div ref={pickerElement} className={styles.pickerMap} role=\"region\" aria-label=\"地点を選ぶ地図\" />\n              <div aria-hidden=\"true\" className={styles.pickerPin}>📍</div>\n            </div>\n            <div className={styles.pickerFooter}>\n              <span className={styles.pickerCoords}>緯度 {pickerLat} / 経度 {pickerLng}</span>\n              <button type=\"button\" onClick={openAtPickerPoint} className={styles.primaryButton}>\n                この地点で見る\n              </button>\n            </div>\n          </div>\n        )}\n      </section>\n    </div>\n  );\n}\n",
+        "sha256": "cd89593828a7157f145bb1289825c76459cbeaa4256a12ec490cb66c6e6ddffa"
+      }
+    },
+    {
+      "path": "app/hazard-map/hazard-map.module.css",
+      "status": "modified",
+      "additions": 119,
+      "deletions": 0,
+      "patch": "diff --git a/app/hazard-map/hazard-map.module.css b/app/hazard-map/hazard-map.module.css\nindex bda559f66..c23565e4d 100644\n--- a/app/hazard-map/hazard-map.module.css\n+++ b/app/hazard-map/hazard-map.module.css\n@@ -67,6 +67,125 @@\n }\n .hazardSubToggles button { font-size: .92em; }\n \n+/* Entrance (Issue #492): place and hazard-kind pickers shown before\n+   the map, modelled on the portal's front door and MY's place picker.\n+   Cards and controls follow the site's dark theme; the map view's own\n+   styles above are untouched. */\n+.entranceCard {\n+  margin-top: 18px;\n+  padding: 18px;\n+  border: 1px solid rgba(255, 255, 255, 0.10);\n+  border-radius: 16px;\n+  background: rgba(24, 55, 88, 0.55);\n+}\n+.entranceTitle { font-size: 16px; font-weight: 700; margin: 0 0 6px; }\n+.entranceLead { font-size: 14px; opacity: .85; margin: 0 0 12px; }\n+.entranceStatus { font-size: 14px; margin: 10px 0 0; }\n+\n+.kindRow { display: flex; flex-wrap: wrap; gap: 8px; }\n+.kindChip, .kindChipOn {\n+  padding: 9px 16px;\n+  min-height: 40px;\n+  border: 1px solid #54718e;\n+  border-radius: 999px;\n+  background: #19334d;\n+  color: #eff8ff;\n+  cursor: pointer;\n+  font: inherit;\n+  font-size: .92rem;\n+}\n+.kindChipOn {\n+  background: #b91c1c;\n+  border-color: #fca5a5;\n+  color: #fff;\n+  font-weight: 700;\n+}\n+.kindChip:focus-visible, .kindChipOn:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n+\n+.searchRow { display: flex; gap: 8px; }\n+.searchInput {\n+  flex: 1;\n+  min-width: 0;\n+  padding: 12px 14px;\n+  font-size: 16px;\n+  border-radius: 12px;\n+  border: 1px solid rgba(255, 255, 255, 0.14);\n+  background: #294f77;\n+  color: #eaf2ff;\n+  outline: none;\n+  font-family: inherit;\n+}\n+.searchInput::placeholder { color: rgba(234, 242, 255, 0.55); }\n+\n+.actionButton, .primaryButton {\n+  padding: 12px 16px;\n+  font-size: 16px;\n+  border-radius: 12px;\n+  border: 1px solid rgba(255, 255, 255, 0.14);\n+  background: #37628d;\n+  color: #eaf2ff;\n+  font-weight: 700;\n+  cursor: pointer;\n+  font-family: inherit;\n+}\n+.actionButton:disabled { opacity: .55; cursor: default; }\n+.primaryButton {\n+  border: 0;\n+  background: #5eb9ff;\n+  color: #07111f;\n+  font-weight: 800;\n+}\n+.primaryButton:disabled { opacity: .55; cursor: default; }\n+.actionButton:focus-visible, .primaryButton:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n+\n+.resultItem {\n+  display: block;\n+  width: 100%;\n+  margin-top: 12px;\n+  padding: 14px 16px;\n+  text-align: left;\n+  border: 1px solid rgba(255, 255, 255, 0.10);\n+  border-radius: 16px;\n+  background: rgba(31, 65, 99, 0.76);\n+  color: #eaf2ff;\n+  cursor: pointer;\n+  font: inherit;\n+}\n+.resultItem:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n+.resultName { display: block; font-weight: 700; }\n+.resultAddress { display: block; margin-top: 4px; font-size: 14px; opacity: .85; }\n+.resultGo { display: block; margin-top: 8px; font-size: 14px; font-weight: 700; color: #b8efff; }\n+\n+.pickerBlock { margin-top: 14px; }\n+.pickerShell { position: relative; }\n+.pickerMap {\n+  width: 100%;\n+  height: 320px;\n+  border-radius: 14px;\n+  overflow: hidden;\n+  background: #294f77;\n+  isolation: isolate;\n+}\n+.pickerPin {\n+  position: absolute;\n+  left: 50%;\n+  top: 50%;\n+  transform: translate(-50%, -100%);\n+  z-index: 500;\n+  font-size: 38px;\n+  line-height: 1;\n+  pointer-events: none;\n+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45));\n+}\n+.pickerFooter {\n+  display: flex;\n+  gap: 8px;\n+  flex-wrap: wrap;\n+  align-items: center;\n+  margin-top: 12px;\n+}\n+.pickerCoords { flex: 1 1 210px; font-size: 13px; opacity: .85; }\n+\n .status {\n   max-width: 860px;\n   margin: 10px auto 0;\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/hazard-map.module.css",
+      "source": {
+        "path": "app/hazard-map/hazard-map.module.css",
+        "coverage": "全文",
+        "text": ".mapShell { position: relative; isolation: isolate; }\n.map {\n  /* Fullscreen (Issue #488): the map fills the viewport width and one\n     full viewport height. No card border or rounding — the reader is\n     here to read the map itself. */\n  height: 100vh;\n  height: 100dvh;\n  background: #e8eff7;\n  isolation: isolate;\n}\n\n.locate {\n  position: absolute; z-index: 900; top: 12px; left: 12px;\n  padding: 8px 14px; min-height: 36px; border: 1px solid #4b6885; border-radius: 10px;\n  background: #10243b; color: #eff8ff; cursor: pointer; font: inherit; font-weight: 700; font-size: .85rem;\n}\n.locate:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n.locate:disabled { opacity: .55; cursor: default; }\n\n.hazardPanel {\n  position: absolute;\n  z-index: 900;\n  left: 12px;\n  bottom: 12px;\n  max-width: min(78vw, 340px);\n}\n.hazardToggles {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  align-items: center;\n  padding: 6px 8px;\n  border: 1px solid #4b6885;\n  border-radius: 10px;\n  background: rgba(16, 36, 59, 0.92);\n  color: #eff8ff;\n  font-size: .78rem;\n}\n.hazardTitle { font-weight: 700; margin-right: 2px; }\n.hazardToggles button {\n  padding: 5px 10px;\n  min-height: 30px;\n  border: 1px solid #54718e;\n  border-radius: 999px;\n  background: #19334d;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n}\n.hazardToggles button.hazardOn {\n  background: #b91c1c;\n  border-color: #fca5a5;\n  color: #fff;\n  font-weight: 700;\n}\n.hazardToggles button:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n\n/* Sediment sub-toggles (Issue #490): the three sediment kinds sit on\n   their own row under the 土砂災害 group switch, NHK-style. */\n.hazardSubToggles {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  flex-basis: 100%;\n  padding-top: 6px;\n  border-top: 1px solid rgba(255, 255, 255, 0.18);\n}\n.hazardSubToggles button { font-size: .92em; }\n\n/* Entrance (Issue #492): place and hazard-kind pickers shown before\n   the map, modelled on the portal's front door and MY's place picker.\n   Cards and controls follow the site's dark theme; the map view's own\n   styles above are untouched. */\n.entranceCard {\n  margin-top: 18px;\n  padding: 18px;\n  border: 1px solid rgba(255, 255, 255, 0.10);\n  border-radius: 16px;\n  background: rgba(24, 55, 88, 0.55);\n}\n.entranceTitle { font-size: 16px; font-weight: 700; margin: 0 0 6px; }\n.entranceLead { font-size: 14px; opacity: .85; margin: 0 0 12px; }\n.entranceStatus { font-size: 14px; margin: 10px 0 0; }\n\n.kindRow { display: flex; flex-wrap: wrap; gap: 8px; }\n.kindChip, .kindChipOn {\n  padding: 9px 16px;\n  min-height: 40px;\n  border: 1px solid #54718e;\n  border-radius: 999px;\n  background: #19334d;\n  color: #eff8ff;\n  cursor: pointer;\n  font: inherit;\n  font-size: .92rem;\n}\n.kindChipOn {\n  background: #b91c1c;\n  border-color: #fca5a5;\n  color: #fff;\n  font-weight: 700;\n}\n.kindChip:focus-visible, .kindChipOn:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n\n.searchRow { display: flex; gap: 8px; }\n.searchInput {\n  flex: 1;\n  min-width: 0;\n  padding: 12px 14px;\n  font-size: 16px;\n  border-radius: 12px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #294f77;\n  color: #eaf2ff;\n  outline: none;\n  font-family: inherit;\n}\n.searchInput::placeholder { color: rgba(234, 242, 255, 0.55); }\n\n.actionButton, .primaryButton {\n  padding: 12px 16px;\n  font-size: 16px;\n  border-radius: 12px;\n  border: 1px solid rgba(255, 255, 255, 0.14);\n  background: #37628d;\n  color: #eaf2ff;\n  font-weight: 700;\n  cursor: pointer;\n  font-family: inherit;\n}\n.actionButton:disabled { opacity: .55; cursor: default; }\n.primaryButton {\n  border: 0;\n  background: #5eb9ff;\n  color: #07111f;\n  font-weight: 800;\n}\n.primaryButton:disabled { opacity: .55; cursor: default; }\n.actionButton:focus-visible, .primaryButton:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n\n.resultItem {\n  display: block;\n  width: 100%;\n  margin-top: 12px;\n  padding: 14px 16px;\n  text-align: left;\n  border: 1px solid rgba(255, 255, 255, 0.10);\n  border-radius: 16px;\n  background: rgba(31, 65, 99, 0.76);\n  color: #eaf2ff;\n  cursor: pointer;\n  font: inherit;\n}\n.resultItem:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n.resultName { display: block; font-weight: 700; }\n.resultAddress { display: block; margin-top: 4px; font-size: 14px; opacity: .85; }\n.resultGo { display: block; margin-top: 8px; font-size: 14px; font-weight: 700; color: #b8efff; }\n\n.pickerBlock { margin-top: 14px; }\n.pickerShell { position: relative; }\n.pickerMap {\n  width: 100%;\n  height: 320px;\n  border-radius: 14px;\n  overflow: hidden;\n  background: #294f77;\n  isolation: isolate;\n}\n.pickerPin {\n  position: absolute;\n  left: 50%;\n  top: 50%;\n  transform: translate(-50%, -100%);\n  z-index: 500;\n  font-size: 38px;\n  line-height: 1;\n  pointer-events: none;\n  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45));\n}\n.pickerFooter {\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n  align-items: center;\n  margin-top: 12px;\n}\n.pickerCoords { flex: 1 1 210px; font-size: 13px; opacity: .85; }\n\n.status {\n  max-width: 860px;\n  margin: 10px auto 0;\n  padding: 0 clamp(16px, 5vw, 48px);\n  box-sizing: border-box;\n  font-size: 13px;\n  opacity: .9;\n}\n\n/* Source and notes live in one fixed block below the map (Issue #488),\n   never floating over it. The block aligns with the page's text column. */\n.notes {\n  max-width: 860px;\n  margin: 20px auto 0;\n  padding: 0 clamp(16px, 5vw, 48px);\n  box-sizing: border-box;\n  font-size: 13px;\n  line-height: 1.7;\n  color: #dbeafe;\n}\n.notes p { margin: 0 0 6px; }\n.notes p:last-child { margin-bottom: 0; }\n.notes .notesSource { font-weight: 700; color: #eff8ff; }\n",
+        "sha256": "9278a43cf51744aa9b0899b2709591a7ffab3a700ce310c14f4cc77e144b55c2"
+      }
+    },
+    {
+      "path": "app/hazard-map/page.tsx",
+      "status": "modified",
+      "additions": 61,
+      "deletions": 35,
+      "patch": "diff --git a/app/hazard-map/page.tsx b/app/hazard-map/page.tsx\nindex f1036bffc..b5fa36777 100644\n--- a/app/hazard-map/page.tsx\n+++ b/app/hazard-map/page.tsx\n@@ -1,16 +1,18 @@\n import type { Metadata } from \"next\";\n+import type { CSSProperties } from \"react\";\n import Link from \"next/link\";\n import HazardMap from \"./HazardMap\";\n+import HazardMapEntrance from \"./HazardMapEntrance\";\n import { parseHazardMapQuery } from \"../../lib/weather/hazard/hazardMapLink\";\n \n // Hazard map screen (Issue #485): a dedicated screen, separate from the\n // national rain map, because the primary use is checking the risks\n-// around your own location — it centres on the reader via GPS and\n-// zooms to block level (z17), neither of which the rain map does.\n-// The zones shown are the official inundation estimates and\n-// sediment-hazard zones published by the Hazard Map Portal\n-// (GSI / MLIT) as open data, read directly at display time; this\n-// service creates or alters no zone data.\n+// around a chosen place — it centres on the place and zooms to block\n+// level (z17), neither of which the rain map does. The zones shown are\n+// the official inundation estimates and sediment-hazard zones\n+// published by the Hazard Map Portal (GSI / MLIT) as open data, read\n+// directly at display time; this service creates or alters no zone\n+// data.\n //\n // Layout (Issue #488): the header is a compact block so the map can be\n // fullscreen (full width, one viewport height), and the source and\n@@ -20,21 +22,35 @@ import { parseHazardMapQuery } from \"../../lib/weather/hazard/hazardMapLink\";\n // Query parameters (Issue #490): /emergency links here with\n // ?lat=&lng=&z=&layers= to open on a warned municipality with the\n // matching layers on. The coordinates are the municipality's public\n-// representative point — the reader's own location never travels in a\n-// URL on this site.\n+// representative point.\n+//\n+// Entrance (Issue #492): opened without parameters, the screen starts\n+// at an entrance — like the portal's own front door and MYアメふる's\n+// place picker, the reader chooses a place (address search / current\n+// location / map picker) and a hazard kind first, then moves to the\n+// fullscreen map through the same query parameters. A current-location\n+// choice fills only this site's own URL so the map can open there;\n+// the coordinates are never sent to an external API or stored.\n export const metadata: Metadata = {\n   title: \"ハザードマップ | さきどり\",\n   description:\n-    \"現在地のまわりの洪水・内水・高潮・津波の浸水想定区域と土砂災害警戒区域を地図で確認できます。出典はハザードマップポータルサイト（国土交通省・国土地理院）のオープンデータ。\",\n+    \"場所を選ぶと、そのまわりの洪水・内水・高潮・津波の浸水想定区域と土砂災害警戒区域を地図で確認できます。出典はハザードマップポータルサイト（国土交通省・国土地理院）のオープンデータ。\",\n   alternates: { canonical: \"https://emergencyalert.news/hazard-map\" },\n };\n \n+const columnStyle: CSSProperties = {\n+  maxWidth: 860,\n+  marginInline: \"auto\",\n+  padding: \"0 clamp(16px, 5vw, 48px)\",\n+};\n+\n export default async function HazardMapPage({\n   searchParams,\n }: {\n   searchParams: Promise<{ lat?: string; lng?: string; z?: string; layers?: string }>;\n }) {\n   const query = parseHazardMapQuery(await searchParams);\n+  const showMap = query.center !== null;\n   return (\n     <main\n       style={{\n@@ -49,34 +65,44 @@ export default async function HazardMapPage({\n         lineHeight: 1.7,\n       }}\n     >\n-      <div\n-        style={{\n-          maxWidth: 860,\n-          marginInline: \"auto\",\n-          padding: \"24px clamp(16px, 5vw, 48px) 16px\",\n-        }}\n-      >\n+      <div style={{ ...columnStyle, padding: \"24px clamp(16px, 5vw, 48px) 16px\" }}>\n         <h1 style={{ fontSize: 22, margin: \"0 0 6px\" }}>ハザードマップ</h1>\n-        <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>\n-          現在地のまわりで、洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域と、土砂災害のおそれのある区域を確認できます。\n-          「現在地」ボタンを押すと、あなたのいる場所を中心に表示します。位置情報はこの画面の表示にだけ使い、サーバーへ送ったり保存したりはしません。\n-          表示する災害は地図の左下で切り替えてください。\n-        </p>\n-      </div>\n-      <HazardMap center={query.center} zoom={query.zoom} layers={query.layers} />\n-      <div\n-        style={{\n-          maxWidth: 860,\n-          marginInline: \"auto\",\n-          padding: \"0 clamp(16px, 5vw, 48px)\",\n-        }}\n-      >\n-        <p style={{ marginTop: 32, fontSize: 13 }}>\n-          <Link href=\"/emergency\" style={{ color: \"#fda4a4\" }}>発令中の警報を見る</Link>\n-          {\"　\"}\n-          <Link href=\"/\" style={{ color: \"#fda4a4\" }}>トップ（LIVE JAPAN）に戻る</Link>\n-        </p>\n+        {showMap ? (\n+          <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>\n+            洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域と、土砂災害のおそれのある区域を表示しています。\n+            「現在地」ボタンを押すと、あなたのいる場所を中心に表示します。位置情報は地図の表示にだけ使い、外部へ送ったり保存したりはしません。\n+            表示する災害は地図の左下で切り替えてください。\n+          </p>\n+        ) : (\n+          <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>\n+            見たい場所と災害の種類を選ぶと、その場所のハザードマップを全画面で表示します。\n+            洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域と、土砂災害のおそれのある区域を確認できます。\n+          </p>\n+        )}\n       </div>\n+      {showMap ? (\n+        <>\n+          <HazardMap center={query.center} zoom={query.zoom} layers={query.layers} />\n+          <div style={columnStyle}>\n+            <p style={{ marginTop: 32, fontSize: 13 }}>\n+              <Link href=\"/hazard-map\" style={{ color: \"#fda4a4\" }}>場所を選び直す</Link>\n+              {\"　\"}\n+              <Link href=\"/emergency\" style={{ color: \"#fda4a4\" }}>発令中の警報を見る</Link>\n+              {\"　\"}\n+              <Link href=\"/\" style={{ color: \"#fda4a4\" }}>トップ（LIVE JAPAN）に戻る</Link>\n+            </p>\n+          </div>\n+        </>\n+      ) : (\n+        <div style={columnStyle}>\n+          <HazardMapEntrance initialLayers={query.layers} />\n+          <p style={{ marginTop: 32, fontSize: 13 }}>\n+            <Link href=\"/emergency\" style={{ color: \"#fda4a4\" }}>発令中の警報を見る</Link>\n+            {\"　\"}\n+            <Link href=\"/\" style={{ color: \"#fda4a4\" }}>トップ（LIVE JAPAN）に戻る</Link>\n+          </p>\n+        </div>\n+      )}\n     </main>\n   );\n }\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/app/hazard-map/page.tsx",
+      "source": {
+        "path": "app/hazard-map/page.tsx",
+        "coverage": "全文",
+        "text": "import type { Metadata } from \"next\";\nimport type { CSSProperties } from \"react\";\nimport Link from \"next/link\";\nimport HazardMap from \"./HazardMap\";\nimport HazardMapEntrance from \"./HazardMapEntrance\";\nimport { parseHazardMapQuery } from \"../../lib/weather/hazard/hazardMapLink\";\n\n// Hazard map screen (Issue #485): a dedicated screen, separate from the\n// national rain map, because the primary use is checking the risks\n// around a chosen place — it centres on the place and zooms to block\n// level (z17), neither of which the rain map does. The zones shown are\n// the official inundation estimates and sediment-hazard zones\n// published by the Hazard Map Portal (GSI / MLIT) as open data, read\n// directly at display time; this service creates or alters no zone\n// data.\n//\n// Layout (Issue #488): the header is a compact block so the map can be\n// fullscreen (full width, one viewport height), and the source and\n// notes are consolidated in one fixed block below the map, rendered by\n// HazardMap itself.\n//\n// Query parameters (Issue #490): /emergency links here with\n// ?lat=&lng=&z=&layers= to open on a warned municipality with the\n// matching layers on. The coordinates are the municipality's public\n// representative point.\n//\n// Entrance (Issue #492): opened without parameters, the screen starts\n// at an entrance — like the portal's own front door and MYアメふる's\n// place picker, the reader chooses a place (address search / current\n// location / map picker) and a hazard kind first, then moves to the\n// fullscreen map through the same query parameters. A current-location\n// choice fills only this site's own URL so the map can open there;\n// the coordinates are never sent to an external API or stored.\nexport const metadata: Metadata = {\n  title: \"ハザードマップ | さきどり\",\n  description:\n    \"場所を選ぶと、そのまわりの洪水・内水・高潮・津波の浸水想定区域と土砂災害警戒区域を地図で確認できます。出典はハザードマップポータルサイト（国土交通省・国土地理院）のオープンデータ。\",\n  alternates: { canonical: \"https://emergencyalert.news/hazard-map\" },\n};\n\nconst columnStyle: CSSProperties = {\n  maxWidth: 860,\n  marginInline: \"auto\",\n  padding: \"0 clamp(16px, 5vw, 48px)\",\n};\n\nexport default async function HazardMapPage({\n  searchParams,\n}: {\n  searchParams: Promise<{ lat?: string; lng?: string; z?: string; layers?: string }>;\n}) {\n  const query = parseHazardMapQuery(await searchParams);\n  const showMap = query.center !== null;\n  return (\n    <main\n      style={{\n        minHeight: \"100vh\",\n        boxSizing: \"border-box\",\n        padding: \"0 0 48px\",\n        background:\n          \"radial-gradient(ellipse at 75% 0, #213e62, #101f35 50%, #0c1828 85%)\",\n        color: \"#edf5ff\",\n        fontFamily:\n          '\"Hiragino Sans\", \"Noto Sans JP\", system-ui, sans-serif',\n        lineHeight: 1.7,\n      }}\n    >\n      <div style={{ ...columnStyle, padding: \"24px clamp(16px, 5vw, 48px) 16px\" }}>\n        <h1 style={{ fontSize: 22, margin: \"0 0 6px\" }}>ハザードマップ</h1>\n        {showMap ? (\n          <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>\n            洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域と、土砂災害のおそれのある区域を表示しています。\n            「現在地」ボタンを押すと、あなたのいる場所を中心に表示します。位置情報は地図の表示にだけ使い、外部へ送ったり保存したりはしません。\n            表示する災害は地図の左下で切り替えてください。\n          </p>\n        ) : (\n          <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>\n            見たい場所と災害の種類を選ぶと、その場所のハザードマップを全画面で表示します。\n            洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域と、土砂災害のおそれのある区域を確認できます。\n          </p>\n        )}\n      </div>\n      {showMap ? (\n        <>\n          <HazardMap center={query.center} zoom={query.zoom} layers={query.layers} />\n          <div style={columnStyle}>\n            <p style={{ marginTop: 32, fontSize: 13 }}>\n              <Link href=\"/hazard-map\" style={{ color: \"#fda4a4\" }}>場所を選び直す</Link>\n              {\"　\"}\n              <Link href=\"/emergency\" style={{ color: \"#fda4a4\" }}>発令中の警報を見る</Link>\n              {\"　\"}\n              <Link href=\"/\" style={{ color: \"#fda4a4\" }}>トップ（LIVE JAPAN）に戻る</Link>\n            </p>\n          </div>\n        </>\n      ) : (\n        <div style={columnStyle}>\n          <HazardMapEntrance initialLayers={query.layers} />\n          <p style={{ marginTop: 32, fontSize: 13 }}>\n            <Link href=\"/emergency\" style={{ color: \"#fda4a4\" }}>発令中の警報を見る</Link>\n            {\"　\"}\n            <Link href=\"/\" style={{ color: \"#fda4a4\" }}>トップ（LIVE JAPAN）に戻る</Link>\n          </p>\n        </div>\n      )}\n    </main>\n  );\n}\n",
+        "sha256": "bfa9051db985a27d77ff49d96cae9f24135db40a70780ce415d806e4d5bbf0c9"
+      }
+    },
+    {
+      "path": "lib/weather/hazard/hazardMapLink.test.ts",
+      "status": "modified",
+      "additions": 77,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/hazard/hazardMapLink.test.ts b/lib/weather/hazard/hazardMapLink.test.ts\nindex 188922881..16dc5914f 100644\n--- a/lib/weather/hazard/hazardMapLink.test.ts\n+++ b/lib/weather/hazard/hazardMapLink.test.ts\n@@ -1,8 +1,15 @@\n import { describe, expect, it } from \"vitest\";\n import {\n+  ALL_HAZARD_LAYER_IDS,\n+  DEFAULT_HAZARD_ENTRANCE_KIND,\n+  HAZARD_ENTRANCE_KINDS,\n   HAZARD_LINK_ZOOM,\n+  hazardEntranceInitialLayers,\n+  hazardEntranceKind,\n+  hazardEntranceKindForLayers,\n   hazardLayersForEmergency,\n   hazardMapHref,\n+  matchHazardEntranceKind,\n   parseHazardMapQuery,\n } from \"./hazardMapLink\";\n \n@@ -59,6 +66,76 @@ describe(\"hazardMapHref\", () => {\n   });\n });\n \n+describe(\"hazard entrance kinds\", () => {\n+  it(\"offers the four kinds in portal order with their layer bundles\", () => {\n+    expect(HAZARD_ENTRANCE_KINDS.map(kind => [kind.id, kind.label, kind.layers])).toEqual([\n+      [\"flood-inland\", \"洪水・内水\", [\"flood\", \"inland-water\"]],\n+      [\"storm-surge\", \"高潮\", [\"storm-surge\"]],\n+      [\"tsunami\", \"津波\", [\"tsunami\"]],\n+      [\"sediment\", \"土砂災害\", [\"sediment-debris-flow\", \"sediment-steep-slope\", \"sediment-landslide\"]],\n+    ]);\n+    expect(DEFAULT_HAZARD_ENTRANCE_KIND.id).toBe(\"flood-inland\");\n+  });\n+\n+  it(\"resolves a kind by id and falls back to the default for unknown ids\", () => {\n+    expect(hazardEntranceKind(\"tsunami\").layers).toEqual([\"tsunami\"]);\n+    expect(hazardEntranceKind(\"bogus\").id).toBe(DEFAULT_HAZARD_ENTRANCE_KIND.id);\n+  });\n+\n+  it(\"preselects the kind whose bundle matches a layers-only arrival\", () => {\n+    expect(hazardEntranceKindForLayers([\"inland-water\", \"flood\"]).id).toBe(\"flood-inland\");\n+    expect(hazardEntranceKindForLayers([\"sediment-landslide\", \"sediment-debris-flow\", \"sediment-steep-slope\"]).id)\n+      .toBe(\"sediment\");\n+    expect(hazardEntranceKindForLayers([\"flood\"]).id).toBe(\"flood-inland\");\n+    expect(hazardEntranceKindForLayers([]).id).toBe(\"flood-inland\");\n+  });\n+\n+  it(\"builds entrance links that the map query parser reads back\", () => {\n+    for (const kind of HAZARD_ENTRANCE_KINDS) {\n+      const href = hazardMapHref([35.68123, 139.76712], kind.layers);\n+      const parsed = parseHazardMapQuery(Object.fromEntries(new URLSearchParams(href.split(\"?\")[1])));\n+      expect(parsed.center).toEqual([35.68123, 139.76712]);\n+      expect(parsed.layers).toEqual(kind.layers);\n+    }\n+  });\n+\n+  it(\"matches a kind only for an exact bundle, otherwise null\", () => {\n+    expect(matchHazardEntranceKind([\"storm-surge\"])?.id).toBe(\"storm-surge\");\n+    expect(matchHazardEntranceKind([\"flood\"])).toBeNull();\n+    expect(matchHazardEntranceKind([])).toBeNull();\n+    expect(matchHazardEntranceKind(ALL_HAZARD_LAYER_IDS)).toBeNull();\n+  });\n+\n+  // Owner decision (2026-12-09): an explicitly chosen kind opens with\n+  // only its layers on; a place chosen on its own opens with all on.\n+  it(\"opens with only the chosen kind's layers when a kind was chosen\", () => {\n+    expect(hazardEntranceInitialLayers(\"flood-inland\")).toEqual([\"flood\", \"inland-water\"]);\n+    expect(hazardEntranceInitialLayers(\"storm-surge\")).toEqual([\"storm-surge\"]);\n+    expect(hazardEntranceInitialLayers(\"tsunami\")).toEqual([\"tsunami\"]);\n+    expect(hazardEntranceInitialLayers(\"sediment\")).toEqual([\n+      \"sediment-debris-flow\",\n+      \"sediment-steep-slope\",\n+      \"sediment-landslide\",\n+    ]);\n+  });\n+\n+  it(\"opens with every layer on when no kind was chosen\", () => {\n+    expect(ALL_HAZARD_LAYER_IDS).toEqual([\n+      \"flood\",\n+      \"inland-water\",\n+      \"storm-surge\",\n+      \"tsunami\",\n+      \"sediment-debris-flow\",\n+      \"sediment-steep-slope\",\n+      \"sediment-landslide\",\n+    ]);\n+    expect(hazardEntranceInitialLayers(null)).toEqual(ALL_HAZARD_LAYER_IDS);\n+    const href = hazardMapHref([35.68123, 139.76712], hazardEntranceInitialLayers(null));\n+    const parsed = parseHazardMapQuery(Object.fromEntries(new URLSearchParams(href.split(\"?\")[1])));\n+    expect(parsed.layers).toEqual(ALL_HAZARD_LAYER_IDS);\n+  });\n+});\n+\n describe(\"parseHazardMapQuery\", () => {\n   it(\"parses a full municipality link\", () => {\n     expect(parseHazardMapQuery({ lat: \"35.68123\", lng: \"139.76712\", z: \"14\", layers: \"flood,inland-water\" }))\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts",
+      "source": {
+        "path": "lib/weather/hazard/hazardMapLink.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport {\n  ALL_HAZARD_LAYER_IDS,\n  DEFAULT_HAZARD_ENTRANCE_KIND,\n  HAZARD_ENTRANCE_KINDS,\n  HAZARD_LINK_ZOOM,\n  hazardEntranceInitialLayers,\n  hazardEntranceKind,\n  hazardEntranceKindForLayers,\n  hazardLayersForEmergency,\n  hazardMapHref,\n  matchHazardEntranceKind,\n  parseHazardMapQuery,\n} from \"./hazardMapLink\";\n\ndescribe(\"hazardLayersForEmergency\", () => {\n  it(\"maps heavy-rain and flood warnings to flood + inland water\", () => {\n    expect(hazardLayersForEmergency(\"weather\", \"大雨警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"weather\", \"大雨特別警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"weather\", \"洪水警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"weather\", \"レベル４大雨危険警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"river_flood\", \"レベル３氾濫警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"river_flood\", \"氾濫発生情報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"senjo_forecast\", \"線状降水帯直前予測\")).toEqual([\"flood\", \"inland-water\"]);\n  });\n\n  it(\"maps storm-surge warnings to the storm-surge layer\", () => {\n    expect(hazardLayersForEmergency(\"weather\", \"高潮警報\")).toEqual([\"storm-surge\"]);\n    expect(hazardLayersForEmergency(\"weather\", \"レベル４高潮危険警報\")).toEqual([\"storm-surge\"]);\n  });\n\n  it(\"maps tsunami warnings to the tsunami layer\", () => {\n    expect(hazardLayersForEmergency(\"tsunami\", \"津波警報\")).toEqual([\"tsunami\"]);\n    expect(hazardLayersForEmergency(\"tsunami\", \"大津波警報\")).toEqual([\"tsunami\"]);\n  });\n\n  it(\"maps sediment alerts to all three sediment layers\", () => {\n    expect(hazardLayersForEmergency(\"sediment\", \"土砂災害警戒情報\")).toEqual([\n      \"sediment-debris-flow\",\n      \"sediment-steep-slope\",\n      \"sediment-landslide\",\n    ]);\n  });\n\n  it(\"maps warning kinds with no matching hazard layer to no layers\", () => {\n    expect(hazardLayersForEmergency(\"weather\", \"暴風警報\")).toEqual([]);\n    expect(hazardLayersForEmergency(\"weather\", \"大雪警報\")).toEqual([]);\n    expect(hazardLayersForEmergency(\"snow_flash\", \"気象防災速報（短時間大雪）\")).toEqual([]);\n    expect(hazardLayersForEmergency(\"other\", \"不明\")).toEqual([]);\n  });\n});\n\ndescribe(\"hazardMapHref\", () => {\n  it(\"builds a centred hazard-map URL with the layers on\", () => {\n    const href = hazardMapHref([35.68123, 139.76712], [\"flood\", \"inland-water\"]);\n    expect(href).toBe(\"/hazard-map?lat=35.68123&lng=139.76712&z=14&layers=flood%2Cinland-water\");\n  });\n\n  it(\"uses the block-level link zoom by default\", () => {\n    expect(HAZARD_LINK_ZOOM).toBe(14);\n    expect(hazardMapHref([43.0621, 141.3544], [\"tsunami\"])).toContain(`z=${HAZARD_LINK_ZOOM}`);\n  });\n\n  it(\"omits the layers parameter when no layer matches\", () => {\n    expect(hazardMapHref([35.68123, 139.76712], [])).not.toContain(\"layers=\");\n  });\n});\n\ndescribe(\"hazard entrance kinds\", () => {\n  it(\"offers the four kinds in portal order with their layer bundles\", () => {\n    expect(HAZARD_ENTRANCE_KINDS.map(kind => [kind.id, kind.label, kind.layers])).toEqual([\n      [\"flood-inland\", \"洪水・内水\", [\"flood\", \"inland-water\"]],\n      [\"storm-surge\", \"高潮\", [\"storm-surge\"]],\n      [\"tsunami\", \"津波\", [\"tsunami\"]],\n      [\"sediment\", \"土砂災害\", [\"sediment-debris-flow\", \"sediment-steep-slope\", \"sediment-landslide\"]],\n    ]);\n    expect(DEFAULT_HAZARD_ENTRANCE_KIND.id).toBe(\"flood-inland\");\n  });\n\n  it(\"resolves a kind by id and falls back to the default for unknown ids\", () => {\n    expect(hazardEntranceKind(\"tsunami\").layers).toEqual([\"tsunami\"]);\n    expect(hazardEntranceKind(\"bogus\").id).toBe(DEFAULT_HAZARD_ENTRANCE_KIND.id);\n  });\n\n  it(\"preselects the kind whose bundle matches a layers-only arrival\", () => {\n    expect(hazardEntranceKindForLayers([\"inland-water\", \"flood\"]).id).toBe(\"flood-inland\");\n    expect(hazardEntranceKindForLayers([\"sediment-landslide\", \"sediment-debris-flow\", \"sediment-steep-slope\"]).id)\n      .toBe(\"sediment\");\n    expect(hazardEntranceKindForLayers([\"flood\"]).id).toBe(\"flood-inland\");\n    expect(hazardEntranceKindForLayers([]).id).toBe(\"flood-inland\");\n  });\n\n  it(\"builds entrance links that the map query parser reads back\", () => {\n    for (const kind of HAZARD_ENTRANCE_KINDS) {\n      const href = hazardMapHref([35.68123, 139.76712], kind.layers);\n      const parsed = parseHazardMapQuery(Object.fromEntries(new URLSearchParams(href.split(\"?\")[1])));\n      expect(parsed.center).toEqual([35.68123, 139.76712]);\n      expect(parsed.layers).toEqual(kind.layers);\n    }\n  });\n\n  it(\"matches a kind only for an exact bundle, otherwise null\", () => {\n    expect(matchHazardEntranceKind([\"storm-surge\"])?.id).toBe(\"storm-surge\");\n    expect(matchHazardEntranceKind([\"flood\"])).toBeNull();\n    expect(matchHazardEntranceKind([])).toBeNull();\n    expect(matchHazardEntranceKind(ALL_HAZARD_LAYER_IDS)).toBeNull();\n  });\n\n  // Owner decision (2026-12-09): an explicitly chosen kind opens with\n  // only its layers on; a place chosen on its own opens with all on.\n  it(\"opens with only the chosen kind's layers when a kind was chosen\", () => {\n    expect(hazardEntranceInitialLayers(\"flood-inland\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardEntranceInitialLayers(\"storm-surge\")).toEqual([\"storm-surge\"]);\n    expect(hazardEntranceInitialLayers(\"tsunami\")).toEqual([\"tsunami\"]);\n    expect(hazardEntranceInitialLayers(\"sediment\")).toEqual([\n      \"sediment-debris-flow\",\n      \"sediment-steep-slope\",\n      \"sediment-landslide\",\n    ]);\n  });\n\n  it(\"opens with every layer on when no kind was chosen\", () => {\n    expect(ALL_HAZARD_LAYER_IDS).toEqual([\n      \"flood\",\n      \"inland-water\",\n      \"storm-surge\",\n      \"tsunami\",\n      \"sediment-debris-flow\",\n      \"sediment-steep-slope\",\n      \"sediment-landslide\",\n    ]);\n    expect(hazardEntranceInitialLayers(null)).toEqual(ALL_HAZARD_LAYER_IDS);\n    const href = hazardMapHref([35.68123, 139.76712], hazardEntranceInitialLayers(null));\n    const parsed = parseHazardMapQuery(Object.fromEntries(new URLSearchParams(href.split(\"?\")[1])));\n    expect(parsed.layers).toEqual(ALL_HAZARD_LAYER_IDS);\n  });\n});\n\ndescribe(\"parseHazardMapQuery\", () => {\n  it(\"parses a full municipality link\", () => {\n    expect(parseHazardMapQuery({ lat: \"35.68123\", lng: \"139.76712\", z: \"14\", layers: \"flood,inland-water\" }))\n      .toEqual({ center: [35.68123, 139.76712], zoom: 14, layers: [\"flood\", \"inland-water\"] });\n  });\n\n  it(\"round-trips the parameters hazardMapHref produces\", () => {\n    const href = hazardMapHref([34.69374, 135.50217], [\"sediment-landslide\", \"sediment-debris-flow\"]);\n    const params = Object.fromEntries(new URLSearchParams(href.split(\"?\")[1]));\n    const parsed = parseHazardMapQuery(params);\n    expect(parsed.center).toEqual([34.69374, 135.50217]);\n    expect(parsed.zoom).toBe(14);\n    // Layers come back in HAZARD_LAYERS order regardless of URL order.\n    expect(parsed.layers).toEqual([\"sediment-debris-flow\", \"sediment-landslide\"]);\n  });\n\n  it(\"treats missing or out-of-range coordinates as no centre\", () => {\n    expect(parseHazardMapQuery({}).center).toBeNull();\n    expect(parseHazardMapQuery({ lat: \"35.68\" }).center).toBeNull();\n    expect(parseHazardMapQuery({ lat: \"abc\", lng: \"139.76\" }).center).toBeNull();\n    expect(parseHazardMapQuery({ lat: \"0\", lng: \"0\" }).center).toBeNull();\n    expect(parseHazardMapQuery({ lat: \"51.5\", lng: \"139.76\" }).center).toBeNull();\n  });\n\n  it(\"clamps zoom into the published tile range and filters unknown layers\", () => {\n    expect(parseHazardMapQuery({ z: \"99\" }).zoom).toBe(17);\n    expect(parseHazardMapQuery({ z: \"1\" }).zoom).toBe(2);\n    expect(parseHazardMapQuery({ z: \"abc\" }).zoom).toBeNull();\n    expect(parseHazardMapQuery({ layers: \"flood,bogus,flood, tsunami \" }).layers)\n      .toEqual([\"flood\", \"tsunami\"]);\n  });\n});\n",
+        "sha256": "7bbd38586cf80f15631bb19e48bcf1e3ebe6b2c7c5c10770a39279e9968e5d6b"
+      }
+    },
+    {
+      "path": "lib/weather/hazard/hazardMapLink.ts",
+      "status": "modified",
+      "additions": 75,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/hazard/hazardMapLink.ts b/lib/weather/hazard/hazardMapLink.ts\nindex efc767bf7..a762dbbab 100644\n--- a/lib/weather/hazard/hazardMapLink.ts\n+++ b/lib/weather/hazard/hazardMapLink.ts\n@@ -46,6 +46,81 @@ export function hazardLayersForEmergency(category: string, kindName: string): Ha\n   }\n }\n \n+/**\n+ * Hazard kinds the entrance screen (Issue #492) offers as\n+ * \"最初に表示する災害\". Each kind is a named bundle of the existing\n+ * layer definitions: 洪水・内水 is the pair the heavy-rain warnings\n+ * open with, 土砂災害 is the sediment group. The entrance hands the\n+ * chosen bundle to the map through the same layers parameter the\n+ * /emergency links use, so every route into the map opens it the\n+ * same way.\n+ */\n+export type HazardEntranceKindId = \"flood-inland\" | \"storm-surge\" | \"tsunami\" | \"sediment\";\n+\n+export interface HazardEntranceKind {\n+  id: HazardEntranceKindId;\n+  label: string;\n+  layers: HazardLayerId[];\n+}\n+\n+export const HAZARD_ENTRANCE_KINDS: readonly HazardEntranceKind[] = [\n+  { id: \"flood-inland\", label: \"洪水・内水\", layers: [...FLOOD_LAYERS] },\n+  { id: \"storm-surge\", label: \"高潮\", layers: [\"storm-surge\"] },\n+  { id: \"tsunami\", label: \"津波\", layers: [\"tsunami\"] },\n+  { id: \"sediment\", label: \"土砂災害\", layers: [...SEDIMENT_LAYER_IDS] },\n+];\n+\n+/** The kind the entrance preselects when nothing else is known. */\n+export const DEFAULT_HAZARD_ENTRANCE_KIND: HazardEntranceKind = HAZARD_ENTRANCE_KINDS[0];\n+\n+export function hazardEntranceKind(id: string): HazardEntranceKind {\n+  return HAZARD_ENTRANCE_KINDS.find(kind => kind.id === id) ?? DEFAULT_HAZARD_ENTRANCE_KIND;\n+}\n+\n+/**\n+ * The entrance kind whose layer bundle is exactly the given set, or\n+ * null when no bundle matches — so a layers-only arrival (no centre)\n+ * can preselect the matching kind without inventing a selection.\n+ */\n+export function matchHazardEntranceKind(layers: readonly HazardLayerId[]): HazardEntranceKind | null {\n+  const wanted = new Set(layers);\n+  return (\n+    HAZARD_ENTRANCE_KINDS.find(\n+      kind => kind.layers.length === wanted.size && kind.layers.every(id => wanted.has(id)),\n+    ) ?? null\n+  );\n+}\n+\n+/**\n+ * The entrance kind whose layer bundle is exactly the given set, so a\n+ * layers-only arrival (no centre) can preselect the matching kind.\n+ * Falls back to the default kind when no bundle matches.\n+ */\n+export function hazardEntranceKindForLayers(layers: readonly HazardLayerId[]): HazardEntranceKind {\n+  return matchHazardEntranceKind(layers) ?? DEFAULT_HAZARD_ENTRANCE_KIND;\n+}\n+\n+/** Every hazard layer, in HAZARD_LAYERS order. */\n+export const ALL_HAZARD_LAYER_IDS: readonly HazardLayerId[] = HAZARD_LAYERS.map(layer => layer.id);\n+\n+/**\n+ * Initial layers for a move from the entrance to the map (owner\n+ * decision, 2026-12-09, Issue #492):\n+ * - a kind the reader explicitly chose at the entrance opens with\n+ *   only that kind's layers on;\n+ * - a place chosen on its own (address search / current location /\n+ *   map picker, no kind chosen) opens with every layer on — the\n+ *   reader came to see all the risks at that place, and which hazards\n+ *   apply is only clear once they look. NHK's hazard map starts from\n+ *   the same all-on state.\n+ * This governs only moves that pass through the entrance; the map\n+ * opened directly with no parameters keeps its own initial state.\n+ */\n+export function hazardEntranceInitialLayers(kindId: HazardEntranceKindId | null): HazardLayerId[] {\n+  if (kindId === null) return [...ALL_HAZARD_LAYER_IDS];\n+  return [...hazardEntranceKind(kindId).layers];\n+}\n+\n /** Build a /hazard-map URL centred on a municipality point. */\n export function hazardMapHref(\n   point: readonly [number, number],\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts",
+      "source": {
+        "path": "lib/weather/hazard/hazardMapLink.ts",
+        "coverage": "全文",
+        "text": "// Links into the hazard map (Issue #490): /emergency sends readers to\n// /hazard-map centred on the warned municipality with the layers that\n// match the warning kind already on. The coordinates that travel in\n// the URL are municipality representative points — public reference\n// data already used for the national map's municipality points\n// (nationalMapMunicipalityPoints.json) — never the reader's own\n// location. The hazard map screen itself still never sends or stores\n// the reader's coordinates (see HazardMap.tsx).\n\nimport {\n  HAZARD_LAYERS, SEDIMENT_LAYER_IDS, type HazardLayerId,\n} from \"./hazardMapLayers\";\n\n/** Zoom for a municipality-centred hazard map: block level, readable. */\nexport const HAZARD_LINK_ZOOM = 14;\n\nconst FLOOD_LAYERS: readonly HazardLayerId[] = [\"flood\", \"inland-water\"];\n\n/**\n * Layers to switch on for a warning, by its emergency category and\n * JMA kind name. Kind names arrive both in the classic form\n * （大雨警報） and the level-prefixed form （レベル４大雨危険警報）;\n * substring matching covers both. Warning kinds with no corresponding\n * hazard layer （暴風・大雪・波浪など） map to no layers — the link\n * still centres the map on the municipality.\n */\nexport function hazardLayersForEmergency(category: string, kindName: string): HazardLayerId[] {\n  switch (category) {\n    case \"sediment\":\n      return [...SEDIMENT_LAYER_IDS];\n    case \"tsunami\":\n      return [\"tsunami\"];\n    case \"river_flood\":\n    case \"senjo_forecast\":\n      return [...FLOOD_LAYERS];\n    case \"weather\": {\n      if (kindName.includes(\"高潮\")) return [\"storm-surge\"];\n      if (kindName.includes(\"津波\")) return [\"tsunami\"];\n      if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) {\n        return [...FLOOD_LAYERS];\n      }\n      return [];\n    }\n    default:\n      return [];\n  }\n}\n\n/**\n * Hazard kinds the entrance screen (Issue #492) offers as\n * \"最初に表示する災害\". Each kind is a named bundle of the existing\n * layer definitions: 洪水・内水 is the pair the heavy-rain warnings\n * open with, 土砂災害 is the sediment group. The entrance hands the\n * chosen bundle to the map through the same layers parameter the\n * /emergency links use, so every route into the map opens it the\n * same way.\n */\nexport type HazardEntranceKindId = \"flood-inland\" | \"storm-surge\" | \"tsunami\" | \"sediment\";\n\nexport interface HazardEntranceKind {\n  id: HazardEntranceKindId;\n  label: string;\n  layers: HazardLayerId[];\n}\n\nexport const HAZARD_ENTRANCE_KINDS: readonly HazardEntranceKind[] = [\n  { id: \"flood-inland\", label: \"洪水・内水\", layers: [...FLOOD_LAYERS] },\n  { id: \"storm-surge\", label: \"高潮\", layers: [\"storm-surge\"] },\n  { id: \"tsunami\", label: \"津波\", layers: [\"tsunami\"] },\n  { id: \"sediment\", label: \"土砂災害\", layers: [...SEDIMENT_LAYER_IDS] },\n];\n\n/** The kind the entrance preselects when nothing else is known. */\nexport const DEFAULT_HAZARD_ENTRANCE_KIND: HazardEntranceKind = HAZARD_ENTRANCE_KINDS[0];\n\nexport function hazardEntranceKind(id: string): HazardEntranceKind {\n  return HAZARD_ENTRANCE_KINDS.find(kind => kind.id === id) ?? DEFAULT_HAZARD_ENTRANCE_KIND;\n}\n\n/**\n * The entrance kind whose layer bundle is exactly the given set, or\n * null when no bundle matches — so a layers-only arrival (no centre)\n * can preselect the matching kind without inventing a selection.\n */\nexport function matchHazardEntranceKind(layers: readonly HazardLayerId[]): HazardEntranceKind | null {\n  const wanted = new Set(layers);\n  return (\n    HAZARD_ENTRANCE_KINDS.find(\n      kind => kind.layers.length === wanted.size && kind.layers.every(id => wanted.has(id)),\n    ) ?? null\n  );\n}\n\n/**\n * The entrance kind whose layer bundle is exactly the given set, so a\n * layers-only arrival (no centre) can preselect the matching kind.\n * Falls back to the default kind when no bundle matches.\n */\nexport function hazardEntranceKindForLayers(layers: readonly HazardLayerId[]): HazardEntranceKind {\n  return matchHazardEntranceKind(layers) ?? DEFAULT_HAZARD_ENTRANCE_KIND;\n}\n\n/** Every hazard layer, in HAZARD_LAYERS order. */\nexport const ALL_HAZARD_LAYER_IDS: readonly HazardLayerId[] = HAZARD_LAYERS.map(layer => layer.id);\n\n/**\n * Initial layers for a move from the entrance to the map (owner\n * decision, 2026-12-09, Issue #492):\n * - a kind the reader explicitly chose at the entrance opens with\n *   only that kind's layers on;\n * - a place chosen on its own (address search / current location /\n *   map picker, no kind chosen) opens with every layer on — the\n *   reader came to see all the risks at that place, and which hazards\n *   apply is only clear once they look. NHK's hazard map starts from\n *   the same all-on state.\n * This governs only moves that pass through the entrance; the map\n * opened directly with no parameters keeps its own initial state.\n */\nexport function hazardEntranceInitialLayers(kindId: HazardEntranceKindId | null): HazardLayerId[] {\n  if (kindId === null) return [...ALL_HAZARD_LAYER_IDS];\n  return [...hazardEntranceKind(kindId).layers];\n}\n\n/** Build a /hazard-map URL centred on a municipality point. */\nexport function hazardMapHref(\n  point: readonly [number, number],\n  layers: readonly HazardLayerId[],\n  zoom: number = HAZARD_LINK_ZOOM,\n): string {\n  const params = new URLSearchParams({\n    lat: point[0].toFixed(5),\n    lng: point[1].toFixed(5),\n    z: String(zoom),\n  });\n  if (layers.length > 0) params.set(\"layers\", layers.join(\",\"));\n  return `/hazard-map?${params.toString()}`;\n}\n\nexport interface HazardMapQuery {\n  /** Municipality centre to open on, or null for the default Japan view. */\n  center: [number, number] | null;\n  /** Initial zoom when a centre is given; null falls back to HAZARD_LINK_ZOOM. */\n  zoom: number | null;\n  /** Layers to switch on initially, in HAZARD_LAYERS order. */\n  layers: HazardLayerId[];\n}\n\n// Bounds of the area the municipality points cover (Japan, including\n// the remote islands). Anything outside is treated as no centre, so a\n// hand-edited URL cannot throw the map somewhere meaningless.\nconst LAT_RANGE: readonly [number, number] = [20, 46.5];\nconst LNG_RANGE: readonly [number, number] = [122, 154.5];\n\nfunction parseCoordinate(raw: string | undefined, range: readonly [number, number]): number | null {\n  if (raw === undefined) return null;\n  const value = Number(raw);\n  if (!Number.isFinite(value) || value < range[0] || value > range[1]) return null;\n  return value;\n}\n\n/** Parse and validate the /hazard-map query parameters. */\nexport function parseHazardMapQuery(params: {\n  lat?: string;\n  lng?: string;\n  z?: string;\n  layers?: string;\n}): HazardMapQuery {\n  const lat = parseCoordinate(params.lat, LAT_RANGE);\n  const lng = parseCoordinate(params.lng, LNG_RANGE);\n  const center: [number, number] | null = lat !== null && lng !== null ? [lat, lng] : null;\n\n  let zoom: number | null = null;\n  if (params.z !== undefined) {\n    const parsed = Number(params.z);\n    if (Number.isFinite(parsed)) zoom = Math.min(17, Math.max(2, Math.trunc(parsed)));\n  }\n\n  const requested = new Set((params.layers ?? \"\").split(\",\").map(part => part.trim()));\n  const layers = HAZARD_LAYERS.map(layer => layer.id).filter(id => requested.has(id));\n  return { center, zoom, layers };\n}\n",
+        "sha256": "e7b21e57bdfa1b2ac781e85d0e0c5305f470ecbf00ded24071c8336eb67c0d58"
+      }
+    }
+  ],
+  "file_count": 5,
+  "reported_file_count": 5,
+  "commits": [
+    {
+      "sha": "5dc195681067d60f1d45582a64f906cdca2ed52f",
+      "message": "ハザードマップの入り口（検索ページ）の追加（Issue #492）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/5dc195681067d60f1d45582a64f906cdca2ed52f"
+    },
+    {
+      "sha": "8eabf7d5b368eeab761508407f3e8485db563ab6",
+      "message": "入り口の初期レイヤー：種別を選んだ場合のみその種別、場所だけの場合は全レイヤーON（所有者決定 2026-12-09）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/8eabf7d5b368eeab761508407f3e8485db563ab6"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "8eabf7d5b368eeab761508407f3e8485db563ab6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245603933",
+      "id": 48245603933,
+      "updated_at": "2026-12-09T06:41:00Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "8eabf7d5b368eeab761508407f3e8485db563ab6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245581150",
+      "id": 48245581150,
+      "updated_at": "2026-12-09T06:41:16Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "8eabf7d5b368eeab761508407f3e8485db563ab6",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245581012",
+      "id": 48245581012,
+      "updated_at": "2026-12-09T06:40:29Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "8eabf7d5b368eeab761508407f3e8485db563ab6",
+      "conclusion": "cancelled",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245581017",
+      "id": 48245581017,
+      "updated_at": "2026-12-09T06:40:32Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "108c9bc7c4224e4aba407bba0279b45423342ebf",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48259557683",
+      "id": 48259557683,
+      "updated_at": "2026-12-09T08:18:08Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "108c9bc7c4224e4aba407bba0279b45423342ebf",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48259557548",
+      "id": 48259557548,
+      "updated_at": "2026-12-09T08:18:16Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "108c9bc7c4224e4aba407bba0279b45423342ebf",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48259557821",
+      "id": 48259557821,
+      "updated_at": "2026-12-09T08:18:22Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "ALL_HAZARD_LAYER_IDS",
+    "DEFAULT_HAZARD_ENTRANCE_KIND",
+    "FLOOD_LAYERS",
+    "HAZARD_ENTRANCE_KINDS",
+    "HAZARD_LINK_ZOOM",
+    "HazardMapEntrance",
+    "HazardMapPage",
+    "LAT_RANGE",
+    "LNG_RANGE",
+    "center",
+    "columnStyle",
+    "disposed",
+    "hazardEntranceInitialLayers",
+    "hazardEntranceKind",
+    "hazardEntranceKindForLayers",
+    "hazardLayersForEmergency",
+    "hazardMapHref",
+    "href",
+    "instance",
+    "json",
+    "kind",
+    "lat",
+    "latitude",
+    "layers",
+    "lng",
+    "longitude",
+    "matchHazardEntranceKind",
+    "metadata",
+    "openAt",
+    "openAtCurrentLocation",
+    "openAtPickerPoint",
+    "params",
+    "parseCoordinate",
+    "parseHazardMapQuery",
+    "parsed",
+    "pickerDefault",
+    "pickerElement",
+    "pickerMap",
+    "q",
+    "query",
+    "requested",
+    "res",
+    "router",
+    "search",
+    "showMap",
+    "syncCenter",
+    "value",
+    "wanted",
+    "zoom"
+  ],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "a366c040dc623a295d7e028e01d595aeefb3d8eba03d227fb658b60c5f763a20",
+  "ci_digest": "ffca98e25432364ce3f029407b179b81727eab2289630481805cbe83bb58245d",
+  "collected_at": "2026-12-09T08:18:32.376599+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "maps heavy-rain and flood warnings to flood + inland water",
+      "condition": "maps heavy-rain and flood warnings to flood + inland water",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"weather\", \"大雨警報\")).toEqual([\"flood\", \"inland-water\"]); ／ expect(hazardLayersForEmergency(\"weather\", \"大雨特別警報\")).toEqual([\"flood\", \"inland-water\"]); ／ expect(hazardLayersForEmergency(\"weather\", \"洪水警報\")).toEqual([\"flood\", \"inland-water\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L17"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "maps storm-surge warnings to the storm-surge layer",
+      "condition": "maps storm-surge warnings to the storm-surge layer",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"weather\", \"高潮警報\")).toEqual([\"storm-surge\"]); ／ expect(hazardLayersForEmergency(\"weather\", \"レベル４高潮危険警報\")).toEqual([\"storm-surge\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L27"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "maps tsunami warnings to the tsunami layer",
+      "condition": "maps tsunami warnings to the tsunami layer",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"tsunami\", \"津波警報\")).toEqual([\"tsunami\"]); ／ expect(hazardLayersForEmergency(\"tsunami\", \"大津波警報\")).toEqual([\"tsunami\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L32"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "maps sediment alerts to all three sediment layers",
+      "condition": "maps sediment alerts to all three sediment layers",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"sediment\", \"土砂災害警戒情報\")).toEqual([ \"sediment-debris-flow\", \"sediment-steep-slope\", \"sediment-landslide\", ]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L37"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "maps warning kinds with no matching hazard layer to no layers",
+      "condition": "maps warning kinds with no matching hazard layer to no layers",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"weather\", \"暴風警報\")).toEqual([]); ／ expect(hazardLayersForEmergency(\"weather\", \"大雪警報\")).toEqual([]); ／ expect(hazardLayersForEmergency(\"snow_flash\", \"気象防災速報（短時間大雪）\")).toEqual([]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L45"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "builds a centred hazard-map URL with the layers on",
+      "condition": "builds a centred hazard-map URL with the layers on",
+      "behavior": "if (layers.length > 0) params.set(\"layers\", layers.join(\",\")); ／ return `/hazard-map?${params.toString()}`;",
+      "verification": "テストの期待値: expect(href).toBe(\"/hazard-map?lat=35.68123&lng=139.76712&z=14&layers=flood%2Cinland-water\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L125",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L54"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "uses the block-level link zoom by default",
+      "condition": "uses the block-level link zoom by default",
+      "behavior": "if (layers.length > 0) params.set(\"layers\", layers.join(\",\")); ／ return `/hazard-map?${params.toString()}`;",
+      "verification": "テストの期待値: expect(HAZARD_LINK_ZOOM).toBe(14); ／ expect(hazardMapHref([43.0621, 141.3544], [\"tsunami\"])).toContain(`z=${HAZARD_LINK_ZOOM}`); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L125",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L59"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "resolves a kind by id and falls back to the default for unknown ids",
+      "condition": "resolves a kind by id and falls back to the default for unknown ids",
+      "behavior": "return HAZARD_ENTRANCE_KINDS.find(kind => kind.id === id) ?? DEFAULT_HAZARD_ENTRANCE_KIND;",
+      "verification": "テストの期待値: expect(hazardEntranceKind(\"tsunami\").layers).toEqual([\"tsunami\"]); ／ expect(hazardEntranceKind(\"bogus\").id).toBe(DEFAULT_HAZARD_ENTRANCE_KIND.id); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L76",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L80"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "preselects the kind whose bundle matches a layers-only arrival",
+      "condition": "preselects the kind whose bundle matches a layers-only arrival",
+      "behavior": "return matchHazardEntranceKind(layers) ?? DEFAULT_HAZARD_ENTRANCE_KIND;",
+      "verification": "テストの期待値: expect(hazardEntranceKindForLayers([\"inland-water\", \"flood\"]).id).toBe(\"flood-inland\"); ／ expect(hazardEntranceKindForLayers([\"sediment-landslide\", \"sediment-debris-flow\", \"sediment-steep-slope\"]).id) .toBe(\"sediment\"); ／ expect(hazardEntranceKindForLayers([\"flood\"]).id).toBe(\"flood-inland\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L99",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L85"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "builds entrance links that the map query parser reads back",
+      "condition": "builds entrance links that the map query parser reads back",
+      "behavior": "if (layers.length > 0) params.set(\"layers\", layers.join(\",\")); ／ return `/hazard-map?${params.toString()}`;",
+      "verification": "テストの期待値: expect(parsed.center).toEqual([35.68123, 139.76712]); ／ expect(parsed.layers).toEqual(kind.layers); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L125",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L93"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "matches a kind only for an exact bundle, otherwise null",
+      "condition": "matches a kind only for an exact bundle, otherwise null",
+      "behavior": "return (",
+      "verification": "テストの期待値: expect(matchHazardEntranceKind([\"storm-surge\"])?.id).toBe(\"storm-surge\"); ／ expect(matchHazardEntranceKind([\"flood\"])).toBeNull(); ／ expect(matchHazardEntranceKind([])).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L85",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L102"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "opens with only the chosen kind's layers when a kind was chosen",
+      "condition": "opens with only the chosen kind's layers when a kind was chosen",
+      "behavior": "if (kindId === null) return [...ALL_HAZARD_LAYER_IDS]; ／ return [...hazardEntranceKind(kindId).layers];",
+      "verification": "テストの期待値: expect(hazardEntranceInitialLayers(\"flood-inland\")).toEqual([\"flood\", \"inland-water\"]); ／ expect(hazardEntranceInitialLayers(\"storm-surge\")).toEqual([\"storm-surge\"]); ／ expect(hazardEntranceInitialLayers(\"tsunami\")).toEqual([\"tsunami\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L119",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L111"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "opens with every layer on when no kind was chosen",
+      "condition": "opens with every layer on when no kind was chosen",
+      "behavior": "if (kindId === null) return [...ALL_HAZARD_LAYER_IDS]; ／ return [...hazardEntranceKind(kindId).layers];",
+      "verification": "テストの期待値: expect(ALL_HAZARD_LAYER_IDS).toEqual([ \"flood\", \"inland-water\", \"storm-surge\", \"tsunami\", \"sediment-debris-flow\", \"sediment-steep-slope\", \"sediment-landslide\", ]); ／ expect(hazardEntranceInitialLayers(null)).toEqual(ALL_HAZARD_LAYER_IDS); ／ expect(parsed.layers).toEqual(ALL_HAZARD_LAYER_IDS); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L119",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L122"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "parses a full municipality link",
+      "condition": "parses a full municipality link",
+      "behavior": "if (params.z !== undefined) { ／ if (Number.isFinite(parsed)) zoom = Math.min(17, Math.max(2, Math.trunc(parsed))); ／ return { center, zoom, layers };",
+      "verification": "テストの期待値: expect(parseHazardMapQuery({ lat: \"35.68123\", lng: \"139.76712\", z: \"14\", layers: \"flood,inland-water\" })) .toEqual({ center: [35.68123, 139.76712], zoom: 14, layers: [\"flood\", \"inland-water\"] }); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L162",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L140"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "round-trips the parameters hazardMapHref produces",
+      "condition": "round-trips the parameters hazardMapHref produces",
+      "behavior": "if (layers.length > 0) params.set(\"layers\", layers.join(\",\")); ／ return `/hazard-map?${params.toString()}`;",
+      "verification": "テストの期待値: expect(parsed.center).toEqual([34.69374, 135.50217]); ／ expect(parsed.zoom).toBe(14); ／ expect(parsed.layers).toEqual([\"sediment-debris-flow\", \"sediment-landslide\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L125",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L145"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "treats missing or out-of-range coordinates as no centre",
+      "condition": "treats missing or out-of-range coordinates as no centre",
+      "behavior": "if (params.z !== undefined) { ／ if (Number.isFinite(parsed)) zoom = Math.min(17, Math.max(2, Math.trunc(parsed))); ／ return { center, zoom, layers };",
+      "verification": "テストの期待値: expect(parseHazardMapQuery({}).center).toBeNull(); ／ expect(parseHazardMapQuery({ lat: \"35.68\" }).center).toBeNull(); ／ expect(parseHazardMapQuery({ lat: \"abc\", lng: \"139.76\" }).center).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L162",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L155"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "clamps zoom into the published tile range and filters unknown layers",
+      "condition": "clamps zoom into the published tile range and filters unknown layers",
+      "behavior": "if (params.z !== undefined) { ／ if (Number.isFinite(parsed)) zoom = Math.min(17, Math.max(2, Math.trunc(parsed))); ／ return { center, zoom, layers };",
+      "verification": "テストの期待値: expect(parseHazardMapQuery({ z: \"99\" }).zoom).toBe(17); ／ expect(parseHazardMapQuery({ z: \"1\" }).zoom).toBe(2); ／ expect(parseHazardMapQuery({ z: \"abc\" }).zoom).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.ts#L162",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8eabf7d5b368eeab761508407f3e8485db563ab6/lib/weather/hazard/hazardMapLink.test.ts#L163"
+      ]
+    }
+  ]
+}

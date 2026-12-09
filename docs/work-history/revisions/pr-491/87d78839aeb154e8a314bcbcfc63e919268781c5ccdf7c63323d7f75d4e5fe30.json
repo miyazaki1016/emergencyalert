@@ -1,0 +1,1492 @@
+{
+  "id": "pr-491",
+  "number": 491,
+  "title": "ハザードマップ拡張：土砂レイヤーの追加と警報からの市区町村ハザードマップリンク（Issue #490）",
+  "topics": [
+    "画面・表示"
+  ],
+  "purpose": "画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "Issue #490 の実装。**マージは所有者のマージOK待ち**（本PRでは行わない）。\n\n## 変更内容\n\n### 作業1：土砂レイヤーの追加\n- `lib/weather/hazard/hazardMapLayers.ts`：土砂3レイヤーを追加（いずれもズーム2〜17、ポータル「オープンデータ配信」ページと実タイル取得で 2026-12-09 に実測）。\n  - 土石流： `05_dosekiryukeikaikuiki`（広島 z14/z17 で 200 を確認）\n  - 急傾斜地の崩壊： `05_kyukeishakeikaikuiki`（広島 z14/z17 で 200 を確認）\n  - 地すべり： `05_jisuberikeikaikuiki`（松山 z13 で 200 を確認。データのないタイルは404＝既存レイヤーと同じポータルの挙動）\n- 切替UI（`app/hazard-map/HazardMap.tsx`）：「土砂災害」グループスイッチ＋3種のサブ切替（NHKハザードマップの形）。グループ切替は `toggleSedimentLayers`（全部ON→全部OFF、それ以外→全部ON）。\n- 出典・注記：地図下の固定ブロックに土砂の出典（国土交通省政策統括官付地理空間情報課「国土数値情報（令和７年度土砂災害警戒区域）」をもとに国土地理院が加工）を追加し、「表示していません」の文言を削除。土砂の性質の注記（概略精度1/25,000〜1/50,000相当・法定図書ではない・指定/解除の反映に時間差・根拠資料に使えない・所管機関でも確認）を共通注記と重複しない形で統合。\n- 土砂の利用条件と所有者決定（非商用として整理）は Issue #490 本文に記録。\n\n### 作業2：警報からのリンク\n- `lib/weather/hazard/hazardMapLink.ts`（新規）：警報種別→初期レイヤーの対応、URL生成、クエリ検証。\n  - 大雨・洪水系（weather の大雨/洪水/浸水、river_flood、senjo_forecast）→ 洪水＋内水\n  - 高潮（weather の高潮）→ 高潮 ／ 津波（tsunami）→ 津波 ／ 土砂災害警戒情報（sediment）→ 土砂3種\n  - 対応レイヤーのない種別（暴風・大雪など）と snow_flash は初期レイヤーなし（中心表示のみ）\n- `app/emergency/page.tsx`：警報セクションに「この地域のハザードマップ：市区町村名（リンク）」を追加。座標は `EmergencyViewItem.point`（既存の nationalMapMunicipalityPoints.json 由来）を再利用し、新しい座標データは作っていない。代表点のない警報（津波予報区・河川区間）はリンク対象外。\n- `app/hazard-map/page.tsx`：クエリ（lat/lng/z/layers）を受け取り検証して初期表示に反映。URLに入るのは市区町村の中心（公開情報）のみで、利用者の現在地座標ではない。初期ズームは z14（検証で2〜17にクランプ）。\n\n## 検証\n- ローカル：全テスト 616件合格（hazard 関係は31件）、`tsc --noEmit` クリーン、`next build` 成功（/hazard-map・/emergency ルート生成、土砂の出典文とタイルURLがバンドルに含まれること、旧「表示していません」が消えたことを確認）。\n- push は Git Data API で作業ツリーの実ファイルから行い、リモート blob の新コードマーカーを照合済み。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-487\", \"decision\": \"extend\", \"reason\": \"PR #487で新設された /hazard-map 画面と lib/weather/hazard/hazardMapLayers.ts のレイヤー定義・切替UI・出典/注記の仕組みが本PRの土台であり、土砂3レイヤーの追加、注記の差し替え、クエリパラメータ受け取りはその確定成果への拡張である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/487\"}, {\"id\": \"pr-489\", \"decision\": \"extend\", \"reason\": \"PR #489で確定したレイアウト（地図は全画面、出典・注記は地図下の固定ブロックに一本化）の構造を維持したまま、その注記ブロックの内容（土砂の出典・性質の注記への差し替え）と切替UI（土砂サブ切替）の差分だけを追加する拡張である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/489\"}, {\"id\": \"pr-59\", \"decision\": \"distinct\", \"reason\": \"PR #59は全国雨量スキャンの実証（proof）に関する未マージPRであり、対象は雨量走査の性能・正しさの検証で、本PRのハザードマップのレイヤー追加および警報からハザードマップへのリンクとは変更パス・目的が異なる別案件である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/59\"}, {\"id\": \"pr-434\", \"decision\": \"extend\", \"reason\": \"PR #434で拡張された警報の分類体系（警報全種別・土砂災害警戒情報・指定河川洪水予報の category/kindName）と /emergency の警報表示が、本PRの警報種別→初期レイヤー対応表とリンク追加の前提となる確定成果であり、その表示への拡張として行う\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/434\"}, {\"id\": \"pr-410\", \"decision\": \"extend\", \"reason\": \"PR #410で新設された /emergency ページと loadEmergency、および EmergencyViewItem.point（市区町村代表点の解決）の土台を再利用し、本PRはその警報表示にハザードマップへのリンクを足す拡張である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/410\"}, {\"id\": \"pr-433\", \"decision\": \"distinct\", \"reason\": \"PR #433は /emergency への指定緊急避難場所・給水拠点セクション（NearbySupport）の追加であり、本PRが変更する警報一覧へのハザードマップリンクとは対象機能・変更箇所が異なる別案件である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/433\"}, {\"id\": \"pr-251\", \"decision\": \"distinct\", \"reason\": \"PR #251は全国大雨予報とMYアメふる監視の起動をGitHub Actionsへ移行する基盤側の変更であり、本PRのハザードマップ表示と警報リンクとは対象が異なる別案件である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/251\"}, {\"id\": \"pr-181\", \"decision\": \"distinct\", \"reason\": \"PR #181は全国雨量スキャンのz4候補抽出の欠損対策に関する未マージの修正案であり、本PRの表示側の変更とは対象が異なる別案件である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/181\"}, {\"id\": \"pr-155\", \"decision\": \"distinct\", \"reason\": \"PR #155はJASPICのMIME互換に関する下書きPRであり、本PRのハザードマップ・警報表示とは無関係な別案件である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/155\"}]} -->",
+  "snapshot_head": "8b745671990faae20f5a46cfaa60448e3f50221b",
+  "snapshot_consistent": true,
+  "head": "8b745671990faae20f5a46cfaa60448e3f50221b",
+  "base": "7d52c1a304a09ae6bf0180288c4ebf37ab9f2cc8",
+  "base_ref": "main",
+  "head_ref": "feat/hazard-map-sediment-490",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-09T06:27:38Z",
+  "merge_commit_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+  "updated_at": "2026-12-09T06:27:41Z",
+  "code_facts": [
+    {
+      "file": "app/hazard-map/HazardMap.tsx",
+      "kind": "関数・クラス定義",
+      "expression": "export default function HazardMap({ center = null, zoom = null, layers = [] }: HazardMapInitialView) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/app/hazard-map/HazardMap.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMap.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (initialCenter) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/app/hazard-map/HazardMap.tsx"
+    },
+    {
+      "file": "app/hazard-map/page.tsx",
+      "kind": "関数・クラス定義",
+      "expression": "export default async function HazardMapPage({",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/app/hazard-map/page.tsx"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"contains the seven layers with unique ids\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayerById(\"sediment-debris-flow\").tileUrl).toContain(\"/05_dosekiryukeikaikuiki/\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayerById(\"sediment-steep-slope\").tileUrl).toContain(\"/05_kyukeishakeikaikuiki/\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayerById(\"sediment-landslide\").tileUrl).toContain(\"/05_jisuberikeikaikuiki/\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"includes the sediment layers but not the avalanche layer\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(SEDIMENT_LAYER_IDS).toEqual([",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(isSedimentLayer(id)).toBe(true);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayerById(id).tileUrl).toContain(\"/05_\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(isSedimentLayer(\"flood\")).toBe(false);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(layer.tileUrl).not.toContain(\"nadare\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"carries the sediment source line naming the 国土数値情報 data and GSI's processing\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(SEDIMENT_SOURCE_LABEL).toContain(\"国土数値情報（令和７年度土砂災害警戒区域）\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function isSedimentLayer(id: HazardLayerId): boolean {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const SEDIMENT_SOURCE_LABEL =",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function toggleSedimentLayers(active: readonly HazardLayerId[]): HazardLayerId[] {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLayers.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "if (allOn) next.delete(id);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import { describe, expect, it } from \"vitest\";",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "describe(\"hazardLayersForEmergency\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"maps heavy-rain and flood warnings to flood + inland water\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayersForEmergency(\"weather\", \"大雨警報\")).toEqual([\"flood\", \"inland-water\"]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayersForEmergency(\"weather\", \"大雨特別警報\")).toEqual([\"flood\", \"inland-water\"]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayersForEmergency(\"weather\", \"洪水警報\")).toEqual([\"flood\", \"inland-water\"]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayersForEmergency(\"weather\", \"レベル４大雨危険警報\")).toEqual([\"flood\", \"inland-water\"]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayersForEmergency(\"river_flood\", \"レベル３氾濫警報\")).toEqual([\"flood\", \"inland-water\"]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayersForEmergency(\"river_flood\", \"氾濫発生情報\")).toEqual([\"flood\", \"inland-water\"]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayersForEmergency(\"senjo_forecast\", \"線状降水帯直前予測\")).toEqual([\"flood\", \"inland-water\"]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"maps storm-surge warnings to the storm-surge layer\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(hazardLayersForEmergency(\"weather\", \"高潮警報\")).toEqual([\"storm-surge\"]);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const HAZARD_LINK_ZOOM = 14;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function hazardLayersForEmergency(category: string, kindName: string): HazardLayerId[] {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (kindName.includes(\"高潮\")) return [\"storm-surge\"];",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (kindName.includes(\"津波\")) return [\"tsunami\"];",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function hazardMapHref(",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (layers.length > 0) params.set(\"layers\", layers.join(\",\"));",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function parseCoordinate(raw: string | undefined, range: readonly [number, number]): number | null {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (raw === undefined) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!Number.isFinite(value) || value < range[0] || value > range[1]) return null;",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function parseHazardMapQuery(params: {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    },
+    {
+      "file": "lib/weather/hazard/hazardMapLink.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (params.z !== undefined) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/emergency/page.tsx",
+      "status": "modified",
+      "additions": 23,
+      "deletions": 1,
+      "patch": "diff --git a/app/emergency/page.tsx b/app/emergency/page.tsx\nindex 259178440..5dbc3ec1b 100644\n--- a/app/emergency/page.tsx\n+++ b/app/emergency/page.tsx\n@@ -3,6 +3,7 @@ import Link from \"next/link\";\n import { readEmergencyView } from \"./loadEmergency\";\n import NearbySupport from \"./NearbySupport\";\n import { layersForEmergency } from \"../../lib/emergency/shelters\";\n+import { hazardLayersForEmergency, hazardMapHref } from \"../../lib/weather/hazard/hazardMapLink\";\n import type { EmergencyView, EmergencyViewItem } from \"../../lib/weather/jmaXml/jmaEmergency\";\n \n // Emergency layer top (case #407; scope widened by case #431): the list\n@@ -25,6 +26,7 @@ const timeFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n \n interface EmergencyEvent {\n   key: string;\n+  category: EmergencyViewItem[\"category\"];\n   kindName: string;\n   headline: string;\n   publishingOffice: string;\n@@ -39,7 +41,7 @@ function groupEvents(items: EmergencyViewItem[]): EmergencyEvent[] {\n   for (const item of items) {\n     const key = [item.category, item.kindName, item.headline, item.reportDateTime, item.publishingOffice].join(\"|\");\n     const group = groups.get(key) ?? {\n-      key, kindName: item.kindName, headline: item.headline, publishingOffice: item.publishingOffice,\n+      key, category: item.category, kindName: item.kindName, headline: item.headline, publishingOffice: item.publishingOffice,\n       reportDateTime: item.reportDateTime, firstReportDateTime: item.firstReportDateTime,\n       cancelled: item.cancelled, areas: [],\n     };\n@@ -125,6 +127,26 @@ export default async function EmergencyPage() {\n               <p style={{ fontSize: 13, margin: 0, opacity: 0.9 }}>\n                 対象：{event.areas.map(area => area.areaName).join(\"、\")}\n               </p>\n+              {/* Issue #490: from a warning to that municipality's hazard\n+                  map, centred on its representative point with the layers\n+                  matching the warning kind. Areas without a point\n+                  (tsunami zones, river reaches) get no link. */}\n+              {event.areas.some(area => area.point) && (\n+                <p style={{ fontSize: 13, margin: \"6px 0 0\" }}>\n+                  この地域のハザードマップ：\n+                  {event.areas.filter(area => area.point).map((area, index) => (\n+                    <span key={`${area.areaCode}-${area.areaName}`}>\n+                      {index > 0 && \"、\"}\n+                      <Link\n+                        href={hazardMapHref(area.point!, hazardLayersForEmergency(event.category, event.kindName))}\n+                        style={{ color: \"#fda4a4\" }}\n+                      >\n+                        {area.areaName}\n+                      </Link>\n+                    </span>\n+                  ))}\n+                </p>\n+              )}\n             </section>\n           ))\n         )}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/app/emergency/page.tsx",
+      "source": {
+        "path": "app/emergency/page.tsx",
+        "coverage": "全文",
+        "text": "import type { Metadata } from \"next\";\nimport Link from \"next/link\";\nimport { readEmergencyView } from \"./loadEmergency\";\nimport NearbySupport from \"./NearbySupport\";\nimport { layersForEmergency } from \"../../lib/emergency/shelters\";\nimport { hazardLayersForEmergency, hazardMapHref } from \"../../lib/weather/hazard/hazardMapLink\";\nimport type { EmergencyView, EmergencyViewItem } from \"../../lib/weather/jmaXml/jmaEmergency\";\n\n// Emergency layer top (case #407; scope widened by case #431): the list\n// of disaster-level warnings currently in effect — every 警報 kind\n// (特別警報 included), sediment-disaster alerts, tsunami warnings and\n// river-flood warnings — exactly as the Japan Meteorological Agency\n// issued them. Headlines are JMA's own text, unaltered; this page adds\n// no judgement of its own.\nexport const metadata: Metadata = {\n  title: \"発令中の警報・土砂災害警戒情報・津波警報 | さきどり\",\n  description:\n    \"気象庁が発表中の警報（特別警報を含む）、土砂災害警戒情報、津波警報、指定河川洪水予報の一覧。見出しは気象庁の原文のまま掲載しています。\",\n  alternates: { canonical: \"https://emergencyalert.news/emergency\" },\n};\nexport const dynamic = \"force-dynamic\";\n\nconst timeFormat = new Intl.DateTimeFormat(\"ja-JP\", {\n  timeZone: \"Asia/Tokyo\", month: \"numeric\", day: \"numeric\", hour: \"2-digit\", minute: \"2-digit\", hourCycle: \"h23\",\n});\n\ninterface EmergencyEvent {\n  key: string;\n  category: EmergencyViewItem[\"category\"];\n  kindName: string;\n  headline: string;\n  publishingOffice: string;\n  reportDateTime: string;\n  firstReportDateTime: string;\n  cancelled: boolean;\n  areas: EmergencyViewItem[];\n}\n\nfunction groupEvents(items: EmergencyViewItem[]): EmergencyEvent[] {\n  const groups = new Map<string, EmergencyEvent>();\n  for (const item of items) {\n    const key = [item.category, item.kindName, item.headline, item.reportDateTime, item.publishingOffice].join(\"|\");\n    const group = groups.get(key) ?? {\n      key, category: item.category, kindName: item.kindName, headline: item.headline, publishingOffice: item.publishingOffice,\n      reportDateTime: item.reportDateTime, firstReportDateTime: item.firstReportDateTime,\n      cancelled: item.cancelled, areas: [],\n    };\n    group.areas.push(item);\n    group.cancelled = group.cancelled && item.cancelled;\n    if (item.firstReportDateTime < group.firstReportDateTime) group.firstReportDateTime = item.firstReportDateTime;\n    groups.set(key, group);\n  }\n  return [...groups.values()].sort((a, b) => b.reportDateTime.localeCompare(a.reportDateTime));\n}\n\nexport default async function EmergencyPage() {\n  let view: EmergencyView = { active: false, faceActive: false, bandActive: false, items: [], generatedAt: new Date().toISOString() };\n  try {\n    view = await readEmergencyView();\n  } catch {\n    // Storage not ready yet (migration pending) — show the quiet state.\n  }\n  const events = groupEvents(view.items);\n  // Phase 2 (case #432): shelter filtering follows the hazards currently\n  // in effect. Cancelled (held) items no longer filter.\n  const activeItems = view.items.filter(item => !item.cancelled);\n  const activeLayers = layersForEmergency(activeItems);\n  const activeKindNames = [...new Set(activeItems.map(item => item.kindName))];\n\n  return (\n    <main\n      style={{\n        minHeight: \"100vh\",\n        boxSizing: \"border-box\",\n        padding: \"32px clamp(16px, 5vw, 48px) 48px\",\n        background: \"radial-gradient(ellipse at 75% 0, #4a1620, #241019 50%, #170b12 85%)\",\n        color: \"#fdf0f0\",\n        fontFamily: '\"Hiragino Sans\", \"Noto Sans JP\", system-ui, sans-serif',\n        lineHeight: 1.7,\n      }}\n    >\n      <div style={{ maxWidth: 720, marginInline: \"auto\" }}>\n        <h1 style={{ fontSize: 22, margin: \"0 0 8px\" }}>発令中の警報</h1>\n        <p style={{ fontSize: 14, opacity: 0.85, margin: \"0 0 20px\" }}>\n          気象庁が発表している警報（特別警報を含む）、土砂災害警戒情報、津波警報と、指定河川洪水予報のうち氾濫警戒情報以上の一覧です。\n          見出しは気象庁の発表文をそのまま載せています。解除されたものは、解除から10分間だけ「解除」と示して残ります。\n        </p>\n\n        {events.length === 0 ? (\n          <p style={{ fontSize: 15, padding: \"16px 18px\", border: \"1px solid rgba(255,255,255,0.25)\", borderRadius: 10 }}>\n            現在、発令中の警報・土砂災害警戒情報・津波警報はありません。\n          </p>\n        ) : (\n          events.map(event => (\n            <section\n              key={event.key}\n              style={{\n                padding: \"16px 18px\",\n                marginBottom: 14,\n                border: `1px solid ${event.cancelled ? \"rgba(255,255,255,0.25)\" : \"rgba(255,90,80,0.65)\"}`,\n                borderRadius: 10,\n                background: event.cancelled ? \"rgba(255,255,255,0.04)\" : \"rgba(120,10,10,0.25)\",\n                opacity: event.cancelled ? 0.75 : 1,\n              }}\n            >\n              <p style={{ margin: \"0 0 6px\", fontSize: 13 }}>\n                <strong\n                  style={{\n                    display: \"inline-block\",\n                    padding: \"1px 8px\",\n                    marginRight: 8,\n                    borderRadius: 999,\n                    background: event.cancelled ? \"#5b6b82\" : \"#c81e1e\",\n                    color: \"#fff\",\n                    fontSize: 12,\n                  }}\n                >\n                  {event.kindName}\n                </strong>\n                {event.cancelled ? \"解除されました\" : \"発令中\"}\n                {\" ・ \"}\n                {event.publishingOffice}\n                {\" ・ \"}\n                {timeFormat.format(new Date(event.reportDateTime))} 発表\n              </p>\n              <h2 style={{ fontSize: 16, margin: \"0 0 8px\", lineHeight: 1.6 }}>{event.headline}</h2>\n              <p style={{ fontSize: 13, margin: 0, opacity: 0.9 }}>\n                対象：{event.areas.map(area => area.areaName).join(\"、\")}\n              </p>\n              {/* Issue #490: from a warning to that municipality's hazard\n                  map, centred on its representative point with the layers\n                  matching the warning kind. Areas without a point\n                  (tsunami zones, river reaches) get no link. */}\n              {event.areas.some(area => area.point) && (\n                <p style={{ fontSize: 13, margin: \"6px 0 0\" }}>\n                  この地域のハザードマップ：\n                  {event.areas.filter(area => area.point).map((area, index) => (\n                    <span key={`${area.areaCode}-${area.areaName}`}>\n                      {index > 0 && \"、\"}\n                      <Link\n                        href={hazardMapHref(area.point!, hazardLayersForEmergency(event.category, event.kindName))}\n                        style={{ color: \"#fda4a4\" }}\n                      >\n                        {area.areaName}\n                      </Link>\n                    </span>\n                  ))}\n                </p>\n              )}\n            </section>\n          ))\n        )}\n\n        <NearbySupport activeLayers={activeLayers} activeKindNames={activeKindNames} />\n\n        <p style={{ marginTop: 32, fontSize: 13 }}>\n          <Link href=\"/hazard-map\" style={{ color: \"#fda4a4\" }}>現在地のまわりの浸水想定区域をハザードマップで見る</Link>\n        </p>\n        <p style={{ fontSize: 13 }}>\n          <Link href=\"/\" style={{ color: \"#fda4a4\" }}>トップ（LIVE JAPAN）に戻る</Link>\n        </p>\n        <p style={{ fontSize: 12, opacity: 0.6 }}>\n          出典：気象庁「防災情報XML」で発表された電文をもとに、発表・訂正・取消へそのまま追随して表示しています。\n        </p>\n      </div>\n    </main>\n  );\n}\n",
+        "sha256": "e5176f1e2fd164bba447a328a60215aa7f557594d5ddd35e83401937532ecb21"
+      }
+    },
+    {
+      "path": "app/hazard-map/HazardMap.tsx",
+      "status": "modified",
+      "additions": 50,
+      "deletions": 8,
+      "patch": "diff --git a/app/hazard-map/HazardMap.tsx b/app/hazard-map/HazardMap.tsx\nindex 3912bc409..0e7b76d10 100644\n--- a/app/hazard-map/HazardMap.tsx\n+++ b/app/hazard-map/HazardMap.tsx\n@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from \"react\";\n import type { Map as LeafletMap } from \"leaflet\";\n import {\n   HAZARD_ATTRIBUTION, HAZARD_COMMON_NOTES, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM, HAZARD_SOURCE_LABEL,\n-  toggleHazardLayer, type HazardLayerId,\n+  SEDIMENT_NOTES, SEDIMENT_SOURCE_LABEL,\n+  isSedimentLayer, toggleHazardLayer, toggleSedimentLayers, type HazardLayerId,\n } from \"../../lib/weather/hazard/hazardMapLayers\";\n+import { HAZARD_LINK_ZOOM } from \"../../lib/weather/hazard/hazardMapLink\";\n import styles from \"./hazard-map.module.css\";\n \n // Dedicated hazard map (Issue #485): the reader checks the inundation\n@@ -20,17 +22,31 @@ import styles from \"./hazard-map.module.css\";\n // panel covered much of the map, and the same notes were duplicated\n // under the map. Only controls (現在地, layer toggles, zoom) stay on\n // the map.\n-const SEDIMENT_NOTE =\n-  \"土砂災害警戒区域は、元データ（国土数値情報）の利用条件の確認が済んでいないため、現在は表示していません。\";\n+// Sediment layers joined in Issue #490, once their 国土数値情報 terms\n+// were settled (see hazardMapLayers.ts). The toggle UI follows the\n+// NHK hazard map's shape: 土砂災害 is one group switch with the three\n+// kinds （土石流／急傾斜地の崩壊／地すべり） as sub-toggles.\n+//\n+// The screen can also be opened centred on a municipality with layers\n+// preselected (Issue #490): /emergency links here with the warned\n+// municipality's representative point in the query. Those coordinates\n+// are public reference data, not the reader's location.\n const japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];\n const locateZoom = 14;\n \n-export default function HazardMap() {\n+export interface HazardMapInitialView {\n+  center?: [number, number] | null;\n+  zoom?: number | null;\n+  layers?: HazardLayerId[];\n+}\n+\n+export default function HazardMap({ center = null, zoom = null, layers = [] }: HazardMapInitialView) {\n   const element = useRef<HTMLDivElement>(null);\n   const [map, setMap] = useState<LeafletMap>();\n-  const [activeHazards, setActiveHazards] = useState<HazardLayerId[]>([]);\n+  const [activeHazards, setActiveHazards] = useState<HazardLayerId[]>(layers);\n   const [status, setStatus] = useState<string>(\"\");\n   const locating = useRef(false);\n+  const initialView = useRef({ center, zoom });\n \n   useEffect(() => {\n     let disposed = false;\n@@ -40,7 +56,12 @@ export default function HazardMap() {\n       instance = L.map(element.current, {\n         minZoom: 2, maxZoom: HAZARD_MAX_MAP_ZOOM, zoomSnap: 0.25, zoomControl: false,\n       });\n-      instance.fitBounds(japan, { padding: [18, 18], maxZoom: 5 });\n+      const { center: initialCenter, zoom: initialZoom } = initialView.current;\n+      if (initialCenter) {\n+        instance.setView(initialCenter, initialZoom ?? HAZARD_LINK_ZOOM);\n+      } else {\n+        instance.fitBounds(japan, { padding: [18, 18], maxZoom: 5 });\n+      }\n       L.control.zoom({ position: \"bottomright\" }).addTo(instance);\n       L.tileLayer(\"https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png\", {\n         attribution: '<a href=\"https://maps.gsi.go.jp/development/ichiran.html\">地理院タイル</a>',\n@@ -105,6 +126,10 @@ export default function HazardMap() {\n     );\n   };\n \n+  const mainLayers = HAZARD_LAYERS.filter(layer => !isSedimentLayer(layer.id));\n+  const sedimentLayers = HAZARD_LAYERS.filter(layer => isSedimentLayer(layer.id));\n+  const sedimentActiveCount = sedimentLayers.filter(layer => activeHazards.includes(layer.id)).length;\n+\n   return (\n     <div>\n       <div className={styles.mapShell}>\n@@ -113,13 +138,29 @@ export default function HazardMap() {\n         <div className={styles.hazardPanel}>\n           <div className={styles.hazardToggles} role=\"group\" aria-label=\"ハザードマップの表示切替\">\n             <span className={styles.hazardTitle}>表示する災害</span>\n-            {HAZARD_LAYERS.map(layer => (\n+            {mainLayers.map(layer => (\n               <button key={layer.id} type=\"button\" aria-pressed={activeHazards.includes(layer.id)}\n                 className={activeHazards.includes(layer.id) ? styles.hazardOn : undefined}\n                 onClick={() => setActiveHazards(current => toggleHazardLayer(current, layer.id))}>\n                 {layer.label}\n               </button>\n             ))}\n+            <button type=\"button\" aria-pressed={sedimentActiveCount === sedimentLayers.length}\n+              className={sedimentActiveCount > 0 ? styles.hazardOn : undefined}\n+              onClick={() => setActiveHazards(current => toggleSedimentLayers(current))}>\n+              土砂災害\n+            </button>\n+            {sedimentActiveCount > 0 && (\n+              <div className={styles.hazardSubToggles} role=\"group\" aria-label=\"土砂災害の種類\">\n+                {sedimentLayers.map(layer => (\n+                  <button key={layer.id} type=\"button\" aria-pressed={activeHazards.includes(layer.id)}\n+                    className={activeHazards.includes(layer.id) ? styles.hazardOn : undefined}\n+                    onClick={() => setActiveHazards(current => toggleHazardLayer(current, layer.id))}>\n+                    {layer.label}\n+                  </button>\n+                ))}\n+              </div>\n+            )}\n           </div>\n         </div>\n       </div>\n@@ -130,8 +171,9 @@ export default function HazardMap() {\n           ハザードマップポータルサイト（国土交通省・国土地理院）がオープンデータとして配信する「重ねるハザードマップ」のタイルを、表示時にそのまま読み込んでいます。\n         </p>\n         {HAZARD_LAYERS.map(layer => <p key={layer.id}>{layer.coverageNote}</p>)}\n+        <p>{SEDIMENT_SOURCE_LABEL}</p>\n+        {SEDIMENT_NOTES.map(note => <p key={note}>{note}</p>)}\n         {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}\n-        <p>{SEDIMENT_NOTE}</p>\n       </section>\n     </div>\n   );\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/app/hazard-map/HazardMap.tsx",
+      "source": {
+        "path": "app/hazard-map/HazardMap.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport { useEffect, useRef, useState } from \"react\";\nimport type { Map as LeafletMap } from \"leaflet\";\nimport {\n  HAZARD_ATTRIBUTION, HAZARD_COMMON_NOTES, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM, HAZARD_SOURCE_LABEL,\n  SEDIMENT_NOTES, SEDIMENT_SOURCE_LABEL,\n  isSedimentLayer, toggleHazardLayer, toggleSedimentLayers, type HazardLayerId,\n} from \"../../lib/weather/hazard/hazardMapLayers\";\nimport { HAZARD_LINK_ZOOM } from \"../../lib/weather/hazard/hazardMapLink\";\nimport styles from \"./hazard-map.module.css\";\n\n// Dedicated hazard map (Issue #485): the reader checks the inundation\n// zones around their own location. Geolocation follows the site's\n// existing pattern (NearbySupport / MY): it runs only when the reader\n// taps the 現在地 button, and the coordinates are used solely to centre\n// this map in the browser — they are never sent to a server or stored.\n//\n// Layout (Issue #488, owner feedback on a real device): the map itself\n// is fullscreen, and the source / coverage / caution texts live in one\n// fixed block below the map instead of floating over it — the floating\n// panel covered much of the map, and the same notes were duplicated\n// under the map. Only controls (現在地, layer toggles, zoom) stay on\n// the map.\n// Sediment layers joined in Issue #490, once their 国土数値情報 terms\n// were settled (see hazardMapLayers.ts). The toggle UI follows the\n// NHK hazard map's shape: 土砂災害 is one group switch with the three\n// kinds （土石流／急傾斜地の崩壊／地すべり） as sub-toggles.\n//\n// The screen can also be opened centred on a municipality with layers\n// preselected (Issue #490): /emergency links here with the warned\n// municipality's representative point in the query. Those coordinates\n// are public reference data, not the reader's location.\nconst japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];\nconst locateZoom = 14;\n\nexport interface HazardMapInitialView {\n  center?: [number, number] | null;\n  zoom?: number | null;\n  layers?: HazardLayerId[];\n}\n\nexport default function HazardMap({ center = null, zoom = null, layers = [] }: HazardMapInitialView) {\n  const element = useRef<HTMLDivElement>(null);\n  const [map, setMap] = useState<LeafletMap>();\n  const [activeHazards, setActiveHazards] = useState<HazardLayerId[]>(layers);\n  const [status, setStatus] = useState<string>(\"\");\n  const locating = useRef(false);\n  const initialView = useRef({ center, zoom });\n\n  useEffect(() => {\n    let disposed = false;\n    let instance: LeafletMap | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed || !element.current) return;\n      instance = L.map(element.current, {\n        minZoom: 2, maxZoom: HAZARD_MAX_MAP_ZOOM, zoomSnap: 0.25, zoomControl: false,\n      });\n      const { center: initialCenter, zoom: initialZoom } = initialView.current;\n      if (initialCenter) {\n        instance.setView(initialCenter, initialZoom ?? HAZARD_LINK_ZOOM);\n      } else {\n        instance.fitBounds(japan, { padding: [18, 18], maxZoom: 5 });\n      }\n      L.control.zoom({ position: \"bottomright\" }).addTo(instance);\n      L.tileLayer(\"https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png\", {\n        attribution: '<a href=\"https://maps.gsi.go.jp/development/ichiran.html\">地理院タイル</a>',\n      }).addTo(instance);\n      setMap(instance);\n    });\n    return () => { disposed = true; instance?.remove(); };\n  }, []);\n\n  // Portal tiles are read directly at display time, in their own pane\n  // under any markers. The tile layer's attribution joins the map's\n  // attribution control only while a hazard layer is on.\n  useEffect(() => {\n    if (!map) return;\n    let disposed = false;\n    let group: { remove: () => void } | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed) return;\n      const pane = map.getPane(\"hazardMap\") ?? map.createPane(\"hazardMap\");\n      pane.style.zIndex = \"400\";\n      pane.style.pointerEvents = \"none\";\n      const layerGroup = L.layerGroup().addTo(map);\n      group = layerGroup;\n      for (const layer of HAZARD_LAYERS) {\n        if (!activeHazards.includes(layer.id)) continue;\n        L.tileLayer(layer.tileUrl, {\n          pane: \"hazardMap\",\n          minZoom: layer.minZoom,\n          maxZoom: layer.maxZoom,\n          attribution: HAZARD_ATTRIBUTION,\n        }).addTo(layerGroup);\n      }\n    });\n    return () => { disposed = true; group?.remove(); };\n  }, [map, activeHazards]);\n\n  const locate = () => {\n    if (!map || locating.current) return;\n    if (!(\"geolocation\" in navigator)) {\n      setStatus(\"このブラウザでは位置情報を取得できませんでした。\");\n      return;\n    }\n    locating.current = true;\n    setStatus(\"現在地を確認しています…\");\n    navigator.geolocation.getCurrentPosition(\n      position => {\n        locating.current = false;\n        const { latitude, longitude } = position.coords;\n        setStatus(\"\");\n        void import(\"leaflet\").then(L => {\n          L.circleMarker([latitude, longitude], {\n            radius: 8, color: \"#2563eb\", weight: 2, fillColor: \"#3b82f6\", fillOpacity: 0.85,\n          }).addTo(map).bindTooltip(\"現在地\", { direction: \"top\" });\n          map.flyTo([latitude, longitude], Math.max(map.getZoom(), locateZoom), { duration: 0.8 });\n        });\n      },\n      () => {\n        locating.current = false;\n        setStatus(\"位置情報を取得できませんでした。ブラウザの位置情報の許可をご確認ください。\");\n      },\n      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },\n    );\n  };\n\n  const mainLayers = HAZARD_LAYERS.filter(layer => !isSedimentLayer(layer.id));\n  const sedimentLayers = HAZARD_LAYERS.filter(layer => isSedimentLayer(layer.id));\n  const sedimentActiveCount = sedimentLayers.filter(layer => activeHazards.includes(layer.id)).length;\n\n  return (\n    <div>\n      <div className={styles.mapShell}>\n        <div ref={element} className={styles.map} role=\"region\" aria-label=\"ハザードマップ\" />\n        <button type=\"button\" className={styles.locate} disabled={!map} onClick={locate}>現在地</button>\n        <div className={styles.hazardPanel}>\n          <div className={styles.hazardToggles} role=\"group\" aria-label=\"ハザードマップの表示切替\">\n            <span className={styles.hazardTitle}>表示する災害</span>\n            {mainLayers.map(layer => (\n              <button key={layer.id} type=\"button\" aria-pressed={activeHazards.includes(layer.id)}\n                className={activeHazards.includes(layer.id) ? styles.hazardOn : undefined}\n                onClick={() => setActiveHazards(current => toggleHazardLayer(current, layer.id))}>\n                {layer.label}\n              </button>\n            ))}\n            <button type=\"button\" aria-pressed={sedimentActiveCount === sedimentLayers.length}\n              className={sedimentActiveCount > 0 ? styles.hazardOn : undefined}\n              onClick={() => setActiveHazards(current => toggleSedimentLayers(current))}>\n              土砂災害\n            </button>\n            {sedimentActiveCount > 0 && (\n              <div className={styles.hazardSubToggles} role=\"group\" aria-label=\"土砂災害の種類\">\n                {sedimentLayers.map(layer => (\n                  <button key={layer.id} type=\"button\" aria-pressed={activeHazards.includes(layer.id)}\n                    className={activeHazards.includes(layer.id) ? styles.hazardOn : undefined}\n                    onClick={() => setActiveHazards(current => toggleHazardLayer(current, layer.id))}>\n                    {layer.label}\n                  </button>\n                ))}\n              </div>\n            )}\n          </div>\n        </div>\n      </div>\n      {status && <p role=\"status\" className={styles.status}>{status}</p>}\n      <section className={styles.notes} aria-label=\"出典と注記\">\n        <p className={styles.notesSource}>{HAZARD_SOURCE_LABEL}</p>\n        <p>\n          ハザードマップポータルサイト（国土交通省・国土地理院）がオープンデータとして配信する「重ねるハザードマップ」のタイルを、表示時にそのまま読み込んでいます。\n        </p>\n        {HAZARD_LAYERS.map(layer => <p key={layer.id}>{layer.coverageNote}</p>)}\n        <p>{SEDIMENT_SOURCE_LABEL}</p>\n        {SEDIMENT_NOTES.map(note => <p key={note}>{note}</p>)}\n        {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}\n      </section>\n    </div>\n  );\n}\n",
+        "sha256": "6ee7d8391b3c292f141a90af640ee0f6e607927d48db02586941bf3cd9fb81b6"
+      }
+    },
+    {
+      "path": "app/hazard-map/hazard-map.module.css",
+      "status": "modified",
+      "additions": 12,
+      "deletions": 0,
+      "patch": "diff --git a/app/hazard-map/hazard-map.module.css b/app/hazard-map/hazard-map.module.css\nindex e80471a98..bda559f66 100644\n--- a/app/hazard-map/hazard-map.module.css\n+++ b/app/hazard-map/hazard-map.module.css\n@@ -55,6 +55,18 @@\n }\n .hazardToggles button:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n \n+/* Sediment sub-toggles (Issue #490): the three sediment kinds sit on\n+   their own row under the 土砂災害 group switch, NHK-style. */\n+.hazardSubToggles {\n+  display: flex;\n+  flex-wrap: wrap;\n+  gap: 6px;\n+  flex-basis: 100%;\n+  padding-top: 6px;\n+  border-top: 1px solid rgba(255, 255, 255, 0.18);\n+}\n+.hazardSubToggles button { font-size: .92em; }\n+\n .status {\n   max-width: 860px;\n   margin: 10px auto 0;\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/app/hazard-map/hazard-map.module.css",
+      "source": {
+        "path": "app/hazard-map/hazard-map.module.css",
+        "coverage": "全文",
+        "text": ".mapShell { position: relative; isolation: isolate; }\n.map {\n  /* Fullscreen (Issue #488): the map fills the viewport width and one\n     full viewport height. No card border or rounding — the reader is\n     here to read the map itself. */\n  height: 100vh;\n  height: 100dvh;\n  background: #e8eff7;\n  isolation: isolate;\n}\n\n.locate {\n  position: absolute; z-index: 900; top: 12px; left: 12px;\n  padding: 8px 14px; min-height: 36px; border: 1px solid #4b6885; border-radius: 10px;\n  background: #10243b; color: #eff8ff; cursor: pointer; font: inherit; font-weight: 700; font-size: .85rem;\n}\n.locate:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n.locate:disabled { opacity: .55; cursor: default; }\n\n.hazardPanel {\n  position: absolute;\n  z-index: 900;\n  left: 12px;\n  bottom: 12px;\n  max-width: min(78vw, 340px);\n}\n.hazardToggles {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  align-items: center;\n  padding: 6px 8px;\n  border: 1px solid #4b6885;\n  border-radius: 10px;\n  background: rgba(16, 36, 59, 0.92);\n  color: #eff8ff;\n  font-size: .78rem;\n}\n.hazardTitle { font-weight: 700; margin-right: 2px; }\n.hazardToggles button {\n  padding: 5px 10px;\n  min-height: 30px;\n  border: 1px solid #54718e;\n  border-radius: 999px;\n  background: #19334d;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n}\n.hazardToggles button.hazardOn {\n  background: #b91c1c;\n  border-color: #fca5a5;\n  color: #fff;\n  font-weight: 700;\n}\n.hazardToggles button:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n\n/* Sediment sub-toggles (Issue #490): the three sediment kinds sit on\n   their own row under the 土砂災害 group switch, NHK-style. */\n.hazardSubToggles {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  flex-basis: 100%;\n  padding-top: 6px;\n  border-top: 1px solid rgba(255, 255, 255, 0.18);\n}\n.hazardSubToggles button { font-size: .92em; }\n\n.status {\n  max-width: 860px;\n  margin: 10px auto 0;\n  padding: 0 clamp(16px, 5vw, 48px);\n  box-sizing: border-box;\n  font-size: 13px;\n  opacity: .9;\n}\n\n/* Source and notes live in one fixed block below the map (Issue #488),\n   never floating over it. The block aligns with the page's text column. */\n.notes {\n  max-width: 860px;\n  margin: 20px auto 0;\n  padding: 0 clamp(16px, 5vw, 48px);\n  box-sizing: border-box;\n  font-size: 13px;\n  line-height: 1.7;\n  color: #dbeafe;\n}\n.notes p { margin: 0 0 6px; }\n.notes p:last-child { margin-bottom: 0; }\n.notes .notesSource { font-weight: 700; color: #eff8ff; }\n",
+        "sha256": "1147a73d101f930d324d010cd7cb3ccb7caa4849e59efd38da098ef90d3302ca"
+      }
+    },
+    {
+      "path": "app/hazard-map/page.tsx",
+      "status": "modified",
+      "additions": 20,
+      "deletions": 7,
+      "patch": "diff --git a/app/hazard-map/page.tsx b/app/hazard-map/page.tsx\nindex 556843546..f1036bffc 100644\n--- a/app/hazard-map/page.tsx\n+++ b/app/hazard-map/page.tsx\n@@ -1,27 +1,40 @@\n import type { Metadata } from \"next\";\n import Link from \"next/link\";\n import HazardMap from \"./HazardMap\";\n+import { parseHazardMapQuery } from \"../../lib/weather/hazard/hazardMapLink\";\n \n // Hazard map screen (Issue #485): a dedicated screen, separate from the\n // national rain map, because the primary use is checking the risks\n // around your own location — it centres on the reader via GPS and\n // zooms to block level (z17), neither of which the rain map does.\n-// The zones shown are the official inundation estimates published by\n-// the Hazard Map Portal (GSI / MLIT) as open data, read directly at\n-// display time; this service creates or alters no zone data.\n+// The zones shown are the official inundation estimates and\n+// sediment-hazard zones published by the Hazard Map Portal\n+// (GSI / MLIT) as open data, read directly at display time; this\n+// service creates or alters no zone data.\n //\n // Layout (Issue #488): the header is a compact block so the map can be\n // fullscreen (full width, one viewport height), and the source and\n // notes are consolidated in one fixed block below the map, rendered by\n // HazardMap itself.\n+//\n+// Query parameters (Issue #490): /emergency links here with\n+// ?lat=&lng=&z=&layers= to open on a warned municipality with the\n+// matching layers on. The coordinates are the municipality's public\n+// representative point — the reader's own location never travels in a\n+// URL on this site.\n export const metadata: Metadata = {\n   title: \"ハザードマップ | さきどり\",\n   description:\n-    \"現在地のまわりの洪水・内水・高潮・津波の浸水想定区域を地図で確認できます。出典はハザードマップポータルサイト（国土交通省・国土地理院）のオープンデータ。\",\n+    \"現在地のまわりの洪水・内水・高潮・津波の浸水想定区域と土砂災害警戒区域を地図で確認できます。出典はハザードマップポータルサイト（国土交通省・国土地理院）のオープンデータ。\",\n   alternates: { canonical: \"https://emergencyalert.news/hazard-map\" },\n };\n \n-export default function HazardMapPage() {\n+export default async function HazardMapPage({\n+  searchParams,\n+}: {\n+  searchParams: Promise<{ lat?: string; lng?: string; z?: string; layers?: string }>;\n+}) {\n+  const query = parseHazardMapQuery(await searchParams);\n   return (\n     <main\n       style={{\n@@ -45,12 +58,12 @@ export default function HazardMapPage() {\n       >\n         <h1 style={{ fontSize: 22, margin: \"0 0 6px\" }}>ハザードマップ</h1>\n         <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>\n-          現在地のまわりで、洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域を確認できます。\n+          現在地のまわりで、洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域と、土砂災害のおそれのある区域を確認できます。\n           「現在地」ボタンを押すと、あなたのいる場所を中心に表示します。位置情報はこの画面の表示にだけ使い、サーバーへ送ったり保存したりはしません。\n           表示する災害は地図の左下で切り替えてください。\n         </p>\n       </div>\n-      <HazardMap />\n+      <HazardMap center={query.center} zoom={query.zoom} layers={query.layers} />\n       <div\n         style={{\n           maxWidth: 860,\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/app/hazard-map/page.tsx",
+      "source": {
+        "path": "app/hazard-map/page.tsx",
+        "coverage": "全文",
+        "text": "import type { Metadata } from \"next\";\nimport Link from \"next/link\";\nimport HazardMap from \"./HazardMap\";\nimport { parseHazardMapQuery } from \"../../lib/weather/hazard/hazardMapLink\";\n\n// Hazard map screen (Issue #485): a dedicated screen, separate from the\n// national rain map, because the primary use is checking the risks\n// around your own location — it centres on the reader via GPS and\n// zooms to block level (z17), neither of which the rain map does.\n// The zones shown are the official inundation estimates and\n// sediment-hazard zones published by the Hazard Map Portal\n// (GSI / MLIT) as open data, read directly at display time; this\n// service creates or alters no zone data.\n//\n// Layout (Issue #488): the header is a compact block so the map can be\n// fullscreen (full width, one viewport height), and the source and\n// notes are consolidated in one fixed block below the map, rendered by\n// HazardMap itself.\n//\n// Query parameters (Issue #490): /emergency links here with\n// ?lat=&lng=&z=&layers= to open on a warned municipality with the\n// matching layers on. The coordinates are the municipality's public\n// representative point — the reader's own location never travels in a\n// URL on this site.\nexport const metadata: Metadata = {\n  title: \"ハザードマップ | さきどり\",\n  description:\n    \"現在地のまわりの洪水・内水・高潮・津波の浸水想定区域と土砂災害警戒区域を地図で確認できます。出典はハザードマップポータルサイト（国土交通省・国土地理院）のオープンデータ。\",\n  alternates: { canonical: \"https://emergencyalert.news/hazard-map\" },\n};\n\nexport default async function HazardMapPage({\n  searchParams,\n}: {\n  searchParams: Promise<{ lat?: string; lng?: string; z?: string; layers?: string }>;\n}) {\n  const query = parseHazardMapQuery(await searchParams);\n  return (\n    <main\n      style={{\n        minHeight: \"100vh\",\n        boxSizing: \"border-box\",\n        padding: \"0 0 48px\",\n        background:\n          \"radial-gradient(ellipse at 75% 0, #213e62, #101f35 50%, #0c1828 85%)\",\n        color: \"#edf5ff\",\n        fontFamily:\n          '\"Hiragino Sans\", \"Noto Sans JP\", system-ui, sans-serif',\n        lineHeight: 1.7,\n      }}\n    >\n      <div\n        style={{\n          maxWidth: 860,\n          marginInline: \"auto\",\n          padding: \"24px clamp(16px, 5vw, 48px) 16px\",\n        }}\n      >\n        <h1 style={{ fontSize: 22, margin: \"0 0 6px\" }}>ハザードマップ</h1>\n        <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>\n          現在地のまわりで、洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域と、土砂災害のおそれのある区域を確認できます。\n          「現在地」ボタンを押すと、あなたのいる場所を中心に表示します。位置情報はこの画面の表示にだけ使い、サーバーへ送ったり保存したりはしません。\n          表示する災害は地図の左下で切り替えてください。\n        </p>\n      </div>\n      <HazardMap center={query.center} zoom={query.zoom} layers={query.layers} />\n      <div\n        style={{\n          maxWidth: 860,\n          marginInline: \"auto\",\n          padding: \"0 clamp(16px, 5vw, 48px)\",\n        }}\n      >\n        <p style={{ marginTop: 32, fontSize: 13 }}>\n          <Link href=\"/emergency\" style={{ color: \"#fda4a4\" }}>発令中の警報を見る</Link>\n          {\"　\"}\n          <Link href=\"/\" style={{ color: \"#fda4a4\" }}>トップ（LIVE JAPAN）に戻る</Link>\n        </p>\n      </div>\n    </main>\n  );\n}\n",
+        "sha256": "b2c669907194dc8417e3b45c18326854c2ea3264d8883595f3ada7d935a12278"
+      }
+    },
+    {
+      "path": "lib/weather/hazard/hazardMapLayers.test.ts",
+      "status": "modified",
+      "additions": 82,
+      "deletions": 8,
+      "patch": "diff --git a/lib/weather/hazard/hazardMapLayers.test.ts b/lib/weather/hazard/hazardMapLayers.test.ts\nindex 801e6a505..79598d8dd 100644\n--- a/lib/weather/hazard/hazardMapLayers.test.ts\n+++ b/lib/weather/hazard/hazardMapLayers.test.ts\n@@ -5,18 +5,26 @@ import {\n   HAZARD_LAYERS,\n   HAZARD_MAX_MAP_ZOOM,\n   HAZARD_SOURCE_LABEL,\n+  SEDIMENT_LAYER_IDS,\n+  SEDIMENT_NOTES,\n+  SEDIMENT_SOURCE_LABEL,\n   hazardLayerById,\n+  isSedimentLayer,\n   toggleHazardLayer,\n+  toggleSedimentLayers,\n   type HazardLayerId,\n } from \"./hazardMapLayers\";\n \n describe(\"HAZARD_LAYERS\", () => {\n-  it(\"contains the four PDL1.0 layers with unique ids\", () => {\n+  it(\"contains the seven layers with unique ids\", () => {\n     expect(HAZARD_LAYERS.map(layer => layer.id)).toEqual([\n       \"flood\",\n       \"inland-water\",\n       \"storm-surge\",\n       \"tsunami\",\n+      \"sediment-debris-flow\",\n+      \"sediment-steep-slope\",\n+      \"sediment-landslide\",\n     ]);\n     expect(new Set(HAZARD_LAYERS.map(layer => layer.id)).size).toBe(HAZARD_LAYERS.length);\n   });\n@@ -38,18 +46,31 @@ describe(\"HAZARD_LAYERS\", () => {\n     expect(hazardLayerById(\"inland-water\").tileUrl).toContain(\"/02_naisui_data/\");\n     expect(hazardLayerById(\"storm-surge\").tileUrl).toContain(\"/03_hightide_l2_shinsuishin_data/\");\n     expect(hazardLayerById(\"tsunami\").tileUrl).toContain(\"/04_tsunami_newlegend_data/\");\n+    // Sediment layers (Issue #490), measured on the open-data page and\n+    // against live tiles on 2026-12-09.\n+    expect(hazardLayerById(\"sediment-debris-flow\").tileUrl).toContain(\"/05_dosekiryukeikaikuiki/\");\n+    expect(hazardLayerById(\"sediment-steep-slope\").tileUrl).toContain(\"/05_kyukeishakeikaikuiki/\");\n+    expect(hazardLayerById(\"sediment-landslide\").tileUrl).toContain(\"/05_jisuberikeikaikuiki/\");\n   });\n \n-  it(\"does not include the sediment / avalanche layers that carry extra terms\", () => {\n-    // 土砂災害警戒区域 (05_doseki…, 05_kyukeisha…, 05_jisuberi…) and\n-    // 雪崩危険箇所 (05_nadare…) are derived from 国土数値情報 and need\n-    // separate agreement to the KSJ site terms and each prefecture's\n-    // terms, so they stay out until the owner settles that.\n+  it(\"includes the sediment layers but not the avalanche layer\", () => {\n+    // 土砂災害警戒区域 joined in Issue #490 after the owner settled\n+    // the 国土数値情報 terms (non-commercial organisation). 雪崩危険箇所\n+    // (05_nadare…) is a separate dataset and stays out of scope.\n+    expect(SEDIMENT_LAYER_IDS).toEqual([\n+      \"sediment-debris-flow\",\n+      \"sediment-steep-slope\",\n+      \"sediment-landslide\",\n+    ]);\n+    for (const id of SEDIMENT_LAYER_IDS) {\n+      expect(isSedimentLayer(id)).toBe(true);\n+      expect(hazardLayerById(id).tileUrl).toContain(\"/05_\");\n+    }\n+    expect(isSedimentLayer(\"flood\")).toBe(false);\n     for (const layer of HAZARD_LAYERS) {\n-      expect(layer.tileUrl).not.toContain(\"/05_\");\n+      expect(layer.tileUrl).not.toContain(\"nadare\");\n     }\n     const ids: string[] = HAZARD_LAYERS.map(layer => layer.id);\n-    expect(ids).not.toContain(\"sediment\");\n     expect(ids).not.toContain(\"avalanche\");\n   });\n });\n@@ -68,6 +89,27 @@ describe(\"attribution and notes\", () => {\n   it(\"points readers to their municipality's hazard map for the latest detail\", () => {\n     expect(HAZARD_COMMON_NOTES.join(\"\")).toContain(\"市町村のハザードマップ\");\n   });\n+\n+  it(\"carries the sediment source line naming the 国土数値情報 data and GSI's processing\", () => {\n+    expect(SEDIMENT_SOURCE_LABEL).toContain(\"国土数値情報（令和７年度土砂災害警戒区域）\");\n+    expect(SEDIMENT_SOURCE_LABEL).toContain(\"国土地理院が加工\");\n+  });\n+\n+  it(\"notes the sediment data's approximate precision and designation lag\", () => {\n+    const notes = SEDIMENT_NOTES.join(\"\");\n+    expect(notes).toContain(\"1/25,000〜1/50,000相当\");\n+    expect(notes).toContain(\"法定の図書ではありません\");\n+    expect(notes).toContain(\"時間差\");\n+    expect(notes).toContain(\"根拠を示す必要がある資料には使えません\");\n+    expect(notes).toContain(\"所管機関\");\n+  });\n+\n+  it(\"does not repeat the common notes in the sediment notes\", () => {\n+    for (const note of SEDIMENT_NOTES) {\n+      expect(HAZARD_COMMON_NOTES).not.toContain(note);\n+      expect(note).not.toContain(\"色が付いていない場所も安全とは限りません\");\n+    }\n+  });\n });\n \n describe(\"HAZARD_MAX_MAP_ZOOM\", () => {\n@@ -100,3 +142,35 @@ describe(\"toggleHazardLayer\", () => {\n     expect(before).toEqual([\"flood\"]);\n   });\n });\n+\n+describe(\"toggleSedimentLayers\", () => {\n+  it(\"switches all three sediment layers on together\", () => {\n+    expect(toggleSedimentLayers([])).toEqual([\n+      \"sediment-debris-flow\",\n+      \"sediment-steep-slope\",\n+      \"sediment-landslide\",\n+    ]);\n+  });\n+\n+  it(\"completes the group when only some sediment layers are on\", () => {\n+    expect(toggleSedimentLayers([\"sediment-landslide\"])).toEqual([\n+      \"sediment-debris-flow\",\n+      \"sediment-steep-slope\",\n+      \"sediment-landslide\",\n+    ]);\n+  });\n+\n+  it(\"switches all three off when all three are on\", () => {\n+    expect(toggleSedimentLayers([...SEDIMENT_LAYER_IDS])).toEqual([]);\n+  });\n+\n+  it(\"leaves non-sediment layers untouched and keeps HAZARD_LAYERS order\", () => {\n+    expect(toggleSedimentLayers([\"flood\"])).toEqual([\n+      \"flood\",\n+      \"sediment-debris-flow\",\n+      \"sediment-steep-slope\",\n+      \"sediment-landslide\",\n+    ]);\n+    expect(toggleSedimentLayers([\"flood\", ...SEDIMENT_LAYER_IDS])).toEqual([\"flood\"]);\n+  });\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts",
+      "source": {
+        "path": "lib/weather/hazard/hazardMapLayers.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport {\n  HAZARD_ATTRIBUTION,\n  HAZARD_COMMON_NOTES,\n  HAZARD_LAYERS,\n  HAZARD_MAX_MAP_ZOOM,\n  HAZARD_SOURCE_LABEL,\n  SEDIMENT_LAYER_IDS,\n  SEDIMENT_NOTES,\n  SEDIMENT_SOURCE_LABEL,\n  hazardLayerById,\n  isSedimentLayer,\n  toggleHazardLayer,\n  toggleSedimentLayers,\n  type HazardLayerId,\n} from \"./hazardMapLayers\";\n\ndescribe(\"HAZARD_LAYERS\", () => {\n  it(\"contains the seven layers with unique ids\", () => {\n    expect(HAZARD_LAYERS.map(layer => layer.id)).toEqual([\n      \"flood\",\n      \"inland-water\",\n      \"storm-surge\",\n      \"tsunami\",\n      \"sediment-debris-flow\",\n      \"sediment-steep-slope\",\n      \"sediment-landslide\",\n    ]);\n    expect(new Set(HAZARD_LAYERS.map(layer => layer.id)).size).toBe(HAZARD_LAYERS.length);\n  });\n\n  it(\"points every layer at the portal's open-data tile host\", () => {\n    for (const layer of HAZARD_LAYERS) {\n      expect(layer.tileUrl).toMatch(\n        /^https:\\/\\/disaportaldata\\.gsi\\.go\\.jp\\/raster\\/[a-z0-9_]+\\/\\{z\\}\\/\\{x\\}\\/\\{y\\}\\.png$/,\n      );\n      expect(layer.minZoom).toBe(2);\n      expect(layer.maxZoom).toBe(17);\n      expect(layer.label.length).toBeGreaterThan(0);\n      expect(layer.coverageNote.length).toBeGreaterThan(0);\n    }\n  });\n\n  it(\"uses the exact tile paths published on the portal's open-data page\", () => {\n    expect(hazardLayerById(\"flood\").tileUrl).toContain(\"/01_flood_l2_shinsuishin_data/\");\n    expect(hazardLayerById(\"inland-water\").tileUrl).toContain(\"/02_naisui_data/\");\n    expect(hazardLayerById(\"storm-surge\").tileUrl).toContain(\"/03_hightide_l2_shinsuishin_data/\");\n    expect(hazardLayerById(\"tsunami\").tileUrl).toContain(\"/04_tsunami_newlegend_data/\");\n    // Sediment layers (Issue #490), measured on the open-data page and\n    // against live tiles on 2026-12-09.\n    expect(hazardLayerById(\"sediment-debris-flow\").tileUrl).toContain(\"/05_dosekiryukeikaikuiki/\");\n    expect(hazardLayerById(\"sediment-steep-slope\").tileUrl).toContain(\"/05_kyukeishakeikaikuiki/\");\n    expect(hazardLayerById(\"sediment-landslide\").tileUrl).toContain(\"/05_jisuberikeikaikuiki/\");\n  });\n\n  it(\"includes the sediment layers but not the avalanche layer\", () => {\n    // 土砂災害警戒区域 joined in Issue #490 after the owner settled\n    // the 国土数値情報 terms (non-commercial organisation). 雪崩危険箇所\n    // (05_nadare…) is a separate dataset and stays out of scope.\n    expect(SEDIMENT_LAYER_IDS).toEqual([\n      \"sediment-debris-flow\",\n      \"sediment-steep-slope\",\n      \"sediment-landslide\",\n    ]);\n    for (const id of SEDIMENT_LAYER_IDS) {\n      expect(isSedimentLayer(id)).toBe(true);\n      expect(hazardLayerById(id).tileUrl).toContain(\"/05_\");\n    }\n    expect(isSedimentLayer(\"flood\")).toBe(false);\n    for (const layer of HAZARD_LAYERS) {\n      expect(layer.tileUrl).not.toContain(\"nadare\");\n    }\n    const ids: string[] = HAZARD_LAYERS.map(layer => layer.id);\n    expect(ids).not.toContain(\"avalanche\");\n  });\n});\n\ndescribe(\"attribution and notes\", () => {\n  it(\"carries the portal attribution required by the open-data terms\", () => {\n    expect(HAZARD_SOURCE_LABEL).toBe(\"出典：ハザードマップポータルサイト\");\n    expect(HAZARD_ATTRIBUTION).toContain(\"出典：ハザードマップポータルサイト\");\n    expect(HAZARD_ATTRIBUTION).toContain(\"https://disaportal.gsi.go.jp/\");\n  });\n\n  it(\"warns that uncoloured places are not necessarily safe\", () => {\n    expect(HAZARD_COMMON_NOTES.join(\"\")).toContain(\"色が付いていない場所も安全とは限りません\");\n  });\n\n  it(\"points readers to their municipality's hazard map for the latest detail\", () => {\n    expect(HAZARD_COMMON_NOTES.join(\"\")).toContain(\"市町村のハザードマップ\");\n  });\n\n  it(\"carries the sediment source line naming the 国土数値情報 data and GSI's processing\", () => {\n    expect(SEDIMENT_SOURCE_LABEL).toContain(\"国土数値情報（令和７年度土砂災害警戒区域）\");\n    expect(SEDIMENT_SOURCE_LABEL).toContain(\"国土地理院が加工\");\n  });\n\n  it(\"notes the sediment data's approximate precision and designation lag\", () => {\n    const notes = SEDIMENT_NOTES.join(\"\");\n    expect(notes).toContain(\"1/25,000〜1/50,000相当\");\n    expect(notes).toContain(\"法定の図書ではありません\");\n    expect(notes).toContain(\"時間差\");\n    expect(notes).toContain(\"根拠を示す必要がある資料には使えません\");\n    expect(notes).toContain(\"所管機関\");\n  });\n\n  it(\"does not repeat the common notes in the sediment notes\", () => {\n    for (const note of SEDIMENT_NOTES) {\n      expect(HAZARD_COMMON_NOTES).not.toContain(note);\n      expect(note).not.toContain(\"色が付いていない場所も安全とは限りません\");\n    }\n  });\n});\n\ndescribe(\"HAZARD_MAX_MAP_ZOOM\", () => {\n  it(\"matches the deepest zoom the portal publishes for the included layers\", () => {\n    expect(HAZARD_MAX_MAP_ZOOM).toBe(Math.max(...HAZARD_LAYERS.map(layer => layer.maxZoom)));\n    expect(HAZARD_MAX_MAP_ZOOM).toBe(17);\n  });\n\n  it(\"is deeper than the national rain map's own ceiling of 9\", () => {\n    // The national map caps at municipalZoom = 9 for the rain forecast;\n    // the dedicated hazard screen zooms to block level instead.\n    expect(HAZARD_MAX_MAP_ZOOM).toBeGreaterThan(9);\n  });\n});\n\ndescribe(\"toggleHazardLayer\", () => {\n  it(\"adds and removes a layer\", () => {\n    expect(toggleHazardLayer([], \"flood\")).toEqual([\"flood\"]);\n    expect(toggleHazardLayer([\"flood\"], \"flood\")).toEqual([]);\n  });\n\n  it(\"keeps HAZARD_LAYERS order regardless of toggle order\", () => {\n    const active: HazardLayerId[] = toggleHazardLayer(toggleHazardLayer([], \"tsunami\"), \"flood\");\n    expect(active).toEqual([\"flood\", \"tsunami\"]);\n  });\n\n  it(\"does not mutate the input\", () => {\n    const before: HazardLayerId[] = [\"flood\"];\n    toggleHazardLayer(before, \"tsunami\");\n    expect(before).toEqual([\"flood\"]);\n  });\n});\n\ndescribe(\"toggleSedimentLayers\", () => {\n  it(\"switches all three sediment layers on together\", () => {\n    expect(toggleSedimentLayers([])).toEqual([\n      \"sediment-debris-flow\",\n      \"sediment-steep-slope\",\n      \"sediment-landslide\",\n    ]);\n  });\n\n  it(\"completes the group when only some sediment layers are on\", () => {\n    expect(toggleSedimentLayers([\"sediment-landslide\"])).toEqual([\n      \"sediment-debris-flow\",\n      \"sediment-steep-slope\",\n      \"sediment-landslide\",\n    ]);\n  });\n\n  it(\"switches all three off when all three are on\", () => {\n    expect(toggleSedimentLayers([...SEDIMENT_LAYER_IDS])).toEqual([]);\n  });\n\n  it(\"leaves non-sediment layers untouched and keeps HAZARD_LAYERS order\", () => {\n    expect(toggleSedimentLayers([\"flood\"])).toEqual([\n      \"flood\",\n      \"sediment-debris-flow\",\n      \"sediment-steep-slope\",\n      \"sediment-landslide\",\n    ]);\n    expect(toggleSedimentLayers([\"flood\", ...SEDIMENT_LAYER_IDS])).toEqual([\"flood\"]);\n  });\n});\n",
+        "sha256": "2664ed24b7bddb24fc730fcc7003a62ecd9ce889093829cebfa32ca496c1c200"
+      }
+    },
+    {
+      "path": "lib/weather/hazard/hazardMapLayers.ts",
+      "status": "modified",
+      "additions": 97,
+      "deletions": 12,
+      "patch": "diff --git a/lib/weather/hazard/hazardMapLayers.ts b/lib/weather/hazard/hazardMapLayers.ts\nindex 11d39e7c5..3591a17ef 100644\n--- a/lib/weather/hazard/hazardMapLayers.ts\n+++ b/lib/weather/hazard/hazardMapLayers.ts\n@@ -5,24 +5,39 @@\n // tiles for real-time loading into websites and applications.\n // https://disaportal.gsi.go.jp/hazardmap/copyright/opendata.html\n //\n-// Terms for the layers below: the portal's open-data terms (PDL1.0) —\n-// no application, commercial and non-commercial use alike, attribution\n-// required. The attribution text is HAZARD_ATTRIBUTION /\n-// HAZARD_SOURCE_LABEL.\n+// Terms for the flood / inland-water / storm-surge / tsunami layers:\n+// the portal's open-data terms (PDL1.0) — no application, commercial\n+// and non-commercial use alike, attribution required. The attribution\n+// text is HAZARD_ATTRIBUTION / HAZARD_SOURCE_LABEL.\n //\n-// Deliberately NOT included: 土砂災害警戒区域 (土石流／急傾斜地の崩壊／\n-// 地すべり) and 雪崩危険箇所. Those tiles are derived from 国土数値情報,\n-// and the portal states for each of them that use requires agreeing to\n-// the 国土数値情報ダウンロードサイトコンテンツ利用規約 and to each\n-// prefecture's own terms on the download site — a step beyond the\n-// portal's open-data terms, left to the owner. Add them here only once\n-// that has been settled.\n+// The sediment layers (土石流／急傾斜地の崩壊／地すべり) are derived\n+// from 国土数値情報 (土砂災害警戒区域データ A33), and the portal asks\n+// users to agree to the 国土数値情報ダウンロードサイトコンテンツ\n+// 利用規約 and each prefecture's terms. That was settled on\n+// 2026-12-09 (Issue #490): the current A33 terms (2025 edition, CC BY\n+// 4.0 with restrictions) impose no application or notification duty;\n+// the prefectural conditions are met by attribution and the notes in\n+// SEDIMENT_NOTES. 京都府 restricts secondary use to non-commercial\n+// use; the owner has decided this site is and stays non-commercial, so\n+// the sediment layers are shown nationwide on that basis (revisit if\n+// the site ever becomes commercial). Their source line is\n+// SEDIMENT_SOURCE_LABEL.\n+//\n+// Deliberately NOT included: 雪崩危険箇所 — a separate dataset\n+// (土砂災害危険箇所, Heisei 22) that is out of scope for Issue #490.\n //\n // Coverage is NOT nationwide-uniform for any layer (see coverageNote),\n // so a place without colour is never \"safe\": HAZARD_COMMON_NOTES must\n // be shown wherever these layers are displayed.\n \n-export type HazardLayerId = \"flood\" | \"inland-water\" | \"storm-surge\" | \"tsunami\";\n+export type HazardLayerId =\n+  | \"flood\"\n+  | \"inland-water\"\n+  | \"storm-surge\"\n+  | \"tsunami\"\n+  | \"sediment-debris-flow\"\n+  | \"sediment-steep-slope\"\n+  | \"sediment-landslide\";\n \n export interface HazardLayer {\n   id: HazardLayerId;\n@@ -72,8 +87,43 @@ export const HAZARD_LAYERS: readonly HazardLayer[] = [\n     maxZoom: 17,\n     coverageNote: \"津波浸水想定。掲載は40都道府県のみです。\",\n   },\n+  {\n+    id: \"sediment-debris-flow\",\n+    label: \"土石流\",\n+    tileUrl: `${TILE_BASE}/05_dosekiryukeikaikuiki/{z}/{x}/{y}.png`,\n+    minZoom: 2,\n+    maxZoom: 17,\n+    coverageNote: \"土砂災害警戒区域（土石流）。渓流から土石流が流れ出すおそれのある区域です。\",\n+  },\n+  {\n+    id: \"sediment-steep-slope\",\n+    label: \"急傾斜地の崩壊\",\n+    tileUrl: `${TILE_BASE}/05_kyukeishakeikaikuiki/{z}/{x}/{y}.png`,\n+    minZoom: 2,\n+    maxZoom: 17,\n+    coverageNote: \"土砂災害警戒区域（急傾斜地の崩壊）。がけ崩れのおそれのある区域です。\",\n+  },\n+  {\n+    id: \"sediment-landslide\",\n+    label: \"地すべり\",\n+    tileUrl: `${TILE_BASE}/05_jisuberikeikaikuiki/{z}/{x}/{y}.png`,\n+    minZoom: 2,\n+    maxZoom: 17,\n+    coverageNote: \"土砂災害警戒区域（地すべり）。地すべりのおそれのある区域です。\",\n+  },\n+];\n+\n+/** The three sediment （土砂災害警戒区域） layers, toggled as a group. */\n+export const SEDIMENT_LAYER_IDS: readonly HazardLayerId[] = [\n+  \"sediment-debris-flow\",\n+  \"sediment-steep-slope\",\n+  \"sediment-landslide\",\n ];\n \n+export function isSedimentLayer(id: HazardLayerId): boolean {\n+  return SEDIMENT_LAYER_IDS.includes(id);\n+}\n+\n export const HAZARD_SOURCE_LABEL = \"出典：ハザードマップポータルサイト\";\n \n export const HAZARD_ATTRIBUTION =\n@@ -84,6 +134,26 @@ export const HAZARD_COMMON_NOTES: readonly string[] = [\n   \"市町村が作成したハザードマップと表示が異なる場合があります。最新かつ詳細な情報は、お住まいの市町村のハザードマップで確認してください。\",\n ];\n \n+/**\n+ * Source line for the sediment layers, as published on the portal's\n+ * open-data page: the tiles are GSI's processing of the MLIT\n+ * 国土数値情報 sediment-hazard-zone data (Issue #490).\n+ */\n+export const SEDIMENT_SOURCE_LABEL =\n+  \"土砂災害警戒区域の出典：国土交通省政策統括官付地理空間情報課「国土数値情報（令和７年度土砂災害警戒区域）」をもとに国土地理院が加工したデータを、ハザードマップポータルサイト経由で表示しています。\";\n+\n+/**\n+ * Notes specific to the sediment data's nature (A33 terms, Issue\n+ * #490). They complement HAZARD_COMMON_NOTES without repeating them:\n+ * the common notes already cover \"uncoloured is not safe\" and checking\n+ * the municipality's own hazard map.\n+ */\n+export const SEDIMENT_NOTES: readonly string[] = [\n+  \"土砂災害警戒区域は概略の位置を示すもので、精度は縮尺1/25,000〜1/50,000相当です。法定の図書ではありません。\",\n+  \"区域の指定・解除は随時行われますが、この表示への反映には時間差があり、指定済みの区域でも表示されていない場合があります。\",\n+  \"申請など、根拠を示す必要がある資料には使えません。正確な情報は都道府県の所管機関でも確認してください。\",\n+];\n+\n export function hazardLayerById(id: HazardLayerId): HazardLayer {\n   const layer = HAZARD_LAYERS.find(candidate => candidate.id === id);\n   if (!layer) throw new Error(`unknown hazard layer: ${id}`);\n@@ -110,3 +180,18 @@ export function toggleHazardLayer(\n   else next.add(id);\n   return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));\n }\n+\n+/**\n+ * Toggle the sediment group as a whole: all three on, unless all three\n+ * are already on, in which case all three go off. Individual sediment\n+ * layers are then fine-tuned with toggleHazardLayer.\n+ */\n+export function toggleSedimentLayers(active: readonly HazardLayerId[]): HazardLayerId[] {\n+  const next = new Set(active);\n+  const allOn = SEDIMENT_LAYER_IDS.every(id => next.has(id));\n+  for (const id of SEDIMENT_LAYER_IDS) {\n+    if (allOn) next.delete(id);\n+    else next.add(id);\n+  }\n+  return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts",
+      "source": {
+        "path": "lib/weather/hazard/hazardMapLayers.ts",
+        "coverage": "全文",
+        "text": "// Hazard map overlay layers for the national map (Issue #485).\n//\n// Source: ハザードマップポータルサイト (国土交通省・国土地理院), which\n// distributes the 「重ねるハザードマップ」 risk layers as XYZ raster\n// tiles for real-time loading into websites and applications.\n// https://disaportal.gsi.go.jp/hazardmap/copyright/opendata.html\n//\n// Terms for the flood / inland-water / storm-surge / tsunami layers:\n// the portal's open-data terms (PDL1.0) — no application, commercial\n// and non-commercial use alike, attribution required. The attribution\n// text is HAZARD_ATTRIBUTION / HAZARD_SOURCE_LABEL.\n//\n// The sediment layers (土石流／急傾斜地の崩壊／地すべり) are derived\n// from 国土数値情報 (土砂災害警戒区域データ A33), and the portal asks\n// users to agree to the 国土数値情報ダウンロードサイトコンテンツ\n// 利用規約 and each prefecture's terms. That was settled on\n// 2026-12-09 (Issue #490): the current A33 terms (2025 edition, CC BY\n// 4.0 with restrictions) impose no application or notification duty;\n// the prefectural conditions are met by attribution and the notes in\n// SEDIMENT_NOTES. 京都府 restricts secondary use to non-commercial\n// use; the owner has decided this site is and stays non-commercial, so\n// the sediment layers are shown nationwide on that basis (revisit if\n// the site ever becomes commercial). Their source line is\n// SEDIMENT_SOURCE_LABEL.\n//\n// Deliberately NOT included: 雪崩危険箇所 — a separate dataset\n// (土砂災害危険箇所, Heisei 22) that is out of scope for Issue #490.\n//\n// Coverage is NOT nationwide-uniform for any layer (see coverageNote),\n// so a place without colour is never \"safe\": HAZARD_COMMON_NOTES must\n// be shown wherever these layers are displayed.\n\nexport type HazardLayerId =\n  | \"flood\"\n  | \"inland-water\"\n  | \"storm-surge\"\n  | \"tsunami\"\n  | \"sediment-debris-flow\"\n  | \"sediment-steep-slope\"\n  | \"sediment-landslide\";\n\nexport interface HazardLayer {\n  id: HazardLayerId;\n  label: string;\n  /** Portal tile URL template (XYZ PNG), read directly at display time. */\n  tileUrl: string;\n  minZoom: number;\n  maxZoom: number;\n  /** What the layer shows and where its coverage stops. */\n  coverageNote: string;\n}\n\nconst TILE_BASE = \"https://disaportaldata.gsi.go.jp/raster\";\n\nexport const HAZARD_LAYERS: readonly HazardLayer[] = [\n  {\n    id: \"flood\",\n    label: \"洪水\",\n    tileUrl: `${TILE_BASE}/01_flood_l2_shinsuishin_data/{z}/{x}/{y}.png`,\n    minZoom: 2,\n    maxZoom: 17,\n    coverageNote:\n      \"洪水浸水想定区域（想定最大規模）。国管理河川と都道府県管理河川の統合版ですが、都道府県管理分は許諾が得られた都道府県分のみ配信されています。\",\n  },\n  {\n    id: \"inland-water\",\n    label: \"内水氾濫\",\n    tileUrl: `${TILE_BASE}/02_naisui_data/{z}/{x}/{y}.png`,\n    minZoom: 2,\n    maxZoom: 17,\n    coverageNote:\n      \"内水（雨水出水）浸水想定区域。掲載は65市町村のみで、河川の氾濫や高潮による浸水は含まれません。\",\n  },\n  {\n    id: \"storm-surge\",\n    label: \"高潮\",\n    tileUrl: `${TILE_BASE}/03_hightide_l2_shinsuishin_data/{z}/{x}/{y}.png`,\n    minZoom: 2,\n    maxZoom: 17,\n    coverageNote: \"高潮浸水想定区域。掲載は18都道府県のみです。\",\n  },\n  {\n    id: \"tsunami\",\n    label: \"津波\",\n    tileUrl: `${TILE_BASE}/04_tsunami_newlegend_data/{z}/{x}/{y}.png`,\n    minZoom: 2,\n    maxZoom: 17,\n    coverageNote: \"津波浸水想定。掲載は40都道府県のみです。\",\n  },\n  {\n    id: \"sediment-debris-flow\",\n    label: \"土石流\",\n    tileUrl: `${TILE_BASE}/05_dosekiryukeikaikuiki/{z}/{x}/{y}.png`,\n    minZoom: 2,\n    maxZoom: 17,\n    coverageNote: \"土砂災害警戒区域（土石流）。渓流から土石流が流れ出すおそれのある区域です。\",\n  },\n  {\n    id: \"sediment-steep-slope\",\n    label: \"急傾斜地の崩壊\",\n    tileUrl: `${TILE_BASE}/05_kyukeishakeikaikuiki/{z}/{x}/{y}.png`,\n    minZoom: 2,\n    maxZoom: 17,\n    coverageNote: \"土砂災害警戒区域（急傾斜地の崩壊）。がけ崩れのおそれのある区域です。\",\n  },\n  {\n    id: \"sediment-landslide\",\n    label: \"地すべり\",\n    tileUrl: `${TILE_BASE}/05_jisuberikeikaikuiki/{z}/{x}/{y}.png`,\n    minZoom: 2,\n    maxZoom: 17,\n    coverageNote: \"土砂災害警戒区域（地すべり）。地すべりのおそれのある区域です。\",\n  },\n];\n\n/** The three sediment （土砂災害警戒区域） layers, toggled as a group. */\nexport const SEDIMENT_LAYER_IDS: readonly HazardLayerId[] = [\n  \"sediment-debris-flow\",\n  \"sediment-steep-slope\",\n  \"sediment-landslide\",\n];\n\nexport function isSedimentLayer(id: HazardLayerId): boolean {\n  return SEDIMENT_LAYER_IDS.includes(id);\n}\n\nexport const HAZARD_SOURCE_LABEL = \"出典：ハザードマップポータルサイト\";\n\nexport const HAZARD_ATTRIBUTION =\n  '<a href=\"https://disaportal.gsi.go.jp/hazardmap/copyright/opendata.html\">出典：ハザードマップポータルサイト</a>';\n\nexport const HAZARD_COMMON_NOTES: readonly string[] = [\n  \"色が付いていない場所も安全とは限りません。データが整備・配信されていない地域があります。\",\n  \"市町村が作成したハザードマップと表示が異なる場合があります。最新かつ詳細な情報は、お住まいの市町村のハザードマップで確認してください。\",\n];\n\n/**\n * Source line for the sediment layers, as published on the portal's\n * open-data page: the tiles are GSI's processing of the MLIT\n * 国土数値情報 sediment-hazard-zone data (Issue #490).\n */\nexport const SEDIMENT_SOURCE_LABEL =\n  \"土砂災害警戒区域の出典：国土交通省政策統括官付地理空間情報課「国土数値情報（令和７年度土砂災害警戒区域）」をもとに国土地理院が加工したデータを、ハザードマップポータルサイト経由で表示しています。\";\n\n/**\n * Notes specific to the sediment data's nature (A33 terms, Issue\n * #490). They complement HAZARD_COMMON_NOTES without repeating them:\n * the common notes already cover \"uncoloured is not safe\" and checking\n * the municipality's own hazard map.\n */\nexport const SEDIMENT_NOTES: readonly string[] = [\n  \"土砂災害警戒区域は概略の位置を示すもので、精度は縮尺1/25,000〜1/50,000相当です。法定の図書ではありません。\",\n  \"区域の指定・解除は随時行われますが、この表示への反映には時間差があり、指定済みの区域でも表示されていない場合があります。\",\n  \"申請など、根拠を示す必要がある資料には使えません。正確な情報は都道府県の所管機関でも確認してください。\",\n];\n\nexport function hazardLayerById(id: HazardLayerId): HazardLayer {\n  const layer = HAZARD_LAYERS.find(candidate => candidate.id === id);\n  if (!layer) throw new Error(`unknown hazard layer: ${id}`);\n  return layer;\n}\n\n/**\n * Zoom ceiling of the dedicated hazard map screen. Hazard zones are\n * read at block level, so the map goes as deep as the tiles are\n * published (every layer above is z2–z17). The national rain map's own\n * ceiling is 9 (municipal level, tuned for the rain forecast) — the\n * hazard map is a separate screen precisely so it can zoom deeper\n * without touching that.\n */\nexport const HAZARD_MAX_MAP_ZOOM = 17;\n\n/** Toggle one layer in the active set, keeping HAZARD_LAYERS order. */\nexport function toggleHazardLayer(\n  active: readonly HazardLayerId[],\n  id: HazardLayerId,\n): HazardLayerId[] {\n  const next = new Set(active);\n  if (next.has(id)) next.delete(id);\n  else next.add(id);\n  return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));\n}\n\n/**\n * Toggle the sediment group as a whole: all three on, unless all three\n * are already on, in which case all three go off. Individual sediment\n * layers are then fine-tuned with toggleHazardLayer.\n */\nexport function toggleSedimentLayers(active: readonly HazardLayerId[]): HazardLayerId[] {\n  const next = new Set(active);\n  const allOn = SEDIMENT_LAYER_IDS.every(id => next.has(id));\n  for (const id of SEDIMENT_LAYER_IDS) {\n    if (allOn) next.delete(id);\n    else next.add(id);\n  }\n  return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));\n}\n",
+        "sha256": "81ba5d084b71a4a54f4c2b82c535b07c6e21c0cb9c89c96a44734da86b19013c"
+      }
+    },
+    {
+      "path": "lib/weather/hazard/hazardMapLink.test.ts",
+      "status": "modified",
+      "additions": 93,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/hazard/hazardMapLink.test.ts b/lib/weather/hazard/hazardMapLink.test.ts\nnew file mode 100644\nindex 000000000..188922881\n--- /dev/null\n+++ b/lib/weather/hazard/hazardMapLink.test.ts\n@@ -0,0 +1,93 @@\n+import { describe, expect, it } from \"vitest\";\n+import {\n+  HAZARD_LINK_ZOOM,\n+  hazardLayersForEmergency,\n+  hazardMapHref,\n+  parseHazardMapQuery,\n+} from \"./hazardMapLink\";\n+\n+describe(\"hazardLayersForEmergency\", () => {\n+  it(\"maps heavy-rain and flood warnings to flood + inland water\", () => {\n+    expect(hazardLayersForEmergency(\"weather\", \"大雨警報\")).toEqual([\"flood\", \"inland-water\"]);\n+    expect(hazardLayersForEmergency(\"weather\", \"大雨特別警報\")).toEqual([\"flood\", \"inland-water\"]);\n+    expect(hazardLayersForEmergency(\"weather\", \"洪水警報\")).toEqual([\"flood\", \"inland-water\"]);\n+    expect(hazardLayersForEmergency(\"weather\", \"レベル４大雨危険警報\")).toEqual([\"flood\", \"inland-water\"]);\n+    expect(hazardLayersForEmergency(\"river_flood\", \"レベル３氾濫警報\")).toEqual([\"flood\", \"inland-water\"]);\n+    expect(hazardLayersForEmergency(\"river_flood\", \"氾濫発生情報\")).toEqual([\"flood\", \"inland-water\"]);\n+    expect(hazardLayersForEmergency(\"senjo_forecast\", \"線状降水帯直前予測\")).toEqual([\"flood\", \"inland-water\"]);\n+  });\n+\n+  it(\"maps storm-surge warnings to the storm-surge layer\", () => {\n+    expect(hazardLayersForEmergency(\"weather\", \"高潮警報\")).toEqual([\"storm-surge\"]);\n+    expect(hazardLayersForEmergency(\"weather\", \"レベル４高潮危険警報\")).toEqual([\"storm-surge\"]);\n+  });\n+\n+  it(\"maps tsunami warnings to the tsunami layer\", () => {\n+    expect(hazardLayersForEmergency(\"tsunami\", \"津波警報\")).toEqual([\"tsunami\"]);\n+    expect(hazardLayersForEmergency(\"tsunami\", \"大津波警報\")).toEqual([\"tsunami\"]);\n+  });\n+\n+  it(\"maps sediment alerts to all three sediment layers\", () => {\n+    expect(hazardLayersForEmergency(\"sediment\", \"土砂災害警戒情報\")).toEqual([\n+      \"sediment-debris-flow\",\n+      \"sediment-steep-slope\",\n+      \"sediment-landslide\",\n+    ]);\n+  });\n+\n+  it(\"maps warning kinds with no matching hazard layer to no layers\", () => {\n+    expect(hazardLayersForEmergency(\"weather\", \"暴風警報\")).toEqual([]);\n+    expect(hazardLayersForEmergency(\"weather\", \"大雪警報\")).toEqual([]);\n+    expect(hazardLayersForEmergency(\"snow_flash\", \"気象防災速報（短時間大雪）\")).toEqual([]);\n+    expect(hazardLayersForEmergency(\"other\", \"不明\")).toEqual([]);\n+  });\n+});\n+\n+describe(\"hazardMapHref\", () => {\n+  it(\"builds a centred hazard-map URL with the layers on\", () => {\n+    const href = hazardMapHref([35.68123, 139.76712], [\"flood\", \"inland-water\"]);\n+    expect(href).toBe(\"/hazard-map?lat=35.68123&lng=139.76712&z=14&layers=flood%2Cinland-water\");\n+  });\n+\n+  it(\"uses the block-level link zoom by default\", () => {\n+    expect(HAZARD_LINK_ZOOM).toBe(14);\n+    expect(hazardMapHref([43.0621, 141.3544], [\"tsunami\"])).toContain(`z=${HAZARD_LINK_ZOOM}`);\n+  });\n+\n+  it(\"omits the layers parameter when no layer matches\", () => {\n+    expect(hazardMapHref([35.68123, 139.76712], [])).not.toContain(\"layers=\");\n+  });\n+});\n+\n+describe(\"parseHazardMapQuery\", () => {\n+  it(\"parses a full municipality link\", () => {\n+    expect(parseHazardMapQuery({ lat: \"35.68123\", lng: \"139.76712\", z: \"14\", layers: \"flood,inland-water\" }))\n+      .toEqual({ center: [35.68123, 139.76712], zoom: 14, layers: [\"flood\", \"inland-water\"] });\n+  });\n+\n+  it(\"round-trips the parameters hazardMapHref produces\", () => {\n+    const href = hazardMapHref([34.69374, 135.50217], [\"sediment-landslide\", \"sediment-debris-flow\"]);\n+    const params = Object.fromEntries(new URLSearchParams(href.split(\"?\")[1]));\n+    const parsed = parseHazardMapQuery(params);\n+    expect(parsed.center).toEqual([34.69374, 135.50217]);\n+    expect(parsed.zoom).toBe(14);\n+    // Layers come back in HAZARD_LAYERS order regardless of URL order.\n+    expect(parsed.layers).toEqual([\"sediment-debris-flow\", \"sediment-landslide\"]);\n+  });\n+\n+  it(\"treats missing or out-of-range coordinates as no centre\", () => {\n+    expect(parseHazardMapQuery({}).center).toBeNull();\n+    expect(parseHazardMapQuery({ lat: \"35.68\" }).center).toBeNull();\n+    expect(parseHazardMapQuery({ lat: \"abc\", lng: \"139.76\" }).center).toBeNull();\n+    expect(parseHazardMapQuery({ lat: \"0\", lng: \"0\" }).center).toBeNull();\n+    expect(parseHazardMapQuery({ lat: \"51.5\", lng: \"139.76\" }).center).toBeNull();\n+  });\n+\n+  it(\"clamps zoom into the published tile range and filters unknown layers\", () => {\n+    expect(parseHazardMapQuery({ z: \"99\" }).zoom).toBe(17);\n+    expect(parseHazardMapQuery({ z: \"1\" }).zoom).toBe(2);\n+    expect(parseHazardMapQuery({ z: \"abc\" }).zoom).toBeNull();\n+    expect(parseHazardMapQuery({ layers: \"flood,bogus,flood, tsunami \" }).layers)\n+      .toEqual([\"flood\", \"tsunami\"]);\n+  });\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts",
+      "source": {
+        "path": "lib/weather/hazard/hazardMapLink.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it } from \"vitest\";\nimport {\n  HAZARD_LINK_ZOOM,\n  hazardLayersForEmergency,\n  hazardMapHref,\n  parseHazardMapQuery,\n} from \"./hazardMapLink\";\n\ndescribe(\"hazardLayersForEmergency\", () => {\n  it(\"maps heavy-rain and flood warnings to flood + inland water\", () => {\n    expect(hazardLayersForEmergency(\"weather\", \"大雨警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"weather\", \"大雨特別警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"weather\", \"洪水警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"weather\", \"レベル４大雨危険警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"river_flood\", \"レベル３氾濫警報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"river_flood\", \"氾濫発生情報\")).toEqual([\"flood\", \"inland-water\"]);\n    expect(hazardLayersForEmergency(\"senjo_forecast\", \"線状降水帯直前予測\")).toEqual([\"flood\", \"inland-water\"]);\n  });\n\n  it(\"maps storm-surge warnings to the storm-surge layer\", () => {\n    expect(hazardLayersForEmergency(\"weather\", \"高潮警報\")).toEqual([\"storm-surge\"]);\n    expect(hazardLayersForEmergency(\"weather\", \"レベル４高潮危険警報\")).toEqual([\"storm-surge\"]);\n  });\n\n  it(\"maps tsunami warnings to the tsunami layer\", () => {\n    expect(hazardLayersForEmergency(\"tsunami\", \"津波警報\")).toEqual([\"tsunami\"]);\n    expect(hazardLayersForEmergency(\"tsunami\", \"大津波警報\")).toEqual([\"tsunami\"]);\n  });\n\n  it(\"maps sediment alerts to all three sediment layers\", () => {\n    expect(hazardLayersForEmergency(\"sediment\", \"土砂災害警戒情報\")).toEqual([\n      \"sediment-debris-flow\",\n      \"sediment-steep-slope\",\n      \"sediment-landslide\",\n    ]);\n  });\n\n  it(\"maps warning kinds with no matching hazard layer to no layers\", () => {\n    expect(hazardLayersForEmergency(\"weather\", \"暴風警報\")).toEqual([]);\n    expect(hazardLayersForEmergency(\"weather\", \"大雪警報\")).toEqual([]);\n    expect(hazardLayersForEmergency(\"snow_flash\", \"気象防災速報（短時間大雪）\")).toEqual([]);\n    expect(hazardLayersForEmergency(\"other\", \"不明\")).toEqual([]);\n  });\n});\n\ndescribe(\"hazardMapHref\", () => {\n  it(\"builds a centred hazard-map URL with the layers on\", () => {\n    const href = hazardMapHref([35.68123, 139.76712], [\"flood\", \"inland-water\"]);\n    expect(href).toBe(\"/hazard-map?lat=35.68123&lng=139.76712&z=14&layers=flood%2Cinland-water\");\n  });\n\n  it(\"uses the block-level link zoom by default\", () => {\n    expect(HAZARD_LINK_ZOOM).toBe(14);\n    expect(hazardMapHref([43.0621, 141.3544], [\"tsunami\"])).toContain(`z=${HAZARD_LINK_ZOOM}`);\n  });\n\n  it(\"omits the layers parameter when no layer matches\", () => {\n    expect(hazardMapHref([35.68123, 139.76712], [])).not.toContain(\"layers=\");\n  });\n});\n\ndescribe(\"parseHazardMapQuery\", () => {\n  it(\"parses a full municipality link\", () => {\n    expect(parseHazardMapQuery({ lat: \"35.68123\", lng: \"139.76712\", z: \"14\", layers: \"flood,inland-water\" }))\n      .toEqual({ center: [35.68123, 139.76712], zoom: 14, layers: [\"flood\", \"inland-water\"] });\n  });\n\n  it(\"round-trips the parameters hazardMapHref produces\", () => {\n    const href = hazardMapHref([34.69374, 135.50217], [\"sediment-landslide\", \"sediment-debris-flow\"]);\n    const params = Object.fromEntries(new URLSearchParams(href.split(\"?\")[1]));\n    const parsed = parseHazardMapQuery(params);\n    expect(parsed.center).toEqual([34.69374, 135.50217]);\n    expect(parsed.zoom).toBe(14);\n    // Layers come back in HAZARD_LAYERS order regardless of URL order.\n    expect(parsed.layers).toEqual([\"sediment-debris-flow\", \"sediment-landslide\"]);\n  });\n\n  it(\"treats missing or out-of-range coordinates as no centre\", () => {\n    expect(parseHazardMapQuery({}).center).toBeNull();\n    expect(parseHazardMapQuery({ lat: \"35.68\" }).center).toBeNull();\n    expect(parseHazardMapQuery({ lat: \"abc\", lng: \"139.76\" }).center).toBeNull();\n    expect(parseHazardMapQuery({ lat: \"0\", lng: \"0\" }).center).toBeNull();\n    expect(parseHazardMapQuery({ lat: \"51.5\", lng: \"139.76\" }).center).toBeNull();\n  });\n\n  it(\"clamps zoom into the published tile range and filters unknown layers\", () => {\n    expect(parseHazardMapQuery({ z: \"99\" }).zoom).toBe(17);\n    expect(parseHazardMapQuery({ z: \"1\" }).zoom).toBe(2);\n    expect(parseHazardMapQuery({ z: \"abc\" }).zoom).toBeNull();\n    expect(parseHazardMapQuery({ layers: \"flood,bogus,flood, tsunami \" }).layers)\n      .toEqual([\"flood\", \"tsunami\"]);\n  });\n});\n",
+        "sha256": "e9c0ee2ab68cf7525a46f41dbceb8293239d663ff2f2235b0ff37bd23ffdafa4"
+      }
+    },
+    {
+      "path": "lib/weather/hazard/hazardMapLink.ts",
+      "status": "modified",
+      "additions": 106,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/hazard/hazardMapLink.ts b/lib/weather/hazard/hazardMapLink.ts\nnew file mode 100644\nindex 000000000..efc767bf7\n--- /dev/null\n+++ b/lib/weather/hazard/hazardMapLink.ts\n@@ -0,0 +1,106 @@\n+// Links into the hazard map (Issue #490): /emergency sends readers to\n+// /hazard-map centred on the warned municipality with the layers that\n+// match the warning kind already on. The coordinates that travel in\n+// the URL are municipality representative points — public reference\n+// data already used for the national map's municipality points\n+// (nationalMapMunicipalityPoints.json) — never the reader's own\n+// location. The hazard map screen itself still never sends or stores\n+// the reader's coordinates (see HazardMap.tsx).\n+\n+import {\n+  HAZARD_LAYERS, SEDIMENT_LAYER_IDS, type HazardLayerId,\n+} from \"./hazardMapLayers\";\n+\n+/** Zoom for a municipality-centred hazard map: block level, readable. */\n+export const HAZARD_LINK_ZOOM = 14;\n+\n+const FLOOD_LAYERS: readonly HazardLayerId[] = [\"flood\", \"inland-water\"];\n+\n+/**\n+ * Layers to switch on for a warning, by its emergency category and\n+ * JMA kind name. Kind names arrive both in the classic form\n+ * （大雨警報） and the level-prefixed form （レベル４大雨危険警報）;\n+ * substring matching covers both. Warning kinds with no corresponding\n+ * hazard layer （暴風・大雪・波浪など） map to no layers — the link\n+ * still centres the map on the municipality.\n+ */\n+export function hazardLayersForEmergency(category: string, kindName: string): HazardLayerId[] {\n+  switch (category) {\n+    case \"sediment\":\n+      return [...SEDIMENT_LAYER_IDS];\n+    case \"tsunami\":\n+      return [\"tsunami\"];\n+    case \"river_flood\":\n+    case \"senjo_forecast\":\n+      return [...FLOOD_LAYERS];\n+    case \"weather\": {\n+      if (kindName.includes(\"高潮\")) return [\"storm-surge\"];\n+      if (kindName.includes(\"津波\")) return [\"tsunami\"];\n+      if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) {\n+        return [...FLOOD_LAYERS];\n+      }\n+      return [];\n+    }\n+    default:\n+      return [];\n+  }\n+}\n+\n+/** Build a /hazard-map URL centred on a municipality point. */\n+export function hazardMapHref(\n+  point: readonly [number, number],\n+  layers: readonly HazardLayerId[],\n+  zoom: number = HAZARD_LINK_ZOOM,\n+): string {\n+  const params = new URLSearchParams({\n+    lat: point[0].toFixed(5),\n+    lng: point[1].toFixed(5),\n+    z: String(zoom),\n+  });\n+  if (layers.length > 0) params.set(\"layers\", layers.join(\",\"));\n+  return `/hazard-map?${params.toString()}`;\n+}\n+\n+export interface HazardMapQuery {\n+  /** Municipality centre to open on, or null for the default Japan view. */\n+  center: [number, number] | null;\n+  /** Initial zoom when a centre is given; null falls back to HAZARD_LINK_ZOOM. */\n+  zoom: number | null;\n+  /** Layers to switch on initially, in HAZARD_LAYERS order. */\n+  layers: HazardLayerId[];\n+}\n+\n+// Bounds of the area the municipality points cover (Japan, including\n+// the remote islands). Anything outside is treated as no centre, so a\n+// hand-edited URL cannot throw the map somewhere meaningless.\n+const LAT_RANGE: readonly [number, number] = [20, 46.5];\n+const LNG_RANGE: readonly [number, number] = [122, 154.5];\n+\n+function parseCoordinate(raw: string | undefined, range: readonly [number, number]): number | null {\n+  if (raw === undefined) return null;\n+  const value = Number(raw);\n+  if (!Number.isFinite(value) || value < range[0] || value > range[1]) return null;\n+  return value;\n+}\n+\n+/** Parse and validate the /hazard-map query parameters. */\n+export function parseHazardMapQuery(params: {\n+  lat?: string;\n+  lng?: string;\n+  z?: string;\n+  layers?: string;\n+}): HazardMapQuery {\n+  const lat = parseCoordinate(params.lat, LAT_RANGE);\n+  const lng = parseCoordinate(params.lng, LNG_RANGE);\n+  const center: [number, number] | null = lat !== null && lng !== null ? [lat, lng] : null;\n+\n+  let zoom: number | null = null;\n+  if (params.z !== undefined) {\n+    const parsed = Number(params.z);\n+    if (Number.isFinite(parsed)) zoom = Math.min(17, Math.max(2, Math.trunc(parsed)));\n+  }\n+\n+  const requested = new Set((params.layers ?? \"\").split(\",\").map(part => part.trim()));\n+  const layers = HAZARD_LAYERS.map(layer => layer.id).filter(id => requested.has(id));\n+  return { center, zoom, layers };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts",
+      "source": {
+        "path": "lib/weather/hazard/hazardMapLink.ts",
+        "coverage": "全文",
+        "text": "// Links into the hazard map (Issue #490): /emergency sends readers to\n// /hazard-map centred on the warned municipality with the layers that\n// match the warning kind already on. The coordinates that travel in\n// the URL are municipality representative points — public reference\n// data already used for the national map's municipality points\n// (nationalMapMunicipalityPoints.json) — never the reader's own\n// location. The hazard map screen itself still never sends or stores\n// the reader's coordinates (see HazardMap.tsx).\n\nimport {\n  HAZARD_LAYERS, SEDIMENT_LAYER_IDS, type HazardLayerId,\n} from \"./hazardMapLayers\";\n\n/** Zoom for a municipality-centred hazard map: block level, readable. */\nexport const HAZARD_LINK_ZOOM = 14;\n\nconst FLOOD_LAYERS: readonly HazardLayerId[] = [\"flood\", \"inland-water\"];\n\n/**\n * Layers to switch on for a warning, by its emergency category and\n * JMA kind name. Kind names arrive both in the classic form\n * （大雨警報） and the level-prefixed form （レベル４大雨危険警報）;\n * substring matching covers both. Warning kinds with no corresponding\n * hazard layer （暴風・大雪・波浪など） map to no layers — the link\n * still centres the map on the municipality.\n */\nexport function hazardLayersForEmergency(category: string, kindName: string): HazardLayerId[] {\n  switch (category) {\n    case \"sediment\":\n      return [...SEDIMENT_LAYER_IDS];\n    case \"tsunami\":\n      return [\"tsunami\"];\n    case \"river_flood\":\n    case \"senjo_forecast\":\n      return [...FLOOD_LAYERS];\n    case \"weather\": {\n      if (kindName.includes(\"高潮\")) return [\"storm-surge\"];\n      if (kindName.includes(\"津波\")) return [\"tsunami\"];\n      if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) {\n        return [...FLOOD_LAYERS];\n      }\n      return [];\n    }\n    default:\n      return [];\n  }\n}\n\n/** Build a /hazard-map URL centred on a municipality point. */\nexport function hazardMapHref(\n  point: readonly [number, number],\n  layers: readonly HazardLayerId[],\n  zoom: number = HAZARD_LINK_ZOOM,\n): string {\n  const params = new URLSearchParams({\n    lat: point[0].toFixed(5),\n    lng: point[1].toFixed(5),\n    z: String(zoom),\n  });\n  if (layers.length > 0) params.set(\"layers\", layers.join(\",\"));\n  return `/hazard-map?${params.toString()}`;\n}\n\nexport interface HazardMapQuery {\n  /** Municipality centre to open on, or null for the default Japan view. */\n  center: [number, number] | null;\n  /** Initial zoom when a centre is given; null falls back to HAZARD_LINK_ZOOM. */\n  zoom: number | null;\n  /** Layers to switch on initially, in HAZARD_LAYERS order. */\n  layers: HazardLayerId[];\n}\n\n// Bounds of the area the municipality points cover (Japan, including\n// the remote islands). Anything outside is treated as no centre, so a\n// hand-edited URL cannot throw the map somewhere meaningless.\nconst LAT_RANGE: readonly [number, number] = [20, 46.5];\nconst LNG_RANGE: readonly [number, number] = [122, 154.5];\n\nfunction parseCoordinate(raw: string | undefined, range: readonly [number, number]): number | null {\n  if (raw === undefined) return null;\n  const value = Number(raw);\n  if (!Number.isFinite(value) || value < range[0] || value > range[1]) return null;\n  return value;\n}\n\n/** Parse and validate the /hazard-map query parameters. */\nexport function parseHazardMapQuery(params: {\n  lat?: string;\n  lng?: string;\n  z?: string;\n  layers?: string;\n}): HazardMapQuery {\n  const lat = parseCoordinate(params.lat, LAT_RANGE);\n  const lng = parseCoordinate(params.lng, LNG_RANGE);\n  const center: [number, number] | null = lat !== null && lng !== null ? [lat, lng] : null;\n\n  let zoom: number | null = null;\n  if (params.z !== undefined) {\n    const parsed = Number(params.z);\n    if (Number.isFinite(parsed)) zoom = Math.min(17, Math.max(2, Math.trunc(parsed)));\n  }\n\n  const requested = new Set((params.layers ?? \"\").split(\",\").map(part => part.trim()));\n  const layers = HAZARD_LAYERS.map(layer => layer.id).filter(id => requested.has(id));\n  return { center, zoom, layers };\n}\n",
+        "sha256": "02f5e2911c3561a62166867ea9035ce91b410868b64236a2be2214b3db5a9b5a"
+      }
+    }
+  ],
+  "file_count": 8,
+  "reported_file_count": 8,
+  "commits": [
+    {
+      "sha": "8b745671990faae20f5a46cfaa60448e3f50221b",
+      "message": "ハザードマップ拡張：土砂レイヤーの追加と警報からの市区町村ハザードマップリンク（Issue #490）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/8b745671990faae20f5a46cfaa60448e3f50221b"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "8b745671990faae20f5a46cfaa60448e3f50221b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48243665058",
+      "id": 48243665058,
+      "updated_at": "2026-12-09T06:26:11Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "8b745671990faae20f5a46cfaa60448e3f50221b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48243287856",
+      "id": 48243287856,
+      "updated_at": "2026-12-09T06:23:53Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "8b745671990faae20f5a46cfaa60448e3f50221b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48243287690",
+      "id": 48243287690,
+      "updated_at": "2026-12-09T06:23:06Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "8b745671990faae20f5a46cfaa60448e3f50221b",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48243287792",
+      "id": 48243287792,
+      "updated_at": "2026-12-09T06:23:17Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "8b745671990faae20f5a46cfaa60448e3f50221b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48243246386",
+      "id": 48243246386,
+      "updated_at": "2026-12-09T06:25:03Z",
+      "event": "create"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48259225697",
+      "id": 48259225697,
+      "updated_at": "2026-12-09T08:16:00Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48259225720",
+      "id": 48259225720,
+      "updated_at": "2026-12-09T08:16:25Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48259225652",
+      "id": 48259225652,
+      "updated_at": "2026-12-09T08:17:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48258452695",
+      "id": 48258452695,
+      "updated_at": "2026-12-09T08:11:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48258452584",
+      "id": 48258452584,
+      "updated_at": "2026-12-09T08:11:43Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48258452762",
+      "id": 48258452762,
+      "updated_at": "2026-12-09T08:15:33Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48257690439",
+      "id": 48257690439,
+      "updated_at": "2026-12-09T08:10:15Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48257690240",
+      "id": 48257690240,
+      "updated_at": "2026-12-09T08:06:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48257690186",
+      "id": 48257690186,
+      "updated_at": "2026-12-09T08:06:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48256933939",
+      "id": 48256933939,
+      "updated_at": "2026-12-09T08:01:36Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48256934259",
+      "id": 48256934259,
+      "updated_at": "2026-12-09T08:02:06Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48256934143",
+      "id": 48256934143,
+      "updated_at": "2026-12-09T08:05:16Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48256211493",
+      "id": 48256211493,
+      "updated_at": "2026-12-09T07:56:47Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48256210922",
+      "id": 48256210922,
+      "updated_at": "2026-12-09T08:00:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48256210830",
+      "id": 48256210830,
+      "updated_at": "2026-12-09T07:56:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48255492548",
+      "id": 48255492548,
+      "updated_at": "2026-12-09T07:51:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48255491863",
+      "id": 48255491863,
+      "updated_at": "2026-12-09T07:51:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48255492373",
+      "id": 48255492373,
+      "updated_at": "2026-12-09T07:55:10Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48254777247",
+      "id": 48254777247,
+      "updated_at": "2026-12-09T07:49:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48254777753",
+      "id": 48254777753,
+      "updated_at": "2026-12-09T07:46:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48254777413",
+      "id": 48254777413,
+      "updated_at": "2026-12-09T07:47:04Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48254049747",
+      "id": 48254049747,
+      "updated_at": "2026-12-09T07:41:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48254049530",
+      "id": 48254049530,
+      "updated_at": "2026-12-09T07:41:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48254049504",
+      "id": 48254049504,
+      "updated_at": "2026-12-09T07:42:07Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48253347350",
+      "id": 48253347350,
+      "updated_at": "2026-12-09T07:37:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48253347295",
+      "id": 48253347295,
+      "updated_at": "2026-12-09T07:36:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48253347292",
+      "id": 48253347292,
+      "updated_at": "2026-12-09T07:41:20Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48252643622",
+      "id": 48252643622,
+      "updated_at": "2026-12-09T07:36:42Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48252643819",
+      "id": 48252643819,
+      "updated_at": "2026-12-09T07:31:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48252643629",
+      "id": 48252643629,
+      "updated_at": "2026-12-09T07:31:32Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48251941934",
+      "id": 48251941934,
+      "updated_at": "2026-12-09T07:26:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48251941087",
+      "id": 48251941087,
+      "updated_at": "2026-12-09T07:30:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48251941871",
+      "id": 48251941871,
+      "updated_at": "2026-12-09T07:26:54Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48251233586",
+      "id": 48251233586,
+      "updated_at": "2026-12-09T07:21:23Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48251233106",
+      "id": 48251233106,
+      "updated_at": "2026-12-09T07:21:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48251233367",
+      "id": 48251233367,
+      "updated_at": "2026-12-09T07:25:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48250528803",
+      "id": 48250528803,
+      "updated_at": "2026-12-09T07:16:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48250528794",
+      "id": 48250528794,
+      "updated_at": "2026-12-09T07:19:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48250528959",
+      "id": 48250528959,
+      "updated_at": "2026-12-09T07:16:48Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48249814900",
+      "id": 48249814900,
+      "updated_at": "2026-12-09T07:11:31Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48249814993",
+      "id": 48249814993,
+      "updated_at": "2026-12-09T07:11:44Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48249814906",
+      "id": 48249814906,
+      "updated_at": "2026-12-09T07:15:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48249097606",
+      "id": 48249097606,
+      "updated_at": "2026-12-09T07:06:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48249097364",
+      "id": 48249097364,
+      "updated_at": "2026-12-09T07:07:00Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48249097333",
+      "id": 48249097333,
+      "updated_at": "2026-12-09T07:10:38Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48248378652",
+      "id": 48248378652,
+      "updated_at": "2026-12-09T07:05:19Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48248378771",
+      "id": 48248378771,
+      "updated_at": "2026-12-09T07:01:45Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48248379016",
+      "id": 48248379016,
+      "updated_at": "2026-12-09T07:01:34Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48247689410",
+      "id": 48247689410,
+      "updated_at": "2026-12-09T06:56:35Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48247689819",
+      "id": 48247689819,
+      "updated_at": "2026-12-09T06:56:39Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48247689625",
+      "id": 48247689625,
+      "updated_at": "2026-12-09T06:59:50Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48247004312",
+      "id": 48247004312,
+      "updated_at": "2026-12-09T06:51:41Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48247004284",
+      "id": 48247004284,
+      "updated_at": "2026-12-09T06:51:27Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48247004502",
+      "id": 48247004502,
+      "updated_at": "2026-12-09T06:54:52Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48246336095",
+      "id": 48246336095,
+      "updated_at": "2026-12-09T06:46:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48246336208",
+      "id": 48246336208,
+      "updated_at": "2026-12-09T06:46:57Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48246336045",
+      "id": 48246336045,
+      "updated_at": "2026-12-09T06:49:46Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245667109",
+      "id": 48245667109,
+      "updated_at": "2026-12-09T06:42:18Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245666959",
+      "id": 48245666959,
+      "updated_at": "2026-12-09T06:42:11Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245667468",
+      "id": 48245667468,
+      "updated_at": "2026-12-09T06:41:55Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245003636",
+      "id": 48245003636,
+      "updated_at": "2026-12-09T06:41:24Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245003981",
+      "id": 48245003981,
+      "updated_at": "2026-12-09T06:37:00Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48245003441",
+      "id": 48245003441,
+      "updated_at": "2026-12-09T06:36:29Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48244528146",
+      "id": 48244528146,
+      "updated_at": "2026-12-09T06:33:16Z",
+      "event": "issues"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48244337729",
+      "id": 48244337729,
+      "updated_at": "2026-12-09T06:31:28Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48244337310",
+      "id": 48244337310,
+      "updated_at": "2026-12-09T06:32:01Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48244337133",
+      "id": 48244337133,
+      "updated_at": "2026-12-09T06:37:16Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48244093817",
+      "id": 48244093817,
+      "updated_at": "2026-12-09T06:29:45Z",
+      "event": "issues"
+    },
+    {
+      "name": "CI",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48243914347",
+      "id": 48243914347,
+      "updated_at": "2026-12-09T06:28:47Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48243914201",
+      "id": 48243914201,
+      "updated_at": "2026-12-09T06:32:28Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "3d7636181f28cb28678a280a951d17fc8e8d8bf2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48243914285",
+      "id": 48243914285,
+      "updated_at": "2026-12-09T06:28:00Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "EmergencyPage",
+    "FLOOD_LAYERS",
+    "HAZARD_ATTRIBUTION",
+    "HAZARD_COMMON_NOTES",
+    "HAZARD_LAYERS",
+    "HAZARD_LINK_ZOOM",
+    "HAZARD_MAX_MAP_ZOOM",
+    "HAZARD_SOURCE_LABEL",
+    "HazardMap",
+    "HazardMapPage",
+    "LAT_RANGE",
+    "LNG_RANGE",
+    "SEDIMENT_LAYER_IDS",
+    "SEDIMENT_NOTE",
+    "SEDIMENT_NOTES",
+    "SEDIMENT_SOURCE_LABEL",
+    "TILE_BASE",
+    "active",
+    "activeItems",
+    "activeKindNames",
+    "activeLayers",
+    "allOn",
+    "before",
+    "center",
+    "disposed",
+    "dynamic",
+    "element",
+    "events",
+    "group",
+    "groupEvents",
+    "groups",
+    "hazardLayerById",
+    "hazardLayersForEmergency",
+    "hazardMapHref",
+    "href",
+    "id",
+    "ids",
+    "initialView",
+    "instance",
+    "isSedimentLayer",
+    "item",
+    "japan",
+    "key",
+    "lat",
+    "layer",
+    "layerGroup",
+    "layers",
+    "lng",
+    "locate",
+    "locateZoom",
+    "locating",
+    "mainLayers",
+    "metadata",
+    "next",
+    "note",
+    "notes",
+    "pane",
+    "params",
+    "parseCoordinate",
+    "parseHazardMapQuery"
+  ],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "65207b2fd76deaf6e86cd0e48adeb62c4ba32016fa52eb1f239a2d60e3617512",
+  "ci_digest": "540c8575e08e588d5417f3de75c2565680003bdaab24ea3e51e0373470a6690e",
+  "collected_at": "2026-12-09T08:18:32.376599+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "uses the exact tile paths published on the portal's open-data page",
+      "condition": "uses the exact tile paths published on the portal's open-data page",
+      "behavior": "if (!layer) throw new Error(`unknown hazard layer: ${id}`); ／ return layer;",
+      "verification": "テストの期待値: expect(hazardLayerById(\"flood\").tileUrl).toContain(\"/01_flood_l2_shinsuishin_data/\"); ／ expect(hazardLayerById(\"inland-water\").tileUrl).toContain(\"/02_naisui_data/\"); ／ expect(hazardLayerById(\"storm-surge\").tileUrl).toContain(\"/03_hightide_l2_shinsuishin_data/\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts#L157",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts#L44"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "includes the sediment layers but not the avalanche layer",
+      "condition": "includes the sediment layers but not the avalanche layer",
+      "behavior": "return SEDIMENT_LAYER_IDS.includes(id);",
+      "verification": "テストの期待値: expect(SEDIMENT_LAYER_IDS).toEqual([ \"sediment-debris-flow\", \"sediment-steep-slope\", \"sediment-landslide\", ]); ／ expect(isSedimentLayer(id)).toBe(true); ／ expect(hazardLayerById(id).tileUrl).toContain(\"/05_\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts#L123",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts#L56"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "adds and removes a layer",
+      "condition": "adds and removes a layer",
+      "behavior": "if (next.has(id)) next.delete(id); ／ return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));",
+      "verification": "テストの期待値: expect(toggleHazardLayer([], \"flood\")).toEqual([\"flood\"]); ／ expect(toggleHazardLayer([\"flood\"], \"flood\")).toEqual([]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts#L174",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts#L129"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "keeps HAZARD_LAYERS order regardless of toggle order",
+      "condition": "keeps HAZARD_LAYERS order regardless of toggle order",
+      "behavior": "if (next.has(id)) next.delete(id); ／ return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));",
+      "verification": "テストの期待値: expect(active).toEqual([\"flood\", \"tsunami\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts#L174",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts#L134"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "does not mutate the input",
+      "condition": "does not mutate the input",
+      "behavior": "if (next.has(id)) next.delete(id); ／ return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));",
+      "verification": "テストの期待値: expect(before).toEqual([\"flood\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts#L174",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts#L139"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "switches all three sediment layers on together",
+      "condition": "switches all three sediment layers on together",
+      "behavior": "if (allOn) next.delete(id); ／ return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));",
+      "verification": "テストの期待値: expect(toggleSedimentLayers([])).toEqual([ \"sediment-debris-flow\", \"sediment-steep-slope\", \"sediment-landslide\", ]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts#L189",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts#L147"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "completes the group when only some sediment layers are on",
+      "condition": "completes the group when only some sediment layers are on",
+      "behavior": "if (allOn) next.delete(id); ／ return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));",
+      "verification": "テストの期待値: expect(toggleSedimentLayers([\"sediment-landslide\"])).toEqual([ \"sediment-debris-flow\", \"sediment-steep-slope\", \"sediment-landslide\", ]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts#L189",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts#L155"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "switches all three off when all three are on",
+      "condition": "switches all three off when all three are on",
+      "behavior": "if (allOn) next.delete(id); ／ return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));",
+      "verification": "テストの期待値: expect(toggleSedimentLayers([...SEDIMENT_LAYER_IDS])).toEqual([]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts#L189",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts#L163"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "leaves non-sediment layers untouched and keeps HAZARD_LAYERS order",
+      "condition": "leaves non-sediment layers untouched and keeps HAZARD_LAYERS order",
+      "behavior": "if (allOn) next.delete(id); ／ return HAZARD_LAYERS.map(layer => layer.id).filter(candidate => next.has(candidate));",
+      "verification": "テストの期待値: expect(toggleSedimentLayers([\"flood\"])).toEqual([ \"flood\", \"sediment-debris-flow\", \"sediment-steep-slope\", \"sediment-landslide\", ]); ／ expect(toggleSedimentLayers([\"flood\", ...SEDIMENT_LAYER_IDS])).toEqual([\"flood\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.ts#L189",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLayers.test.ts#L167"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "maps heavy-rain and flood warnings to flood + inland water",
+      "condition": "maps heavy-rain and flood warnings to flood + inland water",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"weather\", \"大雨警報\")).toEqual([\"flood\", \"inland-water\"]); ／ expect(hazardLayersForEmergency(\"weather\", \"大雨特別警報\")).toEqual([\"flood\", \"inland-water\"]); ／ expect(hazardLayersForEmergency(\"weather\", \"洪水警報\")).toEqual([\"flood\", \"inland-water\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L10"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "maps storm-surge warnings to the storm-surge layer",
+      "condition": "maps storm-surge warnings to the storm-surge layer",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"weather\", \"高潮警報\")).toEqual([\"storm-surge\"]); ／ expect(hazardLayersForEmergency(\"weather\", \"レベル４高潮危険警報\")).toEqual([\"storm-surge\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L20"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "maps tsunami warnings to the tsunami layer",
+      "condition": "maps tsunami warnings to the tsunami layer",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"tsunami\", \"津波警報\")).toEqual([\"tsunami\"]); ／ expect(hazardLayersForEmergency(\"tsunami\", \"大津波警報\")).toEqual([\"tsunami\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L25"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "maps sediment alerts to all three sediment layers",
+      "condition": "maps sediment alerts to all three sediment layers",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"sediment\", \"土砂災害警戒情報\")).toEqual([ \"sediment-debris-flow\", \"sediment-steep-slope\", \"sediment-landslide\", ]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L30"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "maps warning kinds with no matching hazard layer to no layers",
+      "condition": "maps warning kinds with no matching hazard layer to no layers",
+      "behavior": "return [...SEDIMENT_LAYER_IDS]; ／ return [\"tsunami\"]; ／ return [...FLOOD_LAYERS]; ／ if (kindName.includes(\"高潮\")) return [\"storm-surge\"]; ／ if (kindName.includes(\"津波\")) return [\"tsunami\"]; ／ if (kindName.includes(\"大雨\") || kindName.includes(\"洪水\") || kindName.includes(\"浸水\")) { ／ return [...FLOOD_LAYERS]; ／ return [];",
+      "verification": "テストの期待値: expect(hazardLayersForEmergency(\"weather\", \"暴風警報\")).toEqual([]); ／ expect(hazardLayersForEmergency(\"weather\", \"大雪警報\")).toEqual([]); ／ expect(hazardLayersForEmergency(\"snow_flash\", \"気象防災速報（短時間大雪）\")).toEqual([]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L27",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L38"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "builds a centred hazard-map URL with the layers on",
+      "condition": "builds a centred hazard-map URL with the layers on",
+      "behavior": "if (layers.length > 0) params.set(\"layers\", layers.join(\",\")); ／ return `/hazard-map?${params.toString()}`;",
+      "verification": "テストの期待値: expect(href).toBe(\"/hazard-map?lat=35.68123&lng=139.76712&z=14&layers=flood%2Cinland-water\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L47"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "uses the block-level link zoom by default",
+      "condition": "uses the block-level link zoom by default",
+      "behavior": "if (layers.length > 0) params.set(\"layers\", layers.join(\",\")); ／ return `/hazard-map?${params.toString()}`;",
+      "verification": "テストの期待値: expect(HAZARD_LINK_ZOOM).toBe(14); ／ expect(hazardMapHref([43.0621, 141.3544], [\"tsunami\"])).toContain(`z=${HAZARD_LINK_ZOOM}`); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L52"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "parses a full municipality link",
+      "condition": "parses a full municipality link",
+      "behavior": "if (params.z !== undefined) { ／ if (Number.isFinite(parsed)) zoom = Math.min(17, Math.max(2, Math.trunc(parsed))); ／ return { center, zoom, layers };",
+      "verification": "テストの期待値: expect(parseHazardMapQuery({ lat: \"35.68123\", lng: \"139.76712\", z: \"14\", layers: \"flood,inland-water\" })) .toEqual({ center: [35.68123, 139.76712], zoom: 14, layers: [\"flood\", \"inland-water\"] }); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L87",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L63"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "round-trips the parameters hazardMapHref produces",
+      "condition": "round-trips the parameters hazardMapHref produces",
+      "behavior": "if (layers.length > 0) params.set(\"layers\", layers.join(\",\")); ／ return `/hazard-map?${params.toString()}`;",
+      "verification": "テストの期待値: expect(parsed.center).toEqual([34.69374, 135.50217]); ／ expect(parsed.zoom).toBe(14); ／ expect(parsed.layers).toEqual([\"sediment-debris-flow\", \"sediment-landslide\"]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L50",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L68"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "treats missing or out-of-range coordinates as no centre",
+      "condition": "treats missing or out-of-range coordinates as no centre",
+      "behavior": "if (params.z !== undefined) { ／ if (Number.isFinite(parsed)) zoom = Math.min(17, Math.max(2, Math.trunc(parsed))); ／ return { center, zoom, layers };",
+      "verification": "テストの期待値: expect(parseHazardMapQuery({}).center).toBeNull(); ／ expect(parseHazardMapQuery({ lat: \"35.68\" }).center).toBeNull(); ／ expect(parseHazardMapQuery({ lat: \"abc\", lng: \"139.76\" }).center).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L87",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L78"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "clamps zoom into the published tile range and filters unknown layers",
+      "condition": "clamps zoom into the published tile range and filters unknown layers",
+      "behavior": "if (params.z !== undefined) { ／ if (Number.isFinite(parsed)) zoom = Math.min(17, Math.max(2, Math.trunc(parsed))); ／ return { center, zoom, layers };",
+      "verification": "テストの期待値: expect(parseHazardMapQuery({ z: \"99\" }).zoom).toBe(17); ／ expect(parseHazardMapQuery({ z: \"1\" }).zoom).toBe(2); ／ expect(parseHazardMapQuery({ z: \"abc\" }).zoom).toBeNull(); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.ts#L87",
+        "https://github.com/miyazaki1016/emergencyalert/blob/8b745671990faae20f5a46cfaa60448e3f50221b/lib/weather/hazard/hazardMapLink.test.ts#L86"
+      ]
+    }
+  ]
+}

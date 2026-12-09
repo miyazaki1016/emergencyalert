@@ -1,0 +1,28 @@
+{
+  "id": "branch-86e3326452c6bc23",
+  "title": "docs/my-amefuru-inventory-452",
+  "head": "d38d282c797476fa28c9a5441fcc5c2b3d4ecb7a",
+  "head_ref": "docs/my-amefuru-inventory-452",
+  "linked_prs": [
+    453
+  ],
+  "files": [
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/d38d282c797476fa28c9a5441fcc5c2b3d4ecb7a/docs/DEVELOPMENT_LEDGER.md"
+    }
+  ],
+  "commits": "d38d282c797476fa28c9a5441fcc5c2b3d4ecb7a docs: preserve ledger text and add MY Amefuru findings\n78a2547f266fde7f9fe659eb706d7fc2a01f51cc docs: record MY Amefuru inventory and production evidence (#452)",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "2eb6ab8bc8581bb227437ea076720ae4e6dae2e0558afa30533fa9f056730484",
+  "collected_at": "2026-12-09T08:18:32.376599+00:00"
+}

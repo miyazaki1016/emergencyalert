@@ -115,7 +115,8 @@
     "pr-318",
     "pr-344",
     "pr-372",
-    "pr-402"
+    "pr-402",
+    "pr-495"
   ],
   "app/cases/[slug]/rain-case.module.css": [
     "branch-100952441fa6a692",
@@ -146,7 +147,8 @@
     "pr-364",
     "pr-404",
     "pr-410",
-    "pr-434"
+    "pr-434",
+    "pr-495"
   ],
   "app/components/LiveJapanGlobe.tsx": [
     "pr-366",
@@ -200,7 +202,8 @@
     "pr-404",
     "pr-440",
     "pr-441",
-    "pr-487"
+    "pr-487",
+    "pr-495"
   ],
   "app/components/NotificationFeedbackHistory.tsx": [
     "branch-091c543ebb50d507",
@@ -276,7 +279,8 @@
     "pr-355",
     "pr-404",
     "pr-410",
-    "pr-437"
+    "pr-437",
+    "pr-495"
   ],
   "app/components/live-japan-globe.module.css": [
     "pr-366",
@@ -384,12 +388,14 @@
   "app/hazard-map/hazard-map.module.css": [
     "pr-487",
     "pr-489",
-    "pr-491"
+    "pr-491",
+    "pr-494"
   ],
   "app/hazard-map/page.tsx": [
     "pr-487",
     "pr-489",
-    "pr-491"
+    "pr-491",
+    "pr-494"
   ],
   "app/icon.tsx": [
     "branch-d8037f3cde5d4713",
@@ -574,7 +580,8 @@
     "pr-439",
     "pr-440",
     "pr-446",
-    "pr-470"
+    "pr-470",
+    "pr-495"
   ],
   "app/my-forecast-legacy-link.tsx": [
     "branch-d5162b95174defec",
@@ -968,6 +975,14 @@
   "lib/weather/hazard/hazardMapLayers.ts": [
     "pr-487",
     "pr-491"
+  ],
+  "lib/weather/hazard/hazardMapLink.test.ts": [
+    "pr-491",
+    "pr-494"
+  ],
+  "lib/weather/hazard/hazardMapLink.ts": [
+    "pr-491",
+    "pr-494"
   ],
   "lib/weather/jmaXml/jmaEmergency.test.ts": [
     "pr-410",
