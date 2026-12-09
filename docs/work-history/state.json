@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/emergencyalert",
-  "generated_at": "2026-12-09T01:01:46.563768+00:00",
+  "generated_at": "2026-12-09T01:08:29.770168+00:00",
   "cases": {
     "pr-476": {
       "id": "pr-476",
@@ -69764,6 +69764,36 @@
           "event": "pull_request"
         },
         {
+          "name": "Development inventory (read-only)",
+          "head_sha": "24035f46bd863c6f63e0ef1f65d888da3c046cf7",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47987067061",
+          "id": 47987067061,
+          "updated_at": "2026-12-08T04:35:02Z",
+          "event": "push"
+        },
+        {
+          "name": "CI",
+          "head_sha": "24035f46bd863c6f63e0ef1f65d888da3c046cf7",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47987067120",
+          "id": 47987067120,
+          "updated_at": "2026-12-08T04:31:14Z",
+          "event": "push"
+        },
+        {
+          "name": "Ledger facts proposal PR (review required)",
+          "head_sha": "24035f46bd863c6f63e0ef1f65d888da3c046cf7",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47987067053",
+          "id": 47987067053,
+          "updated_at": "2026-12-08T04:30:44Z",
+          "event": "push"
+        },
+        {
           "name": "Existing work preflight (read-only)",
           "head_sha": "591ced3231a4b6ba34cb442d5563597b3771e6da",
           "conclusion": "success",
@@ -69802,36 +69832,6 @@
           "id": 47967084679,
           "updated_at": "2026-12-08T01:59:38Z",
           "event": "pull_request"
-        },
-        {
-          "name": "Development inventory (read-only)",
-          "head_sha": "24035f46bd863c6f63e0ef1f65d888da3c046cf7",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47987067061",
-          "id": 47987067061,
-          "updated_at": "2026-12-08T04:35:02Z",
-          "event": "push"
-        },
-        {
-          "name": "CI",
-          "head_sha": "24035f46bd863c6f63e0ef1f65d888da3c046cf7",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47987067120",
-          "id": 47987067120,
-          "updated_at": "2026-12-08T04:31:14Z",
-          "event": "push"
-        },
-        {
-          "name": "Ledger facts proposal PR (review required)",
-          "head_sha": "24035f46bd863c6f63e0ef1f65d888da3c046cf7",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/47987067053",
-          "id": 47987067053,
-          "updated_at": "2026-12-08T04:30:44Z",
-          "event": "push"
         },
         {
           "name": "CI",
@@ -70052,9 +70052,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "b3e707d285489e7f080a92da19c4aa1e8d76d48d5f993b09ecb2dc50c0b2ff88",
-      "ci_digest": "f4635b39c3e73a12596e82c8c6825dd5aed6fc5215410a97ef37e62a3894440d",
-      "collected_at": "2026-12-09T01:01:46.563768+00:00",
+      "fingerprint": "dd308dfe188da003baa38d88ec9f3552194f3333931fb7b5398cf6b07c92cd5a",
+      "ci_digest": "aec89ba906154025ece45c62de3274def94aab1dba95fd8b85f92f7ef46c3030",
+      "collected_at": "2026-12-09T01:08:29.770168+00:00",
       "decisions": []
     },
     "pr-325": {
@@ -226008,7 +226008,7 @@
     "pr_cases": 343,
     "branches": 133,
     "errors": [],
-    "api_calls": 27
+    "api_calls": 15
   },
   "visions": [
     {
