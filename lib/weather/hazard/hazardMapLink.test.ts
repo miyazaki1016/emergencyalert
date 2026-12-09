@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALL_HAZARD_LAYER_IDS,
+  DEFAULT_HAZARD_ENTRANCE_KIND,
+  HAZARD_ENTRANCE_KINDS,
   HAZARD_LINK_ZOOM,
+  hazardEntranceInitialLayers,
+  hazardEntranceKind,
+  hazardEntranceKindForLayers,
   hazardLayersForEmergency,
   hazardMapHref,
+  matchHazardEntranceKind,
   parseHazardMapQuery,
 } from "./hazardMapLink";
 
@@ -56,6 +63,76 @@ describe("hazardMapHref", () => {
 
   it("omits the layers parameter when no layer matches", () => {
     expect(hazardMapHref([35.68123, 139.76712], [])).not.toContain("layers=");
+  });
+});
+
+describe("hazard entrance kinds", () => {
+  it("offers the four kinds in portal order with their layer bundles", () => {
+    expect(HAZARD_ENTRANCE_KINDS.map(kind => [kind.id, kind.label, kind.layers])).toEqual([
+      ["flood-inland", "洪水・内水", ["flood", "inland-water"]],
+      ["storm-surge", "高潮", ["storm-surge"]],
+      ["tsunami", "津波", ["tsunami"]],
+      ["sediment", "土砂災害", ["sediment-debris-flow", "sediment-steep-slope", "sediment-landslide"]],
+    ]);
+    expect(DEFAULT_HAZARD_ENTRANCE_KIND.id).toBe("flood-inland");
+  });
+
+  it("resolves a kind by id and falls back to the default for unknown ids", () => {
+    expect(hazardEntranceKind("tsunami").layers).toEqual(["tsunami"]);
+    expect(hazardEntranceKind("bogus").id).toBe(DEFAULT_HAZARD_ENTRANCE_KIND.id);
+  });
+
+  it("preselects the kind whose bundle matches a layers-only arrival", () => {
+    expect(hazardEntranceKindForLayers(["inland-water", "flood"]).id).toBe("flood-inland");
+    expect(hazardEntranceKindForLayers(["sediment-landslide", "sediment-debris-flow", "sediment-steep-slope"]).id)
+      .toBe("sediment");
+    expect(hazardEntranceKindForLayers(["flood"]).id).toBe("flood-inland");
+    expect(hazardEntranceKindForLayers([]).id).toBe("flood-inland");
+  });
+
+  it("builds entrance links that the map query parser reads back", () => {
+    for (const kind of HAZARD_ENTRANCE_KINDS) {
+      const href = hazardMapHref([35.68123, 139.76712], kind.layers);
+      const parsed = parseHazardMapQuery(Object.fromEntries(new URLSearchParams(href.split("?")[1])));
+      expect(parsed.center).toEqual([35.68123, 139.76712]);
+      expect(parsed.layers).toEqual(kind.layers);
+    }
+  });
+
+  it("matches a kind only for an exact bundle, otherwise null", () => {
+    expect(matchHazardEntranceKind(["storm-surge"])?.id).toBe("storm-surge");
+    expect(matchHazardEntranceKind(["flood"])).toBeNull();
+    expect(matchHazardEntranceKind([])).toBeNull();
+    expect(matchHazardEntranceKind(ALL_HAZARD_LAYER_IDS)).toBeNull();
+  });
+
+  // Owner decision (2026-12-09): an explicitly chosen kind opens with
+  // only its layers on; a place chosen on its own opens with all on.
+  it("opens with only the chosen kind's layers when a kind was chosen", () => {
+    expect(hazardEntranceInitialLayers("flood-inland")).toEqual(["flood", "inland-water"]);
+    expect(hazardEntranceInitialLayers("storm-surge")).toEqual(["storm-surge"]);
+    expect(hazardEntranceInitialLayers("tsunami")).toEqual(["tsunami"]);
+    expect(hazardEntranceInitialLayers("sediment")).toEqual([
+      "sediment-debris-flow",
+      "sediment-steep-slope",
+      "sediment-landslide",
+    ]);
+  });
+
+  it("opens with every layer on when no kind was chosen", () => {
+    expect(ALL_HAZARD_LAYER_IDS).toEqual([
+      "flood",
+      "inland-water",
+      "storm-surge",
+      "tsunami",
+      "sediment-debris-flow",
+      "sediment-steep-slope",
+      "sediment-landslide",
+    ]);
+    expect(hazardEntranceInitialLayers(null)).toEqual(ALL_HAZARD_LAYER_IDS);
+    const href = hazardMapHref([35.68123, 139.76712], hazardEntranceInitialLayers(null));
+    const parsed = parseHazardMapQuery(Object.fromEntries(new URLSearchParams(href.split("?")[1])));
+    expect(parsed.layers).toEqual(ALL_HAZARD_LAYER_IDS);
   });
 });
 
