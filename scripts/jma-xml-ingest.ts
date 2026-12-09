@@ -54,11 +54,13 @@ function feedEntries(xml: string): FeedEntry[] {
 // flood forecasts (VXKO53/54) and 線状降水帯直前予測 telegrams
 // (VPBS50 府県気象防災速報, case #447). Weather-information
 // telegrams (VPFJ50/VPCJ50) are also downloaded, capped per run:
-// they carry the 線状降水帯 occurrence information, and until that
-// is captured and folded (a follow-up to #447) any telegram whose
-// headline mentions 線状降水帯 is logged with its raw XML kept, so
-// the next real occurrence is never missed. Other telegrams are
-// not downloaded.
+// they carry the 線状降水帯 occurrence information and the
+// 気象防災速報（短時間大雪）(case #474, folded into the state by
+// the parser). Any telegram whose headline mentions 線状降水帯 —
+// and any 気象防災速報 telegram, identified or not — is logged
+// with its raw XML kept, so the next real occurrence is never
+// missed and the snow flash's identification key can be confirmed
+// from a real issuance. Other telegrams are not downloaded.
 const TRAP_TITLES = new Set(["府県気象情報", "地方気象情報"]);
 const TRAP_PER_RUN = 40;
 function isCandidate(entry: FeedEntry): boolean {
@@ -187,7 +189,8 @@ async function main() {
       const parsed = parseTelegram(raw);
       // Trap telegrams are logged even when they parse to "other", so
       // their URLs dedupe like every other telegram; the raw XML is
-      // kept only when the headline mentions 線状降水帯 (see keepRaw).
+      // kept only for state-relevant telegrams and the capture traps
+      // (see keepRaw).
       if (parsed && (parsed.category !== "other" || trapUrls.has(entry.url))) {
         parsedNew.push({ sourceUrl: entry.url, feed, parsed, raw });
       }
@@ -206,7 +209,15 @@ async function main() {
   const liveOffices = new Set(rows.map(row => row.publishing_office));
   const keepRaw = ({ parsed }: { parsed: ParsedTelegram }) =>
     parsed.category !== "weather_warning" || targetAreas(parsed).length > 0 || liveOffices.has(parsed.publishingOffice)
-    || parsed.headlineText.includes("線状降水帯");
+    || parsed.headlineText.includes("線状降水帯")
+    // Capture traps (cases #447 / #474): a 気象防災速報 telegram
+    // keeps its raw XML even when the parser did not fold it (a
+    // 線状降水帯 occurrence report, or a snow flash in a shape the
+    // identification key did not expect), and so does any telegram
+    // whose headline mentions the short-time heavy snow flash — the
+    // next real issuance is the evidence the key is confirmed from.
+    || parsed.headTitle.includes("気象防災速報")
+    || parsed.headlineText.includes("短時間大雪");
 
   let applied = 0;
   let skippedStale = 0;

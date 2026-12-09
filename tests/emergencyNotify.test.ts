@@ -34,6 +34,7 @@ describe("tierFor mirrors the display tiers", () => {
     expect(tierFor("sediment", "土砂災害警戒情報")).toBe("band");
     expect(tierFor("river_flood", "レベル４氾濫危険情報")).toBe("band");
     expect(tierFor("senjo_forecast", "線状降水帯直前予測")).toBe("band");
+    expect(tierFor("snow_flash", "気象防災速報（短時間大雪）")).toBe("band");
     expect(tierFor("weather", "大雨警報")).toBe("layer");
     expect(tierFor("river_flood", "レベル３氾濫警戒情報")).toBe("layer");
   });
@@ -56,6 +57,11 @@ describe("matchesTarget (v1 rules)", () => {
     expect(matchesTarget(item({ category: "river_flood", areaCode: "8909060001", kindName: "レベル４氾濫危険情報" }), "46201")).toBe(false);
     expect(matchesTarget(item({ category: "tsunami", areaCode: "570000", kindName: "津波警報" }), "46201")).toBe(false);
     expect(matchesTarget(item({}), null)).toBe(false);
+  });
+
+  it("never matches snow-flash items until the Phase 2 hookup (case #474)", () => {
+    const snow = item({ category: "snow_flash", areaCode: "15", areaName: "新潟県", kindName: "気象防災速報（短時間大雪）" });
+    expect(matchesTarget(snow, "15201")).toBe(false); // 新潟市, same prefecture — still no match in Phase 1
   });
 });
 
@@ -103,6 +109,16 @@ describe("planNotifications", () => {
     const plan = planNotifications([occurred], new Set([itemKey(watch)]), [target({})]);
     expect(plan.ledgerUpserts.map(u => u.itemKey)).toEqual([itemKey(occurred)]);
     expect(plan.ledgerDeletes).toEqual([itemKey(watch)]);
+  });
+
+  it("shows a snow flash on the band but sends nothing in Phase 1 (case #474)", () => {
+    const snow = item({ category: "snow_flash", areaCode: "15", areaName: "新潟県", kindName: "気象防災速報（短時間大雪）" });
+    const niigataTarget = target({ municipalityCode: "15201" });
+    const plan = planNotifications([snow], new Set(), [niigataTarget]);
+    expect(plan.sends).toEqual([]);
+    // Like river_flood, the band item is still recorded in the ledger.
+    expect(plan.ledgerUpserts).toHaveLength(1);
+    expect(plan.ledgerUpserts[0].tier).toBe("band");
   });
 });
 
