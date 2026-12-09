@@ -132,6 +132,9 @@ export default async function EmergencyPage() {
         <NearbySupport activeLayers={activeLayers} activeKindNames={activeKindNames} />
 
         <p style={{ marginTop: 32, fontSize: 13 }}>
+          <Link href="/hazard-map" style={{ color: "#fda4a4" }}>現在地のまわりの浸水想定区域をハザードマップで見る</Link>
+        </p>
+        <p style={{ fontSize: 13 }}>
           <Link href="/" style={{ color: "#fda4a4" }}>トップ（LIVE JAPAN）に戻る</Link>
         </p>
         <p style={{ fontSize: 12, opacity: 0.6 }}>
