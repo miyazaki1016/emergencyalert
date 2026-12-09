@@ -51,3 +51,7 @@
 
 - [製品憲章](SAKIKURU_PRODUCT_CHARTER.md) と [構想台帳](PRODUCT_VISION_INDEX.md) に、製品の原点、所有者決定、未確定の案を記録する。
 - [旧総覧の移行照合](VISION_MIGRATION_LEDGER.md) から、旧資料の固定原本と継承先を確認する。受入証拠と再開時の残件は [開発台帳](DEVELOPMENT_LEDGER.md) の #327 を参照。
+
+## 開発・構想・思想の統合棚卸し
+
+[Issue #479](https://github.com/miyazaki1016/emergencyalert/issues/479) に着手前照合と検証の根拠を記録します。

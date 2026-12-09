@@ -245,6 +245,19 @@
       },
       "pause_reason": "",
       "review_when": "GitHub連携タスク再開時に自発保存を再試験し、未達の場合はフォローアップとして扱う。"
+    },
+    {
+      "issue": 479,
+      "goal": "既存ダッシュボードの開発・構想・思想・研究の統合棚卸し",
+      "status": "active",
+      "updated": "2026-12-09",
+      "blocked_by": [],
+      "next": "Draft PRの最新HEADで必要CI・独立レビュー・受入試験を確認し、合格後に既存ダッシュボードと朝8時同期を検証する。",
+      "completion": "両mainの反映、共有検索・ダッシュボード・朝8時同期の動作確認と証拠記録。",
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/issues/479",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/48207212043"
+      ]
     }
   ]
 }
