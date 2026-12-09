@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { resolvePlaceLabel } from "@/lib/places/defaultPlaceLabel";
+import { hazardMapHref } from "@/lib/weather/hazard/hazardMapLink";
 import DeveloperLabLink from "@/app/components/DeveloperLabLink";
 import SiteHeader from "@/app/components/SiteHeader";
 import siteStyles from "@/app/forecast-home.module.css";
@@ -38,7 +39,21 @@ type SavedWatchTarget = {
   label: string;
   display_address: string | null;
   enabled: boolean;
+  latitude: number | string | null;
+  longitude: number | string | null;
 };
+
+// Issue #493: each saved place links to the hazard map centred on the
+// place itself. The coordinates are the reader's own registered point,
+// already stored in watch_targets, and travel only inside this site's
+// own /hazard-map URL. Places saved without usable coordinates simply
+// get no link.
+function savedTargetHazardHref(target: SavedWatchTarget): string | null {
+  const latitude = Number(target.latitude);
+  const longitude = Number(target.longitude);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return hazardMapHref([latitude, longitude], ["flood", "inland-water"]);
+}
 
 type RainResponse = {
   source: string;
@@ -352,7 +367,7 @@ export default function Home() {
       if (!session) return;
       const { data, error } = await supabase
         .from("watch_targets")
-        .select("id,label,display_address,enabled")
+        .select("id,label,display_address,enabled,latitude,longitude")
         .order("created_at", { ascending: true });
       if (error) throw error;
       setSavedTargets((data ?? []) as SavedWatchTarget[]);
@@ -760,7 +775,9 @@ export default function Home() {
         <section style={{ marginTop: 32 }}>
           <h2 style={{ marginBottom: 6 }}>見張っている場所</h2>
           <p style={{ marginTop: 0, color: "#eef5ff" }}>場所ごとに、見張る・休むを切り替えられるよ。</p>
-          {savedTargets.map((target) => (
+          {savedTargets.map((target) => {
+            const hazardHref = savedTargetHazardHref(target);
+            return (
             <div key={target.id} style={{ marginTop: 10, padding: 16, border: "1px solid rgba(255,255,255,.10)", borderRadius: 16, background: "rgba(31,65,99,.76)" }}>
               <div style={{ fontWeight: 700 }}>{target.label}</div>
               {target.display_address && <div style={{ marginTop: 4, fontSize: 13, color: "#eef5ff" }}>{target.display_address}</div>}
@@ -779,8 +796,14 @@ export default function Home() {
               >
                 削除
               </button>
+              {hazardHref && (
+                <div style={{ marginTop: 10 }}>
+                  <Link href={hazardHref} style={{ color: "#9fd8ff", fontWeight: 700 }}>この場所のハザードマップを見る</Link>
+                </div>
+              )}
             </div>
-          ))}
+            );
+          })}
         </section>
       )}
 
