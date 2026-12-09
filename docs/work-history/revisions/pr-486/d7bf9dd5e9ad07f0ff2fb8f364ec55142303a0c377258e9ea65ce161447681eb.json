@@ -1,0 +1,195 @@
+{
+  "id": "pr-486",
+  "number": 486,
+  "title": "緊急モードの避難場所注記に「開設状況はさきどりでは分からない」を明記 (Issue #483)",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\nIssue #483 の実装。緊急モード（/emergency）の指定緊急避難場所セクションの注記を改め、「この場所が今開設されているかどうかは、さきどりでは分かりません」と明記した（所有者決定 2026-12-09：避難場所の検索・表示は残し、開設状況が分からないことを正直に書く）。\n\n避難所の開設情報は自治体が出し L-Alert 経由で伝達されるデータで、さきどりは持っていない。指定の一覧だけでは「今開いている場所」と誤解される可能性があるための対応。\n\n## 変更内容\n\n- `app/emergency/NearbySupport.tsx`（1ファイルのみ）\n  - 避難場所リストの表示箇所はこのコンポーネントのみ（/emergency の「近くの避難場所・給水拠点」）。\n  - 既存の注記（Phase 2・PR #432 由来：「指定されていることは、開設されていることを意味しません」「実際の避難は自治体の指示と現地の状況に従ってください」）を土台に、注記を二重に増やさず1つのまま改めた。\n  - 最終文面：「指定緊急避難場所は災害の危険から命を守るために緊急的に避難する場所です。指定されていることは開設されていることを意味せず、この場所が今開設されているかどうかは、さきどりでは分かりません。避難の際は自治体の発表もあわせて確認し、自治体の指示と現地の状況に従ってください。データは市町村の登録に基づくため、最新でない場合や未掲載の場合があります。」\n  - 個別の場所ごとの繰り返しではなく、セクション末尾の注記1つだけ。\n  - 給水拠点セクションは変更していない（開設状況への言及「開設状況は自治体・水道事業者の案内をご確認ください」等が既にある）。\n\n## 着手前照合\n\n- Issue #483 の自動照合：**NO_STRONG_MATCH / publication_status=confirmed / preflight_job_result=success**（[実行 48226433710](https://github.com/miyazaki1016/emergencyalert/actions/runs/48226433710)）。Issue 段階では要確認候補は提示されなかった。\n- PR 段階の自動照合（[実行 48226887753](https://github.com/miyazaki1016/emergencyalert/actions/runs/48226887753)）で要確認候補 pr-433・pr-443・pr-446 が提示されたため、原本（各案件ファイルと差分）を確認し、判断を本文末尾の history-preflight に記録した。pr-433 は本変更がその表示（Phase 2 の避難場所セクションと注記）を土台に文言を改めるため extend、pr-443・pr-446 は同一ファイルでも対象セクション・目的が異なるため distinct。\n\n## テスト\n\n- `npm test`：585件全通過\n- `npx tsc --noEmit`：クリーン\n- `npm run build`：成功（/emergency のクライアントチャンクに新文面が含まれることを確認）\n\n## 受け入れ条件への適合\n\n- /emergency の避難場所セクションに、開設状況が分からない旨と自治体の発表の確認を促す注記が1つだけ表示される。\n- 避難場所データ自体・給水拠点・DB には変更なし。\n\n## 範囲外\n\n- マージはしない（所有者のマージOK待ち）。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-433\", \"decision\": \"extend\", \"reason\": \"エマージェンシーモード Phase 2（Issue #432）の実装PRで、app/emergency/NearbySupport.tsx の避難場所セクションと末尾注記（「指定されていることは、開設されていることを意味しません」）自体を作った案件。本PRはその表示を土台に、所有者決定に基づき注記へ「さきどりでは開設状況が分からない」「自治体の発表もあわせて確認する」を明記する改訂であり、同じ基盤・同じセクションの文言拡張であるため\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-433.md\"}, {\"id\": \"pr-443\", \"decision\": \"distinct\", \"reason\": \"給水拠点のオンデマンド収録（Issue #442）のPRで、同じ NearbySupport.tsx の給水拠点セクションと取得経路を変更した案件。本PRは給水拠点には触れず、指定緊急避難場所セクションの開設状況注記の文言だけを改めるもので、対象セクションも目的も異なるため\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-443.md\"}, {\"id\": \"pr-446\", \"decision\": \"distinct\", \"reason\": \"MY背景の包み漏れ是正と、NearbySupport 冒頭の位置情報説明（サーバー送信の実態合わせ）を変更したPR。本PRは冒頭の位置情報説明には触れず、避難場所セクション末尾の開設状況注記の文言だけを改めるもので、変更箇所も目的も異なるため\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-446.md\"}]} -->\n",
+  "snapshot_head": "11bdd364afc41af4eb670ce836250cb7da35dd32",
+  "snapshot_consistent": true,
+  "head": "11bdd364afc41af4eb670ce836250cb7da35dd32",
+  "base": "5f4a3a59f094e0a3d652c7f125b3f3590e7ade18",
+  "base_ref": "main",
+  "head_ref": "feat/shelter-opening-note",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-09T04:18:37Z",
+  "merge_commit_sha": "1a63c586d33c2af2429d09d659a824b11f0a011e",
+  "updated_at": "2026-12-09T04:18:40Z",
+  "code_facts": [],
+  "files": [
+    {
+      "path": "app/emergency/NearbySupport.tsx",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 2,
+      "patch": "diff --git a/app/emergency/NearbySupport.tsx b/app/emergency/NearbySupport.tsx\nindex e7ca09035..597f74798 100644\n--- a/app/emergency/NearbySupport.tsx\n+++ b/app/emergency/NearbySupport.tsx\n@@ -262,8 +262,9 @@ export default function NearbySupport({\n             ))\n           )}\n           <p style={{ fontSize: 12, opacity: 0.7, margin: \"4px 0 0\" }}>\n-            指定緊急避難場所は災害の危険から命を守るために緊急的に避難する場所です。指定されていることは、開設されていることを意味しません。\n-            実際の避難は自治体の指示と現地の状況に従ってください。データは市町村の登録に基づくため、最新でない場合や未掲載の場合があります。\n+            指定緊急避難場所は災害の危険から命を守るために緊急的に避難する場所です。指定されていることは開設されていることを意味せず、\n+            この場所が今開設されているかどうかは、さきどりでは分かりません。避難の際は自治体の発表もあわせて確認し、自治体の指示と現地の状況に従ってください。\n+            データは市町村の登録に基づくため、最新でない場合や未掲載の場合があります。\n           </p>\n \n           <h3 style={{ fontSize: 15, margin: \"24px 0 10px\" }}>給水拠点{phase.waterSource ? \"\" : \"（災害時給水ステーション・東京都分）\"}</h3>\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/11bdd364afc41af4eb670ce836250cb7da35dd32/app/emergency/NearbySupport.tsx",
+      "source": {
+        "path": "app/emergency/NearbySupport.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\n// Nearby support information (case #432, Emergency Mode Phase 2):\n// designated emergency shelters filtered by the hazard kinds currently\n// in effect, plus Tokyo water-supply points — both nearest-first from\n// the reader's own position.\n//\n// Privacy by construction: shelter tiles are fetched by the browser\n// directly from the Geospatial Information Authority of Japan, and all\n// distance maths happens on the device. The reader's location is never\n// sent to this site's servers. Shelter names/addresses/remarks and\n// water-point data are the source data verbatim.\n\nimport { useCallback, useRef, useState } from \"react\";\nimport {\n  ALL_SHELTER_LAYERS,\n  DISASTER_LABELS,\n  distanceKm,\n  distanceToTileEdgeKm,\n  mergeShelters,\n  nearestShelters,\n  parseShelterTile,\n  shelterTileUrl,\n  tileFor,\n  tilesAround,\n  type LatLon,\n  type Shelter,\n  type ShelterWithDistance,\n} from \"../../lib/emergency/shelters\";\nimport waterDataset from \"../../lib/emergency/waterPointsTokyo.json\";\n\ninterface WaterPoint {\n  name: string;\n  type: string;\n  address: string;\n  lat: number;\n  lon: number;\n}\n\ninterface WaterWithDistance extends WaterPoint {\n  distanceKm: number;\n}\n\nconst WATER_COVERAGE_KM = 25;\nconst RESULT_LIMIT = 10;\n\nconst tileCache = new Map<string, Promise<Shelter[]>>();\n\nfunction fetchTile(layer: number, x: number, y: number): Promise<Shelter[]> {\n  const key = `${layer}/${x}/${y}`;\n  const cached = tileCache.get(key);\n  if (cached) return cached;\n  const promise = (async () => {\n    const res = await fetch(shelterTileUrl(layer, x, y));\n    if (res.status === 404) return [];\n    if (!res.ok) throw new Error(`shelter tile ${res.status}`);\n    return parseShelterTile(await res.json());\n  })();\n  tileCache.set(key, promise);\n  promise.catch(() => tileCache.delete(key));\n  return promise;\n}\n\nasync function fetchTiles(origin: LatLon, layers: number[], tiles: { x: number; y: number }[]): Promise<Shelter[]> {\n  const lists = await Promise.all(\n    tiles.flatMap(tile => layers.map(layer => fetchTile(layer, tile.x, tile.y))),\n  );\n  return mergeShelters(lists);\n}\n\nfunction formatDistance(km: number): string {\n  if (km < 1) return `約${Math.max(10, Math.round(km * 100) * 10)}m`;\n  return `約${km.toFixed(1)}km`;\n}\n\nfunction mapsUrl(lat: number, lon: number): string {\n  return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;\n}\n\ntype Phase =\n  | { name: \"idle\" }\n  | { name: \"locating\" }\n  | { name: \"loading\" }\n  | {\n      name: \"ready\";\n      shelters: ShelterWithDistance[];\n      water: WaterWithDistance[];\n      waterCovered: boolean;\n      // Provenance when the points came from the collected database\n      // (case #442); null while the bundled Tokyo dataset served them.\n      waterSource: { label: string; retrievedAt: string } | null;\n      // Honest state for an area whose points are not collected yet.\n      waterNotice: string | null;\n    }\n  | { name: \"error\"; message: string };\n\nconst cardStyle: React.CSSProperties = {\n  padding: \"12px 14px\",\n  marginBottom: 10,\n  border: \"1px solid rgba(255,255,255,0.22)\",\n  borderRadius: 10,\n  background: \"rgba(255,255,255,0.04)\",\n};\n\nexport default function NearbySupport({\n  activeLayers,\n  activeKindNames,\n}: {\n  activeLayers: number[] | null;\n  activeKindNames: string[];\n}) {\n  const [phase, setPhase] = useState<Phase>({ name: \"idle\" });\n  const runRef = useRef(0);\n\n  const search = useCallback(async () => {\n    const run = ++runRef.current;\n    if (!(\"geolocation\" in navigator)) {\n      setPhase({ name: \"error\", message: \"このブラウザでは位置情報を取得できませんでした。\" });\n      return;\n    }\n    setPhase({ name: \"locating\" });\n    const position = await new Promise<GeolocationPosition | null>(resolve => {\n      navigator.geolocation.getCurrentPosition(resolve, () => resolve(null), {\n        enableHighAccuracy: false,\n        timeout: 15000,\n        maximumAge: 300000,\n      });\n    });\n    if (run !== runRef.current) return;\n    if (!position) {\n      setPhase({ name: \"error\", message: \"位置情報を取得できませんでした。ブラウザの位置情報の許可をご確認ください。\" });\n      return;\n    }\n    const origin: LatLon = { lat: position.coords.latitude, lon: position.coords.longitude };\n    setPhase({ name: \"loading\" });\n    try {\n      const layers = activeLayers ?? [...ALL_SHELTER_LAYERS];\n      const centre = tileFor(origin.lat, origin.lon);\n      let shelters = await fetchTiles(origin, layers, [centre]);\n      let nearest = nearestShelters(shelters, origin, { layers: activeLayers, limit: RESULT_LIMIT });\n      const needsNeighbours =\n        nearest.length < RESULT_LIMIT ||\n        (nearest.length > 0 && nearest[nearest.length - 1].distanceKm > distanceToTileEdgeKm(origin, centre.x, centre.y));\n      if (needsNeighbours) {\n        shelters = await fetchTiles(origin, layers, tilesAround(origin.lat, origin.lon));\n        nearest = nearestShelters(shelters, origin, { layers: activeLayers, limit: RESULT_LIMIT });\n      }\n      if (run !== runRef.current) return;\n      const bundled = (waterDataset.points as WaterPoint[])\n        .map(point => ({ ...point, distanceKm: distanceKm(origin, point) }))\n        .sort((a, b) => a.distanceKm - b.distanceKm)\n        .slice(0, 5);\n      let water = bundled;\n      let waterCovered = bundled.length > 0 && bundled[0].distanceKm <= WATER_COVERAGE_KM;\n      let waterSource: { label: string; retrievedAt: string } | null = null;\n      let waterNotice: string | null = null;\n      // On-demand coverage (case #442): ask the database for this area's\n      // points. Any failure keeps the bundled behaviour untouched.\n      try {\n        const res = await fetch(`/api/emergency/water-points?lat=${origin.lat}&lng=${origin.lon}`, {\n          signal: AbortSignal.timeout(8000),\n        });\n        if (res.ok) {\n          const payload = await res.json();\n          if (payload?.status === \"ready\" && Array.isArray(payload.points)) {\n            const apiWater = (payload.points as WaterPoint[])\n              .map(point => ({ ...point, distanceKm: distanceKm(origin, point) }))\n              .sort((a, b) => a.distanceKm - b.distanceKm)\n              .slice(0, 5);\n            if (apiWater.length > 0) {\n              water = apiWater;\n              waterCovered = true;\n              waterSource = payload.source ?? null;\n            } else if (!waterCovered) {\n              waterNotice = \"この地域の給水拠点は、出典の一覧に掲載されていませんでした。\";\n              waterSource = payload.source ?? null;\n            }\n          } else if (payload?.status === \"collecting\" && !waterCovered) {\n            waterNotice = \"この地域の給水拠点は確認中です。収録が終わると、ここに表示されます。\";\n          }\n        }\n      } catch {\n        // keep the bundled behaviour\n      }\n      if (run !== runRef.current) return;\n      setPhase({\n        name: \"ready\",\n        shelters: nearest,\n        water,\n        waterCovered,\n        waterSource,\n        waterNotice,\n      });\n    } catch {\n      if (run !== runRef.current) return;\n      setPhase({ name: \"error\", message: \"避難場所のデータを取得できませんでした。通信状態をご確認のうえ、もう一度お試しください。\" });\n    }\n  }, [activeLayers]);\n\n  const busy = phase.name === \"locating\" || phase.name === \"loading\";\n\n  return (\n    <section style={{ marginTop: 36 }}>\n      <h2 style={{ fontSize: 18, margin: \"0 0 8px\" }}>近くの避難場所・給水拠点</h2>\n      <p style={{ fontSize: 14, opacity: 0.85, margin: \"0 0 14px\" }}>\n        {activeLayers\n          ? `発令中の${activeKindNames.join(\"・\")}に対応する指定緊急避難場所を、現在地から近い順に表示します。`\n          : \"現在地から近い指定緊急避難場所と、給水拠点を表示します。\"}\n        位置情報は、給水拠点の確認のために市区町村を判定する目的でのみサーバーに送られます。座標そのものは保存されません。\n      </p>\n\n      <button\n        type=\"button\"\n        onClick={search}\n        disabled={busy}\n        style={{\n          padding: \"10px 18px\",\n          fontSize: 15,\n          borderRadius: 999,\n          border: \"1px solid rgba(255,255,255,0.4)\",\n          background: busy ? \"rgba(255,255,255,0.12)\" : \"#c81e1e\",\n          color: \"#fff\",\n          cursor: busy ? \"wait\" : \"pointer\",\n        }}\n      >\n        {phase.name === \"locating\" ? \"位置情報を取得しています…\" : phase.name === \"loading\" ? \"避難場所を調べています…\" : \"現在地から探す\"}\n      </button>\n\n      {phase.name === \"error\" && (\n        <p style={{ fontSize: 14, marginTop: 14, padding: \"12px 14px\", border: \"1px solid rgba(255,200,80,0.5)\", borderRadius: 10 }}>\n          {phase.message}\n        </p>\n      )}\n\n      {phase.name === \"ready\" && (\n        <>\n          <h3 style={{ fontSize: 15, margin: \"22px 0 10px\" }}>指定緊急避難場所（近い順）</h3>\n          {phase.shelters.length === 0 ? (\n            <p style={{ fontSize: 14 }}>周辺のタイル範囲に、条件に合う指定緊急避難場所が見つかりませんでした。</p>\n          ) : (\n            phase.shelters.map(shelter => (\n              <article key={`${shelter.name}|${shelter.lon},${shelter.lat}`} style={cardStyle}>\n                <p style={{ margin: \"0 0 4px\", fontSize: 15 }}>\n                  <strong>{shelter.name}</strong>\n                  <span style={{ marginLeft: 10, fontSize: 13, opacity: 0.85 }}>{formatDistance(shelter.distanceKm)}</span>\n                </p>\n                <p style={{ margin: \"0 0 4px\", fontSize: 13, opacity: 0.9 }}>\n                  {shelter.address}\n                  {shelter.disasters.length > 0 && (\n                    <span> ・ 対応：{shelter.disasters.map(kind => DISASTER_LABELS[kind]).join(\"、\")}</span>\n                  )}\n                </p>\n                {shelter.remarks && (\n                  <p style={{ margin: \"0 0 4px\", fontSize: 13, opacity: 0.9 }}>{shelter.remarks}</p>\n                )}\n                <p style={{ margin: 0, fontSize: 13 }}>\n                  <a href={mapsUrl(shelter.lat, shelter.lon)} target=\"_blank\" rel=\"noreferrer\" style={{ color: \"#fda4a4\" }}>\n                    Googleマップで開く\n                  </a>\n                </p>\n              </article>\n            ))\n          )}\n          <p style={{ fontSize: 12, opacity: 0.7, margin: \"4px 0 0\" }}>\n            指定緊急避難場所は災害の危険から命を守るために緊急的に避難する場所です。指定されていることは開設されていることを意味せず、\n            この場所が今開設されているかどうかは、さきどりでは分かりません。避難の際は自治体の発表もあわせて確認し、自治体の指示と現地の状況に従ってください。\n            データは市町村の登録に基づくため、最新でない場合や未掲載の場合があります。\n          </p>\n\n          <h3 style={{ fontSize: 15, margin: \"24px 0 10px\" }}>給水拠点{phase.waterSource ? \"\" : \"（災害時給水ステーション・東京都分）\"}</h3>\n          {phase.waterCovered ? (\n            phase.water.map(point => (\n              <article key={`${point.name}|${point.lon},${point.lat}`} style={cardStyle}>\n                <p style={{ margin: \"0 0 4px\", fontSize: 15 }}>\n                  <strong>{point.name}</strong>\n                  <span style={{ marginLeft: 10, fontSize: 13, opacity: 0.85 }}>{formatDistance(point.distanceKm)}</span>\n                </p>\n                <p style={{ margin: \"0 0 4px\", fontSize: 13, opacity: 0.9 }}>\n                  {point.address}\n                  {point.type && <span> ・ {point.type}</span>}\n                </p>\n                <p style={{ margin: 0, fontSize: 13 }}>\n                  <a href={mapsUrl(point.lat, point.lon)} target=\"_blank\" rel=\"noreferrer\" style={{ color: \"#fda4a4\" }}>\n                    Googleマップで開く\n                  </a>\n                </p>\n              </article>\n            ))\n          ) : phase.waterNotice ? (\n            <p style={{ fontSize: 14 }}>{phase.waterNotice}</p>\n          ) : (\n            <p style={{ fontSize: 14 }}>給水拠点のデータは、現在は東京都分のみ掲載しています。</p>\n          )}\n          {phase.waterCovered && phase.waterSource && (\n            <p style={{ fontSize: 12, opacity: 0.7, margin: \"4px 0 0\" }}>\n              出典：{phase.waterSource.label}（{phase.waterSource.retrievedAt}取得）\n            </p>\n          )}\n          <p style={{ fontSize: 12, opacity: 0.7, margin: \"4px 0 0\" }}>\n            {phase.waterSource\n              ? \"給水拠点は断水の際に水を受け取る場所です。開設状況は自治体・水道事業者の案内をご確認ください。\"\n              : \"給水拠点は断水の際に水を受け取る場所です。開設状況は東京都水道局アプリなどでご確認ください。\"}\n          </p>\n        </>\n      )}\n\n      <p style={{ fontSize: 12, opacity: 0.6, marginTop: 20 }}>\n        出典：国土地理院「指定緊急避難場所・指定避難所データ」（地理院タイル）、東京都水道局「給水拠点一覧データ」（東京都オープンデータカタログ、{waterDataset.retrievedAt}取得）。\n      </p>\n    </section>\n  );\n}\n",
+        "sha256": "a902f882de3a44ab85e7fc62668dd16623fdc16f8ca162824a41bb0aa7a6cc45"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "11bdd364afc41af4eb670ce836250cb7da35dd32",
+      "message": "緊急モードの避難場所注記に「開設状況はさきどりでは分からない」を明記 (Issue #483)\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/11bdd364afc41af4eb670ce836250cb7da35dd32"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "11bdd364afc41af4eb670ce836250cb7da35dd32",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48227223555",
+      "id": 48227223555,
+      "updated_at": "2026-12-09T04:16:58Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "11bdd364afc41af4eb670ce836250cb7da35dd32",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48226887753",
+      "id": 48226887753,
+      "updated_at": "2026-12-09T04:14:19Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "11bdd364afc41af4eb670ce836250cb7da35dd32",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48226887869",
+      "id": 48226887869,
+      "updated_at": "2026-12-09T04:14:05Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "11bdd364afc41af4eb670ce836250cb7da35dd32",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48226887845",
+      "id": 48226887845,
+      "updated_at": "2026-12-09T04:15:09Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "11bdd364afc41af4eb670ce836250cb7da35dd32",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48226868030",
+      "id": 48226868030,
+      "updated_at": "2026-12-09T04:16:05Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "1a63c586d33c2af2429d09d659a824b11f0a011e",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48227498858",
+      "id": 48227498858,
+      "updated_at": "2026-12-09T04:18:43Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "1a63c586d33c2af2429d09d659a824b11f0a011e",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48227498934",
+      "id": 48227498934,
+      "updated_at": "2026-12-09T04:18:44Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "1a63c586d33c2af2429d09d659a824b11f0a011e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48227498936",
+      "id": 48227498936,
+      "updated_at": "2026-12-09T04:18:54Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "NearbySupport",
+    "RESULT_LIMIT",
+    "WATER_COVERAGE_KM",
+    "apiWater",
+    "bundled",
+    "busy",
+    "cached",
+    "cardStyle",
+    "centre",
+    "fetchTile",
+    "fetchTiles",
+    "formatDistance",
+    "key",
+    "layers",
+    "lists",
+    "mapsUrl",
+    "nearest",
+    "needsNeighbours",
+    "origin",
+    "payload",
+    "position",
+    "promise",
+    "res",
+    "run",
+    "runRef",
+    "search",
+    "shelters",
+    "tileCache",
+    "water",
+    "waterCovered",
+    "waterNotice",
+    "waterSource"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-433.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/11bdd364afc41af4eb670ce836250cb7da35dd32/docs/work-history/cases/pr-433.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-443.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/11bdd364afc41af4eb670ce836250cb7da35dd32/docs/work-history/cases/pr-443.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-446.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/11bdd364afc41af4eb670ce836250cb7da35dd32/docs/work-history/cases/pr-446.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "dd0bdae1ee7e72c5ef191ab95acf27e7bacf22cfb8b7da7288ab5ad58e300334",
+  "ci_digest": "2a63948eabe0c40317ddd3f05dfa774bfbc2823a9b910fd873189d5b7181ca1e",
+  "collected_at": "2026-12-09T04:18:58.128590+00:00",
+  "decisions": []
+}
