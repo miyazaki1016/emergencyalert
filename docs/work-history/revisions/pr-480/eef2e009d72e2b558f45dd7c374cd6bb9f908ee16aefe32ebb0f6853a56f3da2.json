@@ -1,0 +1,169 @@
+{
+  "id": "pr-480",
+  "number": 480,
+  "title": "キキクル実装 設計＋実装準備パッケージ（Issue #477）",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "Issue #477（キキクル実装：タイル取り込み・全国地図表示・SNS対応）の設計＋実装準備パッケージを `docs/research/kikikuru/` に保存する。\n\n- 取り込み方式：表示は表示時直接読み（MY の雨レーダー重ねの型）、SNS検出はサーバ側スキャン（全国レインスキャンの型）に分ける判断と根拠\n- 第1段＝全国地図表示（4要素切替・凡例・出典）、第2段＝SNS対応（検出方法と限界・文面ルール・投稿量制御・動画生成の可否）\n- 段階分け、各段の受け入れ条件、対象ファイル、テスト方法、未決事項（判定値2〜4のタイル実色の実測が第2段の着手条件、ほか）\n\n実装コードの変更は含まない。マージ判断は所有者。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-475\", \"decision\": \"extend\", \"reason\": \"第79回登録（キキクルをタイル範囲で取り込む決定）のPRであり、本PRの設計はその決定を直接引き継ぐ実装準備である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/475\"}, {\"id\": \"pr-251\", \"decision\": \"distinct\", \"reason\": \"雨の全国スキャン基盤の案件で、本設計はその型を参照するが雨パイプライン自体は変更せず、対象データが異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/251\"}, {\"id\": \"pr-59\", \"decision\": \"distinct\", \"reason\": \"タイル画素から自治体を照合する研究で、考え方はSNS検出の照合に参照するが対象データと判定色が異なり別案件である\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/59\"}, {\"id\": \"pr-181\", \"decision\": \"distinct\", \"reason\": \"z4大雨スキャンの全数走査と欠測タイルのfail-closed化の修正で、対象は雨量タイルの走査厳密化であり、キキクルの危険度タイルの取り込み・表示・検出設計とは対象データと目的が異なる\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/181\"}]} -->",
+  "snapshot_head": "7d95cb909b1684cf708d4c3f810e2d74d0b55514",
+  "snapshot_consistent": true,
+  "head": "7d95cb909b1684cf708d4c3f810e2d74d0b55514",
+  "base": "0a3832f0b7b204b666639ff3219097be2776138d",
+  "base_ref": "main",
+  "head_ref": "docs/kikikuru-design",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-09T03:40:50Z",
+  "merge_commit_sha": "33d3aa7289ae606a648e5d621ef5ab1280a8720a",
+  "updated_at": "2026-12-09T03:40:53Z",
+  "code_facts": [],
+  "files": [
+    {
+      "path": "docs/research/kikikuru/2026-12-09-kikikuru-implementation-design.md",
+      "status": "modified",
+      "additions": 130,
+      "deletions": 0,
+      "patch": "diff --git a/docs/research/kikikuru/2026-12-09-kikikuru-implementation-design.md b/docs/research/kikikuru/2026-12-09-kikikuru-implementation-design.md\nnew file mode 100644\nindex 000000000..f5f380741\n--- /dev/null\n+++ b/docs/research/kikikuru/2026-12-09-kikikuru-implementation-design.md\n@@ -0,0 +1,130 @@\n+# キキクル実装 設計＋実装準備パッケージ（Issue #477）\n+\n+- 作成日：2026-12-09\n+- 位置づけ：Issue #473 で確定した所有者決定（構想台帳 第79回、PR #475 で main 登録済み）「キキクルで取り込めるものは全部取り込む。ただし雨といっしょでタイルから取れる範囲で」の後続実装案件（Issue #477）の設計。本文書は設計と実装準備までで、実装コードの変更は含まない。\n+- 前提資料：決定シート（ワークスペース `~/workspace/sakidori/kikikuru-decision-sheet-2026-12-09.md`）、ハザードマップ調査メモ §5、Issue #477 本文（実測材料を含む）。\n+- 範囲外：JMBSC 有償契約（メッシュ値による正確な地点判定）、地球儀への表示、静的ハザードマップタイル本体（同じ重ね基盤に後から載せられることだけ注記する）。\n+\n+## 1. 確定済みの事実（実測）\n+\n+- 対象は4要素すべて：土砂 `land`／浸水 `inund`／洪水 `flood_mesh`／大雨 `rain_mesh`。気象庁 jmatile の表示用タイルが存在し、取得できることを 2026-12-09 に実測済み。\n+  - データルート：`https://www.jma.go.jp/bosai/jmatile/data/risk/`\n+  - 時刻リスト：`targetTimes.json`（10分間隔・直近約6時間分。実測37件、全件に4要素あり）\n+  - タイルURL：`{basetime}/{member}/{validtime}/surf/{element}/{z}/{x}/{y}.png`。member は直近3件が `immed0/immed1/immed2`、それ以前は `none`\n+  - ズームはプロパティ定義で表示 4〜14。設計はこの範囲を前提にする（z15 の応答実測はあるが保証範囲とはしない）\n+  - 利用条件：気象庁ホームページ利用規約により PDL1.0 準拠、出典記載が条件。タイルは API としての提供ではないため、安定供給・仕様不変の保証はない前提で設計する（雨レーダータイルも同じ前提で本番運用中）\n+- 危険度の色と警戒レベルの対応（気象庁公式凡例）：判定値1＝黄（注意・レベル2相当）／2＝赤（警戒・レベル3相当）／3＝紫（危険・レベル4相当）／4＝黒（災害切迫・レベル5相当）。\n+- 公式凡例パレット（気象庁 risk 凡例 SVG から実測）：判定値4＝rgb(12,0,12)／3＝rgb(170,0,170)／2＝rgb(255,40,0)／1＝rgb(242,231,0)。\n+- タイル実測パレット（2026-12-09）：当日は判定値1のみ出現。タイル上の黄は (255,242,0) で凡例値と微差がある。`land` は alpha 128、`inund`／`rain_mesh` は alpha 255。`flood_mesh` には (242,242,242) の灰色画素が大量に含まれる（解釈は未確定、§7）。\n+\n+## 2. 取り込み方式\n+\n+### 2.1 判断：表示は「表示時直接読み」、SNS検出は「サーバ側スキャン」に分ける\n+\n+既存実装との整合で判断した。\n+\n+- **表示（第1段）は表示時直接読み**。前例は MYアメふるの雨レーダー重ね（`app/my-amefuru/page.tsx`：`targetTimes_N1.json` を取得→最新フレーム→`L.tileLayer`、attribution「気象庁」）。キキクルも同じく、クライアントが `targetTimes.json` を取得して最新時刻のタイルURLを Leaflet に渡す。サーバ側の取り込み基盤・保存は新たに作らない。\n+- **SNS検出（第2段）はサーバ側スキャン**。前例は全国レインスキャン（定期実行→タイルを判定→事例を Supabase に記録）。検出は継続的な監視と履歴が必要で、表示時直接読みでは成立しないため、段で方式を分けるのが既存整合の読みである。\n+\n+### 2.2 URL生成と時刻リスト\n+\n+- URL生成は nowc 型（`targetTimes_N1.json`＋member なし）ではなく、`lib/weather/providers/jma/earlyForecastTileUrl.ts`（rasrf 型、member を含む）に揃える。risk タイルは member を含む形式のため。\n+- 時刻は `targetTimes.json` に実在する分だけを使う。現在時刻から推測して先取りしない（存在しない時刻へのアクセスは 404 が CDN に残り、かえって遅れる。nowc と共通の作法）。\n+- 要素ごとに `elements` 配列で存在を確認してからURLを組む（要素が無い時刻はその要素のレイヤーを出さない）。\n+\n+### 2.3 対象ファイル（取り込み・表示の基盤）\n+\n+| ファイル | 役割 |\n+|---|---|\n+| `lib/weather/providers/jma/targetTimes.ts` | 時刻リスト取得の既存基盤（risk 用の取得を追加） |\n+| `lib/weather/providers/jma/tileUrl.ts` | タイルURL生成の既存基盤 |\n+| `lib/weather/providers/jma/earlyForecastTileUrl.ts` | member 付きURL形式の前例（risk はこの型に揃える） |\n+| `app/components/LiveJapanForecastMap.tsx` | 全国地図（平面Leaflet版）。カスタム pane＋imageOverlay／GridLayer の重ね実装が既にある |\n+| `app/my-amefuru/page.tsx` | 表示時直接読みの前例（第1段の型）。MY展開は本案件では設計上の選択肢に留める |\n+\n+## 3. 表示設計（第1段）\n+\n+- 全国地図（`LiveJapanForecastMap.tsx`）に専用 pane を作り、キキクルタイルを重ねる。既存の重ね（solarAmbience zIndex 250、viirsLights zIndex 260）とは別の pane とし、雨の予報タイル・事例マーカーとの前後関係を実装時に定める（危険度タイルはマーカーより下、ベース地図より上を基本とする）。\n+- 4要素の切り替えUI（土砂／浸水／洪水／大雨）を設け、初期表示は大雨 `rain_mesh`（浸水・洪水の重ね合わせで、一般の利用者が「いま危ないのはどこか」を掴む入口として最も分かりやすいため）。\n+- 凡例を常時表示する：色→判定値→警戒レベル相当（黄＝注意・レベル2相当／赤＝警戒・レベル3相当／紫＝危険・レベル4相当／黒＝災害切迫・レベル5相当）。色だけに頼らず文字で意味を併記する。\n+- 出典表記：attribution に「気象庁」を追加し、凡例の近くにも出典（気象庁キキクル（危険度分布））を明記する。PDL1.0 の条件。\n+- 時刻表示：表示中のタイルの validtime を「○月○日○時○分時点の危険度」として示す。最新時刻への追随（10分周期の自動更新）は表示を開いている間のみ行い、ページを開いていない状態での取得はしない（第1段はサーバ取得なし）。\n+- 地球儀（`LiveJapanGlobe.tsx`）は XYZ タイルを貼る構造ではないため対象外（ハザードマップ調査の実測どおり）。\n+\n+## 4. SNS対応の設計（第2段）\n+\n+### 4.1 検出方法\n+\n+- サーバ側で10分周期（タイル更新周期）に最新の risk タイルを取得し、固定ズーム（雨の事例動画の基盤と同じ z10 を基本とする）で市区町村単位に画素をサンプリングする。市区町村への照合は全国レインスキャンのタイル→自治体照合の考え方を参照する（pr-59 の研究が同種の照合を扱っている）。\n+- 検出対象は**判定値3（紫）・4（黒）＝レベル4・5相当のみ**（Issue #477 の範囲どおり）。判定値1・2は SNS の対象にしない。\n+- 画素の色→判定値の対応は §1 のパレットで判定する。ただし**判定値2〜4のタイル実色は未実測**（2026-12-09 時点で当日出現したのは判定値1のみ）。凡例SVG値とタイル実色には黄で既に微差があるため、凡例値だけで検出を本番化しない。**第2段の着手条件として、実イベント時に判定値2〜4を含むタイルサンプルを採取し、パレットを実測で確定する**ことを必須とする（§7 未決事項1）。\n+- `flood_mesh` の灰色画素 (242,242,242) は危険度の色ではないため検出から除外する。解釈が確定するまでは「危険度なし」とも「欠測」とも断定せず、サンプル採取時にあわせて確認する。\n+- タイルは絵であり、地点・区域の判定は近似になる（決定シート §4.2 の線引き）。検出結果は「その市区町村を含むタイルに、レベル4・5相当の色が一定面積以上出ている」という目安として扱い、正確な判定文は使わない。\n+\n+### 4.2 事例化と事例ページ\n+\n+- 検出された市区町村×要素の組を「キキクル事例」として記録する。雨の事例（`national_rain_cases`）とは別テーブル／別系列とし、雨事例の状態機械には混ぜない（対象データ・判定色・更新周期が異なるため）。\n+- 事例ページは雨の事例ページの型に倣い、次を載せる：対象市区町村と要素、検出時刻の推移、タイル画像（出典明示）、凡例、「目安である」旨の注記、気象庁キキクルへのリンク。\n+- 事例の開始・終了：検出が続く間は同一事例として継続し、一定回数（設計値：連続3回＝30分）検出されなくなったら終了とする。値は雨事例の終了判定の型を参照して実装時に確定する。\n+\n+### 4.3 投稿（Bluesky／X）と投稿量制御\n+\n+- 投稿基盤は雨の事例投稿（`scripts/bluesky-case-publication.ts`、`lib/weather/rain/nationalBlueskyCasePosts.ts` の計画ロジック）を下敷きにする。制御の型は雨のルールをキキクル用に読み替える：\n+  - 時間あたり上限：`HOURLY_LIMIT = 6` 相当を上限の初期値とする。\n+  - 個別投稿の上限と県単位バンドル：雨の「50mm は個別（上限10件→県バンドル）」に相当する規則として、レベル5相当（黒）は常時個別、レベル4相当（紫）は個別上限（初期値10件）を超えたら県単位バンドルに切り替える。\n+  - ダイジェストは、個別投稿・県バンドルのいずれにも載らなかった検出の受け皿とする。具体的には、既に個別投稿済みの事例の継続（続報）など、改めて個別投稿しない検出を毎時1回にまとめて投稿する。\n+- 文面ルール（近似の制限を文面で隠さない）：\n+  - 「危険度がレベル○に到達した」という正確な判定文は使わない。「気象庁キキクルで、○○市付近にレベル4相当（紫）の危険度が表示されています」のように、**気象庁の表示を伝える**形にする。\n+  - 出典（気象庁キキクル）と事例ページへのリンクを必ず付ける。\n+  - 色の言い換え（紫・黒）には警戒レベル相当の説明を添える。\n+- 動画：雨の事例動画基盤（`lib/weather/rain/nationalBlueskyCaseVideo.ts`：地理院淡色 z10 背景＋タイル合成、ffmpeg、10fps）を、背景＋risk タイル合成に読み替えて使える見込み。`targetTimes.json` の直近約6時間分からフレームを組む。動画化は第2段の中で、静止画投稿の後に回す段分けも可とする（実装時に判断し、本書の受け入れ条件では必須としない）。\n+- X への投稿経路：雨の SNS は Bluesky が本線で、X はキュレーション（看板）運用。キキクル事例の X 投稿は、Bluesky と同内容の自動投稿にするか、大きな事例のみ看板に載せるか、所有者判断が要る（§7 未決事項6）。設計では Bluesky を本線とし、X は判断確定まで自動投稿しない。\n+\n+### 4.4 対象ファイル（SNS）\n+\n+| ファイル | 役割 |\n+|---|---|\n+| `scripts/bluesky-case-publication.ts` | 雨の事例投稿スクリプト（型の参照元。キキクル用は別スクリプトを起こす） |\n+| `lib/weather/rain/nationalBlueskyCasePosts.ts` | 投稿計画ロジック（HOURLY_LIMIT 等の定数の型） |\n+| `lib/weather/rain/nationalBlueskyCaseVideo.ts` | 事例動画の基盤（背景＋タイル合成） |\n+| 全国レインスキャンのタイル→自治体照合の実装 | 検出の照合方法の参照元 |\n+\n+## 5. 段階分け\n+\n+| 段 | 内容 | 前提 |\n+|---|---|---|\n+| 第1段 | 取り込み（表示時直接読み）と全国地図表示（4要素切替・凡例・出典） | 本書の設計確定のみ |\n+| 第2段 | サーバ側スキャンによる検出、事例化、事例ページ、Bluesky 投稿 | **実イベントでの判定値2〜4タイルサンプル採取とパレット確定**（§7-1）。X は所有者判断（§7-6）確定後 |\n+\n+## 6. 受け入れ条件とテスト方法\n+\n+### 第1段\n+\n+- 全国地図で4要素すべてが切り替えて表示でき、表示時刻（validtime）が明示される。\n+- 凡例（色・判定値・警戒レベル相当・出典）が常時確認できる。\n+- `targetTimes.json` に無い時刻のタイルを取りに行かない（存在しない時刻へのリクエストが発生しないことをテストで確認）。\n+- テスト：時刻リスト解析とURL生成（member 選択：直近3件は immed0/1/2、それ以前は none）の単体テスト。要素が欠ける時刻でのフォールバック（その要素を出さない）のテスト。既存の雨タイルのテスト形式に揃える。\n+\n+### 第2段\n+\n+- 採取済み実サンプル（判定値1〜4を含むタイル）に対して、検出が市区町村単位で期待どおりの判定値を返す（フィクスチャテスト）。\n+- 文面が §4.3 のルール（判定文を使わない、出典とリンク必須）を満たすことを投稿計画のテストで確認する。\n+- 投稿量制御（時間上限、個別上限→県バンドル、ダイジェスト振り分け）が雨の投稿計画テストと同じ形式で検証できる。\n+- 誤検出時の扱い：事例は「目安」表記つきで公開され、正確な判定と誤認される表現が無いこと。\n+\n+## 7. 未決事項\n+\n+1. **判定値2〜4のタイル実色が未実測**（2026-12-09 は判定値1のみ出現）。SNS検出のパレット確定には実イベント時のサンプル採取が必須。これが第2段の着手条件。\n+2. `flood_mesh` の灰色画素 (242,242,242) の意味（河川線の下地か、無効値か）が未確定。サンプル採取時に確認する。\n+3. `rain_mesh` と大雨キキクルの公式な対応付けは未確認（名称・凡例からの対応付けに留まる。決定シート §7-1）。\n+4. タイルの実データが保証されるズーム範囲（プロパティ定義は表示4〜14。設計はこの範囲前提）。\n+5. キキクル事例の保存先（新規テーブルを起こす前提で設計したが、スキーマの詳細は実装案件で確定）。\n+6. X への投稿方針（自動投稿するか、大きな事例のみ看板に載せるか）は所有者判断。\n+7. 静的ハザードマップタイルは同じ重ね基盤に載せられるが、本案件の範囲には含めない（別案件で判断）。\n+\n+## 出典\n+\n+- 決定シート `~/workspace/sakidori/kikikuru-decision-sheet-2026-12-09.md`（タイル経路の実測・利用条件・制限の整理）\n+- ハザードマップ調査メモ `~/workspace/sakidori/hazard-map-survey-2026-12-09.md` §5\n+- Issue #473（決定と事実確定）、Issue #477（本案件。前任調査の実測材料：タイル時刻リスト・パレット・受け口）\n+- リポジトリ実コード（origin/main、2026-12-09）：`app/components/LiveJapanForecastMap.tsx`、`app/my-amefuru/page.tsx`、`lib/weather/providers/jma/`、`scripts/bluesky-case-publication.ts`、`lib/weather/rain/nationalBlueskyCasePosts.ts`、`lib/weather/rain/nationalBlueskyCaseVideo.ts`\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7d95cb909b1684cf708d4c3f810e2d74d0b55514/docs/research/kikikuru/2026-12-09-kikikuru-implementation-design.md",
+      "source": {
+        "path": "docs/research/kikikuru/2026-12-09-kikikuru-implementation-design.md",
+        "coverage": "全文",
+        "text": "# キキクル実装 設計＋実装準備パッケージ（Issue #477）\n\n- 作成日：2026-12-09\n- 位置づけ：Issue #473 で確定した所有者決定（構想台帳 第79回、PR #475 で main 登録済み）「キキクルで取り込めるものは全部取り込む。ただし雨といっしょでタイルから取れる範囲で」の後続実装案件（Issue #477）の設計。本文書は設計と実装準備までで、実装コードの変更は含まない。\n- 前提資料：決定シート（ワークスペース `~/workspace/sakidori/kikikuru-decision-sheet-2026-12-09.md`）、ハザードマップ調査メモ §5、Issue #477 本文（実測材料を含む）。\n- 範囲外：JMBSC 有償契約（メッシュ値による正確な地点判定）、地球儀への表示、静的ハザードマップタイル本体（同じ重ね基盤に後から載せられることだけ注記する）。\n\n## 1. 確定済みの事実（実測）\n\n- 対象は4要素すべて：土砂 `land`／浸水 `inund`／洪水 `flood_mesh`／大雨 `rain_mesh`。気象庁 jmatile の表示用タイルが存在し、取得できることを 2026-12-09 に実測済み。\n  - データルート：`https://www.jma.go.jp/bosai/jmatile/data/risk/`\n  - 時刻リスト：`targetTimes.json`（10分間隔・直近約6時間分。実測37件、全件に4要素あり）\n  - タイルURL：`{basetime}/{member}/{validtime}/surf/{element}/{z}/{x}/{y}.png`。member は直近3件が `immed0/immed1/immed2`、それ以前は `none`\n  - ズームはプロパティ定義で表示 4〜14。設計はこの範囲を前提にする（z15 の応答実測はあるが保証範囲とはしない）\n  - 利用条件：気象庁ホームページ利用規約により PDL1.0 準拠、出典記載が条件。タイルは API としての提供ではないため、安定供給・仕様不変の保証はない前提で設計する（雨レーダータイルも同じ前提で本番運用中）\n- 危険度の色と警戒レベルの対応（気象庁公式凡例）：判定値1＝黄（注意・レベル2相当）／2＝赤（警戒・レベル3相当）／3＝紫（危険・レベル4相当）／4＝黒（災害切迫・レベル5相当）。\n- 公式凡例パレット（気象庁 risk 凡例 SVG から実測）：判定値4＝rgb(12,0,12)／3＝rgb(170,0,170)／2＝rgb(255,40,0)／1＝rgb(242,231,0)。\n- タイル実測パレット（2026-12-09）：当日は判定値1のみ出現。タイル上の黄は (255,242,0) で凡例値と微差がある。`land` は alpha 128、`inund`／`rain_mesh` は alpha 255。`flood_mesh` には (242,242,242) の灰色画素が大量に含まれる（解釈は未確定、§7）。\n\n## 2. 取り込み方式\n\n### 2.1 判断：表示は「表示時直接読み」、SNS検出は「サーバ側スキャン」に分ける\n\n既存実装との整合で判断した。\n\n- **表示（第1段）は表示時直接読み**。前例は MYアメふるの雨レーダー重ね（`app/my-amefuru/page.tsx`：`targetTimes_N1.json` を取得→最新フレーム→`L.tileLayer`、attribution「気象庁」）。キキクルも同じく、クライアントが `targetTimes.json` を取得して最新時刻のタイルURLを Leaflet に渡す。サーバ側の取り込み基盤・保存は新たに作らない。\n- **SNS検出（第2段）はサーバ側スキャン**。前例は全国レインスキャン（定期実行→タイルを判定→事例を Supabase に記録）。検出は継続的な監視と履歴が必要で、表示時直接読みでは成立しないため、段で方式を分けるのが既存整合の読みである。\n\n### 2.2 URL生成と時刻リスト\n\n- URL生成は nowc 型（`targetTimes_N1.json`＋member なし）ではなく、`lib/weather/providers/jma/earlyForecastTileUrl.ts`（rasrf 型、member を含む）に揃える。risk タイルは member を含む形式のため。\n- 時刻は `targetTimes.json` に実在する分だけを使う。現在時刻から推測して先取りしない（存在しない時刻へのアクセスは 404 が CDN に残り、かえって遅れる。nowc と共通の作法）。\n- 要素ごとに `elements` 配列で存在を確認してからURLを組む（要素が無い時刻はその要素のレイヤーを出さない）。\n\n### 2.3 対象ファイル（取り込み・表示の基盤）\n\n| ファイル | 役割 |\n|---|---|\n| `lib/weather/providers/jma/targetTimes.ts` | 時刻リスト取得の既存基盤（risk 用の取得を追加） |\n| `lib/weather/providers/jma/tileUrl.ts` | タイルURL生成の既存基盤 |\n| `lib/weather/providers/jma/earlyForecastTileUrl.ts` | member 付きURL形式の前例（risk はこの型に揃える） |\n| `app/components/LiveJapanForecastMap.tsx` | 全国地図（平面Leaflet版）。カスタム pane＋imageOverlay／GridLayer の重ね実装が既にある |\n| `app/my-amefuru/page.tsx` | 表示時直接読みの前例（第1段の型）。MY展開は本案件では設計上の選択肢に留める |\n\n## 3. 表示設計（第1段）\n\n- 全国地図（`LiveJapanForecastMap.tsx`）に専用 pane を作り、キキクルタイルを重ねる。既存の重ね（solarAmbience zIndex 250、viirsLights zIndex 260）とは別の pane とし、雨の予報タイル・事例マーカーとの前後関係を実装時に定める（危険度タイルはマーカーより下、ベース地図より上を基本とする）。\n- 4要素の切り替えUI（土砂／浸水／洪水／大雨）を設け、初期表示は大雨 `rain_mesh`（浸水・洪水の重ね合わせで、一般の利用者が「いま危ないのはどこか」を掴む入口として最も分かりやすいため）。\n- 凡例を常時表示する：色→判定値→警戒レベル相当（黄＝注意・レベル2相当／赤＝警戒・レベル3相当／紫＝危険・レベル4相当／黒＝災害切迫・レベル5相当）。色だけに頼らず文字で意味を併記する。\n- 出典表記：attribution に「気象庁」を追加し、凡例の近くにも出典（気象庁キキクル（危険度分布））を明記する。PDL1.0 の条件。\n- 時刻表示：表示中のタイルの validtime を「○月○日○時○分時点の危険度」として示す。最新時刻への追随（10分周期の自動更新）は表示を開いている間のみ行い、ページを開いていない状態での取得はしない（第1段はサーバ取得なし）。\n- 地球儀（`LiveJapanGlobe.tsx`）は XYZ タイルを貼る構造ではないため対象外（ハザードマップ調査の実測どおり）。\n\n## 4. SNS対応の設計（第2段）\n\n### 4.1 検出方法\n\n- サーバ側で10分周期（タイル更新周期）に最新の risk タイルを取得し、固定ズーム（雨の事例動画の基盤と同じ z10 を基本とする）で市区町村単位に画素をサンプリングする。市区町村への照合は全国レインスキャンのタイル→自治体照合の考え方を参照する（pr-59 の研究が同種の照合を扱っている）。\n- 検出対象は**判定値3（紫）・4（黒）＝レベル4・5相当のみ**（Issue #477 の範囲どおり）。判定値1・2は SNS の対象にしない。\n- 画素の色→判定値の対応は §1 のパレットで判定する。ただし**判定値2〜4のタイル実色は未実測**（2026-12-09 時点で当日出現したのは判定値1のみ）。凡例SVG値とタイル実色には黄で既に微差があるため、凡例値だけで検出を本番化しない。**第2段の着手条件として、実イベント時に判定値2〜4を含むタイルサンプルを採取し、パレットを実測で確定する**ことを必須とする（§7 未決事項1）。\n- `flood_mesh` の灰色画素 (242,242,242) は危険度の色ではないため検出から除外する。解釈が確定するまでは「危険度なし」とも「欠測」とも断定せず、サンプル採取時にあわせて確認する。\n- タイルは絵であり、地点・区域の判定は近似になる（決定シート §4.2 の線引き）。検出結果は「その市区町村を含むタイルに、レベル4・5相当の色が一定面積以上出ている」という目安として扱い、正確な判定文は使わない。\n\n### 4.2 事例化と事例ページ\n\n- 検出された市区町村×要素の組を「キキクル事例」として記録する。雨の事例（`national_rain_cases`）とは別テーブル／別系列とし、雨事例の状態機械には混ぜない（対象データ・判定色・更新周期が異なるため）。\n- 事例ページは雨の事例ページの型に倣い、次を載せる：対象市区町村と要素、検出時刻の推移、タイル画像（出典明示）、凡例、「目安である」旨の注記、気象庁キキクルへのリンク。\n- 事例の開始・終了：検出が続く間は同一事例として継続し、一定回数（設計値：連続3回＝30分）検出されなくなったら終了とする。値は雨事例の終了判定の型を参照して実装時に確定する。\n\n### 4.3 投稿（Bluesky／X）と投稿量制御\n\n- 投稿基盤は雨の事例投稿（`scripts/bluesky-case-publication.ts`、`lib/weather/rain/nationalBlueskyCasePosts.ts` の計画ロジック）を下敷きにする。制御の型は雨のルールをキキクル用に読み替える：\n  - 時間あたり上限：`HOURLY_LIMIT = 6` 相当を上限の初期値とする。\n  - 個別投稿の上限と県単位バンドル：雨の「50mm は個別（上限10件→県バンドル）」に相当する規則として、レベル5相当（黒）は常時個別、レベル4相当（紫）は個別上限（初期値10件）を超えたら県単位バンドルに切り替える。\n  - ダイジェストは、個別投稿・県バンドルのいずれにも載らなかった検出の受け皿とする。具体的には、既に個別投稿済みの事例の継続（続報）など、改めて個別投稿しない検出を毎時1回にまとめて投稿する。\n- 文面ルール（近似の制限を文面で隠さない）：\n  - 「危険度がレベル○に到達した」という正確な判定文は使わない。「気象庁キキクルで、○○市付近にレベル4相当（紫）の危険度が表示されています」のように、**気象庁の表示を伝える**形にする。\n  - 出典（気象庁キキクル）と事例ページへのリンクを必ず付ける。\n  - 色の言い換え（紫・黒）には警戒レベル相当の説明を添える。\n- 動画：雨の事例動画基盤（`lib/weather/rain/nationalBlueskyCaseVideo.ts`：地理院淡色 z10 背景＋タイル合成、ffmpeg、10fps）を、背景＋risk タイル合成に読み替えて使える見込み。`targetTimes.json` の直近約6時間分からフレームを組む。動画化は第2段の中で、静止画投稿の後に回す段分けも可とする（実装時に判断し、本書の受け入れ条件では必須としない）。\n- X への投稿経路：雨の SNS は Bluesky が本線で、X はキュレーション（看板）運用。キキクル事例の X 投稿は、Bluesky と同内容の自動投稿にするか、大きな事例のみ看板に載せるか、所有者判断が要る（§7 未決事項6）。設計では Bluesky を本線とし、X は判断確定まで自動投稿しない。\n\n### 4.4 対象ファイル（SNS）\n\n| ファイル | 役割 |\n|---|---|\n| `scripts/bluesky-case-publication.ts` | 雨の事例投稿スクリプト（型の参照元。キキクル用は別スクリプトを起こす） |\n| `lib/weather/rain/nationalBlueskyCasePosts.ts` | 投稿計画ロジック（HOURLY_LIMIT 等の定数の型） |\n| `lib/weather/rain/nationalBlueskyCaseVideo.ts` | 事例動画の基盤（背景＋タイル合成） |\n| 全国レインスキャンのタイル→自治体照合の実装 | 検出の照合方法の参照元 |\n\n## 5. 段階分け\n\n| 段 | 内容 | 前提 |\n|---|---|---|\n| 第1段 | 取り込み（表示時直接読み）と全国地図表示（4要素切替・凡例・出典） | 本書の設計確定のみ |\n| 第2段 | サーバ側スキャンによる検出、事例化、事例ページ、Bluesky 投稿 | **実イベントでの判定値2〜4タイルサンプル採取とパレット確定**（§7-1）。X は所有者判断（§7-6）確定後 |\n\n## 6. 受け入れ条件とテスト方法\n\n### 第1段\n\n- 全国地図で4要素すべてが切り替えて表示でき、表示時刻（validtime）が明示される。\n- 凡例（色・判定値・警戒レベル相当・出典）が常時確認できる。\n- `targetTimes.json` に無い時刻のタイルを取りに行かない（存在しない時刻へのリクエストが発生しないことをテストで確認）。\n- テスト：時刻リスト解析とURL生成（member 選択：直近3件は immed0/1/2、それ以前は none）の単体テスト。要素が欠ける時刻でのフォールバック（その要素を出さない）のテスト。既存の雨タイルのテスト形式に揃える。\n\n### 第2段\n\n- 採取済み実サンプル（判定値1〜4を含むタイル）に対して、検出が市区町村単位で期待どおりの判定値を返す（フィクスチャテスト）。\n- 文面が §4.3 のルール（判定文を使わない、出典とリンク必須）を満たすことを投稿計画のテストで確認する。\n- 投稿量制御（時間上限、個別上限→県バンドル、ダイジェスト振り分け）が雨の投稿計画テストと同じ形式で検証できる。\n- 誤検出時の扱い：事例は「目安」表記つきで公開され、正確な判定と誤認される表現が無いこと。\n\n## 7. 未決事項\n\n1. **判定値2〜4のタイル実色が未実測**（2026-12-09 は判定値1のみ出現）。SNS検出のパレット確定には実イベント時のサンプル採取が必須。これが第2段の着手条件。\n2. `flood_mesh` の灰色画素 (242,242,242) の意味（河川線の下地か、無効値か）が未確定。サンプル採取時に確認する。\n3. `rain_mesh` と大雨キキクルの公式な対応付けは未確認（名称・凡例からの対応付けに留まる。決定シート §7-1）。\n4. タイルの実データが保証されるズーム範囲（プロパティ定義は表示4〜14。設計はこの範囲前提）。\n5. キキクル事例の保存先（新規テーブルを起こす前提で設計したが、スキーマの詳細は実装案件で確定）。\n6. X への投稿方針（自動投稿するか、大きな事例のみ看板に載せるか）は所有者判断。\n7. 静的ハザードマップタイルは同じ重ね基盤に載せられるが、本案件の範囲には含めない（別案件で判断）。\n\n## 出典\n\n- 決定シート `~/workspace/sakidori/kikikuru-decision-sheet-2026-12-09.md`（タイル経路の実測・利用条件・制限の整理）\n- ハザードマップ調査メモ `~/workspace/sakidori/hazard-map-survey-2026-12-09.md` §5\n- Issue #473（決定と事実確定）、Issue #477（本案件。前任調査の実測材料：タイル時刻リスト・パレット・受け口）\n- リポジトリ実コード（origin/main、2026-12-09）：`app/components/LiveJapanForecastMap.tsx`、`app/my-amefuru/page.tsx`、`lib/weather/providers/jma/`、`scripts/bluesky-case-publication.ts`、`lib/weather/rain/nationalBlueskyCasePosts.ts`、`lib/weather/rain/nationalBlueskyCaseVideo.ts`\n",
+        "sha256": "0dcd8f4ed654c84c1ac0098f4aaccc5f36acd4bf411ba73d382fdfe7866c1ec8"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "2069c76c232e5d90a788932f610f70c791b4fe96",
+      "message": "キキクル実装 設計＋実装準備パッケージ（Issue #477）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/2069c76c232e5d90a788932f610f70c791b4fe96"
+    },
+    {
+      "sha": "7d95cb909b1684cf708d4c3f810e2d74d0b55514",
+      "message": "docs(kikikuru): §4.3 ダイジェストの定義を明確化（レビュー指摘対応）\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/7d95cb909b1684cf708d4c3f810e2d74d0b55514"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "7d95cb909b1684cf708d4c3f810e2d74d0b55514",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48222536798",
+      "id": 48222536798,
+      "updated_at": "2026-12-09T03:39:50Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "7d95cb909b1684cf708d4c3f810e2d74d0b55514",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48222536748",
+      "id": 48222536748,
+      "updated_at": "2026-12-09T03:39:59Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "7d95cb909b1684cf708d4c3f810e2d74d0b55514",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48222536777",
+      "id": 48222536777,
+      "updated_at": "2026-12-09T03:40:31Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "MY Amefuru rain watch",
+      "head_sha": "33d3aa7289ae606a648e5d621ef5ab1280a8720a",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48222713921",
+      "id": 48222713921,
+      "updated_at": "2026-12-09T03:41:00Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Nationwide heavy rain forecast",
+      "head_sha": "33d3aa7289ae606a648e5d621ef5ab1280a8720a",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48222714153",
+      "id": 48222714153,
+      "updated_at": "2026-12-09T03:41:00Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "JMA XML emergency ingest",
+      "head_sha": "33d3aa7289ae606a648e5d621ef5ab1280a8720a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48222714117",
+      "id": 48222714117,
+      "updated_at": "2026-12-09T03:41:26Z",
+      "event": "workflow_dispatch"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "33d3aa7289ae606a648e5d621ef5ab1280a8720a",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48222709874",
+      "id": 48222709874,
+      "updated_at": "2026-12-09T03:40:57Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "33d3aa7289ae606a648e5d621ef5ab1280a8720a",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48222709859",
+      "id": 48222709859,
+      "updated_at": "2026-12-09T03:40:58Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "33d3aa7289ae606a648e5d621ef5ab1280a8720a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48222709989",
+      "id": 48222709989,
+      "updated_at": "2026-12-09T03:41:13Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [],
+  "related_sources": [
+    {
+      "path": "scripts/bluesky-case-publication.ts",
+      "coverage": "全文",
+      "text": "import { readFile } from \"node:fs/promises\";\nimport { createClient } from \"@supabase/supabase-js\";\nimport { caseRadarFrames, type RainCase, type RainCaseVersion } from \"../lib/weather/rain/nationalRainCaseDisplay\";\nimport { caseStamp } from \"../lib/weather/rain/nationalRainCases\";\nimport { planTileForecastPublication } from \"../lib/weather/rain/nationalForecastBlueskyTiles\";\nimport type { ForecastTileVersion } from \"../lib/weather/rain/nationalForecastTiles\";\nimport type { NationalForecastSnapshot } from \"../lib/weather/rain/nationalForecastSnapshot\";\nimport { HOUR_MS, HOURLY_LIMIT, linkCasePostItems, planCasePosts, type CasePost, type PostItem, type PublicationCase } from \"../lib/weather/rain/nationalBlueskyCasePosts\";\nimport { buildCasePostVideo } from \"../lib/weather/rain/nationalBlueskyCaseVideo\";\nimport { openBlueskySender } from \"../lib/weather/rain/nationalBlueskySender\";\n\ntype Replay = { cycles: { at: string; rows: ForecastTileVersion[]; cases: PublicationCase[] }[] };\nconst fields = \"slug,municipality_code,municipality,prefecture,status,first_base\";\n\nasync function dryRun(path: string) {\n  const { cycles } = JSON.parse(await readFile(path, \"utf8\")) as Replay;\n  let previous: NationalForecastSnapshot | null = null;\n  const pending = new Map<string, PostItem>();\n  const posted = new Set<string>();\n  const recent: number[] = [];\n  for (const cycle of cycles) {\n    const now = Date.parse(cycle.at);\n    if (!Number.isFinite(now)) throw new Error(\"INVALID_REPLAY_TIME\");\n    const plan = planTileForecastPublication(cycle.rows, previous, now);\n    if (plan) {\n      for (const item of linkCasePostItems(plan.candidates, cycle.cases, now)) {\n        if (!pending.has(item.item_key)) pending.set(item.item_key, item);\n      }\n      previous = plan.nextSnapshot;\n    }\n    const used = recent.filter(at => at > now - HOUR_MS).length;\n    const posts = planCasePosts([...pending.values()], now, posted).slice(0, Math.max(0, HOURLY_LIMIT - used));\n    for (const post of posts) {\n      recent.push(now);\n      for (const item of post.items) posted.add(item.item_key);\n    }\n    console.log(JSON.stringify({ at: cycle.at, accepted: Boolean(plan), candidates: plan?.candidates.length ?? 0,\n      pending: [...pending.values()].filter(item => !posted.has(item.item_key)).length,\n      posts: posts.map(post => ({ kind: post.kind, id: post.id, text: post.text, slugs: post.items.map(item => item.slug) })) }));\n  }\n}\n\nasync function live() {\n  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, BLUESKY_IDENTIFIER, BLUESKY_APP_PASSWORD } = process.env;\n  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !BLUESKY_IDENTIFIER || !BLUESKY_APP_PASSWORD) {\n    throw new Error(\"PUBLICATION_SECRETS_UNAVAILABLE\");\n  }\n  const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });\n  const deadline = AbortSignal.timeout(100_000);\n  const now = Date.now();\n  const time = new Date(now).toISOString();\n  const [previous, current] = await Promise.all([\n    db.from(\"national_bluesky_case_cursor\").select(\"base,snapshot\").eq(\"id\", true).abortSignal(deadline).maybeSingle(),\n    db.from(\"national_rain_forecast_tile_versions\").select(\"valid_time,base_time,extended,x,y,payload\")\n      .eq(\"extended\", false).gt(\"valid_time\", caseStamp(now)).lte(\"base_time\", caseStamp(now))\n      .order(\"valid_time\").order(\"base_time\").order(\"x\").order(\"y\").limit(1000).abortSignal(deadline),\n  ]);\n  if (previous.error || current.error || !current.data || current.data.length >= 1000) throw new Error(\"PUBLICATION_INPUT_UNAVAILABLE\");\n  const plan = planTileForecastPublication(current.data as ForecastTileVersion[], previous.data?.snapshot ?? null, now);\n  if (plan) {\n    let items: PostItem[] = [];\n    if (plan.candidates.length) {\n      const { data, error } = await db.from(\"national_rain_cases\").select(fields).eq(\"status\", \"forecast\")\n        .in(\"municipality_code\", plan.candidates.map(candidate => candidate.municipalityCode)).abortSignal(deadline);\n      if (error) throw new Error(\"PUBLICATION_CASE_LOOKUP_FAILED\");\n      items = linkCasePostItems(plan.candidates, data as PublicationCase[], now);\n    }\n    const { error } = await db.rpc(\"stage_national_bluesky_cases\", {\n      p_expected: previous.data?.base ?? null, p_base: plan.nextSnapshot.basetime,\n      p_snapshot: plan.nextSnapshot, p_items: items,\n    }).abortSignal(deadline);\n    if (error) throw new Error(\"PUBLICATION_STAGE_FAILED\");\n  }\n  const [pending, retry] = await Promise.all([\n    db.from(\"national_bluesky_case_items\").select(\"payload\").is(\"post_id\", null).lte(\"due_at\", time).gt(\"expires_at\", time)\n      .order(\"due_at\").order(\"item_key\").limit(1000).abortSignal(deadline),\n    db.from(\"national_bluesky_case_posts\").select(\"id,kind,text,items,expires_at\")\n      .in(\"status\", [\"sending\", \"retry\"]).lte(\"claim_until\", time).order(\"claim_until\").limit(HOURLY_LIMIT).abortSignal(deadline),\n  ]);\n  if (pending.error || retry.error || !pending.data || pending.data.length >= 1000) throw new Error(\"PUBLICATION_OUTBOX_UNAVAILABLE\");\n  const planned = planCasePosts(pending.data.map(row => row.payload as PostItem), now);\n  const queue = [...planned.filter(post => post.items[0].intensity === 80),\n    ...(retry.data as CasePost[]), ...planned.filter(post => post.items[0].intensity !== 80)];\n  if (!queue.length) return;\n  const send = await openBlueskySender({ identifier: BLUESKY_IDENTIFIER, appPassword: BLUESKY_APP_PASSWORD, signal: deadline });\n  for (const post of queue) {\n    deadline.throwIfAborted();\n    const { data: reservation, error } = await db.rpc(\"claim_national_bluesky_case\", {\n      p_id: post.id, p_kind: post.kind, p_text: post.text, p_items: post.items, p_expires: post.expires_at,\n    }).abortSignal(deadline);\n    if (error) throw new Error(\"PUBLICATION_CLAIM_FAILED\");\n    if (!reservation) continue;\n    const { lease, micros } = reservation as { lease: string; micros: string };\n\n    async function video() {\n      const signal = AbortSignal.any([deadline, AbortSignal.timeout(14_000)]);\n      const slug = post.items[0].slug;\n      const { data: saved, error: storageError } = await db.from(\"national_rain_case_versions\")\n        .select(\"slots,base_time\").eq(\"slug\", slug).order(\"base_time\", { ascending: false }).limit(1).abortSignal(signal).maybeSingle();\n      if (storageError || !saved) throw new Error(\"PUBLICATION_VIDEO_INPUT_UNAVAILABLE\");\n      const incident = { municipality_code: slug.slice(0, 5), prefecture: post.items[0].prefecture,\n        municipality: post.items[0].municipality } as RainCase;\n      const frames = caseRadarFrames(incident, saved as RainCaseVersion, \"detail\");\n      const result = await buildCasePostVideo(frames, async url => {\n        const response = await fetch(url, { signal, redirect: \"error\", cache: \"no-store\" });\n        if (!response.ok) throw new Error(\"PUBLICATION_VIDEO_TILE_FAILED\");\n        return Buffer.from(await response.arrayBuffer());\n      }, signal);\n      return result.bytes;\n    }\n\n    let outcome: { status: string; uri?: string | null; sent_at?: string | null; video_status?: string; last_error?: string | null };\n    try {\n      const result = await send(post, micros, video);\n      const retryDelivery = \"retry\" in result && result.retry;\n      outcome = { status: result.uri ? \"sent\" : retryDelivery ? \"retry\" : \"expired\",\n        uri: result.uri, sent_at: result.uri ? new Date().toISOString() : null,\n        video_status: result.videoStatus, last_error: retryDelivery ? \"UNCONFIRMED_BLUESKY_DELIVERY\" : null };\n    } catch {\n      outcome = { status: \"retry\", last_error: \"UNCONFIRMED_BLUESKY_DELIVERY\" };\n    }\n    const saved = await db.from(\"national_bluesky_case_posts\").update(outcome).eq(\"id\", post.id)\n      .eq(\"claim_until\", lease).abortSignal(deadline);\n    if (saved.error) throw new Error(\"PUBLICATION_OUTCOME_UNCONFIRMED\");\n    console.log(JSON.stringify({ event: \"BLUESKY_CASE_PUBLICATION\", id: post.id, status: outcome.status, video: outcome.video_status }));\n  }\n}\n\nasync function main() {\n  const [mode, replay] = process.argv.slice(2);\n  if (mode === \"--dry-run\" && replay) return dryRun(replay);\n  if (mode === \"--live\" && process.env.BLUESKY_SEND_ENABLED === \"true\" && process.env.GITHUB_REF === \"refs/heads/main\") return live();\n  console.log(\"Bluesky delivery is disabled. Use --dry-run <replay.json> to inspect a plan.\");\n}\n\nmain().catch(() => {\n  console.error(\"BLUESKY_CASE_PUBLICATION_FAILED\");\n  process.exitCode = 1;\n});\n",
+      "sha256": "6041e9dc621292c76e249c40c1dd4b43a342306622798a441f0c7ad1e5aa34f8",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/7d95cb909b1684cf708d4c3f810e2d74d0b55514/scripts/bluesky-case-publication.ts"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "9711cecf4e4a26a263a37eaacc8de92ef50481de5b31f2629bb113adc8c890ab",
+  "ci_digest": "4f8711690b75b6256784ae215d772045e0b11a9124c42ababdfaee0af75fe8a7",
+  "collected_at": "2026-12-09T03:41:22.671569+00:00",
+  "decisions": []
+}
