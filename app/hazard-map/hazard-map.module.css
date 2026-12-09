@@ -9,13 +9,28 @@
   isolation: isolate;
 }
 
-.locate {
+/* Top-left control row on the map (Issue #498): 現在地 and the way
+   back to the entrance sit side by side in the same visual style. */
+.topControls {
   position: absolute; z-index: 900; top: 12px; left: 12px;
+  display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap;
+  max-width: calc(100vw - 24px);
+}
+
+.locate {
   padding: 8px 14px; min-height: 36px; border: 1px solid #4b6885; border-radius: 10px;
   background: #10243b; color: #eff8ff; cursor: pointer; font: inherit; font-weight: 700; font-size: .85rem;
 }
 .locate:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }
 .locate:disabled { opacity: .55; cursor: default; }
+
+.backLink {
+  display: inline-flex; align-items: center; box-sizing: border-box;
+  padding: 8px 14px; min-height: 36px; border: 1px solid #4b6885; border-radius: 10px;
+  background: #10243b; color: #eff8ff; font-weight: 700; font-size: .85rem;
+  text-decoration: none;
+}
+.backLink:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }
 
 .hazardPanel {
   position: absolute;
