@@ -1,0 +1,70 @@
+.mapShell { position: relative; isolation: isolate; }
+.map {
+  height: clamp(380px, 62vh, 640px);
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #e8eff7;
+  isolation: isolate;
+}
+
+.locate {
+  position: absolute; z-index: 900; top: 12px; left: 12px;
+  padding: 8px 14px; min-height: 36px; border: 1px solid #4b6885; border-radius: 10px;
+  background: #10243b; color: #eff8ff; cursor: pointer; font: inherit; font-weight: 700; font-size: .85rem;
+}
+.locate:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }
+.locate:disabled { opacity: .55; cursor: default; }
+
+.hazardPanel {
+  position: absolute;
+  z-index: 900;
+  left: 12px;
+  bottom: 12px;
+  max-width: min(78vw, 340px);
+  display: grid;
+  gap: 6px;
+}
+.hazardToggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid #4b6885;
+  border-radius: 10px;
+  background: rgba(16, 36, 59, 0.92);
+  color: #eff8ff;
+  font-size: .78rem;
+}
+.hazardTitle { font-weight: 700; margin-right: 2px; }
+.hazardToggles button {
+  padding: 5px 10px;
+  min-height: 30px;
+  border: 1px solid #54718e;
+  border-radius: 999px;
+  background: #19334d;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.hazardToggles button.hazardOn {
+  background: #b91c1c;
+  border-color: #fca5a5;
+  color: #fff;
+  font-weight: 700;
+}
+.hazardToggles button:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }
+.hazardNotes {
+  padding: 8px 10px;
+  border: 1px solid #4b6885;
+  border-radius: 10px;
+  background: rgba(16, 36, 59, 0.92);
+  color: #dbeafe;
+  font-size: .72rem;
+  line-height: 1.55;
+}
+.hazardNotes p { margin: 0 0 4px; }
+.hazardNotes p:last-child { margin-bottom: 0; }
+.hazardNotes .hazardSource { font-weight: 700; color: #eff8ff; }
+
+.status { font-size: 13px; margin: 10px 0 0; opacity: .9; }

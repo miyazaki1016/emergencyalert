@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { Map as LeafletMap } from "leaflet";
+import {
+  HAZARD_ATTRIBUTION, HAZARD_COMMON_NOTES, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM, HAZARD_SOURCE_LABEL,
+  hazardLayerById, toggleHazardLayer, type HazardLayerId,
+} from "../../lib/weather/hazard/hazardMapLayers";
+import styles from "./hazard-map.module.css";
+
+// Dedicated hazard map (Issue #485): the reader checks the inundation
+// zones around their own location. Geolocation follows the site's
+// existing pattern (NearbySupport / MY): it runs only when the reader
+// taps the 現在地 button, and the coordinates are used solely to centre
+// this map in the browser — they are never sent to a server or stored.
+const japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];
+const locateZoom = 14;
+
+export default function HazardMap() {
+  const element = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<LeafletMap>();
+  const [activeHazards, setActiveHazards] = useState<HazardLayerId[]>([]);
+  const [status, setStatus] = useState<string>("");
+  const locating = useRef(false);
+
+  useEffect(() => {
+    let disposed = false;
+    let instance: LeafletMap | undefined;
+    void import("leaflet").then(L => {
+      if (disposed || !element.current) return;
+      instance = L.map(element.current, {
+        minZoom: 2, maxZoom: HAZARD_MAX_MAP_ZOOM, zoomSnap: 0.25, zoomControl: false,
+      });
+      instance.fitBounds(japan, { padding: [18, 18], maxZoom: 5 });
+      L.control.zoom({ position: "bottomright" }).addTo(instance);
+      L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {
+        attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>',
+      }).addTo(instance);
+      setMap(instance);
+    });
+    return () => { disposed = true; instance?.remove(); };
+  }, []);
+
+  // Portal tiles are read directly at display time, in their own pane
+  // under any markers. The tile layer's attribution joins the map's
+  // attribution control only while a hazard layer is on.
+  useEffect(() => {
+    if (!map) return;
+    let disposed = false;
+    let group: { remove: () => void } | undefined;
+    void import("leaflet").then(L => {
+      if (disposed) return;
+      const pane = map.getPane("hazardMap") ?? map.createPane("hazardMap");
+      pane.style.zIndex = "400";
+      pane.style.pointerEvents = "none";
+      const layerGroup = L.layerGroup().addTo(map);
+      group = layerGroup;
+      for (const layer of HAZARD_LAYERS) {
+        if (!activeHazards.includes(layer.id)) continue;
+        L.tileLayer(layer.tileUrl, {
+          pane: "hazardMap",
+          minZoom: layer.minZoom,
+          maxZoom: layer.maxZoom,
+          attribution: HAZARD_ATTRIBUTION,
+        }).addTo(layerGroup);
+      }
+    });
+    return () => { disposed = true; group?.remove(); };
+  }, [map, activeHazards]);
+
+  const locate = () => {
+    if (!map || locating.current) return;
+    if (!("geolocation" in navigator)) {
+      setStatus("このブラウザでは位置情報を取得できませんでした。");
+      return;
+    }
+    locating.current = true;
+    setStatus("現在地を確認しています…");
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        locating.current = false;
+        const { latitude, longitude } = position.coords;
+        setStatus("");
+        void import("leaflet").then(L => {
+          L.circleMarker([latitude, longitude], {
+            radius: 8, color: "#2563eb", weight: 2, fillColor: "#3b82f6", fillOpacity: 0.85,
+          }).addTo(map).bindTooltip("現在地", { direction: "top" });
+          map.flyTo([latitude, longitude], Math.max(map.getZoom(), locateZoom), { duration: 0.8 });
+        });
+      },
+      () => {
+        locating.current = false;
+        setStatus("位置情報を取得できませんでした。ブラウザの位置情報の許可をご確認ください。");
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+    );
+  };
+
+  return (
+    <div>
+      <div className={styles.mapShell}>
+        <div ref={element} className={styles.map} role="region" aria-label="ハザードマップ" />
+        <button type="button" className={styles.locate} disabled={!map} onClick={locate}>現在地</button>
+        <div className={styles.hazardPanel}>
+          <div className={styles.hazardToggles} role="group" aria-label="ハザードマップの表示切替">
+            <span className={styles.hazardTitle}>表示する災害</span>
+            {HAZARD_LAYERS.map(layer => (
+              <button key={layer.id} type="button" aria-pressed={activeHazards.includes(layer.id)}
+                className={activeHazards.includes(layer.id) ? styles.hazardOn : undefined}
+                onClick={() => setActiveHazards(current => toggleHazardLayer(current, layer.id))}>
+                {layer.label}
+              </button>
+            ))}
+          </div>
+          {activeHazards.length > 0 && (
+            <div className={styles.hazardNotes}>
+              <p className={styles.hazardSource}>{HAZARD_SOURCE_LABEL}</p>
+              {activeHazards.map(id => <p key={id}>{hazardLayerById(id).coverageNote}</p>)}
+              {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}
+            </div>
+          )}
+        </div>
+      </div>
+      {status && <p role="status" className={styles.status}>{status}</p>}
+    </div>
+  );
+}
