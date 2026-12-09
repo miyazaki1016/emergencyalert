@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_HAZARD_ENTRANCE_KIND,
+  HAZARD_ENTRANCE_KINDS,
   HAZARD_LINK_ZOOM,
+  hazardEntranceKind,
+  hazardEntranceKindForLayers,
   hazardLayersForEmergency,
   hazardMapHref,
   parseHazardMapQuery,
@@ -56,6 +60,40 @@ describe("hazardMapHref", () => {
 
   it("omits the layers parameter when no layer matches", () => {
     expect(hazardMapHref([35.68123, 139.76712], [])).not.toContain("layers=");
+  });
+});
+
+describe("hazard entrance kinds", () => {
+  it("offers the four kinds in portal order with their layer bundles", () => {
+    expect(HAZARD_ENTRANCE_KINDS.map(kind => [kind.id, kind.label, kind.layers])).toEqual([
+      ["flood-inland", "洪水・内水", ["flood", "inland-water"]],
+      ["storm-surge", "高潮", ["storm-surge"]],
+      ["tsunami", "津波", ["tsunami"]],
+      ["sediment", "土砂災害", ["sediment-debris-flow", "sediment-steep-slope", "sediment-landslide"]],
+    ]);
+    expect(DEFAULT_HAZARD_ENTRANCE_KIND.id).toBe("flood-inland");
+  });
+
+  it("resolves a kind by id and falls back to the default for unknown ids", () => {
+    expect(hazardEntranceKind("tsunami").layers).toEqual(["tsunami"]);
+    expect(hazardEntranceKind("bogus").id).toBe(DEFAULT_HAZARD_ENTRANCE_KIND.id);
+  });
+
+  it("preselects the kind whose bundle matches a layers-only arrival", () => {
+    expect(hazardEntranceKindForLayers(["inland-water", "flood"]).id).toBe("flood-inland");
+    expect(hazardEntranceKindForLayers(["sediment-landslide", "sediment-debris-flow", "sediment-steep-slope"]).id)
+      .toBe("sediment");
+    expect(hazardEntranceKindForLayers(["flood"]).id).toBe("flood-inland");
+    expect(hazardEntranceKindForLayers([]).id).toBe("flood-inland");
+  });
+
+  it("builds entrance links that the map query parser reads back", () => {
+    for (const kind of HAZARD_ENTRANCE_KINDS) {
+      const href = hazardMapHref([35.68123, 139.76712], kind.layers);
+      const parsed = parseHazardMapQuery(Object.fromEntries(new URLSearchParams(href.split("?")[1])));
+      expect(parsed.center).toEqual([35.68123, 139.76712]);
+      expect(parsed.layers).toEqual(kind.layers);
+    }
   });
 });
 

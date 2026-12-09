@@ -46,6 +46,51 @@ export function hazardLayersForEmergency(category: string, kindName: string): Ha
   }
 }
 
+/**
+ * Hazard kinds the entrance screen (Issue #492) offers as
+ * "最初に表示する災害". Each kind is a named bundle of the existing
+ * layer definitions: 洪水・内水 is the pair the heavy-rain warnings
+ * open with, 土砂災害 is the sediment group. The entrance hands the
+ * chosen bundle to the map through the same layers parameter the
+ * /emergency links use, so every route into the map opens it the
+ * same way.
+ */
+export type HazardEntranceKindId = "flood-inland" | "storm-surge" | "tsunami" | "sediment";
+
+export interface HazardEntranceKind {
+  id: HazardEntranceKindId;
+  label: string;
+  layers: HazardLayerId[];
+}
+
+export const HAZARD_ENTRANCE_KINDS: readonly HazardEntranceKind[] = [
+  { id: "flood-inland", label: "洪水・内水", layers: [...FLOOD_LAYERS] },
+  { id: "storm-surge", label: "高潮", layers: ["storm-surge"] },
+  { id: "tsunami", label: "津波", layers: ["tsunami"] },
+  { id: "sediment", label: "土砂災害", layers: [...SEDIMENT_LAYER_IDS] },
+];
+
+/** The kind the entrance preselects when nothing else is known. */
+export const DEFAULT_HAZARD_ENTRANCE_KIND: HazardEntranceKind = HAZARD_ENTRANCE_KINDS[0];
+
+export function hazardEntranceKind(id: string): HazardEntranceKind {
+  return HAZARD_ENTRANCE_KINDS.find(kind => kind.id === id) ?? DEFAULT_HAZARD_ENTRANCE_KIND;
+}
+
+/**
+ * The entrance kind whose layer bundle is exactly the given set, so a
+ * layers-only arrival (no centre) can preselect the matching kind.
+ * Falls back to the default kind when no bundle matches.
+ */
+export function hazardEntranceKindForLayers(layers: readonly HazardLayerId[]): HazardEntranceKind {
+  const wanted = new Set(layers);
+  return (
+    HAZARD_ENTRANCE_KINDS.find(
+      kind => kind.layers.length === wanted.size && kind.layers.every(id => wanted.has(id)),
+    ) ?? DEFAULT_HAZARD_ENTRANCE_KIND
+  );
+}
+
 /** Build a /hazard-map URL centred on a municipality point. */
 export function hazardMapHref(
   point: readonly [number, number],
