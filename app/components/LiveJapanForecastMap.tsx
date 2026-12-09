@@ -8,6 +8,7 @@ import {
 } from "../../lib/weather/rain/nationalForecastMapOverlay";
 import { GLOW_CLUSTER_MAX_ZOOM, GLOW_INITIAL_ZOOM, initialGlowBounds, initialGlowCenter } from "../../lib/weather/rain/nationalForecastMap";
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
+import { hazardHrefFromNationalMap } from "../../lib/weather/hazard/hazardMapHandoff";
 import type { EmergencyView } from "../../lib/weather/jmaXml/jmaEmergency";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
@@ -363,5 +364,15 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       map.closePopup();
       overview(map);
     }}>全体表示</button>
+    {!glow && (
+      <button type="button" className={styles.hazardHandoff} disabled={!map} onClick={() => {
+        if (!map) return;
+        // Issue #493: hand the viewed centre (never the reader's own
+        // location) to the hazard map, at a zoom where inundation
+        // areas stay readable.
+        const center = map.getCenter();
+        window.location.assign(hazardHrefFromNationalMap([center.lat, center.lng], map.getZoom()));
+      }}>ハザードマップで見る</button>
+    )}
   </div>;
 }

@@ -235,7 +235,6 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
             {!frame?.municipalities.length && <p>取得済みの範囲で30mm/h以上の予報はありません。</p>}
           </>}
         <Link className={styles.forecastLink} href="/?view=forecast">全国の大雨予報一覧を見る →</Link>
-        <Link className={styles.forecastLink} href="/hazard-map">現在地のまわりのハザードマップ（浸水想定区域）を見る →</Link>
       </section> : <>
       <div className={styles.summary}>
         <div>

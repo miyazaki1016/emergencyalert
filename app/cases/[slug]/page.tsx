@@ -9,6 +9,8 @@ import {
   type CaseBand, type CaseSlot, type RainCase, type RainCaseVersion,
 } from "../../../lib/weather/rain/nationalRainCaseDisplay";
 import { loadRainCaseDetails, readRainCase } from "./loadRainCase";
+import municipalityPoints from "../../../lib/weather/rain/nationalMapMunicipalityPoints.json";
+import { hazardMapHref } from "../../../lib/weather/hazard/hazardMapLink";
 import styles from "./rain-case.module.css";
 
 export const dynamic = "force-dynamic";
@@ -98,6 +100,10 @@ export default async function RainCasePage({ params }: Route) {
   const strengthening = history.find(({ change }) => change === "強まった");
   const lead = caseLeadMinutes(incident);
   const summary = incident.verification_summary;
+  // Issue #493: the case's municipality representative point (the same
+  // reference data the national map uses) centres the hazard map link.
+  const rawPoint = (municipalityPoints as Record<string, number[] | undefined>)[incident.municipality_code];
+  const hazardPoint: [number, number] | null = rawPoint && rawPoint.length >= 2 ? [rawPoint[0], rawPoint[1]] : null;
 
   return <main className={styles.page}>
     <header className={styles.hero}>
@@ -166,7 +172,7 @@ export default async function RainCasePage({ params }: Route) {
 
     <nav className={styles.card} aria-label="関連ページ">
       <h2>この地域の雨を、降る前に知る</h2>
-      <div className={styles.links}><Link href="/my-amefuru">MYアメふるで通知を登録</Link><Link href="/">全国地図を見る</Link></div>
+      <div className={styles.links}><Link href="/my-amefuru">MYアメふるで通知を登録</Link>{hazardPoint && <Link href={hazardMapHref(hazardPoint, ["flood", "inland-water"])}>この地域のハザードマップを見る</Link>}<Link href="/">全国地図を見る</Link></div>
       {related.length > 0 && <>
         <h3>{incident.prefecture}のほかの大雨予報</h3>
         <ul className={styles.history}>{related.map(item => <li key={item.slug}>
