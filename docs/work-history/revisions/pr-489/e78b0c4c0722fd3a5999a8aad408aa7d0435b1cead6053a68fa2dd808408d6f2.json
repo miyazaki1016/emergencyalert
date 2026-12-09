@@ -1,0 +1,191 @@
+{
+  "id": "pr-489",
+  "number": 489,
+  "title": "ハザードマップ画面のレイアウト改善（地図の全画面化と注記の地図下固定）",
+  "topics": [
+    "画面・表示"
+  ],
+  "purpose": "画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要\n\nIssue #488（親案件 Issue #485／PR #487 の後続）。所有者の実機フィードバック（「出典はマップの下に固定で入れちゃっていいんじゃない？でも、地図は全画面のがいいかも」）に基づく /hazard-map のレイアウト改善。\n\n## 変更内容\n\n- **地図を全画面化**：地図の高さを `100vh`（`100dvh` を優先指定）にし、全幅表示としてカードの枠線・角丸を廃止した。ページ上部の見出し・説明文はコンパクトな見出しブロック（テキスト列 max-width 860px）に整理し、地図はその列の外で全幅に表示する。\n- **出典・注記を地図の下の固定ブロックに一本化**：地図上に浮いていた注記パネル（出典ラベル・表示中レイヤーのカバー範囲・共通注記）を廃止し、地図直下の固定ブロックへ集約した。固定ブロックの内容は、出典ラベル＋出典の詳細文、全レイヤーのカバー範囲、共通注記（「色が付いていない場所も安全とは限りません」等）、土砂災害警戒区域を表示していない旨。ページ側に重複していた共通注記・土砂の注記・出典フッターは削除し、重複表示を解消した。\n- 地図上の操作系（「現在地」ボタン、表示する災害の切替ボタン、ズームコントロール）は地図上のコントロールとして残した。\n\n## 変更していないもの\n\nレイヤー定義・タイルURL・ズーム上限（z17）・GPSの方式（ボタン操作でのみ取得し、座標はサーバへ送らない・保存しない）は PR #487 のまま。対象ファイルは app/hazard-map/page.tsx、app/hazard-map/HazardMap.tsx、app/hazard-map/hazard-map.module.css の3ファイルのみ。\n\n## 検証（ローカル）\n\n- `tsc --noEmit` クリーン\n- 全テスト 597 件合格（`npm test`）\n- `next build` 成功（/hazard-map ルート生成を確認。描画HTMLで注記テキストが各1回のみ現れ、浮動注記パネルのマークアップが無いことを確認）\n\nマージは所有者のマージOK待ちで止めます。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-487\", \"decision\": \"extend\", \"reason\": \"PR #487で新設された /hazard-map 画面そのものの後続改善であり、レイヤー定義・GPS方式（座標を送らない・保存しない）・ズームz17等の確定成果と対象ファイル（HazardMap.tsx／page.tsx／hazard-map.module.css）をそのまま土台として再利用し、所有者の実機フィードバックで新たに生じたレイアウトの差分（地図の全画面化と、出典・注記の地図下固定ブロックへの一本化）だけを追加する\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/pull/487\"}]} -->\n",
+  "snapshot_head": "9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2",
+  "snapshot_consistent": true,
+  "head": "9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2",
+  "base": "3171cbe0c36439d4fd9ed4a204943370fdfb9cec",
+  "base_ref": "main",
+  "head_ref": "feat/hazard-map-layout-488",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-09T05:26:51Z",
+  "merge_commit_sha": "7d52c1a304a09ae6bf0180288c4ebf37ab9f2cc8",
+  "updated_at": "2026-12-09T05:26:54Z",
+  "code_facts": [
+    {
+      "file": "app/hazard-map/HazardMap.tsx",
+      "kind": "テストの期待値・条件",
+      "expression": "// fixed block below the map instead of floating over it — the floating",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2/app/hazard-map/HazardMap.tsx"
+    },
+    {
+      "file": "app/hazard-map/HazardMap.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "const SEDIMENT_NOTE =",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2/app/hazard-map/HazardMap.tsx"
+    },
+    {
+      "file": "app/hazard-map/hazard-map.module.css",
+      "kind": "テストの期待値・条件",
+      "expression": "never floating over it. The block aligns with the page's text column. */",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2/app/hazard-map/hazard-map.module.css"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/hazard-map/HazardMap.tsx",
+      "status": "modified",
+      "additions": 19,
+      "deletions": 8,
+      "patch": "diff --git a/app/hazard-map/HazardMap.tsx b/app/hazard-map/HazardMap.tsx\nindex 9d5437473..3912bc409 100644\n--- a/app/hazard-map/HazardMap.tsx\n+++ b/app/hazard-map/HazardMap.tsx\n@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from \"react\";\n import type { Map as LeafletMap } from \"leaflet\";\n import {\n   HAZARD_ATTRIBUTION, HAZARD_COMMON_NOTES, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM, HAZARD_SOURCE_LABEL,\n-  hazardLayerById, toggleHazardLayer, type HazardLayerId,\n+  toggleHazardLayer, type HazardLayerId,\n } from \"../../lib/weather/hazard/hazardMapLayers\";\n import styles from \"./hazard-map.module.css\";\n \n@@ -13,6 +13,15 @@ import styles from \"./hazard-map.module.css\";\n // existing pattern (NearbySupport / MY): it runs only when the reader\n // taps the 現在地 button, and the coordinates are used solely to centre\n // this map in the browser — they are never sent to a server or stored.\n+//\n+// Layout (Issue #488, owner feedback on a real device): the map itself\n+// is fullscreen, and the source / coverage / caution texts live in one\n+// fixed block below the map instead of floating over it — the floating\n+// panel covered much of the map, and the same notes were duplicated\n+// under the map. Only controls (現在地, layer toggles, zoom) stay on\n+// the map.\n+const SEDIMENT_NOTE =\n+  \"土砂災害警戒区域は、元データ（国土数値情報）の利用条件の確認が済んでいないため、現在は表示していません。\";\n const japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];\n const locateZoom = 14;\n \n@@ -112,16 +121,18 @@ export default function HazardMap() {\n               </button>\n             ))}\n           </div>\n-          {activeHazards.length > 0 && (\n-            <div className={styles.hazardNotes}>\n-              <p className={styles.hazardSource}>{HAZARD_SOURCE_LABEL}</p>\n-              {activeHazards.map(id => <p key={id}>{hazardLayerById(id).coverageNote}</p>)}\n-              {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}\n-            </div>\n-          )}\n         </div>\n       </div>\n       {status && <p role=\"status\" className={styles.status}>{status}</p>}\n+      <section className={styles.notes} aria-label=\"出典と注記\">\n+        <p className={styles.notesSource}>{HAZARD_SOURCE_LABEL}</p>\n+        <p>\n+          ハザードマップポータルサイト（国土交通省・国土地理院）がオープンデータとして配信する「重ねるハザードマップ」のタイルを、表示時にそのまま読み込んでいます。\n+        </p>\n+        {HAZARD_LAYERS.map(layer => <p key={layer.id}>{layer.coverageNote}</p>)}\n+        {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}\n+        <p>{SEDIMENT_NOTE}</p>\n+      </section>\n     </div>\n   );\n }\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2/app/hazard-map/HazardMap.tsx",
+      "source": {
+        "path": "app/hazard-map/HazardMap.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport { useEffect, useRef, useState } from \"react\";\nimport type { Map as LeafletMap } from \"leaflet\";\nimport {\n  HAZARD_ATTRIBUTION, HAZARD_COMMON_NOTES, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM, HAZARD_SOURCE_LABEL,\n  toggleHazardLayer, type HazardLayerId,\n} from \"../../lib/weather/hazard/hazardMapLayers\";\nimport styles from \"./hazard-map.module.css\";\n\n// Dedicated hazard map (Issue #485): the reader checks the inundation\n// zones around their own location. Geolocation follows the site's\n// existing pattern (NearbySupport / MY): it runs only when the reader\n// taps the 現在地 button, and the coordinates are used solely to centre\n// this map in the browser — they are never sent to a server or stored.\n//\n// Layout (Issue #488, owner feedback on a real device): the map itself\n// is fullscreen, and the source / coverage / caution texts live in one\n// fixed block below the map instead of floating over it — the floating\n// panel covered much of the map, and the same notes were duplicated\n// under the map. Only controls (現在地, layer toggles, zoom) stay on\n// the map.\nconst SEDIMENT_NOTE =\n  \"土砂災害警戒区域は、元データ（国土数値情報）の利用条件の確認が済んでいないため、現在は表示していません。\";\nconst japan: [[number, number], [number, number]] = [[24.2, 122.7], [45.7, 146.0]];\nconst locateZoom = 14;\n\nexport default function HazardMap() {\n  const element = useRef<HTMLDivElement>(null);\n  const [map, setMap] = useState<LeafletMap>();\n  const [activeHazards, setActiveHazards] = useState<HazardLayerId[]>([]);\n  const [status, setStatus] = useState<string>(\"\");\n  const locating = useRef(false);\n\n  useEffect(() => {\n    let disposed = false;\n    let instance: LeafletMap | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed || !element.current) return;\n      instance = L.map(element.current, {\n        minZoom: 2, maxZoom: HAZARD_MAX_MAP_ZOOM, zoomSnap: 0.25, zoomControl: false,\n      });\n      instance.fitBounds(japan, { padding: [18, 18], maxZoom: 5 });\n      L.control.zoom({ position: \"bottomright\" }).addTo(instance);\n      L.tileLayer(\"https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png\", {\n        attribution: '<a href=\"https://maps.gsi.go.jp/development/ichiran.html\">地理院タイル</a>',\n      }).addTo(instance);\n      setMap(instance);\n    });\n    return () => { disposed = true; instance?.remove(); };\n  }, []);\n\n  // Portal tiles are read directly at display time, in their own pane\n  // under any markers. The tile layer's attribution joins the map's\n  // attribution control only while a hazard layer is on.\n  useEffect(() => {\n    if (!map) return;\n    let disposed = false;\n    let group: { remove: () => void } | undefined;\n    void import(\"leaflet\").then(L => {\n      if (disposed) return;\n      const pane = map.getPane(\"hazardMap\") ?? map.createPane(\"hazardMap\");\n      pane.style.zIndex = \"400\";\n      pane.style.pointerEvents = \"none\";\n      const layerGroup = L.layerGroup().addTo(map);\n      group = layerGroup;\n      for (const layer of HAZARD_LAYERS) {\n        if (!activeHazards.includes(layer.id)) continue;\n        L.tileLayer(layer.tileUrl, {\n          pane: \"hazardMap\",\n          minZoom: layer.minZoom,\n          maxZoom: layer.maxZoom,\n          attribution: HAZARD_ATTRIBUTION,\n        }).addTo(layerGroup);\n      }\n    });\n    return () => { disposed = true; group?.remove(); };\n  }, [map, activeHazards]);\n\n  const locate = () => {\n    if (!map || locating.current) return;\n    if (!(\"geolocation\" in navigator)) {\n      setStatus(\"このブラウザでは位置情報を取得できませんでした。\");\n      return;\n    }\n    locating.current = true;\n    setStatus(\"現在地を確認しています…\");\n    navigator.geolocation.getCurrentPosition(\n      position => {\n        locating.current = false;\n        const { latitude, longitude } = position.coords;\n        setStatus(\"\");\n        void import(\"leaflet\").then(L => {\n          L.circleMarker([latitude, longitude], {\n            radius: 8, color: \"#2563eb\", weight: 2, fillColor: \"#3b82f6\", fillOpacity: 0.85,\n          }).addTo(map).bindTooltip(\"現在地\", { direction: \"top\" });\n          map.flyTo([latitude, longitude], Math.max(map.getZoom(), locateZoom), { duration: 0.8 });\n        });\n      },\n      () => {\n        locating.current = false;\n        setStatus(\"位置情報を取得できませんでした。ブラウザの位置情報の許可をご確認ください。\");\n      },\n      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },\n    );\n  };\n\n  return (\n    <div>\n      <div className={styles.mapShell}>\n        <div ref={element} className={styles.map} role=\"region\" aria-label=\"ハザードマップ\" />\n        <button type=\"button\" className={styles.locate} disabled={!map} onClick={locate}>現在地</button>\n        <div className={styles.hazardPanel}>\n          <div className={styles.hazardToggles} role=\"group\" aria-label=\"ハザードマップの表示切替\">\n            <span className={styles.hazardTitle}>表示する災害</span>\n            {HAZARD_LAYERS.map(layer => (\n              <button key={layer.id} type=\"button\" aria-pressed={activeHazards.includes(layer.id)}\n                className={activeHazards.includes(layer.id) ? styles.hazardOn : undefined}\n                onClick={() => setActiveHazards(current => toggleHazardLayer(current, layer.id))}>\n                {layer.label}\n              </button>\n            ))}\n          </div>\n        </div>\n      </div>\n      {status && <p role=\"status\" className={styles.status}>{status}</p>}\n      <section className={styles.notes} aria-label=\"出典と注記\">\n        <p className={styles.notesSource}>{HAZARD_SOURCE_LABEL}</p>\n        <p>\n          ハザードマップポータルサイト（国土交通省・国土地理院）がオープンデータとして配信する「重ねるハザードマップ」のタイルを、表示時にそのまま読み込んでいます。\n        </p>\n        {HAZARD_LAYERS.map(layer => <p key={layer.id}>{layer.coverageNote}</p>)}\n        {HAZARD_COMMON_NOTES.map(note => <p key={note}>{note}</p>)}\n        <p>{SEDIMENT_NOTE}</p>\n      </section>\n    </div>\n  );\n}\n",
+        "sha256": "4c3b93c8e622c83667443a030288065d0c5fba23601ed2581c61295c62165cc7"
+      }
+    },
+    {
+      "path": "app/hazard-map/hazard-map.module.css",
+      "status": "modified",
+      "additions": 27,
+      "deletions": 17,
+      "patch": "diff --git a/app/hazard-map/hazard-map.module.css b/app/hazard-map/hazard-map.module.css\nindex 12f2e7d8a..e80471a98 100644\n--- a/app/hazard-map/hazard-map.module.css\n+++ b/app/hazard-map/hazard-map.module.css\n@@ -1,8 +1,10 @@\n .mapShell { position: relative; isolation: isolate; }\n .map {\n-  height: clamp(380px, 62vh, 640px);\n-  border: 1px solid #cbd5e1;\n-  border-radius: 12px;\n+  /* Fullscreen (Issue #488): the map fills the viewport width and one\n+     full viewport height. No card border or rounding — the reader is\n+     here to read the map itself. */\n+  height: 100vh;\n+  height: 100dvh;\n   background: #e8eff7;\n   isolation: isolate;\n }\n@@ -21,8 +23,6 @@\n   left: 12px;\n   bottom: 12px;\n   max-width: min(78vw, 340px);\n-  display: grid;\n-  gap: 6px;\n }\n .hazardToggles {\n   display: flex;\n@@ -54,17 +54,27 @@\n   font-weight: 700;\n }\n .hazardToggles button:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n-.hazardNotes {\n-  padding: 8px 10px;\n-  border: 1px solid #4b6885;\n-  border-radius: 10px;\n-  background: rgba(16, 36, 59, 0.92);\n-  color: #dbeafe;\n-  font-size: .72rem;\n-  line-height: 1.55;\n+\n+.status {\n+  max-width: 860px;\n+  margin: 10px auto 0;\n+  padding: 0 clamp(16px, 5vw, 48px);\n+  box-sizing: border-box;\n+  font-size: 13px;\n+  opacity: .9;\n }\n-.hazardNotes p { margin: 0 0 4px; }\n-.hazardNotes p:last-child { margin-bottom: 0; }\n-.hazardNotes .hazardSource { font-weight: 700; color: #eff8ff; }\n \n-.status { font-size: 13px; margin: 10px 0 0; opacity: .9; }\n+/* Source and notes live in one fixed block below the map (Issue #488),\n+   never floating over it. The block aligns with the page's text column. */\n+.notes {\n+  max-width: 860px;\n+  margin: 20px auto 0;\n+  padding: 0 clamp(16px, 5vw, 48px);\n+  box-sizing: border-box;\n+  font-size: 13px;\n+  line-height: 1.7;\n+  color: #dbeafe;\n+}\n+.notes p { margin: 0 0 6px; }\n+.notes p:last-child { margin-bottom: 0; }\n+.notes .notesSource { font-weight: 700; color: #eff8ff; }\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2/app/hazard-map/hazard-map.module.css",
+      "source": {
+        "path": "app/hazard-map/hazard-map.module.css",
+        "coverage": "全文",
+        "text": ".mapShell { position: relative; isolation: isolate; }\n.map {\n  /* Fullscreen (Issue #488): the map fills the viewport width and one\n     full viewport height. No card border or rounding — the reader is\n     here to read the map itself. */\n  height: 100vh;\n  height: 100dvh;\n  background: #e8eff7;\n  isolation: isolate;\n}\n\n.locate {\n  position: absolute; z-index: 900; top: 12px; left: 12px;\n  padding: 8px 14px; min-height: 36px; border: 1px solid #4b6885; border-radius: 10px;\n  background: #10243b; color: #eff8ff; cursor: pointer; font: inherit; font-weight: 700; font-size: .85rem;\n}\n.locate:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n.locate:disabled { opacity: .55; cursor: default; }\n\n.hazardPanel {\n  position: absolute;\n  z-index: 900;\n  left: 12px;\n  bottom: 12px;\n  max-width: min(78vw, 340px);\n}\n.hazardToggles {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  align-items: center;\n  padding: 6px 8px;\n  border: 1px solid #4b6885;\n  border-radius: 10px;\n  background: rgba(16, 36, 59, 0.92);\n  color: #eff8ff;\n  font-size: .78rem;\n}\n.hazardTitle { font-weight: 700; margin-right: 2px; }\n.hazardToggles button {\n  padding: 5px 10px;\n  min-height: 30px;\n  border: 1px solid #54718e;\n  border-radius: 999px;\n  background: #19334d;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n}\n.hazardToggles button.hazardOn {\n  background: #b91c1c;\n  border-color: #fca5a5;\n  color: #fff;\n  font-weight: 700;\n}\n.hazardToggles button:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }\n\n.status {\n  max-width: 860px;\n  margin: 10px auto 0;\n  padding: 0 clamp(16px, 5vw, 48px);\n  box-sizing: border-box;\n  font-size: 13px;\n  opacity: .9;\n}\n\n/* Source and notes live in one fixed block below the map (Issue #488),\n   never floating over it. The block aligns with the page's text column. */\n.notes {\n  max-width: 860px;\n  margin: 20px auto 0;\n  padding: 0 clamp(16px, 5vw, 48px);\n  box-sizing: border-box;\n  font-size: 13px;\n  line-height: 1.7;\n  color: #dbeafe;\n}\n.notes p { margin: 0 0 6px; }\n.notes p:last-child { margin-bottom: 0; }\n.notes .notesSource { font-weight: 700; color: #eff8ff; }\n",
+        "sha256": "843cc9c918d57f44c92354185a7e770053ec1a407a411b6ccfefa6a7c8348bb9"
+      }
+    },
+    {
+      "path": "app/hazard-map/page.tsx",
+      "status": "modified",
+      "additions": 24,
+      "deletions": 15,
+      "patch": "diff --git a/app/hazard-map/page.tsx b/app/hazard-map/page.tsx\nindex 8d96486d0..556843546 100644\n--- a/app/hazard-map/page.tsx\n+++ b/app/hazard-map/page.tsx\n@@ -1,7 +1,6 @@\n import type { Metadata } from \"next\";\n import Link from \"next/link\";\n import HazardMap from \"./HazardMap\";\n-import { HAZARD_COMMON_NOTES } from \"../../lib/weather/hazard/hazardMapLayers\";\n \n // Hazard map screen (Issue #485): a dedicated screen, separate from the\n // national rain map, because the primary use is checking the risks\n@@ -10,6 +9,11 @@ import { HAZARD_COMMON_NOTES } from \"../../lib/weather/hazard/hazardMapLayers\";\n // The zones shown are the official inundation estimates published by\n // the Hazard Map Portal (GSI / MLIT) as open data, read directly at\n // display time; this service creates or alters no zone data.\n+//\n+// Layout (Issue #488): the header is a compact block so the map can be\n+// fullscreen (full width, one viewport height), and the source and\n+// notes are consolidated in one fixed block below the map, rendered by\n+// HazardMap itself.\n export const metadata: Metadata = {\n   title: \"ハザードマップ | さきどり\",\n   description:\n@@ -23,7 +27,7 @@ export default function HazardMapPage() {\n       style={{\n         minHeight: \"100vh\",\n         boxSizing: \"border-box\",\n-        padding: \"32px clamp(16px, 5vw, 48px) 48px\",\n+        padding: \"0 0 48px\",\n         background:\n           \"radial-gradient(ellipse at 75% 0, #213e62, #101f35 50%, #0c1828 85%)\",\n         color: \"#edf5ff\",\n@@ -32,28 +36,33 @@ export default function HazardMapPage() {\n         lineHeight: 1.7,\n       }}\n     >\n-      <div style={{ maxWidth: 860, marginInline: \"auto\" }}>\n-        <h1 style={{ fontSize: 22, margin: \"0 0 8px\" }}>ハザードマップ</h1>\n-        <p style={{ fontSize: 14, opacity: 0.85, margin: \"0 0 20px\" }}>\n+      <div\n+        style={{\n+          maxWidth: 860,\n+          marginInline: \"auto\",\n+          padding: \"24px clamp(16px, 5vw, 48px) 16px\",\n+        }}\n+      >\n+        <h1 style={{ fontSize: 22, margin: \"0 0 6px\" }}>ハザードマップ</h1>\n+        <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>\n           現在地のまわりで、洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域を確認できます。\n           「現在地」ボタンを押すと、あなたのいる場所を中心に表示します。位置情報はこの画面の表示にだけ使い、サーバーへ送ったり保存したりはしません。\n           表示する災害は地図の左下で切り替えてください。\n         </p>\n-        <HazardMap />\n-        <div style={{ marginTop: 20, fontSize: 13, opacity: 0.9 }}>\n-          {HAZARD_COMMON_NOTES.map(note => <p key={note} style={{ margin: \"0 0 6px\" }}>{note}</p>)}\n-          <p style={{ margin: \"0 0 6px\" }}>\n-            土砂災害警戒区域は、元データ（国土数値情報）の利用条件の確認が済んでいないため、現在は表示していません。\n-          </p>\n-        </div>\n+      </div>\n+      <HazardMap />\n+      <div\n+        style={{\n+          maxWidth: 860,\n+          marginInline: \"auto\",\n+          padding: \"0 clamp(16px, 5vw, 48px)\",\n+        }}\n+      >\n         <p style={{ marginTop: 32, fontSize: 13 }}>\n           <Link href=\"/emergency\" style={{ color: \"#fda4a4\" }}>発令中の警報を見る</Link>\n           {\"　\"}\n           <Link href=\"/\" style={{ color: \"#fda4a4\" }}>トップ（LIVE JAPAN）に戻る</Link>\n         </p>\n-        <p style={{ fontSize: 12, opacity: 0.6 }}>\n-          出典：ハザードマップポータルサイト（国土交通省・国土地理院）がオープンデータとして配信する「重ねるハザードマップ」のタイルを、表示時にそのまま読み込んでいます。\n-        </p>\n       </div>\n     </main>\n   );\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2/app/hazard-map/page.tsx",
+      "source": {
+        "path": "app/hazard-map/page.tsx",
+        "coverage": "全文",
+        "text": "import type { Metadata } from \"next\";\nimport Link from \"next/link\";\nimport HazardMap from \"./HazardMap\";\n\n// Hazard map screen (Issue #485): a dedicated screen, separate from the\n// national rain map, because the primary use is checking the risks\n// around your own location — it centres on the reader via GPS and\n// zooms to block level (z17), neither of which the rain map does.\n// The zones shown are the official inundation estimates published by\n// the Hazard Map Portal (GSI / MLIT) as open data, read directly at\n// display time; this service creates or alters no zone data.\n//\n// Layout (Issue #488): the header is a compact block so the map can be\n// fullscreen (full width, one viewport height), and the source and\n// notes are consolidated in one fixed block below the map, rendered by\n// HazardMap itself.\nexport const metadata: Metadata = {\n  title: \"ハザードマップ | さきどり\",\n  description:\n    \"現在地のまわりの洪水・内水・高潮・津波の浸水想定区域を地図で確認できます。出典はハザードマップポータルサイト（国土交通省・国土地理院）のオープンデータ。\",\n  alternates: { canonical: \"https://emergencyalert.news/hazard-map\" },\n};\n\nexport default function HazardMapPage() {\n  return (\n    <main\n      style={{\n        minHeight: \"100vh\",\n        boxSizing: \"border-box\",\n        padding: \"0 0 48px\",\n        background:\n          \"radial-gradient(ellipse at 75% 0, #213e62, #101f35 50%, #0c1828 85%)\",\n        color: \"#edf5ff\",\n        fontFamily:\n          '\"Hiragino Sans\", \"Noto Sans JP\", system-ui, sans-serif',\n        lineHeight: 1.7,\n      }}\n    >\n      <div\n        style={{\n          maxWidth: 860,\n          marginInline: \"auto\",\n          padding: \"24px clamp(16px, 5vw, 48px) 16px\",\n        }}\n      >\n        <h1 style={{ fontSize: 22, margin: \"0 0 6px\" }}>ハザードマップ</h1>\n        <p style={{ fontSize: 14, opacity: 0.85, margin: 0 }}>\n          現在地のまわりで、洪水・内水氾濫・高潮・津波のときに水が来るおそれのある区域を確認できます。\n          「現在地」ボタンを押すと、あなたのいる場所を中心に表示します。位置情報はこの画面の表示にだけ使い、サーバーへ送ったり保存したりはしません。\n          表示する災害は地図の左下で切り替えてください。\n        </p>\n      </div>\n      <HazardMap />\n      <div\n        style={{\n          maxWidth: 860,\n          marginInline: \"auto\",\n          padding: \"0 clamp(16px, 5vw, 48px)\",\n        }}\n      >\n        <p style={{ marginTop: 32, fontSize: 13 }}>\n          <Link href=\"/emergency\" style={{ color: \"#fda4a4\" }}>発令中の警報を見る</Link>\n          {\"　\"}\n          <Link href=\"/\" style={{ color: \"#fda4a4\" }}>トップ（LIVE JAPAN）に戻る</Link>\n        </p>\n      </div>\n    </main>\n  );\n}\n",
+        "sha256": "889f6a49266517d512b9d67e7017b31e8d3afd884da30a4130ca95412c501f2e"
+      }
+    }
+  ],
+  "file_count": 3,
+  "reported_file_count": 3,
+  "commits": [
+    {
+      "sha": "9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2",
+      "message": "ハザードマップ画面のレイアウト改善（Issue #488）\n\n- 地図を全画面化（全幅・高さ100dvh、カード枠と角丸を廃止）\n- 出典・カバー範囲・共通注記・土砂を表示しない旨を、地図上に浮くパネルから地図の下の固定ブロックへ一本化（重複表示を解消）\n- ページ上部の見出しをコンパクトなブロックに整理し、ページ側の重複注記と出典フッターを削除\n- レイヤー定義・タイルURL・GPS方式・ズームは変更なし\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48231733646",
+      "id": 48231733646,
+      "updated_at": "2026-12-09T04:52:42Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48231730497",
+      "id": 48231730497,
+      "updated_at": "2026-12-09T04:52:55Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "9f93baefa2db74260c5ac7a8d8d4d6ce8ac3dda2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48231730406",
+      "id": 48231730406,
+      "updated_at": "2026-12-09T04:53:48Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "7d52c1a304a09ae6bf0180288c4ebf37ab9f2cc8",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48236079472",
+      "id": 48236079472,
+      "updated_at": "2026-12-09T05:27:09Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "7d52c1a304a09ae6bf0180288c4ebf37ab9f2cc8",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48236079530",
+      "id": 48236079530,
+      "updated_at": "2026-12-09T05:26:58Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "7d52c1a304a09ae6bf0180288c4ebf37ab9f2cc8",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48236079528",
+      "id": 48236079528,
+      "updated_at": "2026-12-09T05:26:58Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "HazardMap",
+    "HazardMapPage",
+    "SEDIMENT_NOTE",
+    "disposed",
+    "element",
+    "group",
+    "instance",
+    "japan",
+    "layer",
+    "layerGroup",
+    "locate",
+    "locateZoom",
+    "locating",
+    "metadata",
+    "pane"
+  ],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "5edf480f4f8c4e92a8bf426d937acb1a067f7b225b26ac18f9a43240276542d1",
+  "ci_digest": "a6eb736d1a4afe38ad8676c49182664d4de0e9cc6b7203f214d0395278a42468",
+  "collected_at": "2026-12-09T05:27:20.527769+00:00",
+  "decisions": []
+}
