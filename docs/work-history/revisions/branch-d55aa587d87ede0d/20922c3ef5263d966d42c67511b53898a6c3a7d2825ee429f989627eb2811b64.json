@@ -1,0 +1,50 @@
+{
+  "id": "branch-d55aa587d87ede0d",
+  "title": "feat/national-rain-observation-cache-426",
+  "head": "a06d20e876b73f529e3f578e8830b688f71662b9",
+  "head_ref": "feat/national-rain-observation-cache-426",
+  "linked_prs": [
+    427
+  ],
+  "files": [
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a06d20e876b73f529e3f578e8830b688f71662b9/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "scripts/verify-national-rain-cases.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a06d20e876b73f529e3f578e8830b688f71662b9/scripts/verify-national-rain-cases.ts"
+    },
+    {
+      "path": "supabase/migrations/20261203083000_national_rain_observation_cache.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a06d20e876b73f529e3f578e8830b688f71662b9/supabase/migrations/20261203083000_national_rain_observation_cache.sql"
+    },
+    {
+      "path": "tests/sql/national-rain-cases-integration.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/a06d20e876b73f529e3f578e8830b688f71662b9/tests/sql/national-rain-cases-integration.sql"
+    }
+  ],
+  "commits": "a06d20e876b73f529e3f578e8830b688f71662b9 #426 record CI and lane scheduling limits\nae97327cd58e4f3e667064f4a48ecc960e9b37f0 #426 alternate active and ended observation lanes\n92ba3539fc176f97c0c31f268613a43eb8c5049f #426 fix initial CI failures\ncbc6804b70df5885218a03392a58f1ed3618b002 #426 fix initial CI failures\n433df266d13edcc18e5ee0d11734a4dd4aa89742 #426 fix initial CI failures\nf6621a8c595829d28c77800d23ca1cfad5ec71a7 #426 extend observation collection safely\n229620842073e832498a0925b8dc9e45111b541e #426 extend observation collection safely\ndb95bf0de32ae0c45d97feec0a8e5e27fdb21c0e #426 extend observation collection safely\ne2c523783e2c25c62debc76c7a493bb90b11ec13  #426 add isolated observation cache candidate",
+  "topics": [
+    "雨量・全国検知",
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "afc879b804cd29ad083bc8e224c8fb37adc2d68fad79c86cd4e004013b6735ee",
+  "collected_at": "2026-12-09T00:39:35.171251+00:00"
+}
