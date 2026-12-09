@@ -55,6 +55,18 @@
 }
 .hazardToggles button:focus-visible { outline: 2px solid #60c9ff; outline-offset: 2px; }
 
+/* Sediment sub-toggles (Issue #490): the three sediment kinds sit on
+   their own row under the 土砂災害 group switch, NHK-style. */
+.hazardSubToggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-basis: 100%;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.hazardSubToggles button { font-size: .92em; }
+
 .status {
   max-width: 860px;
   margin: 10px auto 0;
