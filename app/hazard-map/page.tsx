@@ -90,8 +90,6 @@ export default async function HazardMapPage({
           <HazardMap center={query.center} zoom={query.zoom} layers={query.layers} />
           <div style={columnStyle}>
             <p style={{ marginTop: 32, fontSize: 13 }}>
-              <Link href="/hazard-map" style={{ color: "#fda4a4" }}>場所を選び直す</Link>
-              {"　"}
               <Link href="/emergency" style={{ color: "#fda4a4" }}>発令中の警報を見る</Link>
               {"　"}
               <Link href="/" style={{ color: "#fda4a4" }}>トップ（LIVE JAPAN）に戻る</Link>

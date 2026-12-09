@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { Map as LeafletMap } from "leaflet";
 import {
   HAZARD_ATTRIBUTION, HAZARD_LAYERS, HAZARD_MAX_MAP_ZOOM,
@@ -27,6 +28,11 @@ import styles from "./hazard-map.module.css";
 // reader who arrived from a warning link is here to read the map. The
 // Leaflet attribution control stays on the map: it is part of the tile
 // terms, not part of the moved notes.
+// Entrance return (Issue #498, owner instruction): the way back to the
+// entrance is a control on the map itself (next to 現在地）, because
+// the text link below the fullscreen map sat a full viewport away and
+// was effectively invisible. The link below the map was removed so the
+// two do not duplicate each other.
 // Sediment layers joined in Issue #490, once their 国土数値情報 terms
 // were settled (see hazardMapLayers.ts). The toggle UI follows the
 // NHK hazard map's shape: 土砂災害 is one group switch with the three
@@ -139,7 +145,10 @@ export default function HazardMap({ center = null, zoom = null, layers = [] }: H
     <div>
       <div className={styles.mapShell}>
         <div ref={element} className={styles.map} role="region" aria-label="ハザードマップ" />
-        <button type="button" className={styles.locate} disabled={!map} onClick={locate}>現在地</button>
+        <div className={styles.topControls}>
+          <button type="button" className={styles.locate} disabled={!map} onClick={locate}>現在地</button>
+          <Link href="/hazard-map" className={styles.backLink}>← 場所を選び直す</Link>
+        </div>
         <div className={styles.hazardPanel}>
           <div className={styles.hazardToggles} role="group" aria-label="ハザードマップの表示切替">
             <span className={styles.hazardTitle}>表示する災害</span>
