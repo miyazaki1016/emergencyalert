@@ -78,17 +78,47 @@ export function hazardEntranceKind(id: string): HazardEntranceKind {
 }
 
 /**
+ * The entrance kind whose layer bundle is exactly the given set, or
+ * null when no bundle matches — so a layers-only arrival (no centre)
+ * can preselect the matching kind without inventing a selection.
+ */
+export function matchHazardEntranceKind(layers: readonly HazardLayerId[]): HazardEntranceKind | null {
+  const wanted = new Set(layers);
+  return (
+    HAZARD_ENTRANCE_KINDS.find(
+      kind => kind.layers.length === wanted.size && kind.layers.every(id => wanted.has(id)),
+    ) ?? null
+  );
+}
+
+/**
  * The entrance kind whose layer bundle is exactly the given set, so a
  * layers-only arrival (no centre) can preselect the matching kind.
  * Falls back to the default kind when no bundle matches.
  */
 export function hazardEntranceKindForLayers(layers: readonly HazardLayerId[]): HazardEntranceKind {
-  const wanted = new Set(layers);
-  return (
-    HAZARD_ENTRANCE_KINDS.find(
-      kind => kind.layers.length === wanted.size && kind.layers.every(id => wanted.has(id)),
-    ) ?? DEFAULT_HAZARD_ENTRANCE_KIND
-  );
+  return matchHazardEntranceKind(layers) ?? DEFAULT_HAZARD_ENTRANCE_KIND;
+}
+
+/** Every hazard layer, in HAZARD_LAYERS order. */
+export const ALL_HAZARD_LAYER_IDS: readonly HazardLayerId[] = HAZARD_LAYERS.map(layer => layer.id);
+
+/**
+ * Initial layers for a move from the entrance to the map (owner
+ * decision, 2026-12-09, Issue #492):
+ * - a kind the reader explicitly chose at the entrance opens with
+ *   only that kind's layers on;
+ * - a place chosen on its own (address search / current location /
+ *   map picker, no kind chosen) opens with every layer on — the
+ *   reader came to see all the risks at that place, and which hazards
+ *   apply is only clear once they look. NHK's hazard map starts from
+ *   the same all-on state.
+ * This governs only moves that pass through the entrance; the map
+ * opened directly with no parameters keeps its own initial state.
+ */
+export function hazardEntranceInitialLayers(kindId: HazardEntranceKindId | null): HazardLayerId[] {
+  if (kindId === null) return [...ALL_HAZARD_LAYER_IDS];
+  return [...hazardEntranceKind(kindId).layers];
 }
 
 /** Build a /hazard-map URL centred on a municipality point. */

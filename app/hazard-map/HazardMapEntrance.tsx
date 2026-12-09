@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import type { Map as LeafletMap } from "leaflet";
 import {
   HAZARD_ENTRANCE_KINDS,
-  hazardEntranceKind,
-  hazardEntranceKindForLayers,
+  hazardEntranceInitialLayers,
   hazardMapHref,
+  matchHazardEntranceKind,
   type HazardEntranceKindId,
 } from "../../lib/weather/hazard/hazardMapLink";
 import type { HazardLayerId } from "../../lib/weather/hazard/hazardMapLayers";
@@ -40,13 +40,17 @@ const pickerDefault: [number, number] = [35.681236, 139.767125];
 
 export default function HazardMapEntrance({ initialLayers = [] }: { initialLayers?: HazardLayerId[] }) {
   const router = useRouter();
-  const [kindId, setKindId] = useState<HazardEntranceKindId>(
-    () => hazardEntranceKindForLayers(initialLayers).id,
+  // null means the reader has not chosen a kind: a place chosen on its
+  // own then opens the map with every layer on (owner decision,
+  // 2026-12-09 — see hazardEntranceInitialLayers). A layers-only
+  // arrival whose set is exactly one kind's bundle counts as that
+  // kind chosen.
+  const [kindId, setKindId] = useState<HazardEntranceKindId | null>(
+    () => matchHazardEntranceKind(initialLayers)?.id ?? null,
   );
-  const kind = hazardEntranceKind(kindId);
 
   const openAt = (latitude: number, longitude: number) => {
-    router.push(hazardMapHref([latitude, longitude], kind.layers));
+    router.push(hazardMapHref([latitude, longitude], hazardEntranceInitialLayers(kindId)));
   };
 
   // --- Address search (MY's existing search route) ---
@@ -145,7 +149,7 @@ export default function HazardMapEntrance({ initialLayers = [] }: { initialLayer
     <div>
       <section className={styles.entranceCard} aria-label="最初に表示する災害">
         <h2 className={styles.entranceTitle}>災害の種類から選ぶ</h2>
-        <p className={styles.entranceLead}>地図を開いたときに、最初から表示する災害です。あとから地図の上でも切り替えられます。</p>
+        <p className={styles.entranceLead}>選んだ種類だけを、地図を開いたときに最初から表示します。選ばない場合は全部の災害を表示します。あとから地図の上でも切り替えられます。</p>
         <div className={styles.kindRow} role="group" aria-label="最初に表示する災害の種類">
           {HAZARD_ENTRANCE_KINDS.map(candidate => (
             <button
@@ -153,7 +157,7 @@ export default function HazardMapEntrance({ initialLayers = [] }: { initialLayer
               type="button"
               aria-pressed={kindId === candidate.id}
               className={kindId === candidate.id ? styles.kindChipOn : styles.kindChip}
-              onClick={() => setKindId(candidate.id)}
+              onClick={() => setKindId(current => (current === candidate.id ? null : candidate.id))}
             >
               {candidate.label}
             </button>
