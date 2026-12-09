@@ -62,6 +62,7 @@
 | #421 | CI復旧：通常チャットからの代替起動 (#420) | feat/ci-recovery-420 |
 | #427 | Draft: 全国大雨実況先行保存の隔離実装 (#426) | feat/national-rain-observation-cache-426 |
 | #466 | VISION-021 絶景のさきどり研究の方向を登録（第76回、ユーザー決定） | docs/vision-021-round13-direction |
+| #482 | 既存の棚卸しと履歴検索に構想・研究・中断案件を統合 | feat/integrated-inventory-20261209 |
 
 全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。
 既存案件ID・判断欄は変更しません。
