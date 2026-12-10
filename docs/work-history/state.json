@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/emergencyalert",
-  "generated_at": "2026-12-10T01:39:06.790238+00:00",
+  "generated_at": "2026-12-10T15:22:25.489303+00:00",
   "cases": {
     "pr-499": {
       "id": "pr-499",
@@ -155292,7 +155292,7 @@
       "draft": false,
       "merged_at": null,
       "merge_commit_sha": null,
-      "updated_at": "2026-12-10T01:39:06Z",
+      "updated_at": "2026-12-10T01:40:13Z",
       "code_facts": [
         {
           "file": "docs/DEVELOPMENT_LEDGER.md",
@@ -156402,9 +156402,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "be704c665c48227d2f53eb89d021774952f3f29287cf7dbb0b3b584904fa329c",
+      "fingerprint": "e8d73671c7bddd0cff83b05e9626a9354fe90a89842ee49c5a5ab5143d0165db",
       "ci_digest": "6d65d4e3c1281ae0c43786ef0b7f365108d60c5eddeba980678e9f63a8be3180",
-      "collected_at": "2026-12-10T01:39:06.790238+00:00",
+      "collected_at": "2026-12-10T15:22:25.489303+00:00",
       "decisions": []
     },
     "pr-146": {
@@ -236755,7 +236755,7 @@
     "pr_cases": 354,
     "branches": 133,
     "errors": [],
-    "api_calls": 23
+    "api_calls": 15
   },
   "main_sha": "6c0ac76f4869b6f55b740c189c0ca8027d54d9ae",
   "resume": [
