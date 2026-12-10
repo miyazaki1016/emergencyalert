@@ -61,14 +61,19 @@ function post(kind: CasePost["kind"], items: PostItem[], text: string): CasePost
   return { kind, id, items, text, expires_at: items.map(item => item.expires_at).sort()[0] };
 }
 
-function timedLine(item: PostItem) {
-  return `${item.municipality} ${clock.format(forecastTime(item.forecast_time))}ごろ\n${CASE_URL}${item.slug}`;
+// The hourly digest mixes municipalities from several prefectures, so each
+// line carries its prefecture name (same-named municipalities exist in
+// different prefectures). Prefecture bundles already name the prefecture in
+// the title, so their lines stay bare to save graphemes.
+function timedLine(item: PostItem, includePrefecture: boolean) {
+  const place = includePrefecture ? `${item.prefecture}${item.municipality}` : item.municipality;
+  return `${place} ${clock.format(forecastTime(item.forecast_time))}ごろ\n${CASE_URL}${item.slug}`;
 }
 
 function groupPosts(kind: "prefecture" | "digest", title: string, items: PostItem[]) {
   const posts: CasePost[] = [];
   let batch: PostItem[] = [];
-  const compose = (rows: PostItem[]) => [title, ...rows.map(timedLine)].join("\n");
+  const compose = (rows: PostItem[]) => [title, ...rows.map(row => timedLine(row, kind === "digest"))].join("\n");
   for (const item of items) {
     if (!fits(compose([item]))) throw new Error("Publication case link does not fit");
     if (batch.length && !fits(compose([...batch, item]))) {

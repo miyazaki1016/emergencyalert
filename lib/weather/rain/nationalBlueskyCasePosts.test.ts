@@ -23,6 +23,10 @@ describe("case-linked Bluesky publications", () => {
     const digest = planCasePosts(items, Date.UTC(2026, 10, 28, 5));
     expect(digest.map(post => [post.kind, post.items.length])).toEqual([["digest", 2]]);
     expect(digest[0].text).toContain("14:00締め");
+    // Digest lines carry the prefecture name so same-named municipalities
+    // in different prefectures stay distinguishable.
+    expect(digest[0].text).toContain("検証県検証市5");
+    expect(digest[0].text).toContain("別県検証市6");
     for (const post of [...urgent, ...digest]) {
       expect([...new Intl.Segmenter().segment(post.text)].length).toBeLessThanOrEqual(300);
       expect(blueskyPostRecord(post.text, iso(now)).facets).toHaveLength(post.items.length);
@@ -47,6 +51,31 @@ describe("case-linked Bluesky publications", () => {
     expect(aboveLimit.length).toBeGreaterThan(0);
     expect(aboveLimit.every(post => post.kind === "prefecture")).toBe(true);
     expect(aboveLimit.reduce((count, post) => count + post.items.length, 0)).toBe(11);
+    // The bundle title already names the prefecture, so lines stay bare.
+    for (const post of aboveLimit) {
+      expect(post.text).toMatch(/【アメふる 大雨予報】[甲乙]県・50 mm\/h以上/);
+      expect(post.text).not.toContain("県バースト市");
+    }
+  });
+
+  it("splits a long 30mm digest across posts without exceeding 300 graphemes", () => {
+    const items = Array.from({ length: 12 }, (_, i) => ({
+      item_key: `digest-${i}:30`, slug: `3120${i}-20261128-1300`,
+      prefecture: i % 2 ? "島根県" : "鳥取県", municipality: `検証南部町${i}`,
+      intensity: 30 as const, forecast_time: iso(now + 15 * 60_000),
+      due_at: iso(Date.UTC(2026, 10, 28, 5)), expires_at: iso(Date.UTC(2026, 10, 28, 6)),
+      source_text: "テスト",
+    }));
+    const digest = planCasePosts(items, Date.UTC(2026, 10, 28, 5));
+    expect(digest.length).toBeGreaterThan(1);
+    expect(digest.every(post => post.kind === "digest")).toBe(true);
+    expect(digest.reduce((count, post) => count + post.items.length, 0)).toBe(12);
+    for (const post of digest) {
+      expect([...new Intl.Segmenter().segment(post.text)].length).toBeLessThanOrEqual(300);
+      for (const item of post.items) {
+        expect(post.text).toContain(`${item.prefecture}${item.municipality}`);
+      }
+    }
   });
 
   it("uses a stable record ID, recovers an acknowledged post and does not call create again", async () => {
