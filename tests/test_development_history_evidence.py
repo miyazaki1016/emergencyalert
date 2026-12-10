@@ -202,15 +202,28 @@ class VisionHistoryTests(unittest.TestCase):
     def test_draft_is_distinct_and_requires_matching_snapshot(self):
         sources = ['100644 git entry', '| VISION-002 | 雨を見守る | 確定 | 根拠 |',
                    '100644 git entry', '| VISION-002 | 雨を見守る | AI提案・保留 | 根拠 |']
-        draft = {'draft':True,'state':'open','base_ref':'main','head':'a'*40}
+        draft = {'draft':True,'state':'open','base_ref':'main','head':'a'*40,
+                 'files':[{'path':'docs/PRODUCT_VISION_INDEX.md'}]}
         with patch.object(history, 'git', side_effect=sources):
-            rows = history.collect_visions('owner/emergencyalert', 'b'*40, {'pr-328':draft}, {'328':{'head':'a'*40}})
-        self.assertEqual([r['source'] for r in rows], ['main', 'Draft PR #328'])
+            rows = history.collect_visions('owner/emergencyalert', 'b'*40, {'pr-999':draft}, {'999':{'head':'a'*40}})
+        self.assertEqual([r['source'] for r in rows], ['main', 'Draft PR #999'])
         self.assertEqual(rows[1]['labels'], ['検討中','AI提案','保留'])
         with patch.object(history, 'git', side_effect=sources[:2]) as git:
-            rows = history.collect_visions('owner/emergencyalert', 'b'*40, {'pr-328':draft}, {'328':{'head':'c'*40}})
+            rows = history.collect_visions('owner/emergencyalert', 'b'*40, {'pr-999':draft}, {'999':{'head':'c'*40}})
         self.assertEqual(len(rows), 1)
         self.assertEqual(git.call_count, 2)
+
+    def test_inventory_does_not_infer_research_use_from_merge(self):
+        state = {
+            'cases': {'pr-7': {'title': '調査', 'state': 'merged',
+                              'files': [{'path': 'docs/research/example.md'}]}},
+            'vision_audit': {'unknown_ids': [{'id': 'VISION-042', 'case': 'pr-7'}]},
+        }
+        result = history.inventory_search_data(state, 'owner/repo')
+        self.assertIsNone(result['resume'])
+        self.assertEqual(result['vision_status'], 'unconfirmed')
+        self.assertEqual(result['research'][0]['main_status'], '未確認')
+        self.assertTrue(result['alignment_candidates'][0]['source'].endswith('/pr-7.md'))
 
     def test_links_distinguish_research_from_main_implementation(self):
         visions = [{'id':'VISION-001'}, {'id':'VISION-002'}, {'id':'VISION-004'}]

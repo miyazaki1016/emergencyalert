@@ -416,8 +416,8 @@ def branch_case(name,sha,base,repo,prs):
                 'state':'取得不能','topics':['未調査'],'production':'未確認','next':'リモート参照を取得して再解析'}
 
 VISION_DOCS = {
-    'misaki': ('docs/IMPLEMENTATION_OVERVIEW.md', 243),
-    'emergencyalert': ('docs/PRODUCT_VISION_INDEX.md', 328),
+    'misaki': 'docs/IMPLEMENTATION_OVERVIEW.md',
+    'emergencyalert': 'docs/PRODUCT_VISION_INDEX.md',
 }
 MISAKI_VISION_IDS = {
     'ラウンジ': 'MISAKI-VISION-LOUNGE',
@@ -470,7 +470,7 @@ def collect_visions(repo, base, cases, prs):
     config = VISION_DOCS.get(repo.split('/')[-1])
     if not config:
         return []
-    path, number = config
+    path = config
     sources = [(base, 'main')]
     for key, case in sorted(cases.items()):
         if not key.startswith('pr-'):
@@ -478,7 +478,7 @@ def collect_visions(repo, base, cases, prs):
         pr_number = key.removeprefix('pr-')
         if (case.get('draft') and case.get('state') == 'open' and case.get('base_ref') == 'main'
                 and not case.get('error') and case.get('head') == prs.get(pr_number, {}).get('head')
-                and (pr_number == str(number) or any(f['path'] == path for f in case.get('files', [])))):
+                and (any(f['path'] == path for f in case.get('files', [])))):
             sources.append((case['head'], f'Draft PR #{pr_number}'))
     result = []
     for sha, origin in sources:
@@ -516,6 +516,59 @@ def link_visions(visions, cases):
                     and not cases[link['case']].get('error')
                     and cases[link['case']].get('main_status', '').startswith('mainに祖先')
                     for link in v['history'])]}
+
+
+def inventory_search_data(state, repo):
+    """Project the existing evidence records into the shared search index."""
+    base = state.get('main_sha')
+    cases = state['cases']
+    audit = state.get('vision_audit', {})
+    resumes = state.get('resume')
+    research = []
+    for key, case in cases.items():
+        links = case.get('curated', {}).get('vision_links', {})
+        if '研究' not in links.values() and not any(
+                f['path'].startswith('docs/research/') for f in case.get('files', [])):
+            continue
+        research.append({
+            'case': key, 'title': case['title'],
+            'main_status': case.get('main_status', '未確認'),
+            'source': f'https://github.com/{repo}/blob/development-history/docs/work-history/cases/{key}.md',
+            'visions': [vision for vision, kind in links.items() if kind == '研究'],
+        })
+    return {
+        'main_sha': base,
+        'vision_status': 'observed' if state.get('visions') else 'unconfirmed',
+        'vision_audit': audit,
+        'resume': resumes,
+        'research': research,
+        'alignment_candidates': [
+            {'id': row['id'], 'case': row['case'],
+             'reason': '履歴に記録された構想IDを取得済み原本で確認できない',
+             'source': f'https://github.com/{repo}/blob/development-history/docs/work-history/cases/{row["case"]}.md'}
+            for row in audit.get('unknown_ids', [])],
+    }
+
+
+def load_resume(path, report):
+    """Accept only the companion report from the same inventory observation."""
+    try:
+        value = json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return None
+    if (not isinstance(value, dict) or value.get('repository') != report['repository']
+            or value.get('generated_at') != report['generated_at']
+            or value.get('auto_applied') is not False or not isinstance(value.get('candidates'), list)):
+        return None
+    rows = value['candidates']
+    if any(not isinstance(row, dict) or type(row.get('issue')) is not int or
+           any(not isinstance(row.get(key), str) for key in ('goal', 'status', 'candidate', 'next'))
+           for row in rows):
+        return None
+    return [
+        {key: row[key] for key in ('issue', 'goal', 'status', 'candidate', 'next', 'pause_reason') if key in row}
+        for row in rows if row['status'] != 'complete'
+    ]
 
 
 def search_visions(visions, query):
@@ -647,9 +700,9 @@ def render_output(state,out,repo):
                      f'<a href="{html.escape(v["url"], quote=True)}">構想の原本</a></article>')
     viewer='''<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日本語開発履歴</title><style>body{font:16px system-ui;background:#f3f6fa;color:#162c43;margin:auto;max-width:850px;padding:20px}input{box-sizing:border-box;width:100%;padding:15px;font-size:18px;position:sticky;top:8px}article{background:white;padding:18px;border-radius:14px;margin:14px 0;overflow-wrap:anywhere}h2{font-size:19px}a{color:#075daf}#count{padding:10px}</style><h1>日本語開発履歴</h1><p>着手前に機能名・構想ID・作業内容・コード・検証結果を検索。空白区切りはAND検索。本番反映は別に確認。</p><input id="q" aria-label="検索キーワード" placeholder="例：z4 stride 47／記憶 会話"><div id="count"></div>'''+''.join(cards)+'''<script>const q=document.getElementById('q'),cards=[...document.querySelectorAll('article')];function run(){const terms=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);let n=0;for(const c of cards){c.hidden=!terms.every(t=>c.dataset.search.toLowerCase().includes(t));if(!c.hidden)n++}document.getElementById('count').textContent=n+'件'}q.addEventListener('input',run);run()</script></html>'''
     write(out/'search.html',viewer)
-    dump(out/'search-index.json',{'repository':repo,'generated_at':state['generated_at'],'coverage':state['coverage'],'cases':search_index,'visions':visions})
+    dump(out/'search-index.json',{'repository':repo,'generated_at':state['generated_at'],'coverage':state['coverage'],'cases':search_index,'visions':visions, 'inventory':inventory_search_data(state, repo)})
 
-def build(report,api,out,previous=None,curated=None):
+def build(report,api,out,previous=None,curated=None,resume=None):
     curated=curated or {}; previous=previous or {}; old=previous.get('cases',{}); cases={}; errors=[]
     snapshot=report['snapshot']; repo=report['repository']; base=snapshot['branches'][report['default_branch']]
     api.main_sha=base
@@ -700,6 +753,8 @@ def build(report,api,out,previous=None,curated=None):
     state={'schema_version':VERSION,'repository':repo,'generated_at':report['generated_at'], 'cases':cases,
            'coverage':{'prs':len(snapshot['prs']),'pr_cases':sum(k.startswith('pr-') for k in cases),
                        'branches':len([n for n in snapshot['branches'] if n not in (report['default_branch'],'development-history')]),'errors':errors,'api_calls':api.calls}}
+    state['main_sha'] = base
+    state['resume'] = resume
     state['visions'] = collect_visions(repo, base, cases, snapshot['prs'])
     state['vision_audit'] = link_visions(state['visions'], cases)
     out=Path(out)
@@ -730,7 +785,8 @@ def main():
     report=json.loads(Path(args.report).read_text()); previous=json.loads(Path(args.previous).read_text()) if args.previous and Path(args.previous).exists() else None
     curated_path=Path('docs/work-history/curated.json'); curated=json.loads(curated_path.read_text()) if curated_path.exists() else {}
     api=API(report['repository'],args.cache,args.offline)
-    try: state=build(report,api,args.output,previous,curated)
+    resume = load_resume(Path(args.report).with_name('resume-candidates.json'), report)
+    try: state=build(report,api,args.output,previous,curated,resume)
     except Missing:
         dump(Path(args.output)/'pending-requests.json',sorted(api.pending)); state=None
     if state:
