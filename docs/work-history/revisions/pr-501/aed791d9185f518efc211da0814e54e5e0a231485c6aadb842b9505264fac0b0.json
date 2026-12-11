@@ -1,0 +1,376 @@
+{
+  "id": "pr-501",
+  "number": 501,
+  "title": "Bluesky大雨予報の時間まとめ投稿に都道府県名を付ける（#500）",
+  "topics": [
+    "雨量・全国検知"
+  ],
+  "purpose": "雨量判定・予測・全国候補抽出に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "## 概要（#500）\n\nBlueskyの大雨予報投稿のうち、30mm/h時間まとめ（digest）の各行に都道府県名を前置する。\n\n- before: `安来市 05:50ごろ` / `米子市 05:55ごろ` / `南部町 05:55ごろ`（島根・鳥取が混在、同名自治体は特定不可）\n- after: `島根県安来市 05:50ごろ` / `鳥取県米子市 05:55ごろ` / `鳥取県南部町 05:55ごろ`\n\n## 対象範囲の確認\n\n- 30mm時間まとめ: 県名なし → 本PRで追加\n- 50mm県まとめ: 題名 `【アメふる 大雨予報】○○県・50 mm/h以上` に県名あり → 行はそのまま（grapheme節約）\n- 50mm/80mm個別投稿: `nationalForecastBluesky.ts` で既に `県名 市区町村名` 形式 → 変更なし\n\n都道府県でのグループ化・並べ替えは今回の範囲外（本人指示は県名表示のみ）。なお digest の並びは強度→予報時刻順で、県ごとに並べ替えること自体は `planCasePosts` のソートキー変更だけで可能だが、時刻順の読みやすさと引き換えになるため未実施。\n\n## 文字数\n\nまとめ生成は既存の `fits()`（300 grapheme / 3000 byte）で分割判定しており、県名追加分も分割に織り込まれる。12件の長めの名前で分割され全投稿300 grapheme以内になるテストを追加。\n\n## テスト\n\n- `npx vitest run` 全628件成功（新規1件、既存2件に県名assert追加）\n- `npx tsc --noEmit` 成功\n\n着手前照合: Issue #500 で NO_STRONG_MATCH / confirmed / success（run 48667481717）。\nマージは本人のOK待ち。本番DB変更なし、投稿の実送信テストなし。\n\n<!-- history-preflight {\"schema_version\": 1, \"decisions\": [{\"id\": \"pr-321\", \"decision\": \"extend\", \"reason\": \"大雨事案に紐づくBluesky投稿計画（planCasePosts・30mm時間まとめ）の起源PR。本PRはそのまとめ行の整形に都道府県名を前置する拡張で、投稿計画の骨格は再利用する。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-321.md\"}, {\"id\": \"pr-409\", \"decision\": \"extend\", \"reason\": \"50mm全件個別投稿と県まとめ安全弁を入れたPR。本PRはその振り分けを変えず、県まとめは題名の県名で足りるため行を変更せず、digest行だけに県名を付ける。\", \"evidence\": \"https://github.com/miyazaki1016/emergencyalert/blob/development-history/docs/work-history/cases/pr-409.md\"}]} -->\n",
+  "snapshot_head": "720df87e396b50be488b3d3bb76a336d0cec751a",
+  "snapshot_consistent": true,
+  "head": "720df87e396b50be488b3d3bb76a336d0cec751a",
+  "base": "6c0ac76f4869b6f55b740c189c0ca8027d54d9ae",
+  "base_ref": "main",
+  "head_ref": "feat/bluesky-prefecture-name",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-11T00:17:35Z",
+  "merge_commit_sha": "76333ea6ac20228b7ed5d38400c6cb1a86565b4c",
+  "updated_at": "2026-12-11T00:17:42Z",
+  "code_facts": [
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(digest[0].text).toContain(\"検証県検証市5\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(digest[0].text).toContain(\"別県検証市6\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(post.text).toMatch(/【アメふる 大雨予報】[甲乙]県・50 mm\\/h以上/);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(post.text).not.toContain(\"県バースト市\");",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "it(\"splits a long 30mm digest across posts without exceeding 300 graphemes\", () => {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "const items = Array.from({ length: 12 }, (_, i) => ({",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(digest.length).toBeGreaterThan(1);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(digest.every(post => post.kind === \"digest\")).toBe(true);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(digest.reduce((count, post) => count + post.items.length, 0)).toBe(12);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect([...new Intl.Segmenter().segment(post.text)].length).toBeLessThanOrEqual(300);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "expect(post.text).toContain(`${item.prefecture}${item.municipality}`);",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "file": "lib/weather/rain/nationalBlueskyCasePosts.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function timedLine(item: PostItem, includePrefecture: boolean) {",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "status": "modified",
+      "additions": 29,
+      "deletions": 0,
+      "patch": "diff --git a/lib/weather/rain/nationalBlueskyCasePosts.test.ts b/lib/weather/rain/nationalBlueskyCasePosts.test.ts\nindex b0fb8cee7..91062a4b0 100644\n--- a/lib/weather/rain/nationalBlueskyCasePosts.test.ts\n+++ b/lib/weather/rain/nationalBlueskyCasePosts.test.ts\n@@ -23,6 +23,10 @@ describe(\"case-linked Bluesky publications\", () => {\n     const digest = planCasePosts(items, Date.UTC(2026, 10, 28, 5));\n     expect(digest.map(post => [post.kind, post.items.length])).toEqual([[\"digest\", 2]]);\n     expect(digest[0].text).toContain(\"14:00締め\");\n+    // Digest lines carry the prefecture name so same-named municipalities\n+    // in different prefectures stay distinguishable.\n+    expect(digest[0].text).toContain(\"検証県検証市5\");\n+    expect(digest[0].text).toContain(\"別県検証市6\");\n     for (const post of [...urgent, ...digest]) {\n       expect([...new Intl.Segmenter().segment(post.text)].length).toBeLessThanOrEqual(300);\n       expect(blueskyPostRecord(post.text, iso(now)).facets).toHaveLength(post.items.length);\n@@ -47,6 +51,31 @@ describe(\"case-linked Bluesky publications\", () => {\n     expect(aboveLimit.length).toBeGreaterThan(0);\n     expect(aboveLimit.every(post => post.kind === \"prefecture\")).toBe(true);\n     expect(aboveLimit.reduce((count, post) => count + post.items.length, 0)).toBe(11);\n+    // The bundle title already names the prefecture, so lines stay bare.\n+    for (const post of aboveLimit) {\n+      expect(post.text).toMatch(/【アメふる 大雨予報】[甲乙]県・50 mm\\/h以上/);\n+      expect(post.text).not.toContain(\"県バースト市\");\n+    }\n+  });\n+\n+  it(\"splits a long 30mm digest across posts without exceeding 300 graphemes\", () => {\n+    const items = Array.from({ length: 12 }, (_, i) => ({\n+      item_key: `digest-${i}:30`, slug: `3120${i}-20261128-1300`,\n+      prefecture: i % 2 ? \"島根県\" : \"鳥取県\", municipality: `検証南部町${i}`,\n+      intensity: 30 as const, forecast_time: iso(now + 15 * 60_000),\n+      due_at: iso(Date.UTC(2026, 10, 28, 5)), expires_at: iso(Date.UTC(2026, 10, 28, 6)),\n+      source_text: \"テスト\",\n+    }));\n+    const digest = planCasePosts(items, Date.UTC(2026, 10, 28, 5));\n+    expect(digest.length).toBeGreaterThan(1);\n+    expect(digest.every(post => post.kind === \"digest\")).toBe(true);\n+    expect(digest.reduce((count, post) => count + post.items.length, 0)).toBe(12);\n+    for (const post of digest) {\n+      expect([...new Intl.Segmenter().segment(post.text)].length).toBeLessThanOrEqual(300);\n+      for (const item of post.items) {\n+        expect(post.text).toContain(`${item.prefecture}${item.municipality}`);\n+      }\n+    }\n   });\n \n   it(\"uses a stable record ID, recovers an acknowledged post and does not call create again\", async () => {\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "source": {
+        "path": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+        "coverage": "全文",
+        "text": "import { describe, expect, it, vi } from \"vitest\";\nimport { blueskyPostRecord, linkCasePostItems, planCasePosts, type PublicationCase } from \"./nationalBlueskyCasePosts\";\nimport type { ForecastPostCandidate } from \"./nationalForecastBluesky\";\nimport { blueskyRecordKey, openBlueskySender } from \"./nationalBlueskySender\";\n\nconst now = Date.UTC(2026, 10, 28, 4, 26);\nconst iso = (time: number) => new Date(time).toISOString();\nconst cases: PublicationCase[] = Array.from({ length: 7 }, (_, i) => ({\n  slug: `1000${i}-20261128-1300`, municipality_code: `1000${i}`, municipality: `検証市${i}`,\n  prefecture: i === 6 ? \"別県\" : \"検証県\", status: \"forecast\", first_base: iso(now - 12_000),\n}));\nconst candidates = cases.map((incident, i): ForecastPostCandidate => ({\n  key: String(i), municipalityCode: incident.municipality_code, intensity: i === 0 ? 80 : i < 5 ? 50 : 30,\n  validTime: iso(now + 15 * 60_000), text: \"テスト🌧️\".repeat(100),\n}));\n\ndescribe(\"case-linked Bluesky publications\", () => {\n  it(\"uses active slug links, posts every 50mm case individually, and closes the 30mm digest at the hour\", () => {\n    const items = linkCasePostItems(candidates, cases.filter((_, i) => i !== 4), now);\n    expect(items).toHaveLength(6);\n    const urgent = planCasePosts(items, now);\n    expect(urgent.map(post => [post.kind, post.items.length])).toEqual([[\"individual\", 1], [\"individual\", 1], [\"individual\", 1], [\"individual\", 1]]);\n    const digest = planCasePosts(items, Date.UTC(2026, 10, 28, 5));\n    expect(digest.map(post => [post.kind, post.items.length])).toEqual([[\"digest\", 2]]);\n    expect(digest[0].text).toContain(\"14:00締め\");\n    // Digest lines carry the prefecture name so same-named municipalities\n    // in different prefectures stay distinguishable.\n    expect(digest[0].text).toContain(\"検証県検証市5\");\n    expect(digest[0].text).toContain(\"別県検証市6\");\n    for (const post of [...urgent, ...digest]) {\n      expect([...new Intl.Segmenter().segment(post.text)].length).toBeLessThanOrEqual(300);\n      expect(blueskyPostRecord(post.text, iso(now)).facets).toHaveLength(post.items.length);\n      expect(post.items.every(item => post.text.includes(`/cases/${item.slug}`))).toBe(true);\n    }\n    expect(planCasePosts(items, now, new Set([urgent[0].items[0].item_key]))[0].kind).toBe(\"individual\");\n  });\n\n  it(\"keeps 50mm individual up to the burst limit and falls back to prefecture bundles above it\", () => {\n    const item = (index: number, prefecture: string) => ({\n      item_key: `burst-${index}:50`, slug: `2000${index}-20261128-1300`, prefecture,\n      municipality: `バースト市${index}`, intensity: 50 as const,\n      forecast_time: iso(now + 15 * 60_000), due_at: iso(now),\n      expires_at: iso(now + 3_600_000), source_text: \"テスト\",\n    });\n    const ten = Array.from({ length: 10 }, (_, i) => item(i, i < 5 ? \"甲県\" : \"乙県\"));\n    const atLimit = planCasePosts(ten, now);\n    expect(atLimit).toHaveLength(10);\n    expect(atLimit.every(post => post.kind === \"individual\")).toBe(true);\n    const eleven = [...ten, item(10, \"甲県\")];\n    const aboveLimit = planCasePosts(eleven, now);\n    expect(aboveLimit.length).toBeGreaterThan(0);\n    expect(aboveLimit.every(post => post.kind === \"prefecture\")).toBe(true);\n    expect(aboveLimit.reduce((count, post) => count + post.items.length, 0)).toBe(11);\n    // The bundle title already names the prefecture, so lines stay bare.\n    for (const post of aboveLimit) {\n      expect(post.text).toMatch(/【アメふる 大雨予報】[甲乙]県・50 mm\\/h以上/);\n      expect(post.text).not.toContain(\"県バースト市\");\n    }\n  });\n\n  it(\"splits a long 30mm digest across posts without exceeding 300 graphemes\", () => {\n    const items = Array.from({ length: 12 }, (_, i) => ({\n      item_key: `digest-${i}:30`, slug: `3120${i}-20261128-1300`,\n      prefecture: i % 2 ? \"島根県\" : \"鳥取県\", municipality: `検証南部町${i}`,\n      intensity: 30 as const, forecast_time: iso(now + 15 * 60_000),\n      due_at: iso(Date.UTC(2026, 10, 28, 5)), expires_at: iso(Date.UTC(2026, 10, 28, 6)),\n      source_text: \"テスト\",\n    }));\n    const digest = planCasePosts(items, Date.UTC(2026, 10, 28, 5));\n    expect(digest.length).toBeGreaterThan(1);\n    expect(digest.every(post => post.kind === \"digest\")).toBe(true);\n    expect(digest.reduce((count, post) => count + post.items.length, 0)).toBe(12);\n    for (const post of digest) {\n      expect([...new Intl.Segmenter().segment(post.text)].length).toBeLessThanOrEqual(300);\n      for (const item of post.items) {\n        expect(post.text).toContain(`${item.prefecture}${item.municipality}`);\n      }\n    }\n  });\n\n  it(\"uses a stable record ID, recovers an acknowledged post and does not call create again\", async () => {\n    const post = planCasePosts(linkCasePostItems(candidates, cases, now), now)[0];\n    const fetcher = vi.fn(async (url: string | URL) => String(url).includes(\"createSession\")\n      ? Response.json({ did: \"did:plc:test\", accessJwt: \"fixture-only\" })\n      : Response.json({ uri: \"at://did:plc:test/app.bsky.feed.post/fixture\", value: { text: post.text, embed: {} } }));\n    const send = await openBlueskySender({ identifier: \"fixture.test\", app[REDACTED], signal: AbortSignal.timeout(5000),\n      fetcher: fetcher as typeof fetch });\n    const buildVideo = vi.fn();\n    expect((await send(post, \"1795839960000000\", buildVideo, now)).videoStatus).toBe(\"attached\");\n    expect(buildVideo).not.toHaveBeenCalled();\n    expect(String(fetcher.mock.calls[1][0])).toContain(blueskyRecordKey(\"1795839960000000\", post.id));\n    expect(fetcher).toHaveBeenCalledTimes(2);\n  });\n\n  it(\"attaches a processed MP4 blob for an individual post with a scoped service token\", async () => {\n    const now = Date.now();\n    const post = planCasePosts(linkCasePostItems([{ ...candidates[0], validTime: iso(now + 60_000) }],\n      [{ ...cases[0], first_base: iso(now - 60_000) }], now), now)[0];\n    const blob = { $type: \"blob\", ref: { $link: \"mock-cid\" }, mimeType: \"video/mp4\", size: 8 };\n    const fetcher = vi.fn(async (input: string | URL, init?: RequestInit) => {\n      const url = new URL(input);\n      if (url.pathname.endsWith(\".createSession\")) {\n        return Response.json({ did: \"did:plc:test\", accessJwt: \"test-token\",\n          didDoc: { service: [{ id: \"#atproto_pds\", serviceEndpoint: \"https://fixture.host.bsky.network\" }] } });\n      }\n      if (url.pathname.endsWith(\".getRecord\")) return Response.json({ error: \"RecordNotFound\" }, { status: 404 });\n      if (url.pathname.endsWith(\".getServiceAuth\")) {\n        expect(url.searchParams.get(\"aud\")).toBe(\"did:web:fixture.host.bsky.network\");\n        expect(url.searchParams.get(\"lxm\")).toBe(\"com.atproto.repo.uploadBlob\");\n        return Response.json({ token: \"upload-only\" });\n      }\n      if (url.pathname.endsWith(\".uploadVideo\")) {\n        expect(url.hostname).toBe(\"video.bsky.app\");\n        expect(new Headers(init?.headers).get(\"authorization\")).toBe(\"Bearer upload-only\");\n        return Response.json({ jobStatus: { blob } });\n      }\n      expect(JSON.parse(String(init?.body)).record.embed.video).toEqual(blob);\n      return Response.json({ uri: \"at://did:plc:test/app.bsky.feed.post/fixture\" });\n    });\n    const send = await openBlueskySender({ identifier: \"fixture.test\", app[REDACTED],\n      signal: AbortSignal.timeout(5000), fetcher: fetcher as typeof fetch });\n    expect(await send(post, \"1795839960000000\", async () => Buffer.from(\"mock-mp4\"), now))\n      .toMatchObject({ videoStatus: \"attached\" });\n    expect(fetcher).toHaveBeenCalledTimes(5);\n  });\n\n  it(\"falls back to an individual text post when MP4 generation fails\", async () => {\n    const at = Date.now();\n    const post = planCasePosts(linkCasePostItems([{ ...candidates[0], validTime: iso(at + 60_000) }],\n      [{ ...cases[0], first_base: iso(at - 60_000) }], at), at)[0];\n    const fetcher = vi.fn(async (url: string | URL, init?: RequestInit) => {\n      if (String(url).includes(\"createSession\")) return Response.json({ did: \"did:plc:test\", accessJwt: \"fixture-only\" });\n      if (String(url).includes(\"getRecord\")) return Response.json({ error: \"RecordNotFound\" }, { status: 404 });\n      const payload = JSON.parse(String(init?.body));\n      expect(payload.rkey).toBe(blueskyRecordKey(\"1795839960000000\", post.id));\n      expect(payload.record.embed).toBeUndefined();\n      return Response.json({ uri: \"at://did:plc:test/app.bsky.feed.post/fixture\" });\n    });\n    const send = await openBlueskySender({ identifier: \"fixture.test\", app[REDACTED],\n      signal: AbortSignal.timeout(5000), fetcher: fetcher as typeof fetch });\n    expect(await send(post, \"1795839960000000\", async () => { throw new Error(\"fixture encoder failure\"); }, at))\n      .toMatchObject({ videoStatus: \"text_fallback\", uri: expect.stringMatching(/^at:/) });\n    expect(fetcher).toHaveBeenCalledTimes(3);\n  });\n});\n",
+        "sha256": "c2672b5c92baf91f430dc08e87a40fc2644510be1758839e646af82e9045fa5d"
+      }
+    },
+    {
+      "path": "lib/weather/rain/nationalBlueskyCasePosts.ts",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 3,
+      "patch": "diff --git a/lib/weather/rain/nationalBlueskyCasePosts.ts b/lib/weather/rain/nationalBlueskyCasePosts.ts\nindex cf775e604..6f8e32655 100644\n--- a/lib/weather/rain/nationalBlueskyCasePosts.ts\n+++ b/lib/weather/rain/nationalBlueskyCasePosts.ts\n@@ -61,14 +61,19 @@ function post(kind: CasePost[\"kind\"], items: PostItem[], text: string): CasePost\n   return { kind, id, items, text, expires_at: items.map(item => item.expires_at).sort()[0] };\n }\n \n-function timedLine(item: PostItem) {\n-  return `${item.municipality} ${clock.format(forecastTime(item.forecast_time))}ごろ\\n${CASE_URL}${item.slug}`;\n+// The hourly digest mixes municipalities from several prefectures, so each\n+// line carries its prefecture name (same-named municipalities exist in\n+// different prefectures). Prefecture bundles already name the prefecture in\n+// the title, so their lines stay bare to save graphemes.\n+function timedLine(item: PostItem, includePrefecture: boolean) {\n+  const place = includePrefecture ? `${item.prefecture}${item.municipality}` : item.municipality;\n+  return `${place} ${clock.format(forecastTime(item.forecast_time))}ごろ\\n${CASE_URL}${item.slug}`;\n }\n \n function groupPosts(kind: \"prefecture\" | \"digest\", title: string, items: PostItem[]) {\n   const posts: CasePost[] = [];\n   let batch: PostItem[] = [];\n-  const compose = (rows: PostItem[]) => [title, ...rows.map(timedLine)].join(\"\\n\");\n+  const compose = (rows: PostItem[]) => [title, ...rows.map(row => timedLine(row, kind === \"digest\"))].join(\"\\n\");\n   for (const item of items) {\n     if (!fits(compose([item]))) throw new Error(\"Publication case link does not fit\");\n     if (batch.length && !fits(compose([...batch, item]))) {\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.ts",
+      "source": {
+        "path": "lib/weather/rain/nationalBlueskyCasePosts.ts",
+        "coverage": "全文",
+        "text": "import { createHash } from \"node:crypto\";\nimport { rainCaseSlug, type RainCase } from \"./nationalRainCaseDisplay\";\nimport { forecastTime } from \"./nationalForecastSnapshot\";\nimport type { ForecastPostCandidate } from \"./nationalForecastBluesky\";\n\nexport const HOUR_MS = 3_600_000;\nexport const HOURLY_LIMIT = 6;\nexport const PREFECTURE_GROUP_THRESHOLD = 3;\n// 50mm/h is disaster-level rain, so every 50mm case is planned as an\n// individual post (decision 2026-12-01, case #408). Only when a single\n// planning pass sees more 50mm cases than this limit does that pass fall\n// back to the prefecture bundles, so an extreme day cannot flood the\n// timeline with individual posts.\nexport const MEDIUM_INDIVIDUAL_LIMIT = 10;\nconst COLLECTION = \"app.bsky.feed.post\";\nconst CASE_URL = \"https://emergencyalert.news/cases/\";\nconst segmenter = new Intl.Segmenter(\"ja\", { granularity: \"grapheme\" });\nconst clock = new Intl.DateTimeFormat(\"ja-JP\", { timeZone: \"Asia/Tokyo\", hour: \"2-digit\", minute: \"2-digit\", hourCycle: \"h23\" });\n\nexport type PublicationCase = Pick<RainCase, \"slug\" | \"municipality_code\" | \"municipality\" | \"prefecture\" | \"status\" | \"first_base\">;\nexport type PostItem = {\n  item_key: string;\n  slug: string;\n  prefecture: string;\n  municipality: string;\n  intensity: 30 | 50 | 80;\n  forecast_time: string;\n  due_at: string;\n  expires_at: string;\n  source_text: string;\n};\nexport type CasePost = {\n  id: string;\n  kind: \"individual\" | \"prefecture\" | \"digest\";\n  items: PostItem[];\n  text: string;\n  expires_at: string;\n};\n\nexport function linkCasePostItems(candidates: ForecastPostCandidate[], cases: PublicationCase[], now: number): PostItem[] {\n  const byCode = new Map(cases.filter(c => c.status === \"forecast\" && rainCaseSlug.test(c.slug)\n    && c.slug.startsWith(c.municipality_code + \"-\")).map(c => [c.municipality_code, c]));\n  return candidates.flatMap(candidate => {\n    const incident = byCode.get(candidate.municipalityCode);\n    const predicted = forecastTime(candidate.validTime);\n    if (!incident || predicted <= now || !(forecastTime(incident.first_base) <= predicted)) return [];\n    const due = candidate.intensity === 30 ? (Math.floor(now / HOUR_MS) + 1) * HOUR_MS : now;\n    const expiry = candidate.intensity === 30 ? due + HOUR_MS : predicted;\n    return [{ item_key: `${incident.slug}:${candidate.intensity}`, slug: incident.slug, prefecture: incident.prefecture,\n      municipality: incident.municipality, intensity: candidate.intensity, forecast_time: new Date(predicted).toISOString(),\n      due_at: new Date(due).toISOString(), expires_at: new Date(expiry).toISOString(), source_text: candidate.text }];\n  });\n}\n\nfunction fits(text: string) {\n  return [...segmenter.segment(text)].length <= 300 && Buffer.byteLength(text) <= 3000;\n}\n\nfunction post(kind: CasePost[\"kind\"], items: PostItem[], text: string): CasePost {\n  const id = createHash(\"sha256\").update(items.map(item => item.item_key).sort().join(\"\\n\")).digest(\"hex\");\n  return { kind, id, items, text, expires_at: items.map(item => item.expires_at).sort()[0] };\n}\n\n// The hourly digest mixes municipalities from several prefectures, so each\n// line carries its prefecture name (same-named municipalities exist in\n// different prefectures). Prefecture bundles already name the prefecture in\n// the title, so their lines stay bare to save graphemes.\nfunction timedLine(item: PostItem, includePrefecture: boolean) {\n  const place = includePrefecture ? `${item.prefecture}${item.municipality}` : item.municipality;\n  return `${place} ${clock.format(forecastTime(item.forecast_time))}ごろ\\n${CASE_URL}${item.slug}`;\n}\n\nfunction groupPosts(kind: \"prefecture\" | \"digest\", title: string, items: PostItem[]) {\n  const posts: CasePost[] = [];\n  let batch: PostItem[] = [];\n  const compose = (rows: PostItem[]) => [title, ...rows.map(row => timedLine(row, kind === \"digest\"))].join(\"\\n\");\n  for (const item of items) {\n    if (!fits(compose([item]))) throw new Error(\"Publication case link does not fit\");\n    if (batch.length && !fits(compose([...batch, item]))) {\n      posts.push(post(kind, batch, compose(batch)));\n      batch = [];\n    }\n    batch.push(item);\n  }\n  if (batch.length) posts.push(post(kind, batch, compose(batch)));\n  return posts;\n}\n\nexport function planCasePosts(items: PostItem[], now: number, recorded: ReadonlySet<string> = new Set()) {\n  const eligible = items.filter(item => !recorded.has(item.item_key)\n    && forecastTime(item.due_at) <= now && forecastTime(item.expires_at) > now)\n    .sort((a, b) => b.intensity - a.intensity || a.forecast_time.localeCompare(b.forecast_time) || a.item_key.localeCompare(b.item_key));\n  const individual = (item: PostItem) => {\n    const suffix = \"\\n\" + CASE_URL + item.slug;\n    const source = [...segmenter.segment(item.source_text)].map(value => value.segment);\n    while (!fits(source.join(\"\") + suffix)) source.pop();\n    return post(\"individual\", [item], source.join(\"\") + suffix);\n  };\n  const strongest = eligible.filter(item => item.intensity === 80).map(individual);\n  const prefectures = new Map<string, PostItem[]>();\n  const hours = new Map<string, PostItem[]>();\n  for (const item of eligible) {\n    const groups = item.intensity === 50 ? prefectures : item.intensity === 30 ? hours : undefined;\n    if (!groups) continue;\n    const key = item.intensity === 50 ? item.prefecture : item.due_at;\n    const group = groups.get(key) ?? [];\n    group.push(item);\n    groups.set(key, group);\n  }\n  const mediumItems = eligible.filter(item => item.intensity === 50);\n  const medium = mediumItems.length > MEDIUM_INDIVIDUAL_LIMIT\n    ? [...prefectures].flatMap(([name, group]) => group.length < PREFECTURE_GROUP_THRESHOLD\n        ? group.map(individual) : groupPosts(\"prefecture\", `【アメふる 大雨予報】${name}・50 mm/h以上`, group))\n    : mediumItems.map(individual);\n  const digest = [...hours].flatMap(([due, group]) =>\n    groupPosts(\"digest\", `【アメふる 30 mm/h大雨予報】${clock.format(forecastTime(due))}締め・過去1時間に発表`, group));\n  return [...strongest, ...medium, ...digest];\n}\n\nexport function blueskyPostRecord(text: string, createdAt: string, video?: unknown) {\n  const facets = [...text.matchAll(/https:\\/\\/emergencyalert\\.news\\/cases\\/\\d{5}-\\d{8}-\\d{4}/g)].map(match => ({\n    index: { byteStart: Buffer.byteLength(text.slice(0, match.index)), byteEnd: Buffer.byteLength(text.slice(0, match.index + match[0].length)) },\n    features: [{ $type: \"app.bsky.richtext.facet#link\", uri: match[0] }],\n  }));\n  return { $type: COLLECTION, text, createdAt, facets,\n    ...(video ? { embed: { $type: \"app.bsky.embed.video\", video, alt: \"対象自治体の詳細帯の雨雲予報\" } } : {}) };\n}\n",
+        "sha256": "c0e4ac10819d4a21d1d1139698dda42cb4bcd1e40c8cf43c8a360a7cc81856f1"
+      }
+    }
+  ],
+  "file_count": 2,
+  "reported_file_count": 2,
+  "commits": [
+    {
+      "sha": "720df87e396b50be488b3d3bb76a336d0cec751a",
+      "message": "Bluesky大雨予報の時間まとめ投稿に都道府県名を付ける（#500）\n\n30mm/h時間まとめは複数県の自治体が混在し、同名自治体では場所が特定できなかった。各行に都道府県名を前置する。50mm県まとめは題名に県名があるため行はそのまま、50mm/80mm個別投稿は既に県名入り。\n",
+      "url": "https://github.com/miyazaki1016/emergencyalert/commit/720df87e396b50be488b3d3bb76a336d0cec751a"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "720df87e396b50be488b3d3bb76a336d0cec751a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48668265856",
+      "id": 48668265856,
+      "updated_at": "2026-12-10T23:01:49Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "720df87e396b50be488b3d3bb76a336d0cec751a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48667868339",
+      "id": 48667868339,
+      "updated_at": "2026-12-10T22:59:13Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "720df87e396b50be488b3d3bb76a336d0cec751a",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48667868386",
+      "id": 48667868386,
+      "updated_at": "2026-12-10T22:59:32Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "CI",
+      "head_sha": "720df87e396b50be488b3d3bb76a336d0cec751a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48667868469",
+      "id": 48667868469,
+      "updated_at": "2026-12-10T23:00:01Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "720df87e396b50be488b3d3bb76a336d0cec751a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48667860324",
+      "id": 48667860324,
+      "updated_at": "2026-12-10T23:01:42Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "76333ea6ac20228b7ed5d38400c6cb1a86565b4c",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48680266007",
+      "id": 48680266007,
+      "updated_at": "2026-12-11T00:17:42Z",
+      "event": "push"
+    },
+    {
+      "name": "CI",
+      "head_sha": "76333ea6ac20228b7ed5d38400c6cb1a86565b4c",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48680266033",
+      "id": 48680266033,
+      "updated_at": "2026-12-11T00:17:43Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "76333ea6ac20228b7ed5d38400c6cb1a86565b4c",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/48680266275",
+      "id": 48680266275,
+      "updated_at": "2026-12-11T00:17:59Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "CASE_URL",
+    "COLLECTION",
+    "HOURLY_LIMIT",
+    "HOUR_MS",
+    "MEDIUM_INDIVIDUAL_LIMIT",
+    "PREFECTURE_GROUP_THRESHOLD",
+    "aboveLimit",
+    "at",
+    "atLimit",
+    "batch",
+    "blob",
+    "blueskyPostRecord",
+    "buildVideo",
+    "byCode",
+    "candidates",
+    "cases",
+    "clock",
+    "compose",
+    "digest",
+    "due",
+    "eleven",
+    "eligible",
+    "expiry",
+    "facets",
+    "fetcher",
+    "fits",
+    "group",
+    "groupPosts",
+    "groups",
+    "hours",
+    "id",
+    "incident",
+    "individual",
+    "iso",
+    "item",
+    "items",
+    "key",
+    "linkCasePostItems",
+    "medium",
+    "mediumItems",
+    "now",
+    "payload",
+    "place",
+    "planCasePosts",
+    "post",
+    "posts",
+    "predicted",
+    "prefectures",
+    "segmenter",
+    "send",
+    "source",
+    "strongest",
+    "suffix",
+    "ten",
+    "timedLine",
+    "urgent",
+    "url"
+  ],
+  "related_sources": [
+    {
+      "path": "docs/work-history/cases/pr-321.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/docs/work-history/cases/pr-321.md"
+    },
+    {
+      "path": "docs/work-history/cases/pr-409.md",
+      "coverage": "削除済み／取得不能・差分参照",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/docs/work-history/cases/pr-409.md"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "be2c3523419c11ecc10a87e37060576b0c12dd5d109b27203466d82c937c9f8e",
+  "ci_digest": "f4792c97a04b919e7d147045bb0c7106bffede8c4fe070ec965a74738bf3556a",
+  "collected_at": "2026-12-11T00:17:57.326743+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "uses active slug links, posts every 50mm case individually, and closes the 30mm digest at the hour",
+      "condition": "uses active slug links, posts every 50mm case individually, and closes the 30mm digest at the hour",
+      "behavior": "function planCasePosts(items: PostItem[], now: number, recorded: ReadonlySet<string> = new Set()) { const eligible = items.filter(item => !recorded.has(item.item_key) && forecastTime(item.due_at) <= now && forecastTime(item.expires_at) > now) .sort((a, b) => b.intensity - a.intensity || a.forecast_time.localeCompare(b.forecast_time) || a.item_key.localeCompare(b.item_key));",
+      "verification": "テストの期待値: expect(items).toHaveLength(6); ／ expect(urgent.map(post => [post.kind, post.items.length])).toEqual([[\"individual\", 1], [\"individual\", 1], [\"individual\", 1], [\"individual\", 1]]); ／ expect(digest.map(post => [post.kind, post.items.length])).toEqual([[\"digest\", 2]]); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts#L18"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "keeps 50mm individual up to the burst limit and falls back to prefecture bundles above it",
+      "condition": "keeps 50mm individual up to the burst limit and falls back to prefecture bundles above it",
+      "behavior": "function planCasePosts(items: PostItem[], now: number, recorded: ReadonlySet<string> = new Set()) { const eligible = items.filter(item => !recorded.has(item.item_key) && forecastTime(item.due_at) <= now && forecastTime(item.expires_at) > now) .sort((a, b) => b.intensity - a.intensity || a.forecast_time.localeCompare(b.forecast_time) || a.item_key.localeCompare(b.item_key));",
+      "verification": "テストの期待値: expect(atLimit).toHaveLength(10); ／ expect(atLimit.every(post => post.kind === \"individual\")).toBe(true); ／ expect(aboveLimit.length).toBeGreaterThan(0); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts#L38"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "splits a long 30mm digest across posts without exceeding 300 graphemes",
+      "condition": "splits a long 30mm digest across posts without exceeding 300 graphemes",
+      "behavior": "function planCasePosts(items: PostItem[], now: number, recorded: ReadonlySet<string> = new Set()) { const eligible = items.filter(item => !recorded.has(item.item_key) && forecastTime(item.due_at) <= now && forecastTime(item.expires_at) > now) .sort((a, b) => b.intensity - a.intensity || a.forecast_time.localeCompare(b.forecast_time) || a.item_key.localeCompare(b.item_key));",
+      "verification": "テストの期待値: expect(digest.length).toBeGreaterThan(1); ／ expect(digest.every(post => post.kind === \"digest\")).toBe(true); ／ expect(digest.reduce((count, post) => count + post.items.length, 0)).toBe(12); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts#L61"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "uses a stable record ID, recovers an acknowledged post and does not call create again",
+      "condition": "uses a stable record ID, recovers an acknowledged post and does not call create again",
+      "behavior": "function planCasePosts(items: PostItem[], now: number, recorded: ReadonlySet<string> = new Set()) { const eligible = items.filter(item => !recorded.has(item.item_key) && forecastTime(item.due_at) <= now && forecastTime(item.expires_at) > now) .sort((a, b) => b.intensity - a.intensity || a.forecast_time.localeCompare(b.forecast_time) || a.item_key.localeCompare(b.item_key));",
+      "verification": "テストの期待値: expect((await send(post, \"1795839960000000\", buildVideo, now)).videoStatus).toBe(\"attached\"); ／ expect(buildVideo).not.toHaveBeenCalled(); expect(String(fetcher.mock.calls[1][0])).toContain(blueskyRecordKey(\"1795839960000000\", post.id)); ／ expect(fetcher).toHaveBeenCalledTimes(2); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts#L81"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "attaches a processed MP4 blob for an individual post with a scoped service token",
+      "condition": "attaches a processed MP4 blob for an individual post with a scoped service token",
+      "behavior": "function planCasePosts(items: PostItem[], now: number, recorded: ReadonlySet<string> = new Set()) { const eligible = items.filter(item => !recorded.has(item.item_key) && forecastTime(item.due_at) <= now && forecastTime(item.expires_at) > now) .sort((a, b) => b.intensity - a.intensity || a.forecast_time.localeCompare(b.forecast_time) || a.item_key.localeCompare(b.item_key));",
+      "verification": "テストの期待値: expect(url.searchParams.get(\"aud\")).toBe(\"did:web:fixture.host.bsky.network\"); ／ expect(url.searchParams.get(\"lxm\")).toBe(\"com.atproto.repo.uploadBlob\"); ／ expect(url.hostname).toBe(\"video.bsky.app\"); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts#L95"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "falls back to an individual text post when MP4 generation fails",
+      "condition": "falls back to an individual text post when MP4 generation fails",
+      "behavior": "function planCasePosts(items: PostItem[], now: number, recorded: ReadonlySet<string> = new Set()) { const eligible = items.filter(item => !recorded.has(item.item_key) && forecastTime(item.due_at) <= now && forecastTime(item.expires_at) > now) .sort((a, b) => b.intensity - a.intensity || a.forecast_time.localeCompare(b.forecast_time) || a.item_key.localeCompare(b.item_key));",
+      "verification": "テストの期待値: expect(payload.rkey).toBe(blueskyRecordKey(\"1795839960000000\", post.id)); ／ expect(payload.record.embed).toBeUndefined(); ／ expect(await send(post, \"1795839960000000\", async () => { throw new Error(\"fixture encoder failure\"); }, at)) .toMatchObject({ videoStatus: \"text_fallback\", uri: expect.stringMatching(/^at:/) }); ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.ts#L89",
+        "https://github.com/miyazaki1016/emergencyalert/blob/720df87e396b50be488b3d3bb76a336d0cec751a/lib/weather/rain/nationalBlueskyCasePosts.test.ts#L127"
+      ]
+    }
+  ]
+}
