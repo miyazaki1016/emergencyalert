@@ -1,12 +1,12 @@
 {
   "repository": "miyazaki1016/emergencyalert",
-  "generated_at": "2026-12-14T08:06:19.702237+00:00",
+  "generated_at": "2026-12-14T15:37:34.636826+00:00",
   "coverage": {
     "prs": 356,
     "pr_cases": 356,
-    "branches": 134,
+    "branches": 133,
     "errors": [],
-    "api_calls": 16
+    "api_calls": 13
   },
   "cases": [
     {
@@ -6724,21 +6724,6 @@
       "search_text": "feat/satellite-layer-379 ブランチ差分を収録  {}   []  "
     },
     {
-      "id": "branch-5aabeef3124f7f62",
-      "title": "feat/sky-guide-until-20261214",
-      "summary": "ブランチ差分を収録",
-      "state": "ブランチ差分（PR関連あり）",
-      "main_status": "未確認",
-      "topics": [
-        "画面・表示"
-      ],
-      "conclusion": "未確認",
-      "remaining": "原本の受入条件・未解決事項を照合",
-      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "production": "未確認",
-      "search_text": "feat/sky-guide-until-20261214 ブランチ差分を収録  {}   [] app/sky/SkyCalendar.tsx lib/weather/skyEvents.test.ts lib/weather/skyEvents.ts "
-    },
-    {
       "id": "branch-671ea2fad5f0d13f",
       "title": "feat/sky-top-405",
       "summary": "ブランチ差分を収録",
@@ -7592,6 +7577,21 @@
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
       "production": "未確認",
       "search_text": "work/national-rain-fixed-n03-209 ブランチ差分を収録  {}   [] .github/workflows/ci.yml .github/workflows/n03-administrative-area-proof.yml .github/workflows/n03-all47-real-conversion-proof.yml .github/workflows/n03-national-index-proof.yml .github/workflows/national-all47-ownership-proof.yml .github/workflows/national-forecast-lowzoom-proof.yml .github/workflows/national-lowzoom-max-rank-proof.yml .github/workflows/national-rain-proof.yml .github/workflows/upload-n03-prepared-data.yml app/api/rain/national-forecast/route.ts app/api/rain/national-preview/route.test.ts app/api/rain/national-preview/route.ts app/api/rain/national-queue/route.test.ts app/api/rain/national-queue/route.ts app/api/rain/national-worker/route.test.ts app/api/rain/national-worker/route.ts app/components/NationalHeavyRainForecast.tsx app/page.tsx docs/AMAFURU_HANDOFF_2026-10-13.md docs/N03_PARTITION_DESIGN.md docs/NATIONAL_FINAL_GATE_PROOF.md docs/NATIONAL_RAIN_LEASE_FENCING_CONTRACT_PROPOSAL.md docs/NATIONAL_RAIN_READINESS_PROOF.md docs/NATIONAL_Z4_STRIDE_EVIDENCE_20261109.md docs/PROJECT_OVERVIEW.md docs/proofs/n03-hokkaido-partition-design.json docs/proofs/n03-prepared-size-snapshot.json docs/proofs/national-all47-ownership.json docs/proofs/national-readiness-ci501.json docs/proofs/national-readiness-ci502.json docs/proofs/national-readiness-local.json docs/proofs/national-readiness-supplement.json docs/proofs/national-throughput-ci495.json docs/proofs/national-throughput-ci496.json docs/proofs/national-throughput-ci499.json lib/weather/rain/administrativeAreas.test.ts lib/weather/rain/administrativeAreas.ts lib/weather/rain/boundedChunkCache.test.ts lib/weather/rain/boundedChunkCache.ts lib/weather/rain/japanPrefectures.ts lib/weather/rain/n03AdministrativeAreas.test.ts lib/weather/rain/n03AdministrativeAreas.ts lib/weather/rain/n03BoundedPartitionResolver.test.ts lib/weather/rain/n03BoundedPartitionResolver.ts lib/weather/rain/n03Dataset.test.ts lib/weather/rain/n03Dataset.ts lib/weather/rain/n03PartitionStorage.integration.test.ts lib/weather/rain/n03PartitionStorage.test.ts lib/weather/rain/n03PartitionStorage.ts lib/weather/rain/n03PrefectureIndex2026.ts lib/weather/rain/n03Prefectures.test.ts lib/weather/rain/n03Prefectures.ts lib/weather/rain/n03PreparedStorageContract.test.ts lib/weather/rain/n03PreparedStorageLoader.test.ts lib/weather/rain/n03PreparedStorageLoader.ts lib/weather/rain/nationalForecastSnapshot.test.ts lib/weather/rain/nationalForecastSnapshot.ts lib/weather/rain/nationalHeavyRain.test.ts lib/weather/rain/nationalHeavyRain.ts lib/weather/rain/nationalRainCycle.test.ts lib/weather/rain/nationalRainCycle.ts lib/weather/rain/nationalRainMunicipalities.test.ts lib/weather/rain/nationalRainMunicipalities.ts lib/weather/rain/nationalRainMunicipalityResolver.test.ts lib/weather/rain/nationalRainMunicipalityResolver.ts lib/weather/rain/nationalRainQueue.test.ts lib/weather/rain/nationalRainQueue.ts lib/weather/rain/nationalRainWorker.test.ts lib/weather/rain/nationalRainWorker.ts lib/weather/rain/townBoundaryDatasetValidation.test.ts lib/weather/rain/townBoundaryDatasetValidation.ts lib/weather/rain/townBoundaryGeometry.test.ts lib/weather/rain/townBoundaryGeometry.ts lib/weather/rain/townBoundaryManifest.test.ts lib/weather/rain/townBoundaryManifest.ts scripts/census-town-boundary-benchmark.test.ts scripts/census-town-boundary-benchmark.ts scripts/census-town-boundary-topojson-proof.ts scripts/jma-404-delayed-retry-proof.ts scripts/jma-404-reproduction-proof.ts scripts/jma-sparse-tile-existence-proof.ts scripts/n03-administrative-area-benchmark.ts scripts/n03-all47-polygon-inventory.ts scripts/n03-bounded-partition-loader.test.ts scripts/n03-bounded-partition-loader.ts scripts/n03-clipped-js-equivalence.ts scripts/n03-clipped-resolver-equivalence.ts scripts/n03-hokkaido-partition-design-proof.ts scripts/n03-hokkaido-target-comparison.ts scripts/n03-hokkaido-z8-feasibility.ts scripts/n03-http-worker-readiness-proof.ts scripts/n03-national-index-proof.ts scripts/n03-oversized-clip-proof.py scripts/n03-package-all-local.test.ts scripts/n03-package-all-local.ts scripts/n03-parallel-invocation-readiness-proof.ts scripts/n03-partition-design-core.test.ts scripts/n03-partition-design-core.ts scripts/n03-partition-package.test.ts scripts/n03-partition-package.ts scripts/n03-prefecture-index.ts scripts/n03-readiness-common.ts scripts/n03-representative-readiness-proof.ts scripts/n03-selected-prefectures-proof.ts scripts/n03-sustained-worker-readiness-proof.ts scripts/n03-tokyo-live-rain-proof.ts scripts/n03-tokyo-proof.ts scripts/national-all47-ownership-proof.ts scripts/national-deadline-worker.test.ts scripts/national-deadline-worker.ts scripts/national-forecast-lowzoom-validation.ts scripts/national-forecast-refinement-zoom-proof.ts scripts/national-forecast-z4-screening-proof.ts scripts/national-lowzoom-max-rank-proof.test.ts scripts/national-lowzoom-max-rank-proof.ts scripts/national-ownership-summary.ts scripts/national-queue-aware-proof.ts scripts/national-rain-budget-proof.ts scripts/national-rain-fixed-n03.ts scripts/national-rain-live-throughput-proof.ts scripts/national-rain-proof-n03.ts scripts/national-rain-proof.ts scripts/national-rain-readiness-scheduler-proof.ts scripts/national-rain-scheduler-replay.test.ts scripts/national-rain-scheduler-replay.ts scripts/national-rain-stress-throughput-proof.ts scripts/national-rain-throughput-harness.test.ts scripts/national-rain-throughput-harness.ts scripts/national-region-ownership.test.ts scripts/national-region-ownership.ts scripts/prepare-n03-storage-data.ts scripts/upload-n03-storage-data.ts scripts/verify-n03-storage-data.ts supabase/migrations/20260929_create_national_rain_refinement_jobs.sql supabase/migrations/20260930_create_national_rain_proof_cron.sql supabase/migrations/20261006_create_national_rain_scan_cycles.sql "
+    },
+    {
+      "id": "branch-5aabeef3124f7f62",
+      "title": "feat/sky-guide-until-20261214",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "feat/sky-guide-until-20261214 ブランチ差分を収録  {}   [] app/sky/SkyCalendar.tsx lib/weather/skyEvents.test.ts lib/weather/skyEvents.ts "
     },
     {
       "id": "branch-fa41ff06976a8516",

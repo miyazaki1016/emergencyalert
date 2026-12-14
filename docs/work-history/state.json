@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/emergencyalert",
-  "generated_at": "2026-12-14T08:06:19.702237+00:00",
+  "generated_at": "2026-12-14T15:37:34.636826+00:00",
   "cases": {
     "pr-502": {
       "id": "pr-502",
@@ -24,7 +24,7 @@
       "draft": false,
       "merged_at": "2026-12-14T08:05:46Z",
       "merge_commit_sha": "415727303d66da2bf1c6313d90a94d1405320bd2",
-      "updated_at": "2026-12-14T08:05:46Z",
+      "updated_at": "2026-12-14T08:07:09Z",
       "code_facts": [
         {
           "file": "lib/weather/skyEvents.test.ts",
@@ -163,16 +163,6 @@
           "event": "pull_request"
         },
         {
-          "name": "PR promotion classification (review only)",
-          "head_sha": "db684803c8247ae798cab29a69cfc9be5f4ac2e7",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49240291779",
-          "id": 49240291779,
-          "updated_at": "2026-12-14T08:01:48Z",
-          "event": "pull_request"
-        },
-        {
           "name": "CI",
           "head_sha": "db684803c8247ae798cab29a69cfc9be5f4ac2e7",
           "conclusion": "success",
@@ -180,6 +170,16 @@
           "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49240291768",
           "id": 49240291768,
           "updated_at": "2026-12-14T08:02:49Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "db684803c8247ae798cab29a69cfc9be5f4ac2e7",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49240291779",
+          "id": 49240291779,
+          "updated_at": "2026-12-14T08:01:48Z",
           "event": "pull_request"
         },
         {
@@ -207,20 +207,40 @@
           "head_sha": "415727303d66da2bf1c6313d90a94d1405320bd2",
           "conclusion": null,
           "status": "in_progress",
-          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49240910449",
-          "id": 49240910449,
-          "updated_at": "2026-12-14T08:05:53Z",
-          "event": "push"
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49324012919",
+          "id": 49324012919,
+          "updated_at": "2026-12-14T15:37:21Z",
+          "event": "schedule"
         },
         {
-          "name": "CI",
+          "name": "JMA XML emergency ingest",
           "head_sha": "415727303d66da2bf1c6313d90a94d1405320bd2",
-          "conclusion": null,
-          "status": "in_progress",
-          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49240910561",
-          "id": 49240910561,
-          "updated_at": "2026-12-14T08:05:53Z",
-          "event": "push"
+          "conclusion": "skipped",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49271590046",
+          "id": 49271590046,
+          "updated_at": "2026-12-14T11:04:33Z",
+          "event": "schedule"
+        },
+        {
+          "name": "Bare thirty-minute cron diagnostic",
+          "head_sha": "415727303d66da2bf1c6313d90a94d1405320bd2",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49264398393",
+          "id": 49264398393,
+          "updated_at": "2026-12-14T10:23:35Z",
+          "event": "schedule"
+        },
+        {
+          "name": "MY Amefuru rain watch",
+          "head_sha": "415727303d66da2bf1c6313d90a94d1405320bd2",
+          "conclusion": "skipped",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49261391783",
+          "id": 49261391783,
+          "updated_at": "2026-12-14T10:06:42Z",
+          "event": "schedule"
         },
         {
           "name": "Ledger facts proposal PR (review required)",
@@ -230,6 +250,26 @@
           "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49240910472",
           "id": 49240910472,
           "updated_at": "2026-12-14T08:06:15Z",
+          "event": "push"
+        },
+        {
+          "name": "CI",
+          "head_sha": "415727303d66da2bf1c6313d90a94d1405320bd2",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49240910561",
+          "id": 49240910561,
+          "updated_at": "2026-12-14T08:06:51Z",
+          "event": "push"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "415727303d66da2bf1c6313d90a94d1405320bd2",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/49240910449",
+          "id": 49240910449,
+          "updated_at": "2026-12-14T08:10:05Z",
           "event": "push"
         }
       ],
@@ -292,9 +332,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "cf32411b20d6e1610f4f0d23c6e59bff299d3b3bfbec83003e24748ec8e4d9e9",
-      "ci_digest": "56a9413e1db7ea9b2a2269e363999125638f06d5bdd668a528858066ef499064",
-      "collected_at": "2026-12-14T08:06:19.702237+00:00",
+      "fingerprint": "faffaa3a8f4d84f334013875d938603410c123f017fbf2e667371f8e80d23609",
+      "ci_digest": "916bfd11c35b5e6fec0ba0f1650a381713b268025e9617dc41ee146ffde5cfa2",
+      "collected_at": "2026-12-14T15:37:34.636826+00:00",
       "decisions": [
         {
           "kind": "test",
@@ -156023,7 +156063,7 @@
       "draft": false,
       "merged_at": null,
       "merge_commit_sha": null,
-      "updated_at": "2026-12-14T08:06:14Z",
+      "updated_at": "2026-12-14T08:07:14Z",
       "code_facts": [
         {
           "file": "docs/DEVELOPMENT_LEDGER.md",
@@ -157143,9 +157183,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "4f567c7a197eb004738f6d87c852f9138f8af2a2f2559b5dd753f86c737de4af",
+      "fingerprint": "a272d3544fcbc677d0eed9aed6336a6fea6d066ed33b580f959898fcf98c57d4",
       "ci_digest": "64a09e3c30efe60aa7b35d901b8ea07bc196cf919bd15d65b9d17653bc3a4d52",
-      "collected_at": "2026-12-14T08:06:19.702237+00:00",
+      "collected_at": "2026-12-14T15:37:34.636826+00:00",
       "decisions": []
     },
     "pr-146": {
@@ -220337,48 +220377,6 @@
       "fingerprint": "262f1b96152dee50212026b21b4a49ff6d370d4528f7e94538d521373561b5bc",
       "collected_at": "2026-12-14T08:06:19.702237+00:00"
     },
-    "branch-5aabeef3124f7f62": {
-      "id": "branch-5aabeef3124f7f62",
-      "title": "feat/sky-guide-until-20261214",
-      "head": "db684803c8247ae798cab29a69cfc9be5f4ac2e7",
-      "head_ref": "feat/sky-guide-until-20261214",
-      "linked_prs": [
-        502
-      ],
-      "files": [
-        {
-          "path": "app/sky/SkyCalendar.tsx",
-          "source": {
-            "coverage": "同一HEADのPR案件に原文収録"
-          },
-          "url": "https://github.com/miyazaki1016/emergencyalert/blob/db684803c8247ae798cab29a69cfc9be5f4ac2e7/app/sky/SkyCalendar.tsx"
-        },
-        {
-          "path": "lib/weather/skyEvents.test.ts",
-          "source": {
-            "coverage": "同一HEADのPR案件に原文収録"
-          },
-          "url": "https://github.com/miyazaki1016/emergencyalert/blob/db684803c8247ae798cab29a69cfc9be5f4ac2e7/lib/weather/skyEvents.test.ts"
-        },
-        {
-          "path": "lib/weather/skyEvents.ts",
-          "source": {
-            "coverage": "同一HEADのPR案件に原文収録"
-          },
-          "url": "https://github.com/miyazaki1016/emergencyalert/blob/db684803c8247ae798cab29a69cfc9be5f4ac2e7/lib/weather/skyEvents.ts"
-        }
-      ],
-      "commits": "db684803c8247ae798cab29a69cfc9be5f4ac2e7 空イベントの案内終了時刻をカレンダーの日と分ける（ふたご座・本栖湖）",
-      "topics": [
-        "画面・表示"
-      ],
-      "state": "ブランチ差分（PR関連あり）",
-      "production": "未確認",
-      "implementation": "mainとの差分を収録。差分ゼロも記録",
-      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "7a6950c330a381bf49c80937d0bb5b0e387ba095e24d214e15db4fb44e0bcc39",
-      "collected_at": "2026-12-14T08:06:19.702237+00:00"
-    },
     "branch-671ea2fad5f0d13f": {
       "id": "branch-671ea2fad5f0d13f",
       "title": "feat/sky-top-405",
@@ -228054,6 +228052,49 @@
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
       "fingerprint": "cb4563d6aba8a378da82933a5bcb10ad453a7973c968699c56178907fd44479e",
       "collected_at": "2026-12-14T08:06:19.702237+00:00"
+    },
+    "branch-5aabeef3124f7f62": {
+      "id": "branch-5aabeef3124f7f62",
+      "title": "feat/sky-guide-until-20261214",
+      "head": "db684803c8247ae798cab29a69cfc9be5f4ac2e7",
+      "head_ref": "feat/sky-guide-until-20261214",
+      "linked_prs": [
+        502
+      ],
+      "files": [
+        {
+          "path": "app/sky/SkyCalendar.tsx",
+          "source": {
+            "coverage": "同一HEADのPR案件に原文収録"
+          },
+          "url": "https://github.com/miyazaki1016/emergencyalert/blob/db684803c8247ae798cab29a69cfc9be5f4ac2e7/app/sky/SkyCalendar.tsx"
+        },
+        {
+          "path": "lib/weather/skyEvents.test.ts",
+          "source": {
+            "coverage": "同一HEADのPR案件に原文収録"
+          },
+          "url": "https://github.com/miyazaki1016/emergencyalert/blob/db684803c8247ae798cab29a69cfc9be5f4ac2e7/lib/weather/skyEvents.test.ts"
+        },
+        {
+          "path": "lib/weather/skyEvents.ts",
+          "source": {
+            "coverage": "同一HEADのPR案件に原文収録"
+          },
+          "url": "https://github.com/miyazaki1016/emergencyalert/blob/db684803c8247ae798cab29a69cfc9be5f4ac2e7/lib/weather/skyEvents.ts"
+        }
+      ],
+      "commits": "db684803c8247ae798cab29a69cfc9be5f4ac2e7 空イベントの案内終了時刻をカレンダーの日と分ける（ふたご座・本栖湖）",
+      "topics": [
+        "画面・表示"
+      ],
+      "state": "ブランチ差分（PR関連あり）",
+      "production": "未確認",
+      "implementation": "mainとの差分を収録。差分ゼロも記録",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "fingerprint": "7a6950c330a381bf49c80937d0bb5b0e387ba095e24d214e15db4fb44e0bcc39",
+      "collected_at": "2026-12-14T08:06:19.702237+00:00",
+      "archived": true
     },
     "branch-fa41ff06976a8516": {
       "id": "branch-fa41ff06976a8516",
@@ -237536,9 +237577,9 @@
   "coverage": {
     "prs": 356,
     "pr_cases": 356,
-    "branches": 134,
+    "branches": 133,
     "errors": [],
-    "api_calls": 16
+    "api_calls": 13
   },
   "main_sha": "415727303d66da2bf1c6313d90a94d1405320bd2",
   "resume": [
