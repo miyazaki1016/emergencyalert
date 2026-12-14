@@ -26,6 +26,12 @@ export interface SkyEvent {
   sourceLabel?: string;
   /** Sakidori's own event page, when one exists. */
   pagePath?: string;
+  /** When guidance for this event ends (ISO 8601 with +09:00), when that
+   * differs from the calendar day: a meteor shower whose best hours run
+   * past midnight, or a scenic event spanning several days. The calendar
+   * still lists the event on `date`; "next event" and past-greying follow
+   * this instant instead. Omitted = the end of `date` in JST. */
+  guideUntil?: string;
 }
 
 const NAOJ_2026_12 = "https://www.nao.ac.jp/astro/sky/2026/12.html";
@@ -82,6 +88,9 @@ export const SKY_EVENTS: SkyEvent[] = [
     name: "ふたご座流星群 極大",
     kind: "流星群",
     date: "2026-12-14",
+    // NAOJ: best hours are Dec 15 00:00-02:00 near Tokyo, still 40-55/hr
+    // toward dawn, so guidance runs to Dec 15 dawn, not Dec 15 00:00.
+    guideUntil: "2026-12-15T05:00:00+09:00",
     timeLabel: "23時ごろ",
     note: "見頃は14日深夜から15日未明。暗い空で1時間に約60個。月明かりがなく、極大時刻も良いため絶好の条件。",
     sourceUrl: NAOJ_2026_12_GEMINIDS,
@@ -116,6 +125,9 @@ export const SKY_EVENTS: SkyEvent[] = [
     name: "元旦のダイヤモンド富士（本栖湖）",
     kind: "絶景",
     date: "2026-12-28",
+    // The viewing event runs Dec 26 to Jan 6 (07:00-09:00); guidance must
+    // not end on Dec 29, before the New Year's Day highlight.
+    guideUntil: "2027-01-06T09:00:00+09:00",
     timeLabel: "日の出 8時02分",
     note: "富士本栖湖リゾートの「ダイヤモンド富士鑑賞会」は12月26日〜1月6日。元旦は朝2時から入場でき、日の出は8時02分（主催者の早見表）。大人1,000円、予約不要、駐車場は無料。天候で見えない日もあります。",
     sourceUrl: MOTOSUKO_DIAMOND_FUJI,
@@ -135,6 +147,8 @@ export const SKY_EVENTS: SkyEvent[] = [
     name: "しぶんぎ座流星群 極大",
     kind: "流星群",
     date: "2027-01-04",
+    // Peak is at noon; the viewing window is the small hours of Jan 4.
+    guideUntil: "2027-01-04T05:00:00+09:00",
     timeLabel: "12時ごろ（見頃は4日未明）",
     note: "極大は昼間にあたるため、見頃は4日の未明。暗い空で1時間に15〜20個程度。月の条件は良く、月明かりの影響は少ない。流星数は当たり外れが大きい。",
     sourceUrl: NAOJ_2027_01,
@@ -232,13 +246,28 @@ export function daysUntil(event: SkyEvent, now: Date): number {
   return dayNumber(event.date) - dayNumber(jstDateString(now));
 }
 
-/** The next event whose day is today or later (JST), or null. */
+/** The instant guidance for the event ends: guideUntil when set, else the
+ * end of the event's JST calendar day. */
+export function skyEventGuideEnd(event: SkyEvent): Date {
+  if (event.guideUntil) return new Date(event.guideUntil);
+  const [y, m, d] = event.date.split("-").map(Number);
+  // Midnight JST at the start of the next day.
+  return new Date(Date.UTC(y, m - 1, d + 1) - 9 * 3_600_000);
+}
+
+/** True once guidance for the event has ended (see guideUntil). */
+export function isSkyEventPast(event: SkyEvent, now: Date): boolean {
+  return now.getTime() >= skyEventGuideEnd(event).getTime();
+}
+
+/** The next event still being guided at `now`, or null. An event whose
+ * calendar day has passed but whose guideUntil has not (meteor shower
+ * after midnight, multi-day scenic event) still counts. */
 export function nextSkyEvent(
   now: Date,
   events: SkyEvent[] = SKY_EVENTS,
 ): SkyEvent | null {
-  const today = jstDateString(now);
-  return events.find((event) => event.date >= today) ?? null;
+  return events.find((event) => !isSkyEventPast(event, now)) ?? null;
 }
 
 export function skyEventsInMonth(month: string): SkyEvent[] {

@@ -3,6 +3,7 @@ import {
   SKY_EVENTS,
   SKY_EVENT_MONTHS,
   daysUntil,
+  isSkyEventPast,
   jstDateString,
   nextSkyEvent,
   skyEventsInMonth,
@@ -70,8 +71,22 @@ describe("nextSkyEvent / daysUntil", () => {
     expect(daysUntil(geminids, now)).toBe(4);
   });
 
-  it("rolls into January after the last December event", () => {
-    const now = new Date("2027-01-01T00:00:00Z"); // Jan 1 09:00 JST
-    expect(nextSkyEvent(now)?.date).toBe("2027-01-04");
+  it("keeps guiding the Geminids past midnight into the best hours", () => {
+    // Dec 15 01:00 JST: NAOJ's best window (00:00-02:00 near Tokyo).
+    const peak = new Date("2026-12-14T16:00:00Z");
+    const geminids = SKY_EVENTS.find((event) => event.id.includes("geminids"))!;
+    expect(isSkyEventPast(geminids, peak)).toBe(false);
+    expect(nextSkyEvent(peak)?.id).toBe(geminids.id);
+    // Dec 15 06:00 JST, after dawn: guidance has ended.
+    const morning = new Date("2026-12-14T21:00:00Z");
+    expect(isSkyEventPast(geminids, morning)).toBe(true);
+    expect(nextSkyEvent(morning)?.date).toBe("2026-12-17");
+  });
+
+  it("keeps guiding Motosuko through New Year's Day to Jan 6", () => {
+    const newYear = new Date("2027-01-01T00:00:00Z"); // Jan 1 09:00 JST
+    expect(nextSkyEvent(newYear)?.id).toContain("motosuko");
+    const after = new Date("2027-01-06T01:00:00Z"); // Jan 6 10:00 JST
+    expect(nextSkyEvent(after)?.date).toBe("2027-01-08");
   });
 });

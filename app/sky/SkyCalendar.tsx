@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   SKY_EVENT_MONTHS,
   daysUntil,
+  isSkyEventPast,
   jstDateString,
   nextSkyEvent,
   skyEventsInMonth,
@@ -89,9 +90,11 @@ export default function SkyCalendar() {
         >
           <p style={{ margin: "0 0 4px", fontSize: 12, opacity: 0.8 }}>
             次の空イベント
-            {daysUntil(next, now) === 0
-              ? "（今日）"
-              : `（あと${daysUntil(next, now)}日）`}
+            {daysUntil(next, now) < 0
+              ? "（案内中）"
+              : daysUntil(next, now) === 0
+                ? "（今日）"
+                : `（あと${daysUntil(next, now)}日）`}
           </p>
           <p style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
             {next.pagePath ? (
@@ -224,7 +227,7 @@ export default function SkyCalendar() {
 
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {events.map((event) => {
-          const isPast = event.date < today;
+          const isPast = isSkyEventPast(event, now);
           const isNext = next?.id === event.id;
           return (
             <li
@@ -268,9 +271,11 @@ export default function SkyCalendar() {
                 {isNext && (
                   <span style={{ fontSize: 12, color: "#ffd97a" }}>
                     {" "}
-                    {daysUntil(event, now) === 0
-                      ? "今日"
-                      : `あと${daysUntil(event, now)}日`}
+                    {daysUntil(event, now) < 0
+                      ? "案内中"
+                      : daysUntil(event, now) === 0
+                        ? "今日"
+                        : `あと${daysUntil(event, now)}日`}
                   </span>
                 )}
               </div>
