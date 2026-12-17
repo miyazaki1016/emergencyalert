@@ -103,30 +103,30 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     return () => { alive = false; clearInterval(id); };
   }, []);
 
-  // While an emergency is in effect, the warned municipalities get a
-  // sustained red marker, and the map frames on them once per emergency.
+  // Emergency markers follow the same tiers as the globe (owner
+  // decision 2026-12-18): only the face tier (alert level 5) gets
+  // markers and framing here. Level 4 shows the band below; level 3
+  // (plain 警報) stays on the /emergency list only, so the flat map
+  // never shouts louder than the globe for the same warning.
   useEffect(() => {
     if (!map) return;
     let disposed = false;
     let layer: { remove: () => void } | undefined;
     void import("leaflet").then(L => {
       if (disposed) return;
-      const points = (emergency?.items ?? []).filter(item => item.point && !item.cancelled);
-      if (!emergency?.active || !points.length) {
+      const facePoints = (emergency?.items ?? [])
+        .filter(item => item.point && !item.cancelled && item.tier === "face");
+      if (!emergency?.faceActive || !facePoints.length) {
         emergencyFramed.current = false;
         return;
       }
       const group = L.layerGroup().addTo(map);
       layer = group;
-      for (const item of points) {
+      for (const item of facePoints) {
         L.circleMarker([item.point![0], item.point![1]], {
           radius: 11, color: "#FF2D20", weight: 2, fillColor: "#FF2D20", fillOpacity: 0.75,
         }).addTo(group).bindTooltip(`${item.kindName}：${item.areaName}`, { direction: "top" });
       }
-      // Framing is reserved for the face tier (alert level 5): plain
-      // 警報 markers show, but they never yank the map across the
-      // country.
-      const facePoints = points.filter(item => item.tier === "face");
       if (!emergency.faceActive) emergencyFramed.current = false;
       if (emergency.faceActive && facePoints.length && !emergencyFramed.current) {
         emergencyFramed.current = true;
@@ -351,12 +351,19 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     return () => { disposed = true; removeLayers?.(); };
   }, [map, frame, peaks, caseSlugs, casePreparing, glow]);
 
+  // Emergency band (levels 5 and 4), same rule as the globe: level 3
+  // never raises the band, and a face-tier item speaks alone.
+  const bandItems = (emergency?.items ?? []).filter(item => item.tier !== "layer");
+  const bandShown = bandItems.some(item => item.tier === "face")
+    ? bandItems.filter(item => item.tier === "face")
+    : bandItems;
+
   return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""}`}>
     <div ref={element} className={styles.map} role="region" aria-label="日本地図・全国の大雨予報" />
-    {emergency?.active && (
+    {emergency?.bandActive && (
       <a href="/emergency" className={styles.emergencyBand}>
-        <strong>緊急 {[...new Set(emergency.items.map(item => item.kindName))].join("・")}</strong>
-        <span>{emergency.items.find(item => !item.cancelled)?.headline ?? emergency.items[0]?.headline}</span>
+        <strong>緊急 {[...new Set(bandShown.map(item => item.kindName))].join("・")}</strong>
+        <span>{bandShown.find(item => !item.cancelled)?.headline ?? bandShown[0]?.headline}</span>
       </a>
     )}
     <button type="button" className={styles.overview} disabled={!map} onClick={() => {
