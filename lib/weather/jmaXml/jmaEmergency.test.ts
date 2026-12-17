@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyTelegram, isEmergencyActive, levelOfKindName, parseTelegram, purgeExpired, targetAreas,
+  applyCommentary, applyTelegram, commentaryKindName, isEmergencyActive, levelOfKindName,
+  parseTelegram, purgeCommentary, purgeExpired, targetAreas,
   tierFor, toEmergencyView,
   type EmergencyRow,
 } from "./jmaEmergency";
@@ -989,5 +990,73 @@ describe("levelled kind names (2026 revision)", () => {
     const downgrade = riverAlert.replaceAll("レベル３氾濫警報", "レベル２氾濫注意報");
     rows = applyTelegram(rows, mustParse(downgrade));
     expect(rows.every(row => row.cancelled_at)).toBe(true);
+  });
+});
+
+// Case #478: 気象解説情報 fixture — the real VPFJ50 telegram issued
+// by 青森地方気象台 on 2026-12-18 05:41 JST (body trimmed).
+const commentaryAomori = `<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://xml.kishou.go.jp/jmaxml1/">
+<Control>
+<Title>府県気象情報</Title>
+<DateTime>2026-12-17T20:41:17Z</DateTime>
+<Status>通常</Status>
+<EditorialOffice>青森地方気象台</EditorialOffice>
+<PublishingOffice>青森地方気象台</PublishingOffice>
+</Control>
+<Head xmlns="http://xml.kishou.go.jp/jmaxml1/informationBasis1/">
+<Title>青森県気象解説情報（落雷・突風・降ひょう）</Title>
+<ReportDateTime>2026-12-18T05:41:00+09:00</ReportDateTime>
+<TargetDateTime>2026-12-18T05:41:00+09:00</TargetDateTime>
+<EventID>FJPDA260031</EventID>
+<InfoType>発表</InfoType>
+<Serial>3</Serial>
+<InfoKind>同一現象用平文情報</InfoKind>
+<InfoKindVersion>1.0_0</InfoKindVersion>
+<Headline>
+<Text>青森県では、１８日昼前にかけて、大気の状態が非常に不安定となる見込みです。竜巻などの激しい突風や落雷、降ひょうに注意してください。</Text>
+</Headline>
+</Head>
+<Body xmlns="http://xml.kishou.go.jp/jmaxml1/body/meteorology1/">
+<Notice/>
+<Comment>
+<Text type="本文">［気象概況］
+本州付近は西高東低の気圧配置となり、大気の状態が非常に不安定となる見込みです。
+
+［防災事項］
+青森県では、１８日昼前にかけて、竜巻などの激しい突風や落雷、降ひょうに注意してください。</Text>
+</Comment>
+</Body>
+</Report>`;
+
+describe("気象解説情報 (case #478)", () => {
+  it("parses a VPFJ50 commentary by its Head title, body verbatim", () => {
+    const parsed = mustParse(commentaryAomori);
+    expect(parsed.category).toBe("weather_commentary");
+    expect(parsed.publishingOffice).toBe("青森地方気象台");
+    expect(parsed.items).toEqual([
+      { areaCode: "02", areaName: "青森県", kindNames: ["気象解説情報（落雷・突風・降ひょう）"] },
+    ]);
+    expect(parsed.bodyText).toContain("［気象概況］");
+    expect(commentaryKindName(parsed.headTitle)).toBe("気象解説情報（落雷・突風・降ひょう）");
+  });
+
+  it("never enters the warning state", () => {
+    expect(applyTelegram([], mustParse(commentaryAomori))).toEqual([]);
+  });
+
+  it("folds into commentary rows, newer replaces older, lapses after 12h", () => {
+    let rows = applyCommentary([], mustParse(commentaryAomori));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].headline_text).toContain("大気の状態が非常に不安定");
+    const older = commentaryAomori.replaceAll("2026-12-18T05:41:00+09:00", "2026-12-18T04:41:00+09:00");
+    rows = applyCommentary(rows, mustParse(older));
+    expect(rows[0].report_datetime).toBe("2026-12-18T05:41:00+09:00");
+    const newer = commentaryAomori.replaceAll("2026-12-18T05:41:00+09:00", "2026-12-18T11:41:00+09:00");
+    rows = applyCommentary(rows, mustParse(newer));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].report_datetime).toBe("2026-12-18T11:41:00+09:00");
+    expect(purgeCommentary(rows, Date.parse("2026-12-18T23:40:00+09:00"))).toHaveLength(1);
+    expect(purgeCommentary(rows, Date.parse("2026-12-18T23:42:00+09:00"))).toHaveLength(0);
   });
 });

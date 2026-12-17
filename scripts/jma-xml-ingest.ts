@@ -24,8 +24,8 @@
 
 import { createClient } from "@supabase/supabase-js";
 import {
-  applyTelegram, parseTelegram, purgeExpired, targetAreas,
-  type EmergencyRow, type ParsedTelegram,
+  applyCommentary, applyTelegram, parseTelegram, purgeCommentary, purgeExpired, targetAreas,
+  type CommentaryRow, type EmergencyRow, type ParsedTelegram,
 } from "../lib/weather/jmaXml/jmaEmergency";
 
 const FEEDS: { name: string; url: string }[] = [
@@ -243,6 +243,37 @@ async function main() {
   }
   rows = purgeExpired(rows, now);
 
+  // 気象解説情報 (case #478): folded into its own table, never the
+  // warning state. Until the migration is applied the table does
+  // not exist — that must not break warning ingest, so any failure
+  // here only skips commentary for this run.
+  let commentaryCount = -1;
+  try {
+    const currentCommentary = await db.from("jma_weather_commentary_current")
+      .select("area_code,area_name,kind_name,publishing_office,event_id,headline_text,body_text,report_datetime")
+      .abortSignal(deadline);
+    if (currentCommentary.error) throw new Error(currentCommentary.error.message);
+    let commentary = (currentCommentary.data ?? []) as unknown as CommentaryRow[];
+    for (const { parsed } of parsedNew) commentary = applyCommentary(commentary, parsed);
+    commentary = purgeCommentary(commentary, now);
+    if (commentary.length) {
+      const upsert = await db.from("jma_weather_commentary_current")
+        .upsert(commentary, { onConflict: "area_code,kind_name" }).abortSignal(deadline);
+      if (upsert.error) throw new Error(upsert.error.message);
+    }
+    const keepCommentary = new Set(commentary.map(row => `${row.area_code}:${row.kind_name}`));
+    for (const row of currentCommentary.data ?? []) {
+      if (!keepCommentary.has(`${row.area_code}:${row.kind_name}`)) {
+        await db.from("jma_weather_commentary_current").delete()
+          .eq("area_code", row.area_code as string).eq("kind_name", row.kind_name as string)
+          .abortSignal(deadline);
+      }
+    }
+    commentaryCount = commentary.length;
+  } catch {
+    commentaryCount = -1; // table not ready yet; warnings unaffected
+  }
+
   // 6. Store the telegrams (verbatim where state-relevant), then write
   // the state back: upsert the surviving rows, delete the rest.
   if (parsedNew.length) {
@@ -280,6 +311,7 @@ async function main() {
     skippedByWatermark,
     activeItems: rows.filter(row => !row.cancelled_at).length,
     heldItems: rows.filter(row => row.cancelled_at).length,
+    commentaryItems: commentaryCount,
   }));
 }
 
