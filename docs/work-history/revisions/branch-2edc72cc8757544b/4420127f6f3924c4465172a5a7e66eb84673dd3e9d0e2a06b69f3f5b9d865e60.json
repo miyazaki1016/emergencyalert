@@ -1,0 +1,64 @@
+{
+  "id": "branch-2edc72cc8757544b",
+  "title": "feat/weather-commentary-phase1",
+  "head": "08f18ba534c885caf150f37abfe0c78265640db0",
+  "head_ref": "feat/weather-commentary-phase1",
+  "linked_prs": [
+    503
+  ],
+  "files": [
+    {
+      "path": "app/emergency/loadEmergency.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/08f18ba534c885caf150f37abfe0c78265640db0/app/emergency/loadEmergency.ts"
+    },
+    {
+      "path": "app/emergency/page.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/08f18ba534c885caf150f37abfe0c78265640db0/app/emergency/page.tsx"
+    },
+    {
+      "path": "lib/weather/jmaXml/jmaEmergency.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/08f18ba534c885caf150f37abfe0c78265640db0/lib/weather/jmaXml/jmaEmergency.test.ts"
+    },
+    {
+      "path": "lib/weather/jmaXml/jmaEmergency.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/08f18ba534c885caf150f37abfe0c78265640db0/lib/weather/jmaXml/jmaEmergency.ts"
+    },
+    {
+      "path": "scripts/jma-xml-ingest.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/08f18ba534c885caf150f37abfe0c78265640db0/scripts/jma-xml-ingest.ts"
+    },
+    {
+      "path": "supabase/migrations/20261218060000_jma_weather_commentary.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/08f18ba534c885caf150f37abfe0c78265640db0/supabase/migrations/20261218060000_jma_weather_commentary.sql"
+    }
+  ],
+  "commits": "08f18ba534c885caf150f37abfe0c78265640db0 気象解説情報を/emergencyに原文表示する（#478 第1段）",
+  "topics": [
+    "雨量・全国検知",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "e6a58084567a3dc91ff18e7af4a7f546310dd040ca57cee4fcb8be22d62ef7ec",
+  "collected_at": "2026-12-17T21:05:16.040526+00:00"
+}

@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-17T07:16:07.440778+00:00
+更新 (UTC): 2026-12-17T21:05:16.040526+00:00
 
 ## 全案件
 
@@ -74,6 +74,7 @@
 | [fix/national-preview-fail-closed-20261109](cases/branch-2d0caa2b5330cf58.md) | 雨量・全国検知・開発管理・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/rain-episode-dedup-20261026](cases/branch-2d4d1257bf897e74.md) | 雨量・全国検知・通知・配信：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/national-rain-gif-221](cases/branch-2dd17474ef4e7083.md) | 雨量・全国検知・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/weather-commentary-phase1](cases/branch-2edc72cc8757544b.md) | 雨量・全国検知・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/radar-player-missing-first-322](cases/branch-2f39ba052e67a212.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/restore-push-status-on-load](cases/branch-2f5fc796c9dbdaa8.md) | 通知・配信：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [chore/inventory-case-review-priority](cases/branch-2f842ea0ac1d18a4.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -661,6 +662,7 @@
 | [Keep confirmed rain internal instead of pushing it](cases/pr-50.md) | 雨量・全国検知・通知・配信：降雨確認は内部記録にとどめPushしない | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Bluesky大雨予報の時間まとめ投稿に都道府県名を付ける（#500）](cases/pr-501.md) | 雨量・全国検知：雨量判定・予測・全国候補抽出に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [空イベントの案内終了時刻をカレンダーの日と分ける（ふたご座・本栖湖）](cases/pr-502.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [気象解説情報を/emergencyに原文表示する（#478 第1段）](cases/pr-503.md) | 雨量・全国検知・画面・表示：雨量判定・予測・全国候補抽出に関する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Update project overview from code, DB, and production state](cases/pr-51.md) | その他の開発：コード・DB・本番状態に基づき総覧を更新 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Track rain confirmation independently of push delivery](cases/pr-52.md) | 雨量・全国検知・通知・配信：雨の確認とPush送信状態を独立管理 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Restore rain-ending notification decision](cases/pr-53.md) | 雨量・全国検知・通知・配信：雨が止んだ通知の判断を復旧 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -753,7 +755,8 @@
 - app/dev/rain-lab/lab.module.css：[branch-22f64fc517bd98c8](cases/branch-22f64fc517bd98c8.md), [branch-62efc69d0291dcce](cases/branch-62efc69d0291dcce.md), [branch-dbcfae267568d52d](cases/branch-dbcfae267568d52d.md), [branch-dfd42da398610013](cases/branch-dfd42da398610013.md), [pr-102](cases/pr-102.md), [pr-103](cases/pr-103.md), [pr-175](cases/pr-175.md), [pr-176](cases/pr-176.md)
 - app/dev/rain-lab/page.tsx：[branch-dbcfae267568d52d](cases/branch-dbcfae267568d52d.md), [pr-102](cases/pr-102.md)
 - app/emergency/NearbySupport.tsx：[pr-433](cases/pr-433.md), [pr-443](cases/pr-443.md), [pr-446](cases/pr-446.md), [pr-486](cases/pr-486.md)
-- app/emergency/page.tsx：[pr-410](cases/pr-410.md), [pr-433](cases/pr-433.md), [pr-434](cases/pr-434.md), [pr-487](cases/pr-487.md), [pr-491](cases/pr-491.md)
+- app/emergency/loadEmergency.ts：[branch-2edc72cc8757544b](cases/branch-2edc72cc8757544b.md), [pr-410](cases/pr-410.md), [pr-503](cases/pr-503.md)
+- app/emergency/page.tsx：[branch-2edc72cc8757544b](cases/branch-2edc72cc8757544b.md), [pr-410](cases/pr-410.md), [pr-433](cases/pr-433.md), [pr-434](cases/pr-434.md), [pr-487](cases/pr-487.md), [pr-491](cases/pr-491.md), [pr-503](cases/pr-503.md)
 - app/external-ai-review/page.tsx：[branch-31d6803113173639](cases/branch-31d6803113173639.md), [pr-97](cases/pr-97.md)
 - app/forecast-home.module.css：[branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [branch-d5162b95174defec](cases/branch-d5162b95174defec.md), [branch-daba2bc8fa5abd9b](cases/branch-daba2bc8fa5abd9b.md), [branch-fd5202c6b3114feb](cases/branch-fd5202c6b3114feb.md), [pr-253](cases/pr-253.md), [pr-282](cases/pr-282.md), [pr-313](cases/pr-313.md), [pr-335](cases/pr-335.md), [pr-355](cases/pr-355.md), [pr-394](cases/pr-394.md), [pr-398](cases/pr-398.md), [pr-437](cases/pr-437.md)
 - app/hazard-map/HazardMap.tsx：[pr-487](cases/pr-487.md), [pr-489](cases/pr-489.md), [pr-491](cases/pr-491.md), [pr-497](cases/pr-497.md), [pr-499](cases/pr-499.md)
@@ -854,8 +857,8 @@
 - lib/weather/hazard/hazardMapLayers.ts：[pr-487](cases/pr-487.md), [pr-491](cases/pr-491.md)
 - lib/weather/hazard/hazardMapLink.test.ts：[pr-491](cases/pr-491.md), [pr-494](cases/pr-494.md)
 - lib/weather/hazard/hazardMapLink.ts：[pr-491](cases/pr-491.md), [pr-494](cases/pr-494.md)
-- lib/weather/jmaXml/jmaEmergency.test.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md), [pr-476](cases/pr-476.md)
-- lib/weather/jmaXml/jmaEmergency.ts：[pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md), [pr-476](cases/pr-476.md)
+- lib/weather/jmaXml/jmaEmergency.test.ts：[branch-2edc72cc8757544b](cases/branch-2edc72cc8757544b.md), [pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md), [pr-476](cases/pr-476.md), [pr-503](cases/pr-503.md)
+- lib/weather/jmaXml/jmaEmergency.ts：[branch-2edc72cc8757544b](cases/branch-2edc72cc8757544b.md), [pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md), [pr-476](cases/pr-476.md), [pr-503](cases/pr-503.md)
 - lib/weather/providers/jma/JmaEarlyRainForecastProvider.ts：[branch-d157f5472723004f](cases/branch-d157f5472723004f.md), [pr-20](cases/pr-20.md)
 - lib/weather/providers/jma/JmaPublicImageProvider.measurement.test.ts：[branch-06febc013000a880](cases/branch-06febc013000a880.md), [pr-98](cases/pr-98.md)
 - lib/weather/providers/jma/JmaPublicImageProvider.test.ts：[branch-60fdc910109714c5](cases/branch-60fdc910109714c5.md), [branch-c8b61bf965f00d0f](cases/branch-c8b61bf965f00d0f.md), [pr-1](cases/pr-1.md), [pr-33](cases/pr-33.md), [pr-47](cases/pr-47.md)
@@ -1038,7 +1041,7 @@
 - scripts/jma-404-delayed-retry-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/jma-404-reproduction-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/jma-sparse-tile-existence-proof.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
-- scripts/jma-xml-ingest.ts：[pr-410](cases/pr-410.md), [pr-411](cases/pr-411.md), [pr-412](cases/pr-412.md), [pr-413](cases/pr-413.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-476](cases/pr-476.md)
+- scripts/jma-xml-ingest.ts：[branch-2edc72cc8757544b](cases/branch-2edc72cc8757544b.md), [pr-410](cases/pr-410.md), [pr-411](cases/pr-411.md), [pr-412](cases/pr-412.md), [pr-413](cases/pr-413.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-476](cases/pr-476.md), [pr-503](cases/pr-503.md)
 - scripts/jma-z4-probe.ts：[branch-76d856e87cd7222d](cases/branch-76d856e87cd7222d.md), [pr-280](cases/pr-280.md)
 - scripts/light-rain-bluesky-dry-run.ts：[branch-12242ada665792be](cases/branch-12242ada665792be.md), [branch-214503f4c56a6d5e](cases/branch-214503f4c56a6d5e.md), [branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [branch-349358bb4a595e5f](cases/branch-349358bb4a595e5f.md), [branch-451605c0e2751387](cases/branch-451605c0e2751387.md), [branch-7d28c1fe1dcbf427](cases/branch-7d28c1fe1dcbf427.md), [branch-b6e5605d0721ab6f](cases/branch-b6e5605d0721ab6f.md), [branch-f21e5c06f0afa189](cases/branch-f21e5c06f0afa189.md), [pr-217](cases/pr-217.md)
 - scripts/light-rain-jma-n03-live-proof.ts：[branch-12242ada665792be](cases/branch-12242ada665792be.md), [branch-214503f4c56a6d5e](cases/branch-214503f4c56a6d5e.md), [branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [branch-349358bb4a595e5f](cases/branch-349358bb4a595e5f.md), [branch-451605c0e2751387](cases/branch-451605c0e2751387.md), [branch-7d28c1fe1dcbf427](cases/branch-7d28c1fe1dcbf427.md), [branch-b6e5605d0721ab6f](cases/branch-b6e5605d0721ab6f.md), [branch-f21e5c06f0afa189](cases/branch-f21e5c06f0afa189.md), [pr-217](cases/pr-217.md)
@@ -1188,6 +1191,7 @@
 - supabase/migrations/20261127190000_national_bluesky_case_publication.sql：[branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md)
 - supabase/migrations/20261128040000_national_rain_case_local_coverage.sql：[branch-e590002e342be876](cases/branch-e590002e342be876.md), [pr-325](cases/pr-325.md)
 - supabase/migrations/20261203083000_national_rain_observation_cache.sql：[branch-d55aa587d87ede0d](cases/branch-d55aa587d87ede0d.md), [pr-427](cases/pr-427.md)
+- supabase/migrations/20261218060000_jma_weather_commentary.sql：[branch-2edc72cc8757544b](cases/branch-2edc72cc8757544b.md), [pr-503](cases/pr-503.md)
 
 ## 更新と制約
 
@@ -1201,27 +1205,27 @@
 
 リンクとmainの証拠を見直す候補です。収集時点の関連付けに基づきます。
 
-- [VISION-001 LIVE JAPANを親サイトの最終トップにする](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L6) ／ main ／ 履歴未紐付け
-- [VISION-002 MYアメふる：登録地点の雨を見守る](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L7) ／ main ／ 履歴未紐付け
-- [VISION-003 全国30分以内30mm/h以上の予報と公式雨雲動画](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L8) ／ main ／ [pr-59](cases/pr-59.md)（研究）
-- [VISION-004 日照・昼夜・季節、これまで・いま・このあと](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L9) ／ main ／ [pr-61](cases/pr-61.md)（研究）
-- [VISION-005 地震・津波・気象警報の地域別表示、危険優先](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L10) ／ main ／ [pr-61](cases/pr-61.md)（研究）
-- [VISION-006 美咲等への構造化イベント連携](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L11) ／ main ／ [pr-60](cases/pr-60.md)（研究）
-- [VISION-007 暑さ指数による生活の見守り](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L12) ／ main ／ 履歴未紐付け
-- [VISION-008 ブラウザAI](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L13) ／ main ／ 履歴未紐付け
-- [VISION-009 土砂災害・洪水・ダム放流・防犯等](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L14) ／ main ／ 履歴未紐付け
-- [VISION-010 親サービス名称](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L15) ／ main ／ 履歴未紐付け
-- [VISION-011 地点判定半径を選択](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L16) ／ main ／ 履歴未紐付け
-- [VISION-012 利用者の移動方向推定](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L17) ／ main ／ 履歴未紐付け
-- [VISION-013 強雨の前後画像・根拠履歴](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L18) ／ main ／ 履歴未紐付け
-- [VISION-014 浸水リスクの外部情報利用](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L19) ／ main ／ 履歴未紐付け
-- [VISION-015 固定気象データ費ゼロ、資金確保後の有料GRIB2検討](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L20) ／ main ／ 履歴未紐付け
-- [VISION-016 気象庁パレット変更検出・意味の自動昇格禁止](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L21) ／ main ／ 履歴未紐付け
-- [VISION-017 広島・滋賀の不審者メール配信](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L22) ／ main ／ [pr-155](cases/pr-155.md)（検証）
-- [VISION-018 自動答え合わせ優先・現地回答任意](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L23) ／ main ／ 履歴未紐付け
-- [VISION-019 MY大雨30mm/h初回独立通知](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L24) ／ main ／ [pr-91](cases/pr-91.md)（検証）
-- [VISION-020 正式公開前の通知配信安全性検証](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L25) ／ main ／ 履歴未紐付け
-- [VISION-021 暮らしを見守り、いいことをさきどりする](https://github.com/miyazaki1016/emergencyalert/blob/415727303d66da2bf1c6313d90a94d1405320bd2/docs/PRODUCT_VISION_INDEX.md#L26) ／ main ／ 履歴未紐付け
+- [VISION-001 LIVE JAPANを親サイトの最終トップにする](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L6) ／ main ／ 履歴未紐付け
+- [VISION-002 MYアメふる：登録地点の雨を見守る](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L7) ／ main ／ 履歴未紐付け
+- [VISION-003 全国30分以内30mm/h以上の予報と公式雨雲動画](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L8) ／ main ／ [pr-59](cases/pr-59.md)（研究）
+- [VISION-004 日照・昼夜・季節、これまで・いま・このあと](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L9) ／ main ／ [pr-61](cases/pr-61.md)（研究）
+- [VISION-005 地震・津波・気象警報の地域別表示、危険優先](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L10) ／ main ／ [pr-61](cases/pr-61.md)（研究）
+- [VISION-006 美咲等への構造化イベント連携](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L11) ／ main ／ [pr-60](cases/pr-60.md)（研究）
+- [VISION-007 暑さ指数による生活の見守り](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L12) ／ main ／ 履歴未紐付け
+- [VISION-008 ブラウザAI](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L13) ／ main ／ 履歴未紐付け
+- [VISION-009 土砂災害・洪水・ダム放流・防犯等](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L14) ／ main ／ 履歴未紐付け
+- [VISION-010 親サービス名称](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L15) ／ main ／ 履歴未紐付け
+- [VISION-011 地点判定半径を選択](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L16) ／ main ／ 履歴未紐付け
+- [VISION-012 利用者の移動方向推定](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L17) ／ main ／ 履歴未紐付け
+- [VISION-013 強雨の前後画像・根拠履歴](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L18) ／ main ／ 履歴未紐付け
+- [VISION-014 浸水リスクの外部情報利用](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L19) ／ main ／ 履歴未紐付け
+- [VISION-015 固定気象データ費ゼロ、資金確保後の有料GRIB2検討](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L20) ／ main ／ 履歴未紐付け
+- [VISION-016 気象庁パレット変更検出・意味の自動昇格禁止](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L21) ／ main ／ 履歴未紐付け
+- [VISION-017 広島・滋賀の不審者メール配信](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L22) ／ main ／ [pr-155](cases/pr-155.md)（検証）
+- [VISION-018 自動答え合わせ優先・現地回答任意](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L23) ／ main ／ 履歴未紐付け
+- [VISION-019 MY大雨30mm/h初回独立通知](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L24) ／ main ／ [pr-91](cases/pr-91.md)（検証）
+- [VISION-020 正式公開前の通知配信安全性検証](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L25) ／ main ／ 履歴未紐付け
+- [VISION-021 暮らしを見守り、いいことをさきどりする](https://github.com/miyazaki1016/emergencyalert/blob/90317dac32c33a003b6b20699570f70b4256a9b6/docs/PRODUCT_VISION_INDEX.md#L26) ／ main ／ 履歴未紐付け
 
 - mainの実装証拠が未確認：VISION-001, VISION-002, VISION-003, VISION-004, VISION-005, VISION-006, VISION-007, VISION-008, VISION-009, VISION-010, VISION-011, VISION-012, VISION-013, VISION-014, VISION-015, VISION-016, VISION-017, VISION-018, VISION-019, VISION-020, VISION-021
 - 原本のIDが未確認：

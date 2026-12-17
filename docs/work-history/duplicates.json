@@ -355,12 +355,19 @@
     "pr-446",
     "pr-486"
   ],
+  "app/emergency/loadEmergency.ts": [
+    "branch-2edc72cc8757544b",
+    "pr-410",
+    "pr-503"
+  ],
   "app/emergency/page.tsx": [
+    "branch-2edc72cc8757544b",
     "pr-410",
     "pr-433",
     "pr-434",
     "pr-487",
-    "pr-491"
+    "pr-491",
+    "pr-503"
   ],
   "app/external-ai-review/page.tsx": [
     "branch-31d6803113173639",
@@ -993,18 +1000,22 @@
     "pr-494"
   ],
   "lib/weather/jmaXml/jmaEmergency.test.ts": [
+    "branch-2edc72cc8757544b",
     "pr-410",
     "pr-434",
     "pr-451",
     "pr-460",
-    "pr-476"
+    "pr-476",
+    "pr-503"
   ],
   "lib/weather/jmaXml/jmaEmergency.ts": [
+    "branch-2edc72cc8757544b",
     "pr-410",
     "pr-434",
     "pr-451",
     "pr-460",
-    "pr-476"
+    "pr-476",
+    "pr-503"
   ],
   "lib/weather/providers/jma/JmaEarlyRainForecastProvider.ts": [
     "branch-d157f5472723004f",
@@ -2189,13 +2200,15 @@
     "pr-59"
   ],
   "scripts/jma-xml-ingest.ts": [
+    "branch-2edc72cc8757544b",
     "pr-410",
     "pr-411",
     "pr-412",
     "pr-413",
     "pr-434",
     "pr-451",
-    "pr-476"
+    "pr-476",
+    "pr-503"
   ],
   "scripts/jma-z4-probe.ts": [
     "branch-76d856e87cd7222d",
@@ -3102,5 +3115,9 @@
   "supabase/migrations/20261203083000_national_rain_observation_cache.sql": [
     "branch-d55aa587d87ede0d",
     "pr-427"
+  ],
+  "supabase/migrations/20261218060000_jma_weather_commentary.sql": [
+    "branch-2edc72cc8757544b",
+    "pr-503"
   ]
 }
