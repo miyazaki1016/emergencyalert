@@ -12,6 +12,11 @@
 //   senjo:     線状降水帯直前予測 (VPBS50, case #447) — a timed
 //              forecast that lapses three hours after its latest
 //              telegram instead of being cancelled.
+//   commentary: 気象解説情報 (VPFJ50, case #478) — prefecture-level
+//              situation commentary. NOT a warning: it never enters
+//              the emergency state, tiers or notifications. It is
+//              folded into its own table and shown verbatim on
+//              /emergency (see CommentaryRow below).
 //   snow:      気象防災速報（短時間大雪）(VPFJ50, case #474) — a
 //              prefecture-level flash report of snow that has
 //              already fallen in a short span and is expected to
@@ -151,7 +156,7 @@ export function tierFor(category: EmergencyCategory, kindName: string): Emergenc
   return "layer";
 }
 
-export type TelegramCategory = "weather_warning" | "tsunami" | "sediment" | "river_flood" | "senjo_forecast" | "snow_flash" | "other";
+export type TelegramCategory = "weather_warning" | "tsunami" | "sediment" | "river_flood" | "senjo_forecast" | "snow_flash" | "weather_commentary" | "other";
 export type EmergencyCategory = "weather" | "tsunami" | "sediment" | "river_flood" | "senjo_forecast" | "snow_flash";
 
 export interface TelegramItem {
@@ -173,6 +178,9 @@ export interface ParsedTelegram {
   eventId: string | null;
   reportDateTime: string; // ISO 8601, as printed in the telegram head.
   headlineText: string;
+  // Plain-text body (Comment/Text type="本文") of 府県気象情報
+  // telegrams, verbatim; empty for structured products.
+  bodyText: string;
   category: TelegramCategory;
   // Municipality-level items for weather warnings and sediment alerts,
   // forecast-zone items for tsunami and river-flood telegrams — the
@@ -238,12 +246,20 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
   // the ingest keeps its raw XML (see keepRaw there) so the key
   // can be confirmed from the real issuance (case #474).
   const isSnowFlash = headTitle.includes("気象防災速報") && headTitle.includes("短時間大雪");
+  // 気象解説情報 (case #478) rides the same VPFJ50 family; its Head
+  // title is "<prefecture>気象解説情報（<phenomena>）" (verified on
+  // the real 2026-12-18 Aomori telegram). The structured twin
+  // VPFJ51 （府県気象解説情報） is not captured: VPFJ50 carries the
+  // full plain-text body, which is what we display verbatim.
+  const isCommentary = controlTitle === "府県気象情報" && headTitle.includes("気象解説情報");
   const category: TelegramCategory =
     isSenjoForecast
       ? "senjo_forecast"
       : isSnowFlash
         ? "snow_flash"
-        : controlTitle.includes("津波") || infoKind.includes("津波")
+        : isCommentary
+          ? "weather_commentary"
+          : controlTitle.includes("津波") || infoKind.includes("津波")
         ? "tsunami"
         : infoKind === SEDIMENT_KIND || controlTitle === SEDIMENT_KIND
           ? "sediment"
@@ -279,13 +295,13 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
       : all.filter(item => item.areaCode.length === 7);
   }
 
-  if (category === "snow_flash") {
-    // A snow flash is a plain-text prefecture telegram: its
+  if (category === "snow_flash" || category === "weather_commentary") {
+    // A snow flash / commentary is a plain-text prefecture telegram: its
     // headline carries no area items. Its single area is the
     // prefecture its Head title names, at prefecture granularity —
     // the telegram names no municipality, so none is derived.
     const prefecture = prefectureFromHeadTitle(headTitle);
-    items = prefecture ? [{ ...prefecture, kindNames: [SNOW_FLASH_KIND] }] : [];
+    items = prefecture ? [{ ...prefecture, kindNames: [category === "snow_flash" ? SNOW_FLASH_KIND : commentaryKindName(headTitle)] }] : [];
   }
 
   return {
@@ -297,6 +313,7 @@ export function parseTelegram(xml: string): ParsedTelegram | null {
     eventId,
     reportDateTime: text(head, "ReportDateTime"),
     headlineText,
+    bodyText: (xml.match(/<Comment>[\s\S]*?<Text type="本文">([\s\S]*?)<\/Text>/)?.[1] ?? "").trim(),
     category,
     items,
   };
@@ -389,7 +406,8 @@ const keyOf = (row: Pick<EmergencyRow, "category" | "area_code" | "kind_name">) 
 // Pure: the ingest script loads rows from the database, folds every new
 // telegram through here in report-time order, and writes the result back.
 export function applyTelegram(rows: EmergencyRow[], parsed: ParsedTelegram): EmergencyRow[] {
-  if (parsed.category === "other") return rows;
+  // Commentary is not a warning and never enters this state.
+  if (parsed.category === "other" || parsed.category === "weather_commentary") return rows;
   const at = parsed.reportDateTime;
   const next = new Map(rows.map(row => [keyOf(row), row]));
   const cancel = (row: EmergencyRow) => {
@@ -597,4 +615,58 @@ export function toEmergencyView(
     items,
     generatedAt: new Date(nowMs).toISOString(),
   };
+}
+
+// ---- 気象解説情報 (case #478, Phase 1) -------------------------------
+// Situation commentary per prefecture, shown verbatim on /emergency.
+// It has no alert level and no cancellation telegram: a newer number
+// for the same prefecture + phenomenon tag replaces the older one,
+// and a row lapses COMMENTARY_HOLD_MS after its latest telegram.
+// Half a day (owner decision 2026-12-18: 24 hours is too long —
+// stale commentary must not linger).
+export const COMMENTARY_HOLD_MS = 12 * 3_600_000;
+
+// "青森県気象解説情報（落雷・突風・降ひょう）" -> "気象解説情報（落雷・突風・降ひょう）"
+export function commentaryKindName(headTitle: string): string {
+  const at = headTitle.indexOf("気象解説情報");
+  return at >= 0 ? headTitle.slice(at).trim() : headTitle.trim();
+}
+
+export interface CommentaryRow {
+  area_code: string;
+  area_name: string;
+  kind_name: string;
+  publishing_office: string;
+  event_id: string | null;
+  headline_text: string;
+  body_text: string;
+  report_datetime: string;
+}
+
+const commentaryKey = (row: Pick<CommentaryRow, "area_code" | "kind_name">) =>
+  `${row.area_code}:${row.kind_name}`;
+
+export function applyCommentary(rows: CommentaryRow[], parsed: ParsedTelegram): CommentaryRow[] {
+  if (parsed.category !== "weather_commentary") return rows;
+  const next = new Map(rows.map(row => [commentaryKey(row), row]));
+  for (const item of parsed.items) {
+    const row: CommentaryRow = {
+      area_code: item.areaCode,
+      area_name: item.areaName,
+      kind_name: item.kindNames[0] ?? commentaryKindName(parsed.headTitle),
+      publishing_office: parsed.publishingOffice,
+      event_id: parsed.eventId,
+      headline_text: parsed.headlineText,
+      body_text: parsed.bodyText,
+      report_datetime: parsed.reportDateTime,
+    };
+    const existing = next.get(commentaryKey(row));
+    // Never let an older telegram overwrite a newer one.
+    if (!existing || row.report_datetime >= existing.report_datetime) next.set(commentaryKey(row), row);
+  }
+  return [...next.values()];
+}
+
+export function purgeCommentary(rows: CommentaryRow[], nowMs: number): CommentaryRow[] {
+  return rows.filter(row => nowMs - Date.parse(row.report_datetime) < COMMENTARY_HOLD_MS);
 }

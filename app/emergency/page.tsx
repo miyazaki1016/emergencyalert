@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { readEmergencyView } from "./loadEmergency";
+import { readCommentary, readEmergencyView } from "./loadEmergency";
 import NearbySupport from "./NearbySupport";
 import { layersForEmergency } from "../../lib/emergency/shelters";
 import { hazardLayersForEmergency, hazardMapHref } from "../../lib/weather/hazard/hazardMapLink";
@@ -61,6 +61,14 @@ export default async function EmergencyPage() {
     // Storage not ready yet (migration pending) — show the quiet state.
   }
   const events = groupEvents(view.items);
+  // 気象解説情報 (case #478): situation commentary, not warnings —
+  // shown verbatim below the warning list, newest first.
+  // Display priority (owner decision 2026-12-18):
+  // level 5 > level 4 > commentary > heavy rain > sky/good things.
+  // Commentary therefore never takes the band or the face, and on
+  // this page it always sits under the warnings (folded while any
+  // warning is in effect).
+  const commentary = await readCommentary();
   // Phase 2 (case #432): shelter filtering follows the hazards currently
   // in effect. Cancelled (held) items no longer filter.
   const activeItems = view.items.filter(item => !item.cancelled);
@@ -149,6 +157,60 @@ export default async function EmergencyPage() {
               )}
             </section>
           ))
+        )}
+
+        {commentary.length > 0 && (
+          <>
+            <h2 style={{ fontSize: 18, margin: "28px 0 8px" }}>気象解説情報</h2>
+            <p style={{ fontSize: 13, opacity: 0.85, margin: "0 0 14px" }}>
+              各地の気象台が発表している状況の解説です。警報ではありません。本文は気象庁の発表文をそのまま載せています。
+            </p>
+            {commentary.map(row => (
+              <section
+                key={`${row.area_code}:${row.kind_name}`}
+                style={{
+                  padding: "16px 18px",
+                  marginBottom: 14,
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  borderRadius: 10,
+                  background: "rgba(255,255,255,0.04)",
+                }}
+              >
+                <p style={{ margin: "0 0 6px", fontSize: 13 }}>
+                  <strong
+                    style={{
+                      display: "inline-block",
+                      padding: "1px 8px",
+                      marginRight: 8,
+                      borderRadius: 999,
+                      background: "#5b6b82",
+                      color: "#fff",
+                      fontSize: 12,
+                    }}
+                  >
+                    {row.area_name}
+                  </strong>
+                  {row.kind_name}
+                  {" ・ "}
+                  {row.publishing_office}
+                  {" ・ "}
+                  {timeFormat.format(new Date(row.report_datetime))} 発表
+                </p>
+                <h3 style={{ fontSize: 15, margin: "0 0 8px", lineHeight: 1.6 }}>{row.headline_text}</h3>
+                {/* Warnings first: while any warning is in effect the
+                    commentary body folds away so it can never push
+                    level-4/5 warnings out of view. */}
+                {events.length > 0 ? (
+                  <details>
+                    <summary style={{ fontSize: 13, cursor: "pointer" }}>解説の本文を開く</summary>
+                    <p style={{ fontSize: 13, margin: "8px 0 0", whiteSpace: "pre-wrap" }}>{row.body_text}</p>
+                  </details>
+                ) : (
+                  <p style={{ fontSize: 13, margin: 0, whiteSpace: "pre-wrap" }}>{row.body_text}</p>
+                )}
+              </section>
+            ))}
+          </>
         )}
 
         <NearbySupport activeLayers={activeLayers} activeKindNames={activeKindNames} />
