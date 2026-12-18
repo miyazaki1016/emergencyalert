@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/emergencyalert",
-  "generated_at": "2026-12-17T23:35:49.502583+00:00",
+  "generated_at": "2026-12-18T06:32:57.303477+00:00",
   "cases": {
     "pr-505": {
       "id": "pr-505",
@@ -157893,7 +157893,7 @@
       "draft": false,
       "merged_at": null,
       "merge_commit_sha": null,
-      "updated_at": "2026-12-17T23:35:45Z",
+      "updated_at": "2026-12-17T23:36:33Z",
       "code_facts": [
         {
           "file": "docs/DEVELOPMENT_LEDGER.md",
@@ -158912,6 +158912,16 @@
           "event": "pull_request"
         },
         {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "36e2dbc92f7383d13635a7b4baa6673bfdb3c483",
+          "conclusion": "action_required",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/50184544240",
+          "id": 50184544240,
+          "updated_at": "2026-12-17T23:35:47Z",
+          "event": "pull_request"
+        },
+        {
           "name": "Development inventory (read-only)",
           "head_sha": "36e2dbc92f7383d13635a7b4baa6673bfdb3c483",
           "conclusion": "action_required",
@@ -158928,16 +158938,6 @@
           "status": "completed",
           "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/50184544339",
           "id": 50184544339,
-          "updated_at": "2026-12-17T23:35:47Z",
-          "event": "pull_request"
-        },
-        {
-          "name": "PR promotion classification (review only)",
-          "head_sha": "36e2dbc92f7383d13635a7b4baa6673bfdb3c483",
-          "conclusion": "action_required",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/emergencyalert/actions/runs/50184544240",
-          "id": 50184544240,
           "updated_at": "2026-12-17T23:35:47Z",
           "event": "pull_request"
         }
@@ -159023,9 +159023,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "a440e58f4d7917af86550e9c1af40673d56c405e14bac41cd1c764c1cffb58be",
-      "ci_digest": "5a168ad934d6b6149d6c3bf707f87768d30a74b52faa0e0882b0d730cb0a07ac",
-      "collected_at": "2026-12-17T23:35:49.502583+00:00",
+      "fingerprint": "48c26843901b9fcb0dd8395bc28a095b8edd6655e2deedc5ae5e4f70ca137b25",
+      "ci_digest": "79187a3c8ff4d7c27858783d82f53b3b5a873491c9c7129ee53fb9d75d3b64dc",
+      "collected_at": "2026-12-18T06:32:57.303477+00:00",
       "decisions": []
     },
     "pr-146": {
@@ -239512,7 +239512,7 @@
     "pr_cases": 358,
     "branches": 135,
     "errors": [],
-    "api_calls": 14
+    "api_calls": 9
   },
   "main_sha": "661939636c0f2548bb9b4f15e987510d92a1260e",
   "resume": [
