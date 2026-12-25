@@ -1,5 +1,12 @@
 -- #506: keep fresh case recording independent of potentially expensive
 -- retention cleanup. Ingest and cleanup run in separate RPC transactions.
+-- A gap longer than the maximum forecast horizon is not evidence of
+-- continuous rain. Keep the prior summary/versions but distinguish it from
+-- a verified ending, so a genuinely new case can open for the same area.
+alter table public.national_rain_cases
+  drop constraint national_rain_cases_status_check,
+  add constraint national_rain_cases_status_check check (status in ('forecast','ended','verified','interrupted'));
+
 create or replace function public.ingest_national_rain_case_version(p_base timestamptz, p_batch jsonb)
 returns boolean language plpgsql set search_path = '' as $$
 declare
@@ -23,6 +30,10 @@ begin
   -- Retention cleanup is a separate bounded RPC; never delete here.
   select base_time into last_ingested from public.national_rain_case_cursor where id;
   if last_ingested >= p_base then return false; end if;
+
+  update public.national_rain_cases
+    set status = 'interrupted', ended_at = null, details_expire_at = null
+    where status = 'forecast' and last_base < p_base - interval '60 minutes';
 
   for candidate in
     select distinct on (area->>'code') area, (slot->>'validTime')::timestamptz as valid_time
