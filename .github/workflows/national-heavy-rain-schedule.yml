@@ -64,6 +64,16 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: JMA_Z10_PIXEL_MASK_DIR="$RUNNER_TEMP/lrpm/20260101-v1" node --import tsx scripts/verify-national-rain-cases.ts
+      # Retention is best-effort maintenance after fresh cases are committed.
+      # Its independent RPC failure must not roll back ingest or fail scan.
+      - name: Purge one bounded batch of expired rain case details
+        if: success() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node --import tsx scripts/national-rain-cases.ts cleanup
       - uses: actions/cache/save@v4
         if: always() && steps.inputs.outputs.cache-hit != 'true' && steps.prepare.outcome == 'success'
         with:
