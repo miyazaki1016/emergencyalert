@@ -378,6 +378,12 @@ begin
      or not exists (select 1 from public.national_rain_case_versions where slug=old_slug and base_time='2026-12-25 15:25Z') then
     raise exception 'gap joined unrelated rain or fabricated closure';
   end if;
+  begin
+    perform public.verify_national_rain_case(old_slug,'fixture','{}'::jsonb);
+    raise exception 'interrupted case verified';
+  exception when others then
+    if SQLERRM <> 'invalid case verification' then raise; end if;
+  end;
 end $$;
 
 rollback;
