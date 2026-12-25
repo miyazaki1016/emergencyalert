@@ -1,0 +1,100 @@
+{
+  "id": "branch-412dd553f3658b32",
+  "title": "fix/506-case-ingest-cleanup-isolation",
+  "head": "8c0b18df3165131cd5c088f0bd90b39e5d48a486",
+  "head_ref": "fix/506-case-ingest-cleanup-isolation",
+  "linked_prs": [
+    507
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/national-heavy-rain-schedule.yml",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/.github/workflows/national-heavy-rain-schedule.yml"
+    },
+    {
+      "path": "app/cases/[slug]/loadRainCase.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/app/cases/%5Bslug%5D/loadRainCase.ts"
+    },
+    {
+      "path": "app/cases/[slug]/page.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/app/cases/%5Bslug%5D/page.tsx"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "lib/weather/rain/nationalBlueskyCasePosts.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/lib/weather/rain/nationalBlueskyCasePosts.test.ts"
+    },
+    {
+      "path": "lib/weather/rain/nationalBlueskyCasePosts.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/lib/weather/rain/nationalBlueskyCasePosts.ts"
+    },
+    {
+      "path": "lib/weather/rain/nationalRainCaseDisplay.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/lib/weather/rain/nationalRainCaseDisplay.ts"
+    },
+    {
+      "path": "scripts/bluesky-case-publication.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/scripts/bluesky-case-publication.ts"
+    },
+    {
+      "path": "scripts/national-rain-cases.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/scripts/national-rain-cases.ts"
+    },
+    {
+      "path": "supabase/migrations/20261225170258_national_rain_case_cleanup_separate.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/supabase/migrations/20261225170258_national_rain_case_cleanup_separate.sql"
+    },
+    {
+      "path": "tests/sql/national-rain-cases-integration.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/8c0b18df3165131cd5c088f0bd90b39e5d48a486/tests/sql/national-rain-cases-integration.sql"
+    }
+  ],
+  "commits": "8c0b18df3165131cd5c088f0bd90b39e5d48a486 fix(#506): prevent interrupted cases from being falsely verified\n165784cf57a0a806b9ad7e93f2e1d6ddb6641318 fix(#506): prevent interrupted cases from being falsely verified\n1e9d569a3c8a57d9de2a9a26a4dbffaf71b97a37 docs(#506): record interrupted case and publication evidence gates\na506f799050e3f402e4de46e59b019164ceff0c2 fix(#506): verify episode/link freshness before publication\n84d26d8d0a14c86aab834a2605318bd2602e1670 fix(#506): test exact version evidence\n529cd1a7cacbc4930706886d83cff77175d8d932 fix(#506): verify episode/link freshness before publication\n95bbe97f958452258b17416565e44077223318a4 fix(#506): omit stale active case links\n65909eff33a1f4d6f11d81d6fb75155a57fa5ace fix(#506): show interrupted record without fabricated end\n771b11f47f6e636880ce8242a595104c8652ea61 fix(#506): verify episode/link freshness before publication\nc4930618d7a5b016d35a210826d31cd76a09031f fix(#506): test gap/new slug and retention isolation\nfe4fd65cfc614d289df262ffe3921e47fef92930 fix(#506): separate interrupted episodes after missing horizon\n7366c80235db6de089fa8c744bc6b71b362608db docs(#506): record recovery-first checkpoint and production gates\nf1b168813c23bde511fff2a3433d00475f414fd6 fix(#506): verify failure isolation and six-case replay\nce8d14d8cf39c4e18961638d516fe8b789893355 fix(#506): run cleanup after fresh-case recording\ne752cf81df5abace487db9641a151dad4aa3cb5a fix(#506): invoke independent cleanup RPC\n71774d21188b9c84a8cec7830b6bef5ac73a252e fix(#506): isolate bounded expired case cleanup from ingestion",
+  "topics": [
+    "雨量・全国検知",
+    "開発管理",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "65954f2e25cf8e9033156f015f4f6c0d4ffe340ab9511e50aca68b1d9f77f2bf",
+  "collected_at": "2026-12-25T17:14:54.139554+00:00"
+}

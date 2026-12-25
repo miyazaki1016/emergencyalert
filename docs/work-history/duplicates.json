@@ -104,19 +104,23 @@
   ],
   "app/cases/[slug]/loadRainCase.ts": [
     "branch-100952441fa6a692",
+    "branch-412dd553f3658b32",
     "branch-7977503da57ae121",
     "pr-314",
-    "pr-318"
+    "pr-318",
+    "pr-507"
   ],
   "app/cases/[slug]/page.tsx": [
     "branch-100952441fa6a692",
+    "branch-412dd553f3658b32",
     "branch-7977503da57ae121",
     "pr-314",
     "pr-318",
     "pr-344",
     "pr-372",
     "pr-402",
-    "pr-495"
+    "pr-495",
+    "pr-507"
   ],
   "app/cases/[slug]/rain-case.module.css": [
     "branch-100952441fa6a692",
@@ -1496,16 +1500,20 @@
     "pr-59"
   ],
   "lib/weather/rain/nationalBlueskyCasePosts.test.ts": [
+    "branch-412dd553f3658b32",
     "branch-9b08db6b1cc6f009",
     "pr-321",
     "pr-409",
-    "pr-501"
+    "pr-501",
+    "pr-507"
   ],
   "lib/weather/rain/nationalBlueskyCasePosts.ts": [
+    "branch-412dd553f3658b32",
     "branch-9b08db6b1cc6f009",
     "pr-321",
     "pr-409",
-    "pr-501"
+    "pr-501",
+    "pr-507"
   ],
   "lib/weather/rain/nationalBlueskyCaseVideo.ts": [
     "branch-9b08db6b1cc6f009",
@@ -1634,11 +1642,13 @@
   ],
   "lib/weather/rain/nationalRainCaseDisplay.ts": [
     "branch-100952441fa6a692",
+    "branch-412dd553f3658b32",
     "branch-7977503da57ae121",
     "pr-314",
     "pr-318",
     "pr-402",
-    "pr-404"
+    "pr-404",
+    "pr-507"
   ],
   "lib/weather/rain/nationalRainCaseObservations.test.ts": [
     "branch-dd33132f5c223464",
@@ -1893,9 +1903,11 @@
     "pr-98"
   ],
   "scripts/bluesky-case-publication.ts": [
+    "branch-412dd553f3658b32",
     "branch-9b08db6b1cc6f009",
     "pr-321",
-    "pr-402"
+    "pr-402",
+    "pr-507"
   ],
   "scripts/bluesky-national-forecast-dry-run.ts": [
     "branch-ec7f6a5ca74ddaea",
@@ -2614,10 +2626,12 @@
   ],
   "scripts/national-rain-cases.ts": [
     "branch-28ea85fa6e490e62",
+    "branch-412dd553f3658b32",
     "branch-e590002e342be876",
     "pr-312",
     "pr-325",
-    "pr-402"
+    "pr-402",
+    "pr-507"
   ],
   "scripts/national-rain-fixed-n03.ts": [
     "branch-8ac7382a5a280d93",
@@ -3121,5 +3135,9 @@
   "supabase/migrations/20261218060000_jma_weather_commentary.sql": [
     "branch-2edc72cc8757544b",
     "pr-503"
+  ],
+  "supabase/migrations/20261225170258_national_rain_case_cleanup_separate.sql": [
+    "branch-412dd553f3658b32",
+    "pr-507"
   ]
 }
