@@ -144,3 +144,49 @@ $$;
 revoke all on function public.purge_expired_national_rain_case_versions(integer)
   from public, anon, authenticated, service_role;
 grant execute on function public.purge_expired_national_rain_case_versions(integer) to service_role;
+
+-- Interrupted records do not claim a verified end; retain existing guards.
+create or replace function public.verify_national_rain_case(p_slug text, p_method text, p_observations jsonb)
+returns void language plpgsql set search_path = '' as $$
+declare
+  incident public.national_rain_cases%rowtype;
+  matched integer;
+  different integer;
+  unknown integer;
+begin
+  select * into strict incident from public.national_rain_cases where slug = p_slug for update;
+  if incident.status not in ('ended','verified') or coalesce(trim(p_method), '') = ''
+     or jsonb_typeof(p_observations) is distinct from 'object'
+     or exists (select 1 from jsonb_each(p_observations) o where o.value::text not in ('null','0','30','50','80')) then
+    raise exception 'invalid case verification';
+  end if;
+  update public.national_rain_case_versions v set verification = (
+    select jsonb_agg(jsonb_build_object(
+      'validTime', slot->>'validTime', 'band', slot->>'band',
+      'observedTier', p_observations->(slot->>'validTime'),
+      'result', case
+        when slot->>'state' = 'unknown' or p_observations->>(slot->>'validTime') is null then 'unknown'
+        when coalesce((slot->>'tier')::int, 0) = (p_observations->>(slot->>'validTime'))::int then 'match'
+        else 'different' end
+    ) order by slot->>'validTime') from jsonb_array_elements(v.slots) slot
+  ) where v.slug = p_slug;
+  if not found then raise exception 'no retained case detail'; end if;
+
+  -- Count each valid time once, using its most recent issued forecast.
+  with latest as (
+    select distinct on (entry->>'validTime') entry
+      from public.national_rain_case_versions v cross join lateral jsonb_array_elements(v.verification) entry
+      where v.slug = p_slug order by entry->>'validTime', v.base_time desc
+  )
+  select count(*) filter (where entry->>'result' = 'match'),
+         count(*) filter (where entry->>'result' = 'different'),
+         count(*) filter (where entry->>'result' = 'unknown')
+    into matched, different, unknown from latest;
+  update public.national_rain_cases set
+    status = case when matched + different > 0 then 'verified' else 'ended' end,
+    verification_summary = jsonb_build_object(
+      'method', p_method, 'match', matched, 'different', different, 'unknown', unknown
+    )
+    where slug = p_slug;
+end;
+$$;
