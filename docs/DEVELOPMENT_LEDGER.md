@@ -4,6 +4,16 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## 全国大雨事案記録の復旧（2026-12-26）
+
+[Issue #506](https://github.com/miyazaki1016/emergencyalert/issues/506) · [原因・本番読み取り証拠](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8062010136) · [6自治体の再現](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8069981639) · [着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/51818298410)
+
+- 本人の12/26 01:58 JST決定：修正を優先し、期限掃除のタイムアウト要因の詳しい調査は次工程。事案取り込みのRPC内DELETEがSQLSTATE 57014により停止、12/13 12:55 JSTから事案進行停止。予報タイル側は別に進行。
+- 作業ブランチ `fix/506-case-ingest-cleanup-isolation`、コード・隔離試験コミット `f1b168813c23bde511fff2a3433d00475f414fd6`。期限切れ詳細の掃除を最大100行の独立RPCとして分離、通常取り込みとカーソル進行に混ぜない。永続事案、期限前の版、要約を保護。既存の詳細/延長帯判定を維持。
+- 隔離Postgres互換エンジン（PGlite）で既存SQL統合テスト・掃除失敗57014注入後の登録/カーソル・上限/権限/保護・6自治体を実行し合格。最新GitHub CI／Muse監査／main／本番／実機は未確認。本番データ変更・本番ジョブ手動起動・SNS操作なし。
+- 12/26 02:07 JST 本人「OKだったら本番のせちゃっていいよ」：本番受入に必要な安全ゲートも同じPRで実装。60分超（予報の最大範囲）の欠落は終了を捏造せず「記録中断」として保存し、同自治体の新しい事案を独立して作成する。古いactiveリンクを排除し、投稿予定/再試行のslug・有効時刻・階級が保存版と一致しない時は送信保留。動画は一致する版から生成。コードHEAD `a506f799050e3f402e4de46e59b019164ceff0c2` で上記追加の隔離SQLと純粋TS照合テスト合格。最新CI、本番反映、自然な次回事案生成と動画の受入は未確認。
+- 続き：掃除を独立させても12日間の欠落は自動復元されない。期限切れ遅延の負荷原因調査は復旧確認後の第2段階。既投稿削除・再送は対象外。
+
 ## MYアメふる本体の棚卸し・本番受入（2026-12-07）
 
 [Issue #452](https://github.com/miyazaki1016/emergencyalert/issues/452) · [着手前照合合格](https://github.com/miyazaki1016/emergencyalert/actions/runs/47768953918) · [窓口報告](https://github.com/miyazaki1016/emergencyalert/issues/428#issuecomment-7474576379)  
@@ -657,4 +667,5 @@
 | #502 | 空イベントの案内終了時刻をカレンダーの日と分ける（ふたご座・本栖湖） | merged | `db684803c8247ae798cab29a69cfc9be5f4ac2e7` | 2026-12-14T08:07:09Z |
 | #503 | 気象解説情報を/emergencyに原文表示する（#478 第1段） | merged | `08f18ba534c885caf150f37abfe0c78265640db0` | 2026-12-17T21:04:41Z |
 | #505 | LIVE JAPAN平面モードの警報表示を仕様（地球儀）に合わせる | merged | `515420f0685039c879b21737a795ac755c95b018` | 2026-12-17T23:35:19Z |
+| #507 | fix: 全国大雨事案取り込みから期限切れ掃除を分離 (#506) | merged | `8c0b18df3165131cd5c088f0bd90b39e5d48a486` | 2026-12-25T17:14:23Z |
 <!-- INVENTORY_FACTS_END -->
