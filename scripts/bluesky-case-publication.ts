@@ -4,8 +4,8 @@ import { caseRadarFrames, type RainCase, type RainCaseVersion } from "../lib/wea
 import { caseStamp } from "../lib/weather/rain/nationalRainCases";
 import { planTileForecastPublication } from "../lib/weather/rain/nationalForecastBlueskyTiles";
 import type { ForecastTileVersion } from "../lib/weather/rain/nationalForecastTiles";
-import type { NationalForecastSnapshot } from "../lib/weather/rain/nationalForecastSnapshot";
-import { HOUR_MS, HOURLY_LIMIT, linkCasePostItems, planCasePosts, type CasePost, type PostItem, type PublicationCase } from "../lib/weather/rain/nationalBlueskyCasePosts";
+import { forecastTime, type NationalForecastSnapshot } from "../lib/weather/rain/nationalForecastSnapshot";
+import { HOUR_MS, HOURLY_LIMIT, linkCasePostItems, planCasePosts, type CasePost, type PostItem, type PublicationCase, type PublicationEvidenceCase, type PublicationEvidenceVersion, matchingCasePostVersion } from "../lib/weather/rain/nationalBlueskyCasePosts";
 import { buildCasePostVideo } from "../lib/weather/rain/nationalBlueskyCaseVideo";
 import { openBlueskySender } from "../lib/weather/rain/nationalBlueskySender";
 
@@ -49,6 +49,36 @@ async function live() {
   const deadline = AbortSignal.timeout(100_000);
   const now = Date.now();
   const time = new Date(now).toISOString();
+  // Check the same stored edition before advancing the publication cursor,
+  // and again before claiming/retrying a send. An unavailable/ambiguous
+  // record never becomes a link to another date.
+  const evidenceKey = (item: PostItem) => JSON.stringify([item.item_key,item.slug,item.forecast_time,item.intensity]);
+  async function caseEvidence(items: PostItem[]) {
+    const slugs = [...new Set(items.map(item => item.slug))];
+    if (!slugs.length) return new Map<string, PublicationEvidenceVersion>();
+    const times = items.map(item => forecastTime(item.forecast_time));
+    if (!times.every(Number.isFinite) || slugs.length > 1000) throw new Error("PUBLICATION_CASE_EVIDENCE_INVALID");
+    const [cases, versions] = await Promise.all([
+      db.from("national_rain_cases").select(fields + ",last_base").in("slug", slugs)
+        .limit(1000).abortSignal(deadline),
+      db.from("national_rain_case_versions").select("slug,base_time,slots").in("slug", slugs)
+        .gte("base_time", new Date(Math.min(...times)-30*60_000).toISOString())
+        .lte("base_time", new Date(Math.max(...times)-5*60_000).toISOString())
+        .limit(1000).abortSignal(deadline),
+    ]);
+    if (cases.error || versions.error || !cases.data || !versions.data ||
+        cases.data.length >= 1000 || versions.data.length >= 1000) {
+      throw new Error("PUBLICATION_CASE_EVIDENCE_UNAVAILABLE");
+    }
+    const matches = new Map<string, PublicationEvidenceVersion>();
+    for (const item of items) {
+      const match = matchingCasePostVersion(item, cases.data as unknown as PublicationEvidenceCase[],
+        versions.data as PublicationEvidenceVersion[], now);
+      if (match) matches.set(evidenceKey(item), match);
+    }
+    return matches;
+  }
+
   const [previous, current] = await Promise.all([
     db.from("national_bluesky_case_cursor").select("base,snapshot").eq("id", true).abortSignal(deadline).maybeSingle(),
     db.from("national_rain_forecast_tile_versions").select("valid_time,base_time,extended,x,y,payload")
@@ -59,17 +89,25 @@ async function live() {
   const plan = planTileForecastPublication(current.data as ForecastTileVersion[], previous.data?.snapshot ?? null, now);
   if (plan) {
     let items: PostItem[] = [];
+    let readyToStage = true;
     if (plan.candidates.length) {
       const { data, error } = await db.from("national_rain_cases").select(fields).eq("status", "forecast")
         .in("municipality_code", plan.candidates.map(candidate => candidate.municipalityCode)).abortSignal(deadline);
       if (error) throw new Error("PUBLICATION_CASE_LOOKUP_FAILED");
       items = linkCasePostItems(plan.candidates, data as PublicationCase[], now);
+      const evidence = await caseEvidence(items);
+      if (items.length !== plan.candidates.length || items.some(item => !evidence.has(evidenceKey(item)))) {
+        readyToStage = false;
+        console.warn("PUBLICATION_CASE_NOT_READY");
+      }
     }
-    const { error } = await db.rpc("stage_national_bluesky_cases", {
-      p_expected: previous.data?.base ?? null, p_base: plan.nextSnapshot.basetime,
-      p_snapshot: plan.nextSnapshot, p_items: items,
-    }).abortSignal(deadline);
-    if (error) throw new Error("PUBLICATION_STAGE_FAILED");
+    if (readyToStage) {
+      const { error } = await db.rpc("stage_national_bluesky_cases", {
+        p_expected: previous.data?.base ?? null, p_base: plan.nextSnapshot.basetime,
+        p_snapshot: plan.nextSnapshot, p_items: items,
+      }).abortSignal(deadline);
+      if (error) throw new Error("PUBLICATION_STAGE_FAILED");
+    }
   }
   const [pending, retry] = await Promise.all([
     db.from("national_bluesky_case_items").select("payload").is("post_id", null).lte("due_at", time).gt("expires_at", time)
@@ -82,8 +120,12 @@ async function live() {
   const queue = [...planned.filter(post => post.items[0].intensity === 80),
     ...(retry.data as CasePost[]), ...planned.filter(post => post.items[0].intensity !== 80)];
   if (!queue.length) return;
+  const evidence = await caseEvidence(queue.flatMap(post => post.items));
+  const verifiedQueue = queue.filter(post => post.items.length > 0 && post.items.every(item => evidence.has(evidenceKey(item))));
+  if (verifiedQueue.length !== queue.length) console.warn("PUBLICATION_UNVERIFIED_CASE_HELD");
+  if (!verifiedQueue.length) return;
   const send = await openBlueskySender({ identifier: BLUESKY_IDENTIFIER, appPassword: BLUESKY_APP_PASSWORD, signal: deadline });
-  for (const post of queue) {
+  for (const post of verifiedQueue) {
     deadline.throwIfAborted();
     const { data: reservation, error } = await db.rpc("claim_national_bluesky_case", {
       p_id: post.id, p_kind: post.kind, p_text: post.text, p_items: post.items, p_expires: post.expires_at,
@@ -95,9 +137,8 @@ async function live() {
     async function video() {
       const signal = AbortSignal.any([deadline, AbortSignal.timeout(14_000)]);
       const slug = post.items[0].slug;
-      const { data: saved, error: storageError } = await db.from("national_rain_case_versions")
-        .select("slots,base_time").eq("slug", slug).order("base_time", { ascending: false }).limit(1).abortSignal(signal).maybeSingle();
-      if (storageError || !saved) throw new Error("PUBLICATION_VIDEO_INPUT_UNAVAILABLE");
+      const saved = evidence.get(evidenceKey(post.items[0]));
+      if (!saved) throw new Error("PUBLICATION_VIDEO_INPUT_UNAVAILABLE");
       const incident = { municipality_code: slug.slice(0, 5), prefecture: post.items[0].prefecture,
         municipality: post.items[0].municipality } as RainCase;
       const frames = caseRadarFrames(incident, saved as RainCaseVersion, "detail");

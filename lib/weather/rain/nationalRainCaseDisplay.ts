@@ -57,7 +57,7 @@ export type RainCase = {
   last_base: string;
   peak_tier: RainTier;
   peak_valid_time: string;
-  status: "forecast" | "ended" | "verified";
+  status: "forecast" | "ended" | "verified" | "interrupted";
   ended_at: string | null;
   permanent: boolean;
   details_expire_at: string | null;

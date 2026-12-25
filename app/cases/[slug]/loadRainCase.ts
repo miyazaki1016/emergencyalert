@@ -24,7 +24,8 @@ export async function readActiveRainCaseSlugs() {
   let after: string | undefined;
   while (true) {
     let query = db.from("national_rain_cases").select("municipality_code,slug")
-      .eq("status", "forecast").order("municipality_code").limit(pageSize);
+      .eq("status", "forecast").gte("last_base", new Date(Date.now() - 15 * 60_000).toISOString())
+      .order("municipality_code").limit(pageSize);
     if (after) query = query.gt("municipality_code", after);
     const { data, error } = await query.abortSignal(deadline);
     if (error) throw new Error("Active rain cases are unavailable");

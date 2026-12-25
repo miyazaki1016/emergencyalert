@@ -20,7 +20,7 @@ const clock = new Intl.DateTimeFormat("ja-JP", { timeZone: zone, hour: "2-digit"
 const calendar = new Intl.DateTimeFormat("ja-JP", { timeZone: zone, year: "numeric", month: "long", day: "numeric" });
 const timedDay = new Intl.DateTimeFormat("ja-JP", { timeZone: zone, month: "numeric", day: "numeric",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const states = { forecast: "予報中", ended: "終了", verified: "リプレイ済み" };
+const states = { forecast: "予報中", ended: "終了", verified: "リプレイ済み", interrupted: "記録中断" };
 const bands: { key: CaseBand; label: string }[] = [
   { key: "detail", label: "詳細帯（5〜30分先）" },
   { key: "extended", label: "延長帯（35〜60分先）" },
@@ -114,6 +114,7 @@ export default async function RainCasePage({ params }: Route) {
       </div>
       <h1>{incident.municipality}の大雨予報</h1>
       <p>{incident.prefecture} · 気象庁の予報をもとにした記録</p>
+      {incident.status === "interrupted" && <p>予報の記録が途中で途切れたため、その後の収束時刻は不明です。現在の予報ではありません。</p>}
       {!expired && incident.status === "forecast" && latest && <CaseRadar incident={incident} version={latest} band="detail" />}
       <div className={styles.numbers}>
         <div><span>最強の予報</span><strong>{incident.peak_tier} <small>mm/h以上</small></strong>
@@ -157,7 +158,7 @@ export default async function RainCasePage({ params }: Route) {
       </section>
     </>}
 
-    {incident.status !== "forecast" && <section className={styles.card} aria-labelledby="case-verification">
+    {(incident.status === "ended" || incident.status === "verified") && <section className={styles.card} aria-labelledby="case-verification">
       <h2 id="case-verification">リプレイ</h2>
       {summary ? <p>気象庁のレーダー実況を使用。照合方法は{summary.method}。一致{summary.match}件、不一致{summary.different}件、不明{summary.unknown}件。</p>
         : <p>予報時刻の気象庁レーダー実況で照合します。リプレイはまだ記録されていません。</p>}

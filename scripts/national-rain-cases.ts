@@ -7,13 +7,23 @@ import type { ForecastTileVersion } from "../lib/weather/rain/nationalForecastTi
 
 async function main() {
   const [mode, target, evidencePath] = process.argv.slice(2);
-  if (!target || (mode !== "ingest" && !(mode === "verify" && evidencePath))) {
-    throw new Error("Usage: national-rain-cases.ts ingest <n03-root> | verify <slug> <radar-observations.json>");
+  if (mode !== "cleanup" && (!target || (mode !== "ingest" && !(mode === "verify" && evidencePath)))) {
+    throw new Error("Usage: national-rain-cases.ts ingest <n03-root> | verify <slug> <radar-observations.json> | cleanup");
   }
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Missing case storage credentials");
   const db = createClient(url, key, { auth: { persistSession: false } });
+  // An independent transaction and deadline: cleanup must never be part of
+  // the ingest RPC or decide whether a forecast version can be recorded.
+  if (mode === "cleanup") {
+    const result = await db.rpc("purge_expired_national_rain_case_versions", {
+      p_limit: 100,
+    }).abortSignal(AbortSignal.timeout(12_000));
+    if (result.error) throw new Error(`CASE_CLEANUP_FAILED: ${result.error.code}`);
+    console.log(JSON.stringify({ event: "CASE_CLEANUP_BATCH", removed: result.data }));
+    return;
+  }
   const deadline = AbortSignal.timeout(30_000);
   if (mode === "verify") {
     const evidence = JSON.parse(await readFile(evidencePath, "utf8"));
@@ -33,7 +43,7 @@ async function main() {
     .order("valid_time").order("base_time").order("extended").order("x").order("y")
     .limit(1000).abortSignal(deadline);
   if (error || !data || data.length === 1000) throw new Error("CASE_FORECAST_READ_INCOMPLETE");
-  const { areas } = requireCompleteNationwideN03(target);
+  const { areas } = requireCompleteNationwideN03(target!);
   const planned = planNationalRainCaseVersion(data as ForecastTileVersion[], now, municipalityCaseTiles(areas));
   if (!planned) return;
   const saved = await db.rpc("ingest_national_rain_case_version", planned).abortSignal(deadline);

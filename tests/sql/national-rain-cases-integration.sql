@@ -2,6 +2,7 @@ begin;
 \ir ../../supabase/migrations/20261127070000_national_rain_cases.sql
 \ir ../../supabase/migrations/20261128040000_national_rain_case_local_coverage.sql
 \ir ../../supabase/migrations/20261201090000_national_rain_case_extended_band.sql
+\ir ../../supabase/migrations/20261225170258_national_rain_case_cleanup_separate.sql
 do $$
 declare
   base timestamptz := '2026-11-25 12:05Z';
@@ -59,6 +60,7 @@ end $$;
 do $$
 declare
   b timestamptz := '2026-11-26 01:00Z';
+  removed integer;
   s text := '12207-20261126-1000';
   p jsonb;
   i integer;
@@ -76,9 +78,26 @@ begin
   update public.national_rain_cases set details_expire_at=now()-interval '1 minute' where slug=s;
   perform public.ingest_national_rain_case_version(b+interval '10 minutes',
     jsonb_build_array(jsonb_build_object('band','detail','validTime','2026-11-26T01:20:00.000Z','complete',true,'municipalities','[]'::jsonb)));
+  if (select count(*) from public.national_rain_case_versions where slug=s) <> 3 then
+    raise exception 'ingest must not delete expired detail versions';
+  end if;
+  removed := public.purge_expired_national_rain_case_versions(2);
+  if removed <> 2
+     or (select count(*) from public.national_rain_case_versions where slug=s) <> 1 then
+    raise exception 'bounded cleanup failed';
+  end if;
+  if public.purge_expired_national_rain_case_versions(2) <> 1 then
+    raise exception 'second bounded batch failed';
+  end if;
   if exists (select 1 from public.national_rain_case_versions where slug=s)
      or not exists (select 1 from public.national_rain_cases where slug=s)
      or not exists (select 1 from public.national_rain_case_versions where slug='17384-20261125-2105') then raise exception 'retention layers failed'; end if;
+  if public.purge_expired_national_rain_case_versions(2) <> 0
+     or has_function_privilege('anon', 'public.purge_expired_national_rain_case_versions(integer)', 'execute')
+     or has_function_privilege('authenticated', 'public.purge_expired_national_rain_case_versions(integer)', 'execute')
+     or not has_function_privilege('service_role', 'public.purge_expired_national_rain_case_versions(integer)', 'execute') then
+    raise exception 'cleanup idempotency or RPC privileges incorrect';
+  end if;
   if has_table_privilege('anon', 'public.national_rain_cases', 'select')
      or has_function_privilege('authenticated', 'public.ingest_national_rain_case_version(timestamptz,jsonb)', 'execute')
      or not has_function_privilege('service_role', 'public.verify_national_rain_case(text,text,jsonb)', 'execute') then
@@ -239,4 +258,132 @@ begin
     raise exception 'late extended arrival did not open exactly one case';
   end if;
 end $$;
+
+-- #506: force maintenance to fail inside the deletion operation. A later
+-- ingest still creates a new case and advances the cursor; no DELETE occurs.
+insert into public.national_rain_cases
+  (slug, municipality_code, prefecture, municipality, first_base, first_valid_time, last_base, peak_tier,
+   peak_valid_time, status, ended_at, details_expire_at)
+values
+  ('99991-20261201-0000','99991','試験県','期限切れ',now()-interval '10 days',now()-interval '10 days',now()-interval '10 days',30,now()-interval '10 days','ended',now()-interval '9 days',now()-interval '2 days'),
+  ('99992-20261201-0000','99992','試験県','未期限',now()-interval '1 day',now()-interval '1 day',now()-interval '1 day',30,now()-interval '1 day','ended',now()-interval '1 day',now()+interval '6 days'),
+  ('99993-20261201-0000','99993','試験県','永久',now()-interval '10 days',now()-interval '10 days',now()-interval '10 days',50,now()-interval '10 days','ended',now()-interval '9 days',now()-interval '2 days');
+insert into public.national_rain_case_versions (slug, base_time, detail_state, episode_state, slots)
+select slug, first_base, 'below', 'below', '[]'::jsonb
+from public.national_rain_cases where slug in ('99991-20261201-0000','99992-20261201-0000','99993-20261201-0000');
+
+create function public.test_case_cleanup_failure_506() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  raise exception 'injected cleanup failure' using errcode='57014';
+end;
+$$;
+create trigger test_case_cleanup_failure_506 before delete on public.national_rain_case_versions
+  for each row execute function public.test_case_cleanup_failure_506();
+
+do $$
+declare
+  b timestamptz := (select base_time+interval '5 minutes' from public.national_rain_case_cursor where id);
+  s text := '99994-'||to_char(b at time zone 'Asia/Tokyo','YYYYMMDD-HH24MI');
+  p jsonb := jsonb_build_array(jsonb_build_object('band','detail',
+    'validTime',to_char((b+interval '5 minutes') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+    'complete',true,'municipalities',jsonb_build_array(jsonb_build_object(
+      'code','99994','prefecture','試験県','municipality','新規',
+      'minimumMmPerHour',80,'basetime',to_char(b at time zone 'UTC','YYYYMMDDHH24MISS')))));
+  failed boolean := false;
+  ingested boolean;
+begin
+  begin
+    perform public.purge_expired_national_rain_case_versions(1);
+  exception when sqlstate '57014' then
+    failed := true;
+  end;
+  if not failed then raise exception 'cleanup failure was not injected'; end if;
+  ingested := public.ingest_national_rain_case_version(b,p);
+  if not ingested
+     or not exists (select 1 from public.national_rain_cases where slug=s and status='forecast' and peak_tier=80)
+     or not exists (select 1 from public.national_rain_case_versions where slug=s and base_time=b)
+     or (select base_time from public.national_rain_case_cursor where id) <> b then
+    raise exception 'failed cleanup blocked new case/cursor';
+  end if;
+  if not exists (select 1 from public.national_rain_case_versions where slug='99991-20261201-0000') then
+    raise exception 'failed cleanup lost data';
+  end if;
+end $$;
+drop trigger test_case_cleanup_failure_506 on public.national_rain_case_versions;
+drop function public.test_case_cleanup_failure_506();
+do $$
+begin
+  -- The cleanup batch may also remove other expired records from preceding
+  -- historical fixtures. Repeated small batches must preserve these.
+  while public.purge_expired_national_rain_case_versions(2) > 0 loop end loop;
+  if exists (select 1 from public.national_rain_case_versions where slug='99991-20261201-0000')
+    or not exists (select 1 from public.national_rain_cases where slug='99991-20261201-0000')
+    or not exists (select 1 from public.national_rain_case_versions where slug='99992-20261201-0000')
+    or not exists (select 1 from public.national_rain_case_versions where slug='99993-20261201-0000') then
+    raise exception 'cleanup removed protected data or failed to remove expired version';
+  end if;
+end $$;
+
+
+-- Replay the six municipalities from the owner's 00:29 report (the source
+-- IDs and 80 mm/h tier were verified in the stored 00:25 forecast). This is
+-- an isolated regression fixture, not a production backfill.
+do $$
+declare
+  b timestamptz := '2026-12-25 15:25:00Z';
+  p jsonb;
+  candidates jsonb := '[
+    {"code":"15216","prefecture":"新潟県","municipality":"糸魚川市"},
+    {"code":"15222","prefecture":"新潟県","municipality":"上越市"},
+    {"code":"02208","prefecture":"青森県","municipality":"むつ市"},
+    {"code":"02426","prefecture":"青森県","municipality":"佐井村"},
+    {"code":"16204","prefecture":"富山県","municipality":"魚津市"},
+    {"code":"16207","prefecture":"富山県","municipality":"黒部市"}]'::jsonb;
+begin
+  select jsonb_build_array(jsonb_build_object('band','detail',
+    'validTime','2026-12-25T15:30:00Z','complete',true,
+    'municipalities',jsonb_agg(c||jsonb_build_object('minimumMmPerHour',80,
+      'basetime','20261225152500')))) into p
+    from jsonb_array_elements(candidates) c;
+  if not public.ingest_national_rain_case_version(b,p) then raise exception 'six-area ingest rejected'; end if;
+  if (select count(*) from public.national_rain_cases
+      where municipality_code in ('15216','15222','02208','02426','16204','16207')
+        and first_base=b and last_base=b and peak_tier=80 and status='forecast') <> 6
+     or (select count(*) from public.national_rain_case_versions v join public.national_rain_cases c using(slug)
+        where c.first_base=b and v.base_time=b and c.municipality_code in ('15216','15222','02208','02426','16204','16207')) <> 6
+     or (select base_time from public.national_rain_case_cursor where id) <> b then
+    raise exception 'six-area case/version/cursor replay failed';
+  end if;
+end $$;
+
+
+-- Missing data longer than the maximum forecast horizon cannot be
+-- interpreted as continuing or ending rain. Preserve the old open record as
+-- interrupted and create a new case using the fresh forecast's own slug.
+do $$
+declare
+  b timestamptz := '2026-12-26 03:30Z';
+  new_slug text := '15216-20261226-1230';
+  old_slug text := '15216-20261226-0025';
+  p jsonb := '[{"band":"detail","validTime":"2026-12-26T03:35:00Z","complete":true,"municipalities":[
+    {"code":"15216","prefecture":"新潟県","municipality":"糸魚川市","minimumMmPerHour":80,"basetime":"20261226033000"}]}]';
+begin
+  if not public.ingest_national_rain_case_version(b,p) then raise exception 'fresh ingest after gap rejected'; end if;
+  if not exists (select 1 from public.national_rain_cases
+      where slug=old_slug and status='interrupted' and ended_at is null and details_expire_at is null
+        and last_base='2026-12-25 15:25Z')
+     or not exists (select 1 from public.national_rain_cases
+      where slug=new_slug and status='forecast' and first_base=b and last_base=b)
+     or not exists (select 1 from public.national_rain_case_versions where slug=old_slug and base_time='2026-12-25 15:25Z') then
+    raise exception 'gap joined unrelated rain or fabricated closure';
+  end if;
+  begin
+    perform public.verify_national_rain_case(old_slug,'fixture','{}'::jsonb);
+    raise exception 'interrupted case verified';
+  exception when others then
+    if SQLERRM <> 'invalid case verification' then raise; end if;
+  end;
+end $$;
+
 rollback;
