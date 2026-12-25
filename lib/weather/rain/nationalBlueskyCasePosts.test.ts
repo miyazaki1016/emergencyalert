@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { blueskyPostRecord, linkCasePostItems, planCasePosts, type PublicationCase } from "./nationalBlueskyCasePosts";
+import { blueskyPostRecord, linkCasePostItems, planCasePosts, matchingCasePostVersion, type PublicationCase } from "./nationalBlueskyCasePosts";
 import type { ForecastPostCandidate } from "./nationalForecastBluesky";
 import { blueskyRecordKey, openBlueskySender } from "./nationalBlueskySender";
 
@@ -141,5 +141,30 @@ describe("case-linked Bluesky publications", () => {
     expect(await send(post, "1795839960000000", async () => { throw new Error("fixture encoder failure"); }, at))
       .toMatchObject({ videoStatus: "text_fallback", uri: expect.stringMatching(/^at:/) });
     expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+});
+
+
+describe("#506 exact case version evidence", () => {
+  it("rejects stale, interrupted, wrong slug/time/tier cases and selects the edition matching the post", () => {
+    const at = Date.parse("2026-12-25T07:51:00Z");
+    const base = "2026-12-25T07:50:00Z";
+    const valid = "2026-12-25T08:00:00Z";
+    const incident = {slug:"13382-20261225-1650", municipality_code:"13382", prefecture:"東京都",
+      municipality:"御蔵島村", status:"forecast" as const, first_base:base, last_base:base};
+    const item = {item_key:incident.slug+":80",slug:incident.slug,prefecture:incident.prefecture,
+      municipality:incident.municipality,intensity:80 as const,forecast_time:valid,
+      due_at:new Date(at).toISOString(),expires_at:valid,source_text:"fixture"};
+    const slot = {validTime:valid,band:"detail" as const,state:"rain" as const,tier:80 as const,
+      basetime:"20261225075000",radarTile:{x:909,y:409}};
+    const right = {slug:incident.slug,base_time:base,slots:[slot]};
+    expect(matchingCasePostVersion(item,[incident],[right],at)).toEqual(right);
+    expect(matchingCasePostVersion(item,[{...incident,status:"interrupted"}],[right],at)).toBeUndefined();
+    expect(matchingCasePostVersion(item,[{...incident,last_base:"2026-12-13T03:55:00Z"}],[right],at)).toBeUndefined();
+    expect(matchingCasePostVersion({...item,forecast_time:"2026-12-13T04:00:00Z"},[incident],[right],at)).toBeUndefined();
+    expect(matchingCasePostVersion({...item,intensity:50},[incident],[right],at)).toBeUndefined();
+    expect(matchingCasePostVersion(item,[incident],[{...right,slug:"13382-20261213-1250"}],at)).toBeUndefined();
+    expect(matchingCasePostVersion(item,[incident],[{...right,slots:[{...slot,band:"extended" as const}]}],at)).toBeUndefined();
+    expect(matchingCasePostVersion(item,[incident],[{...right,slots:[{...slot,validTime:"2026-12-25T08:05:00Z"}]}],at)).toBeUndefined();
   });
 });
