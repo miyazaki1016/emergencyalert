@@ -357,4 +357,27 @@ begin
   end if;
 end $$;
 
+
+-- Missing data longer than the maximum forecast horizon cannot be
+-- interpreted as continuing or ending rain. Preserve the old open record as
+-- interrupted and create a new case using the fresh forecast's own slug.
+do $$
+declare
+  b timestamptz := '2026-12-26 03:30Z';
+  new_slug text := '15216-20261226-1230';
+  old_slug text := '15216-20261226-0025';
+  p jsonb := '[{"band":"detail","validTime":"2026-12-26T03:35:00Z","complete":true,"municipalities":[
+    {"code":"15216","prefecture":"新潟県","municipality":"糸魚川市","minimumMmPerHour":80,"basetime":"20261226033000"}]}]';
+begin
+  if not public.ingest_national_rain_case_version(b,p) then raise exception 'fresh ingest after gap rejected'; end if;
+  if not exists (select 1 from public.national_rain_cases
+      where slug=old_slug and status='interrupted' and ended_at is null and details_expire_at is null
+        and last_base='2026-12-25 15:25Z')
+     or not exists (select 1 from public.national_rain_cases
+      where slug=new_slug and status='forecast' and first_base=b and last_base=b)
+     or not exists (select 1 from public.national_rain_case_versions where slug=old_slug and base_time='2026-12-25 15:25Z') then
+    raise exception 'gap joined unrelated rain or fabricated closure';
+  end if;
+end $$;
+
 rollback;
