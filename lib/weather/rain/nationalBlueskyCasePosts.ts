@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { rainCaseSlug, type RainCase } from "./nationalRainCaseDisplay";
-import { forecastTime } from "./nationalForecastSnapshot";
+import { rainCaseSlug, type RainCase, type RainCaseVersion } from "./nationalRainCaseDisplay";
+import { forecastTime, NATIONAL_FORECAST_FRESHNESS_MS } from "./nationalForecastSnapshot";
 import type { ForecastPostCandidate } from "./nationalForecastBluesky";
 
 export const HOUR_MS = 3_600_000;
@@ -36,6 +36,34 @@ export type CasePost = {
   text: string;
   expires_at: string;
 };
+
+
+export type PublicationEvidenceCase = PublicationCase & Pick<RainCase, "last_base">;
+export type PublicationEvidenceVersion = Pick<RainCaseVersion, "slug" | "base_time" | "slots">;
+
+/** #506: a case link must be backed by its own recorded detailed forecast.
+ * Do not turn a stale case or a newer but unrelated edition into a match.
+ * Historical digest items may refer to an ended case; interrupted cases are
+ * excluded because their continuity and completion are unknown. */
+export function matchingCasePostVersion(item: PostItem, cases: PublicationEvidenceCase[],
+  versions: PublicationEvidenceVersion[], now: number): PublicationEvidenceVersion | undefined {
+  const incident = cases.find(c => c.slug === item.slug && c.municipality_code === item.slug.slice(0, 5)
+    && c.municipality === item.municipality && c.prefecture === item.prefecture);
+  if (!incident || !rainCaseSlug.test(incident.slug) || !["forecast","ended","verified"].includes(incident.status)) return;
+  const valid = forecastTime(item.forecast_time), first = forecastTime(incident.first_base), last = forecastTime(incident.last_base);
+  if (![valid,first,last,now].every(Number.isFinite) || first > last || last > now) return;
+  // Active records must follow the same freshness window as the source.
+  // An ended/verified case is allowed only for historical (digest) items.
+  if (incident.status === "forecast" && now-last > NATIONAL_FORECAST_FRESHNESS_MS) return;
+  if (incident.status !== "forecast" && (item.intensity !== 30 || valid > now)) return;
+  return versions.filter(v => {
+    const base=forecastTime(v.base_time);
+    return v.slug===incident.slug && base>=first && base<=last && base<=now &&
+      valid-base>=5*60_000 && valid-base<=30*60_000 &&
+      Array.isArray(v.slots) && v.slots.some(slot => slot.band==="detail" && slot.state==="rain" &&
+        slot.tier===item.intensity && forecastTime(slot.validTime)===valid && !!slot.basetime && !!slot.radarTile);
+  }).sort((a,b)=>forecastTime(b.base_time)-forecastTime(a.base_time))[0];
+}
 
 export function linkCasePostItems(candidates: ForecastPostCandidate[], cases: PublicationCase[], now: number): PostItem[] {
   const byCode = new Map(cases.filter(c => c.status === "forecast" && rainCaseSlug.test(c.slug)
