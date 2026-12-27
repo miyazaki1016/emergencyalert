@@ -1,14 +1,46 @@
 {
   "repository": "miyazaki1016/emergencyalert",
-  "generated_at": "2026-12-26T07:16:02.586344+00:00",
+  "generated_at": "2026-12-27T07:10:49.502687+00:00",
   "coverage": {
-    "prs": 359,
-    "pr_cases": 359,
-    "branches": 136,
+    "prs": 361,
+    "pr_cases": 361,
+    "branches": 138,
     "errors": [],
-    "api_calls": 15
+    "api_calls": 19
   },
   "cases": [
+    {
+      "id": "pr-515",
+      "title": "docs: VISION-021 気象を起点に暮らしの変化をさきどりする構想追補",
+      "summary": "開発資産の把握・引継ぎ・レビューを支援する変更",
+      "state": "open",
+      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+      "topics": [
+        "開発管理"
+      ],
+      "conclusion": "未確認",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "search_text": "docs: VISION-021 気象を起点に暮らしの変化をさきどりする構想追補 開発資産の把握・引継ぎ・レビューを支援する変更  {} # 構想台帳の追補（文書のみ）\n\nRefs #514, #327 [所有者の決定](https://github.com/miyazaki1016/emergencyalert/issues/327#issuecomment-8112596738)\n\n- VISION-021 を延長し、気象を起点とする暮らしの変化まで先回りする基本思想を記録。既存VISION-002・005・007、第73回・第78回を再利用。新規VISION IDは作らない。\n- 冬の大雪と交通、停電・宅配（MY地域）を先行、次に熱中症。休校・イベントは後。思想・優先順位と未確定の取得・契約・表示案を分離。\n- 予告／実施／復旧、未発表・未取得・鮮度切れ、公式出典・時刻、警報優先とデータの正直さを受入条件に。文書のみ。アプリ、DB・SNS・通知・本番変更なし。#512/#513とは独立。\n- [Issue preflight](https://github.com/miyazaki1016/emergencyalert/actions/runs/52070766001)：NO_STRONG_MATCH / publication confirmed / preflight、publish success / 指紋独立照合一致。新規性の証明ではない。PR preflightは変更パスを含むため、追加候補が出たら原本を確認し判断記録を追加。\n- Muse監査・所有者思想確認後に別途main判断。Draft維持。本番・実機は別案件。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-155\",\"decision\":\"distinct\",\"reason\":\"原本HEAD a83e3f018e60daba771bf832fdfb05d480c58549 はJASPIC旧Windows MIME比較／無送信移植と管理者通知。今回の生活波及の構想追補ではメール移植・送信・運用実装を一切変更しない。履歴文書の共通パスのみ。\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/pull/155\"},{\"id\":\"pr-191\",\"decision\":\"distinct\",\"reason\":\"原本HEAD 5bec7803eea833327f74e3b1bfaee565cfbe1e44 は旧JSON照合で許可した防犯9件の限定配信、再送抑止。今回の冬の交通等の構想追補は対象・データ・配信のいずれも別。\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/pull/191\"},{\"id\":\"pr-193\",\"decision\":\"distinct\",\"reason\":\"原本HEAD 4703a0eea48abc7e96c5ad3e252ddb52033edff7 はJASPIC Gmail認証期限・管理者運用異常通知。通知設定やDB、実送信はこの文書追補の対象外。\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/pull/193\"},{\"id\":\"pr-195\",\"decision\":\"distinct\",\"reason\":\"原本HEAD cd57655109506e45c14c2d719190df1a6c4df418 は雨通知onset/actionable/endingの研究・未通知ケースの評価基盤、UNKNOWN欠損処理。欠測を安全としない考え方は整合するが本務は道路等の公式情報源の費用・再公開条件の構想記録のみで、雨評価・通知コードを再利用・変更しない。共通curated履歴への追記に留める。\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/pull/195\"}]}\n-->\n\n## 追加決定（2026-12-27）\n- 費用ゼロが最重要：生活波及情報は無料かつ機械取得・再利用可能な公式発表に限定しVISION-015を接続。有料契約・JARTICリアルタイム配信は費用を賄える柱ができるまで保留。\n- 予防的／突発的な通行止め、原因、予告／実施中／解除見込み／解除済を分け、未確認の利用条件や情報欠落を補作しない。契約・支払いなし。\n- [追加Issue照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/52071265652)：NO_STRONG_MATCH、confirmed、preflight/publish success、依頼SHA独立一致。文書のみ。既存PR照合判断は継承する。\n  [] docs/DEVELOPMENT_LEDGER.md docs/PRODUCT_VISION_INDEX.md docs/work-history/curated.json # アメふる 自動棚卸し用の運用索引\n\n> **人が更新する案件の状態・担当・次の一手は [開発台帳](DEVELOPMENT_LEDGER.md) に集約。** この索引は既存の自動棚卸しが参照する案件ID・照合名・パスと、GitHubから取得した事実を保持する。\n\n| ID | 照合名 | 照合用の所在 |\n| --- | --- | --- |\n| A-01 | 重複通知・エピソード | `docs/FORECAST_EPISODE_FIX_20261029.md` |\n| A-02 | 予測40分後通知・30分境界 | `docs/audits/FORECAST_HORIZON_20261101.md` |\n| A-03 | 旧履歴Deep Link | `docs/audits/FEATURE_RECONCILIATION_20261101.md` |\n| A-04 | 旧履歴復元計画 | `docs/audits/INVENTORY_RECONCILIATION_20261101.md` |\n| A-05 | 雨域研究・旧通知テスト | `docs/audits/TEST_CASE_RECONCILIATION_20261101.md` |\n| A-06 | 匿名認証・旧監査証拠 | `docs/audits/LEGACY_AUDIT_FOLLOWUP_20261101.md` |\n\n自動取得は確認候補。案件の進捗・本番状態を自動確定しない。旧運用手順と状態は[整理前の運用索引](https://github.com/miyazaki1016/emergencyalert/blob/9d47267330929aa4c2142bdd0c829185fe022d18/docs/DEVELOPMENT_OPERATIONS_INDEX.md)で確認できる。\n\n<!-- OPERATIONS_INVENTORY_START -->\n## GitHub自動棚卸し（確認用の事実）\n\n> これはPRの状態だけを示し、開発完了・本番反映・実装重複を意味しません。\n\n開発台帳: [DEVELOPMENT_LEDGER.md](DEVELOPMENT_LEDGER.md)\n\n| Open PR | タイトル | Head branch |\n|---|---|---|\n| #25 | test: verify live JMA early rain data in CI | test-jma-early-live-smoke |\n| #59 | Add nationwide heavy-rain scan proof | feat/national-heavy-rain-preview |\n| #60 | docs: 美咲との気象・防災連携契約案（未実装） | docs/misaki-weather-integration-20261016 |\n| #61 | feat: LIVE JAPAN 生きている日本列島の体験試作 | feat/live-japan-experience-prototype |\n| #62 | test: measure real JMA Z4 stride-2 missed rain regions (read-only) | test/z4-stride-parity-20261016 |\n| #63 | WIP: MYアメふる通知履歴・実天気フィードバック・判定根拠（検証用） | feat/my-rain-notification-history-20261019 |\n| #73 | fix: retained notification history stays viewable beyond seven days | fix/archived-history-beyond-seven-days-20261023 |\n| #88 | docs: 通常雨通知の見直し仕様と検証条件 | docs/rain-notification-phase1-20261026 |\n| #93 | WIP: 通知重複防止・配信整合性の第1優先監査 | audit/push-concurrency-20261026 |\n| #94 | docs: 降るよ最優先の製品方針と研究所在を総覧へ | docs/rain-start-first-index-20261028 |\n| #95 | 設計: 前回通知を踏まえた雨接近メッセージ | research/contextual-rain-alerts-20261028 |\n| #96 | 外部AIレビュー用の安全な静的ページ（プレビュー専用） | docs/external-ai-review-preview-20261028 |\n| #97 | Preview only: 外部AIレビュー用の公開総覧 | review/external-ai-page-20261028 |\n| #98 | 研究: 通知予測と実況の自動答え合わせ基盤 設計 | research/notification-replay-20261029 |\n| #109 | 研究用: 大雨予測の継続性判定（通知ロジック非接続） | research/severe-rain-consistency-20261101 |\n\n全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。\n既存案件ID・判断欄は変更しません。\n\n<!-- OPERATIONS_INVENTORY_END -->\n  # 全国大雨予報とMYアメふるの5分起動\n\n[Issue #250](https://github.com/miyazaki1016/emergencyalert/issues/250) · [着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/43849922596)\n\n## 実装\n\n- 全国走査は毎時00分起点で5分間隔。PR #243の全画素z4探索、z10絞り込み、厳密LRPM、欠落・未知色の失敗扱いを使用。z4の1mm探索は絞り込み専用。z10の気象庁色から30・50・80mm/hを区別し、自治体ごとに最大階級を採用する。6予報フレームのいずれかが欠けた場合は保存しない。\n- 新しい完走結果をSupabaseに1件保存する。基準時刻から10分の締切を走査とDBの両方で確認し、同じ枠や古い枠での上書きを防ぐ。欠落枠は取り戻さず、新しい完走枠を保存した上でActionsに失敗として残す。Vercelの既存予報APIは保存済みデータを読み、既存の表示時鮮度・有効時刻フィルターを適用する。隔離環境用のURL／ファイル設定は従来どおり優先される。\n- MYアメふるは毎時02分起点で5分間隔。既存のSupabase `watch-rain` をトークン認証で1回呼ぶ。HTTP失敗、対象単位の失敗や競合をActionsに記録する。応答には対象情報が含まれるため、ログへは集計だけ出す。\n- ジョブごとに同時実行1本。GitHub Actionsの通常のconcurrencyでは待機枠が最大1本で、新しい実行が待機枠を置き換える。全国は開始時に最新基準枠を選び、MYは作成から4分以上経過した実行と再実行を拒否する。GitHub側で実行記録自体が作られない遅延・欠落も起こり得る。\n- MYの二重送信対策は現行の地点ごとのDBリースと、イベント／購読単位の永続的な配信取得を利用する。旧実行元の停止、現行Pushガードを備えたEdge Functionのデプロイ一致、タイムアウト時の照合を稼働前に確認する。\n\n## 根拠\n\n- [Issue #220の適時性判断](https://github.com/miyazaki1016/emergencyalert/issues/220#issuecomment-6891177704)を採用。 [連続4枠の証拠](https://github.com/miyazaki1016/emergencyalert/issues/220#issuecomment-6891450033)は9,969タイルで欠落なし。4枠中1枠は5分超で、全枠10分以内。今回の30mm/h保存経路について、本番相当の長時間走査が残る。\n- [PR #243](https://github.com/miyazaki1016/emergencyalert/pull/243) の `4e3ef008` を移植。 [Muse独立QA](https://github.com/miyazaki1016/emergencyalert/issues/220#issuecomment-6887241852)の5,750タイル・2枠と、未収録海上タイルの厳密な除外条件を引き継ぐ。\n- [PR #59](https://github.com/miyazaki1016/emergencyalert/pull/59) の47県N03資材と精密照合の研究を再利用。83照合ケース・符号化32MiB LRUの実測はPR #59の分割PoCの条件であり、このランナーのメモリ測定とは区別する。\n- [PR #181](https://github.com/miyazaki1016/emergencyalert/pull/181) の全画素・欠損時失敗を維持。 [PR #62](https://github.com/miyazaki1016/emergencyalert/pull/62) のstride=2で88雨域中47雨域の完全見逃し結果を受け、間引きを使わない。\n\n## 稼働前に残る作業\n\n1. Draft PRの最新HEADの通常CIと自動照合を確認する。隔離環境でN03/LRPMの組み合わせ、30mm/h以上を含む複数枠、欠損・遅延と保存、Vercel相当の表示、watch-rainの模擬呼出しを確認する。\n2. 承認後、既存の [LRPM成果物](https://github.com/miyazaki1016/emergencyalert/actions/runs/43653446881/artifacts/14136872031) と同一SHA256のアーカイブを非公開の `national-rain-n03/20260101/lrpm-20260101-v1.tar.gz` に上書きなしで配置し、[保存SQL](sql/national-rain-forecast-snapshot.sql)を適用する。11月16日の読み取りでは47県のN03既存、指定LRPMパス未配置、Push取得関数あり。N03は47件合計約462MB。5分ごとの再転送を避けるため、既に公開検証成果物に含まれたN03とLRPMだけを版固定のActionsキャッシュに保存する。公開リポジトリのキャッシュからこれらの資材が見える前提で運用し、認証情報・署名URL・利用者データはキャッシュに入れない。Vercelの既存URL／ファイル上書き設定が残っていれば切替時に確認する。\n3. Actions Secretsに `RAIN_ACTIONS_SUPABASE_URL`、`RAIN_ACTIONS_SUPABASE_SERVICE_ROLE_KEY`、`RAIN_ACTIONS_WATCH_CRON_TOKEN` を設定する。各ジョブの本番有効化は変数 `NATIONAL_HEAVY_RAIN_ACTIONS_ENABLED=true` と `MY_RAIN_WATCH_ACTIONS_ENABLED=true` で行う。設定時に旧スケジューラの稼働状態を確認する。両変数は承認まで設定しない。\n4. 稼働後の確認は下記のActions履歴と実際の新着枠・保存時刻・監視結果を使う。15分以上成功がない場合はActionsの遅延、失敗、無効化と直近基準時刻を点検する。公開リポジトリの無活動60日による停止も確認項目に含める。停止時は対象の有効化変数を解除する。\n\n```sh\ngh run list --repo miyazaki1016/emergencyalert --workflow national-heavy-rain-schedule.yml --event schedule --limit 12\ngh run list --repo miyazaki1016/emergencyalert --workflow my-rain-watch-schedule.yml --event schedule --limit 12\n```\n  # 雨の判定ラボ：開発者専用の比較画面\n\n- **2026-10-29 美深町538・539監査**：[画像・最終状態・再通知の根拠と残課題](BIFUKA_NOTIFICATION_AUDIT_20261029.md)。ブランチ `audit/bifuka-notifications-538-539-20261029`。両件の全処理COMPLETEを確認。通知条件は未変更。表示の明確化は検証後に反映。\n\n## 所在と目的\n- ブランチ：`feat/rain-comparison-dashboard-20261029`。\n- 画面：`/dev/rain-lab`。公開予定の一般向け履歴とは分離。履歴コンポーネントは変更しない。\n- 点・500m面・併用を同じケース／発表／対象時刻で比較する。閾値20/40/60%は未校正の仮説。通知条件・Push・既存評価workerは変更しない。\n\n## 表示と判断の限界\n- 地点・期間・通知種別・閾値で絞り込み、3方式すべてが判定できた共通コマで一致・偽陽性・偽陰性を比較。保留・正解欠測は別表示。ケース数とコマ数を分ける。\n- 現地／地点カメラの確認を主評価、レーダー中心との一致を別タブとする。独立した地上雨量計との自動照合は未実装。\n- 予測と実況の同じ対象時刻を並べ、250/500/1000m円、欠測、取得時刻、当時入力との一致、占有率を表示。後から回収した画像であることを明示。\n- 地点確認は専用テーブルへ保存し、一般向け履歴の回答は変更しない。実際の確認時刻が対象コマの前後2分30秒、現地／地点カメラ、地点確認済みだけを正解候補とする。相反する観測は保留。近隣情報・不明・未来の観測は正解にしない。\n- 研究用の点候補は本番エンジンの完全再現ではない。通知されたケースだけの比較で、無通知の雨の見逃し率、全体の精度改善、採用可否の自動判定は行わない。\n- 期間内最新100通知ケースまで取得。データ0件では一致率を作らない。保存済み固定地点PROBEは別枠で、実通知・現在の天気・精度の証拠として扱わない。\n\n## 権限\n- Supabase既存の認証済みIDと管理者許可リストを照合。URLやnoindexだけに依存しない。新規匿名ログインを画面から作らない。\n- 許可された開発者だけが、自分の登録地点の評価・画像・比較・地点確認を閲覧できる。処理稼働状況のみシステム集計。\n- 許可リストはクライアントから変更不可。非許可者・未認証者は研究データ不可。一般利用者に開発リンクは表示しない。\n- 現在通知を受けている確認済みPWAのIDだけを別途許可する。IDはソース／移行SQLに固定しない。他のブラウザへ自動許可しない。\n- 地点確認はケース＋所有者の複合外部キー、RLS、入力制約、更新時刻トリガーで保護。親ケースの90日削除に従って削除。\n- 切り戻しは許可リストのenabledをfalseにする。画面は再読込／最大60秒の更新でデータを消去。取得済みの端末表示を瞬時に遠隔消去する仕組みではない。\n\n## 検証・本番反映\n- ローカル233テスト成功。隔離Postgres互換環境で開発者の自己データ・一般利用者拒否・自己昇格拒否・他所有者拒否・観測保存と未来時刻拒否を確認。CIにもSQL試験を追加。\n- 本番ビルドを確認。ブラウザの起動はこの実行環境のsocket制限で失敗し、実機の画面／操作確認は未完了。表示確認済みとは扱わない。\n- 2026-10-29 13:01 JST相当の読み取りで、受理済み実通知の評価記録が2件（03:45/03:55 UTC）入り始めた。実況・画像・比較はPENDING。地上の正解を推測入力しない。\n- 本番反映結果は下に追記する。\n\n## 次の一手\n1. 通知を受けている通常のPWAから開発リンクを開き、画像と処理状態を確認。\n2. 確認できた現地の天気だけを記録し、独立した複数の雨／非雨ケースで偽陽性・偽陰性・保留率を比較。\n3. 無通知サンプルと独立した地上観測を追加する設計を作り、閾値・採用条件を検討する。それまでは通知条件を維持。\n\n## 反映・確認チェックポイント\n- 実装PR：[#102](https://github.com/miyazaki1016/emergencyalert/pull/102)。初回head `128791dc03bb3e3d8bd7f4698fc275a1017e7a14`。\n- 本番DB移行 `rain_research_dashboard` 適用成功。現在の通知用PWAの確認済みIDを1件許可。端末IDは公開資料へ転載しない。\n- 本番でauthenticated roleとJWT subjectを設定した読み取り試験：開発者は所属1・自己ケース2・稼働ログ21件。自己昇格INSERT不可、通知評価UPDATE不可。非許可subjectは所属／ケース／画像／稼働ログ／地点確認すべて0件。試験トランザクションはrollbackし、偽の通知や地点観測は追加していない。\n- Preview `emergencyalert-biixltboo-kishibojim.vercel.app` が対象headでREADY。`/dev/rain-lab` はHTTP200、noindex、初期権限確認表示を確認。未認証HTMLにケースデータは埋め込まない。ブラウザ実行・実機操作は未確認。\n- セキュリティadvisorは研究テーブルのRLS未設定を検出していない。既存の匿名認証を使うためauthenticated向けポリシーに [Anonymous Access Policies](https://supabase.com/docs/guides/database/database-advisors?queryGroups=lint&lint=0012_auth_allow_anonymous_sign_ins) 警告が出るが、許可リスト＋自己所有制約を必須とし、未認証anonロールへ研究権限は付与していない。既存のpg_net配置等の警告は今回の変更対象外。\n\n- PR #102をmainへ統合済み。統合コミット `de9b480293d5db68e3d1497db28f86179dd71c8a`。初回headのverify／phase1-feedback-rls／phase1-feedback-http全3ジョブ成功。\n- Production deployment `dpl_C8P84XJRsgvZnesM3nRQ1ToHPJ9j` が上記コミットでREADY。[本番の専用画面](https://emergencyalert-gilt.vercel.app/dev/rain-lab) はHTTP200、noindex、権限確認の初期表示を確認。\n- 未認証anonロールの許可リストSELECT／ケースSELECT／地点確認INSERTはすべて不可。本番確認時に画像保存19行まで進行したが、地上観測・予測改善の証拠ではない。実機表示と認証済みPWAの端末操作確認は引き続き未完了。\n\n- 続き：不一致を有無・時刻・強度・範囲・地点確認・保留に分け、具体的な値と理由を表示。詳細仕様は[538・539監査](BIFUKA_NOTIFICATION_AUDIT_20261029.md)末尾。通知条件・保存済み評価結果は変更しない。\n\n- 不一致理由の追加はPR #103でmain統合、本番READY・専用URL HTTP200を確認。247テスト・CI成功。現地正解と物理的原因は確定せず、追加UIの実機確認は未完了。\n # 「それ、前にやってるよ」を着手前に提示する運用\n\n## 合格待ちは担当AIが継続する（利用者の追加合図は不要）\n\n「進めて」「りょ」等で依頼範囲が確定したら、Issue登録 → 結果取得 → 原本確認 → 判断の一括記録 → 再照合待機 → 合格確認 → 許可された本題を、可能な限り同じ応答内で連続実行する。判断記録だけで応答を終えたり、「続けてよいか」を利用者に聞いたりしない。合格前の案件作業禁止は維持する。\n\n通常チャットでは、まずIssue本文とbotコメントを取得する。未完了なら環境で利用可能な待機機能を使い、目安15〜30秒間隔で再取得する（短時間の連続API呼出しは避ける）。待機中は本文を変更しない。新しい実行が止まるため、結果取得のためだけにIssueを繰り返し編集しない。要確認候補の判断は原本を読んで一括記録する。合格確認後は追加の「りょ」を待たず、元の許可範囲で続ける。\n\n再取得を続けても通常の実行上限を超える、権限・取得エラーがある、応答環境の上限に達した場合だけ、最新状態・Issue URL・分かる実行ID・未着手であることを残して停止する。目安は1回の照合につき10分以内、個々の待機は60秒以内。環境に待機機能がない場合も、その制約を明示する。応答終了後に自動再開できるとは約束しない。\n\n同一Issueの依頼本文・判断記録が一致し、履歴の鮮度・収集状態が既存基準内で、既存の確定合格と実行成功を確認できる場合は、その合格を再利用する。同じ案件の続きへの「りょ」だけではIssue作成・本文編集・再照合をやり直さない。依頼内容・判断・対象が変わった場合やPRの変更パスで新しい候補が出た場合は、既存ルールどおり再照合する。合格確認済みであることは一度簡潔に示し、待機のたびに利用者の操作を求めない。\n\n## 照合完了まで案件作業を開始しない（共通・必須）\n\n引継ぎは「照合段階」と「案件作業段階」の順に行う。照合段階で許されるのは、依頼・制約の確認、既存Issueの登録・更新、照合結果の取得、提示候補の原本確認、reuse／extend／distinctと証拠の記録、再照合の待機・再取得だけ。案件固有の原因調査、仕様検討、設計、コード変更、実験・再測定は、読み取り専用であっても合格確認前に始めない。\n\n通常チャットでもIssueのbotコメントを間隔を空けて再取得し、最新の依頼本文・判断記録に対応する結果を待つ。「起動した」「判断を書いた」「結果待ち」は合格ではない。応答を続けられない場合は「照合待ち・案件未着手」で止め、次の応答では結果取得から再開する。利用者にサイト確認を求めたり、待機の代わりに案件作業を進めたりしない。\n\n着手前に、Issue URL、実行ID／URL、最新依頼・判断との一致、publication_status=confirmed、preflightジョブのsuccess、判定を確認して報告する。要確認候補がある場合はREVIEW_RECORDEDが必要。NO_STRONG_MATCHは照合成功として区別して記録し、候補なしを新規性の保証にしない。未取得・実行中・失敗・INCOMPLETE・REVIEW_REQUIRED・PUBLISHING・SUPERSEDED・本文不一致では着手不可。本文を変更したら旧合格は流用しない。\n\n合格確認後も、元の依頼で許された作業範囲だけを進める。照合成功は、DB変更・通知送信・マージ等の追加許可でも、変更後CI成功や案件完成の証明でもない。これは担当AIの必須運用であり、GitHubからチャット内の行動を物理的に停止する仕組みではない。\n\n\n新規実装・調査・修正・再測定の前に、担当AIはユーザーの依頼文をそのまま渡して自動照合する。利用者に検索語を考えてもらわない。履歴を見るよう促すだけで作業を開始しない。\n\n## 通常チャットからの引継ぎ（標準経路）\n\n**引継ぎ先は通常チャットを基本とする。WorkやローカルPythonの実行環境を前提にしない。** Pythonを実行できなくても、GitHub連携でIssueの作成・本文更新とActions結果・ログの読取りができれば、既存のGitHub Actionsに実行を任せられる。\n\n1. 最新mainの `AGENTS.md`、この手順、対象の総覧・台帳をGitHub連携で読む。今回の作業と同じIssueがある場合はそのIssueを再利用し、別案件のIssueは流用しない。\n2. 今回の依頼文・目的・守る条件・直前の状況を、対象リポジトリのIssueのタイトルと本文へ登録する。**ソラがGitHub連携で登録し、利用者へPythonやPC操作を求めない。** Issue作成・本文編集で `Existing work preflight (read-only)` が自動起動する。\n3. 結果返却処理の導入後は、GitHub連携でIssueコメント一覧を取得し、`github-actions[bot]` の `development-preflight-result:v1` コメントを読む。実行ID・URL・照合結果・原本リンク・判断記録を同じ場所で取得できる。今回のIssue本文の依頼内容・判断記録に対応する結果か照合する。Issueのupdated_atはコメントでも変わるため、時刻だけの一致を要求しない。コメントがまだない、依頼内容が変わった、公開処理が失敗した場合は照合未完了として待機・再取得する。旧成功を流用しない。必要ならコメントの実行IDからジョブ・ログを取得する。専用の実行一覧ツールがなくても、汎用GitHub取得で `https://api.github.com/repos/OWNER/REPO/actions/runs?event=issues&per_page=100` が使えるか確認する。\n4. `REVIEW_REQUIRED` は原本確認待ち。提示されたコード・数値・検証対象SHA・未統合研究・残課題を読み、各要確認候補の `id`、`decision`（`reuse`／`extend`／`distinct`）、具体的な `reason`、出力に含まれる `evidence` URLを、Issue本文の `history-preflight` ブロックへ記録する。形式は後述のIssue／PR本文の例を使う。\n5. **最新の本文・判断記録・HEADで評価された実行**を確認する。照合は実行のたびにGitHub APIから対象の最新原本（本文・判断記録・状態・PRのHEAD／base・main）を取得し直すため、本文編集で作られた新しい実行でも、**古い実行の再実行（Re-run）でも、どちらも最新内容で評価される**（後述「最新原本の再取得と再照合の経路」）。ただし再実行の場合は試行番号（run attempt）が増えていることと、結果の指紋・対象HEADが現在の原本と一致することを必ず確認する。一致しない結果は古い合格として流用しない。`REVIEW_RECORDED` なら記録した再利用方針で未解決分のみ進める。`NO_STRONG_MATCH` でもコード・台帳を確認する。`INCOMPLETE`、権限待ち、実行待ち、結果取得不能は照合完了扱いにしない。\n6. 後でPRを作る場合は、Issueをリンクし、**PR本文にも**その時点の候補に対する `history-preflight` 判断を記録する。Issueの判断がPRへ自動転記される仕組みはない。PRでは変更パスも照合するため、候補が増えたら追加確認する。\n\n必要なGitHub連携の機能・権限がそのチャットにない場合は、不足する操作を具体的に伝え、実行済みと報告しない。ローカルPythonがないことと、Actions経由でも照合できないことは区別する。既存のマージ・デプロイ・DB・認証・通知送信の許可範囲は引継ぎ後も維持する。Issue登録・本文更新はVercelへのコードpushや本番デプロイではない。自動コメント送信は追加しない。\n\n## 最新原本の再取得と再照合の経路（Issue #304／PR #305）\n\n実例：emergencyalert PR #300 では、判断記録を本文へ入れた後に古い実行を再実行しても、古い `GITHUB_EVENT_PATH` の本文で評価され `REVIEW_REQUIRED` のままだった（[失敗実行 45366196961](https://github.com/miyazaki1016/emergencyalert/actions/runs/45366196961)）。これを解消するため、照合器はイベント本文を信用しない。\n\n- **最新原本の取得**：Actions実行中は、イベントが指す番号だけを使い、Issue／PRの最新本文・判断記録・状態・PRのHEAD／base・mainをGitHub APIから取得し直す。取得に使うのは読み取り専用権限（`contents`／`pull-requests`／`issues` の read）で、照合ジョブに書き込み権限は付けない。\n- **途中変更の拒否**：照合の開始時と終了時に原本を取り直し、本文・状態・HEAD・mainのいずれかが変わっていたら合格にせず `INCOMPLETE` とする。比較対象は本文・状態・HEAD・mainだけに限定し、コメント件数・リアクション・更新時刻のような無関係な変化では「変更あり」にしない。\n- **指紋の引き継ぎ**：照合した最新本文の指紋（タイトル＋本文のSHA-256）を照合結果に記録し、Issueへの結果公開処理はその指紋と現在の本文が一致する場合だけ公開する。古い実行の結果や、別HEAD・別本文の合格は再利用できない。PRの結果には対象HEAD（`subject_head_sha`）も記録する。\n- **再照合の経路は3つ**：(1) Issue／PR本文の編集イベント（標準）。(2) 古い実行の再実行（Re-run）— 最新原本で評価し直されるため、判断記録を入れた直後にも使える。(3) `workflow_dispatch`（手動起動）— `issue_number` または `pull_request_number` を指定すると、その対象の最新原本で再照合する。番号以外の内容は入力から受け取らない。自由文の照合は従来どおり `task` 入力を使う。手動起動の結果はSummaryと成果物で確認し、Issueへの結果コメントは通常経路の実行が公開する。\n- **重複・ループ・競合の防止**：同一Issue／PRの実行はconcurrencyで直列化し、古い実行は新しい実行に置き換わる。結果コメントはbot専用の管理コメント1件だけを更新し、`issue_comment` では起動しないためループにならない。公開より新しい実行結果がある場合は上書きせず、公開中に本文が変わった結果は `SUPERSEDED` にする。\n- **再試行の上限と報告**：同一の指紋・同一HEADに対する再照合の試行は最大3回まで。取得エラーが続く、3回を超える、権限エラーがある場合は、それ以上繰り返さず、最新状態・実行ID／URL・未着手であることを添えて総合担当へ報告する。合格が確認できるまでは案件作業を始めない。\n- **合格後の自動再開と合格の再利用**：`REVIEW_RECORDED`／`NO_STRONG_MATCH` を最新の指紋・HEADで確認したら、利用者の追加指示を待たず、元の許可範囲の作業を再開する。本文・判断記録・HEADが変わっていない有効な合格は再利用し、無駄な再照合を繰り返さない。本文・判断・HEADのいずれかが変わったら再照合する。\n\n## 実行環境が使える場合のCLI（任意の経路）\n\n```sh\npython3 scripts/develop # 着手前の既存成果自動照合：受入確認\n\n更新日：2026-11-25\n\n## 最新原本の再取得・自律再照合（2026-11-25、Issue #304／PR #305）\n\n発端はPR #300の実例：判断記録を本文へ入れた後に古い実行を再実行しても、古い `GITHUB_EVENT_PATH` の本文で評価され `REVIEW_REQUIRED` のままだった（[失敗実行 45366196961](https://github.com/miyazaki1016/emergencyalert/actions/runs/45366196961)）。\n\n- 照合器はイベント本文を信用せず、番号だけを手がかりにIssue／PRの最新本文・判断記録・状態・PRのHEAD／base・mainをGitHub API（読み取り専用権限）から取得し直す。照合の開始時と終了時で原本が変わっていたら合格にしない。コメント件数など無関係な変化は変更とみなさない。\n- 照合した最新本文の指紋と対象HEADを結果に記録し、Issueへの結果公開は指紋が現在の本文と一致する場合だけ行う。別本文・別HEADの合格は再利用できない。\n- 再照合の経路は、本文編集イベント、古い実行の再実行（Re-run）、手動起動（Run workflowでIssue番号／PR番号を指定）の3つ。合格確認後は担当AIが追加指示を待たず元の作業を再開し、本文・判断・HEADが変わっていない有効な合格は再利用する。再試行は同一指紋・同一HEADで最大3回までとし、解決不能時のみ総合担当へ報告する。\n- 回帰確認：Python単体テスト21件・Node公開処理テスト12件が成功（いずれもPR #305のCIでも実行）。PR #300型の再発防止として「古いイベントの判断記録が最新の判断記録に置き換わる」「古いイベントスナップショットでも最新の指紋なら公開できる」「対象番号・本文が違う指紋は公開しない」を自動テストで固定した。\n- 要求元の照合：Issue #304 自身の着手前照合は [実行 45528740096](https://github.com/miyazaki1016/emergencyalert/actions/runs/45528740096) で合格済み。本修正PR自身の照合・CI結果は [PR #305](https://github.com/miyazaki1016/emergencyalert/pull/305) のChecksで確認する。\n- 運用手順の正本は [運用と実行方法](WORK_HISTORY_PREFLIGHT.md) の「最新原本の再取得と再照合の経路」。\n\n## 実データの再発見\n\n依頼文「全国の雨雲の候補抽出を軽くしたい。1ピクセルおきに間引いて走査しても大丈夫か比較する」から、未統合研究PR #62を最上位に提示。PR #181の修正案とPR #59の全国処理も併せて提示。既存結論は以下のとおり。\n\n2026-10-16の実況3時刻＋予報3時刻、各6タイル、30mm/h以上、4近傍連結。全タイル取得済み。stride2は132/177画素（74.6%）を省略し、47/88雨域（53.4%）を丸ごと見逃した。この条件で間引きの安全性は支持されない。PNG復号を含む平均走査はstride2約20.8〜24.8ms、stride1約24.9〜26.5ms。二重復号を一重にした比較では候補一致を6時刻すべてで確認。これは特定時刻・z4内の比較で、z4対z10の解像度保証、実際の的中率、本番負荷上限の保証ではない。PRは未統合の研究。\n\n## 回帰確認\n\n- 自動照合の新規回帰10件成功。表記揺れ、数値結論、PR番号、コードパス、同一HEADの重複候補、削除ブランチ保全、判断記録、古い履歴・取得不能、秘密情報のマスクを確認。\n- 既存の開発管理テストを含む計69件成功。\n- 実行例では候補の原本URL・残課題・main統合と本番反映の区別を保持。\n- 未記録時は終了3、根拠URLと具体的な再利用理由を記録すると終了0、履歴未取得・収集エラーは終了2。\n\n担当AIは着手前にコマンドを実行し、Issue・PRでも自動チェックする。PR側はbaseのプログラムで照合し、候補確認が足りない場合はSummaryと成果物に理由を表示する。この資料のPRでも実行して確認する。\n\n## 確認先\n\n- [導入PR](https://github.com/miyazaki1016/emergencyalert/pull/188)\n- [運用と実行方法](WORK_HISTORY_PREFLIGHT.md)\n- [自動チェック](https://github.com/miyazaki1016/emergencyalert/actions/workflows/development-preflight.yml)\n\n## 残る制約\n\n照合は表記揺れ・語句・コードパスから候補を発見するもので、重複や完成を断定しない。担当AIが原本を読んで再利用・追加検証・別案件を判断する。未知の表現・履歴収集上限では見逃しがあり、候補なしでも通常のコード・台帳確認は必要。ブランチ保護の設定変更、通知送信、本番アプリ・DB・認証変更、外部AI API呼出しは行っていない。\n\n## GitHub上の自動停止の実測\n\n[根拠確認記録なしの実行](https://github.com/miyazaki1016/emergencyalert/actions/runs/42596196568)で `REVIEW_REQUIRED`（終了3）となり、pr-183・pr-62・pr-181 が提示されたことを確認。回帰試験のため意図的に記録を省いた結果で、取得エラーではない。各原本を確認した再利用・追加・別案件の理由と根拠URLを、この資料のPR本文へ記録して再照合する。\n # JASPIC 管理者通知・引継ぎ記録\n\n## 着手前照合と再利用判断\n\n2026-11-10、依頼全文で `scripts/development_preflight.py` を実行。履歴版 `35e99c03cc17b771c8bfd3145d751fb676ba57be`、結果 `NO_STRONG_MATCH`。語句の順位は雨通知系を上位に出したため、候補なしを新規性の保証にせずJASPIC原本も確認した。\n\n[PR #155](https://github.com/miyazaki1016/emergencyalert/pull/155) の保存済み原本、main の OAuth保存、dispatch、production-plan、production-gmail、専用テストを確認。判断は `extend`。暗号化・管理者認可・再認証ページ・送信済み識別・差分制限をそのまま再利用し、運用通知と失敗箇所の記録だけを追加。旧MIME互換研究や実防犯メールの送信試験は繰り返さない。\n\n本番DBでは `jaspic-production-1800-jst` は有効、UTC 09:00（JST18:00）。11月9日18:00に `HISTORICAL_ID_REQUIRES_RECONCILIATION`。その後11月10日06:02 JSTの成功記録で広島9件・滋賀0件。履歴修復・再送は今回の対象外。\n\n## 通知経路\n\nGoogle OAuthとVercelから独立したSupabase pg_cron / pg_netから外部メールAPIへ送る。外部サービス候補はResend（24時間のidempotency保証があり、不明応答の再試行を重複させないため）。本番環境変数・Vaultに外部メール設定は存在しなかった。通知先・差出人・サービスは利用者確認後に設定する。設定前は監視送信を無効にし、防犯情報の既存18時ジョブは変更しない。\n\n認証完了は暗号化更新トークンの保存トランザクションで記録。テストモード7日を管理上の期限とし、約24時間前（5分間隔）から一度通知。既存資格情報のみ `updated_at` からの推定で、Googleが保証した正確な失効時刻ではない。通常のaccess token refreshで期限を延ばさない。\n\n監視自体と同じSupabase全体が停止した場合は、その停止中にメールを出せない。メールAPIの受付成功は受信箱への到達保証ではない。実受信の確認が別途必要。\n\n## 検証と再開手順\n\n- Vitest全体52ファイル338テスト、TypeScript、ローカルNext.js buildが成功。\n- 専用SQL統合検証をPGlite/PostgreSQLで実行。認証日時更新・通常更新時の期限維持・再認証後の旧通知取消・24h境界・期限経過・両県失敗・未起動・認証/送信/一部失敗・中断・重複排除・API不明応答・同一本文/キーのretry・最大3回・23h打切り・日12件上限・非公開権限を確認。ネットワークはfake pg_netで無送信。\n- 実PostgreSQL17での同じ検証は専用GitHub Actionsで実施。実外部メールAPIの受付/受信試験とは区別する。\n- 実ページ `https://emergencyalert.news/jaspic/oauth` のGmail認証・再認証案内・ログインフォームをHTTP GETで確認。新たなGoogle認証操作は管理者本人が行う。\n\n設定は `jaspic_monitor.config` のrecipient/sender、Vault名 `jaspic_monitor_resend_api_key`。秘密値はチャット・ログ・Gitへ書かない。管理者アカウントはauth.usersのjaspic_role=adminで照合済み。外部サービス・差出人・通知先の確認後、運用者向けテスト通知だけをenqueueして有効化し、API受付・実受信を確認する。防犯dispatchはテスト起動しない。\n\n本番適用時はSupabase migrationで `docs/sql/jaspic-admin-monitor.sql` を一度適用する。既存ジョブを止めない。監視メール無効のままでも、トークン更新時の期限記録は稼働する。監視自身がSupabase停止中に検知できない制約を残す。\n # JASPIC 毎日18時の正常完了メール\n\n## 利用者の目的\n\n「ちゃんとシステムが動いてるか知りたいから完了メールは欲しいかな」「うん、お願い」。両県の送信件数をまとめた完了メールを、0件の日にも管理者へ送る。防犯情報そのものの配送や再送は行わない。\n\n## 事前照合・再利用判断\n\n最新mainのAGENTS.mdとWORK_HISTORY_PREFLIGHT.mdを読み、依頼全文と目的、既存監視SQLのパスでdevelopment_preflight.pyを実行。履歴版878fc78230f55749f039a54f2b0ee32270639e89、要確認候補PR #193。原本・現行SQL・専用テスト・本番DBの関数を照合してextendを記録し、REVIEW_RECORDEDで通過。\n\n[PR #193](https://github.com/miyazaki1016/emergencyalert/pull/193)のResend送信経路、Vault、宛先、enqueue、日次上限、同一idempotency keyによる再試行、既存エラー/認証期限通知を再利用。送信基盤の再実装や旧C#のMIME互換実験は不要。\n\n## 動作と本番反映\n\n追加SQL `docs/sql/jaspic-completion-notification.sql` を一度migrationとして適用する。既存5分監視cronのコマンドだけを `completion_tick()` へ更新する。18時の本番dispatch、雨のcron、配送台帳、OAuth、美咲は変更しない。アプリコードの変更がなく、Vercel本番ビルドは不要。\n\n- 18:00〜18:10 JSTに開始し、同日の18時cron成功記録があるSUCCEEDEDを検知する。判定窓は既存の未起動監視と同じ。開始がこの窓内の手動実行を厳密に区別する識別子は既存runにはないため、同じ日に複数成功しても最初の成功だけを日付キーで一度通知する。\n- 完了日時・実行ID・広島県/滋賀県/合計の実送信件数を記載。0件でも両県確認が正常終了したことを明記する。\n- FAILED/RUNNING、完了日時が未来/欠損、監視開始前、48時間より古い履歴は成功メールにしない。県別件数の欠損を0件と推測せず、結果確認の異常通知にする。\n- 完了メールの生成で異常が起きても、既存のエラー・認証期限の送信処理を続ける。内部例外や秘密値は通知へ載せない。\n- 通常は処理終了後の次の5分監視時に通知。外部メールAPIの受付/配送や日次上限の状態によって遅れる可能性はある。\n\n## 検証\n\n既存のprivate monitor統合試験に新しいSQL検証を追加。実際のネットワークはfake pg_netへ置き換え、非0件・0件、繰返しスキャンと同日複数成功、失敗/実行中/未完了/手動/過去履歴の除外、件数欠損、権限、監視生成失敗後の既存送信継続を確認する。\n\n本番ではrollback付きの合成run検証を行い、防犯dispatchは起動しない。実メールは「完了メールのテスト」と明示した管理者向けメールだけを送る。実際の本日の18時処理結果は次の通常実行で確定する。\n\n## ビルド管理の照合\n\nアプリ変更のないSQL追加でも従来の明示許可一覧ではビルドになるため、同じ依頼全文に目的を付記してbuild guardのパスも再照合。PR #188の既存照合基盤をreuse、PR #161のビルド判定をextendとして原本・ポリシー・境界テストを確認しREVIEW_RECORDED。JASPICのSQLと専用検証・履歴管理・判定コード/テストを明示許可するだけで、雨関数やWebアプリ、未知のパスが含まれた変更は引き続きビルドする。\n # JASPIC 2026-11-09 18:00 JST 障害調査と未照合IDの隔離案\n\n## 実行結果（本番DB読取）\n- 18:00 JSTのSupabase cronは起動（cron job 5、`0 9 * * *` UTC）。\n- `jaspic_runs` の当該実行は `FAILED / HISTORICAL_ID_REQUIRES_RECONCILIATION`。広島・滋賀とも送信0件。\n- `jaspic_deliveries` は空。誤送信・二"
+    },
+    {
+      "id": "pr-513",
+      "title": "Draft #512: 実データ接続の新トップ検証",
+      "summary": "雨量判定・予測・全国候補抽出に関する変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更",
+      "state": "open",
+      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+      "topics": [
+        "雨量・全国検知",
+        "開発管理",
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "search_text": "Draft #512: 実データ接続の新トップ検証 雨量判定・予測・全国候補抽出に関する変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 same official region preserves rain and snow, and counts one group same official region preserves rain and snow, and counts one group if (item.cancelled) continue; ／ if (!existing) { ／ if (same === -1) existing.items.push(item); ／ if (!existing.point && item.point) existing.point = validHomePoint(...item.point); ／ return [...areas.values()].sort((a,b) => rank[a.tier] - rank[b.tier] || a.areaName.localeCompare(b.areaName,\"ja\")); independent cancellation retains the other category independent cancellation retains the other category if (item.cancelled) continue; ／ if (!existing) { ／ if (same === -1) existing.items.push(item); ／ if (!existing.point && item.point) existing.point = validHomePoint(...item.point); ／ return [...areas.values()].sort((a,b) => rank[a.tier] - rank[b.tier] || a.areaName.localeCompare(b.areaName,\"ja\")); higher priority does not erase lower priority kinds higher priority does not erase lower priority kinds if (item.cancelled) continue; ／ if (!existing) { ／ if (same === -1) existing.items.push(item); ／ if (!existing.point && item.point) existing.point = validHomePoint(...item.point); ／ return [...areas.values()].sort((a,b) => rank[a.tier] - rank[b.tier] || a.areaName.localeCompare(b.areaName,\"ja\")); different official code spaces and missing points remain separate different official code spaces and missing points remain separate return areas.filter(a => { ／ if (!a.point) return false; ／ return 6371 * 2 * Math.asin(Math.sqrt(h)) <= maxKm; unknown coordinates do not become 0,0 unknown coordinates do not become 0,0 if ((typeof lat !== \"number\" && typeof lat !== \"string\") || (typeof lon !== \"number\" && typeof lon !== \"string\") || String(lat).trim() === \"\" || String(lon).trim() === \"\") return null; ／ return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 ? [a,b] : null; legacy fallback must not imply clear legacy fallback must not imply clear if (!value || typeof value !== \"object\") return null; ／ if (typeof x.active !== \"boolean\" || typeof x.faceActive !== \"boolean\" || typeof x.bandActive !== \"boolean\" || ／ if (!Number.isFinite(generated) || generated > now + 60_000 || now - generated > 3*60_000) return null; stale generated time is unavailable stale generated time is unavailable if (!value || typeof value !== \"object\") return null; ／ if (typeof x.active !== \"boolean\" || typeof x.faceActive !== \"boolean\" || typeof x.bandActive !== \"boolean\" || ／ if (!Number.isFinite(generated) || generated > now + 60_000 || now - generated > 3*60_000) return null; coherent full response is accepted; freshness of source feed remains unknown coherent full response is accepted; freshness of source feed remains unknown if (!value || typeof value !== \"object\") return null; ／ if (typeof x.active !== \"boolean\" || typeof x.faceActive !== \"boolean\" || typeof x.bandActive !== \"boolean\" || ／ if (!Number.isFinite(generated) || generated > now + 60_000 || now - generated > 3*60_000) return null; reject contradictions and malformed rows reject contradictions and malformed rows if (!value || typeof value !== \"object\") return null; ／ if (typeof x.active !== \"boolean\" || typeof x.faceActive !== \"boolean\" || typeof x.bandActive !== \"boolean\" || ／ if (!Number.isFinite(generated) || generated > now + 60_000 || now - generated > 3*60_000) return null; {} 対象 #512（所有者の試作v10確認後の実装依頼）。[着手前照合確定](https://github.com/miyazaki1016/emergencyalert/actions/runs/52069381600)・main `2602ef79b70cb6405298096e7e1552f8031672d0`。\n\n### 実装（検証用、現行トップは変更しない）\n- `/dev/adaptive-home`：実警報の保存情報読み取り（失敗を未取得として表示）、全国とMYの一つの表示構造。既存本人のwatch_targetsを読み、通知停止地点も表示に使用できる。新規登録・通知変更なし。\n- 既存全国予報／Leaflet地図を再利用。新ホームのオプションに限り登録地点へ寄り、同じ公式区分・区域の種類別警報を表示。既存の緊急face/bandは維持。代表地点50kmは近傍参考表示で区域内判定ではない。\n- 既存公式空カレンダーの次イベント。警報情報を先に表示。MY観賞計算・映像・降雪予報／交通連携は別工程。\n- 公式警報の配信鮮度の独立確認は未接続。データ欠損を安全扱いしない。現在の警報APIの失敗→空応答を再利用せずreadEmergencyViewを使用。\n- fixtureテストを追加。実データ受入、本人MY認証、iPhone、最新CIはこれから確認する。本番、DB変更、SNS投稿、通知、mainマージは禁止。Muse監査予定。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-61\",\"decision\":\"extend\",\"reason\":\"固定HEADのpriority.tsは同地域の最上位カテゴリの複数シグナルを保持し、event-contract.tsはデモとlive・出典・区域・訂正解除を区別。試作のデータ自体は再利用せず、既存main実データを読む表示層に原則を継承する。新しいトップの構成と雨雪併記はv10の所有者確認を反映する。\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/blob/19fc21c247b934490dbc6f7c104dfc2cea233eb4/app/live-japan/priority.ts\"},{\"id\":\"pr-251\",\"decision\":\"reuse\",\"reason\":\"固定HEADの全国予報APIが保存スナップショットを検証して読取、異常時503。既存の提供API・MY監視の契約と現行の後続成果を再利用し、スキャン・保存・通知・起動を変更しない。\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/blob/d26c68a898983160b0071cbd841b023dcb14afd2/app/api/rain/national-forecast/route.ts\"},{\"id\":\"pr-181\",\"decision\":\"distinct\",\"reason\":\"固定HEADのnational-previewテストは低ズーム全画素走査と欠損503の検証。今回の表示層はスキャンを変更しない。欠損を安全と誤認しない原則のみ継承。\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/blob/011ca047241641a2af4c4bf12412063e19d0e5bd/app/api/rain/national-preview/route.test.ts\"},{\"id\":\"pr-155\",\"decision\":\"distinct\",\"reason\":\"固定HEADのPR原本は旧Windows MIME生成・無送信互換試験・JASPIC不審者情報移植。今回は気象ホームの読取表示だけであり、メール本文・SMTP・JASPIC移植には触れない。\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/pull/155\"},{\"id\":\"pr-339\",\"decision\":\"distinct\",\"reason\":\"固定HEADのPR原本はJASPIC分割キューのVault認証参照とPostgreSQL試験。表示層とは別で、当該SQL・認証・通知・メール起動に変更を加えない。\",\"evidence\":\"https://github.com/miyazaki1016/emergencyalert/pull/339\"}]}\n--> AdaptiveHome AdaptiveHomePage AreaList ForecastBand GET L LiveJapanForecastMap NationalHeavyRainForecast ViirsGridLayer a activeSlot alive area areas authCleanup badge badges bandItems bandShown bounds button canvas cards caseHref casePreparing center chooseTime cleanup client clock color colors content controller count ctx current cutoff detail disposed dynamic element emergency emergencyFramed existing existingHref expired extendedFrames facePoints fitted focusLat formatTime frame frames generated group groups h homeMode hours [{\"file\": \"app/components/LiveJapanForecastMap.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs, casePreparing: boolean, previewPublic = false) {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/LiveJapanForecastMap.tsx\"}, {\"file\": \"app/components/LiveJapanForecastMap.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false, home }: {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/LiveJapanForecastMap.tsx\"}, {\"file\": \"app/components/LiveJapanForecastMap.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (homeMode) return;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/LiveJapanForecastMap.tsx\"}, {\"file\": \"app/components/LiveJapanForecastMap.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!map || !homeMode || !emergency) return;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/LiveJapanForecastMap.tsx\"}, {\"file\": \"app/components/LiveJapanForecastMap.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (disposed) return;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/LiveJapanForecastMap.tsx\"}, {\"file\": \"app/components/LiveJapanForecastMap.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!area.point) continue;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/LiveJapanForecastMap.tsx\"}, {\"file\": \"app/components/LiveJapanForecastMap.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!map || !homeMode || emergency?.faceActive) return;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/LiveJapanForecastMap.tsx\"}, {\"file\": \"app/components/LiveJapanForecastMap.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (focusLat !== undefined && focusLon !== undefined) map.setView([focusLat,focusLon],regionalZoom,{animate:false});\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/LiveJapanForecastMap.tsx\"}, {\"file\": \"app/components/LiveJapanForecastMap.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!map || !glow || homeMode || !frame || initialViewApplied.current) return;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/LiveJapanForecastMap.tsx\"}, {\"file\": \"app/components/NationalHeavyRainForecast.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"export default function NationalHeavyRainForecast({ view = \\\"map\\\", glow = false, home }: { view?: \\\"map\\\" | \\\"list\\\"; glow?: boolean; home?: AdaptiveMapContext }) {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/NationalHeavyRainForecast.tsx\"}, {\"file\": \"app/components/NationalHeavyRainForecast.tsx\", \"kind\": \"HTTP要求\", \"expression\": \"const response = await fetch(previewPublic?\\\"/dev/adaptive-home/data/forecast\\\":\\\"/api/rain/national-forecast\\\", { cache: \\\"no-store\\\", signal: controller.signal });\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/NationalHeavyRainForecast.tsx\"}, {\"file\": \"app/components/NationalHeavyRainForecast.tsx\", \"kind\": \"HTTP要求\", \"expression\": \"const response = await fetch(previewPublic?\\\"/dev/adaptive-home/data/cases\\\":\\\"/api/rain/active-cases\\\", { cache: \\\"no-store\\\", signal: controller.signal });\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/components/NationalHeavyRainForecast.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"function timeLabel(value: string) {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"function AreaList({ areas }: { areas: WarningArea[] }) {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"export default function AdaptiveHome({ warnings, sky, previewPublic = false }: { warnings: EmergencyView | null; sky: SkyEvent | null; previewPublic?: boolean }) {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(authError) throw authError;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(!session){\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(alive&&id===generation){setPlaceState({status:\\\"ready\\\",places:[]});setSelectedId(null);}\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"DB・ストレージ操作の呼出し\", \"expression\": \"const {data,error}=await client.from(\\\"watch_targets\\\")\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(error) throw error;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(alive&&id===generation){\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(alive&&id===generation){setPlaceState({status:\\\"unavailable\\\",places:[]});setSelectedId(null);}\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(refresh!==undefined) window.clearTimeout(refresh);\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/AdaptiveHome.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"return ()=>{alive=false;++generation;authCleanup?.();if(refresh!==undefined)window.clearTimeout(refresh);};\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/AdaptiveHome.tsx\"}, {\"file\": \"app/dev/adaptive-home/data/[kind]/route.ts\", \"kind\": \"関数・クラス定義\", \"expression\": \"export async function GET(_request: Request,{params}:{params:Promise<{kind:string}>}){\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/data/%5Bkind%5D/route.ts\"}, {\"file\": \"app/dev/adaptive-home/data/[kind]/route.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(process.env.VERCEL_ENV!==\\\"preview\\\") return NextResponse.json({error:\\\"PREVIEW_ONLY\\\"},{status:404});\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/data/%5Bkind%5D/route.ts\"}, {\"file\": \"app/dev/adaptive-home/data/[kind]/route.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(kind!==\\\"forecast\\\"&&kind!==\\\"cases\\\")return NextResponse.json({error:\\\"UNKNOWN_DATASET\\\"},{status:404});\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/data/%5Bkind%5D/route.ts\"}, {\"file\": \"app/dev/adaptive-home/data/[kind]/route.ts\", \"kind\": \"HTTP要求\", \"expression\": \"const upstream=await fetch(\\\"https://emergencyalert.news\\\"+paths[kind],{cache:\\\"no-store\\\",redirect:\\\"error\\\",signal:AbortSignal.timeout(7000)});\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/data/%5Bkind%5D/route.ts\"}, {\"file\": \"app/dev/adaptive-home/data/[kind]/route.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if(!upstream.ok)throw new Error(\\\"upstream unavailable\\\");\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/data/%5Bkind%5D/route.ts\"}, {\"file\": \"app/dev/adaptive-home/page.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"export default async function AdaptiveHomePage() {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/page.tsx\"}, {\"file\": \"app/dev/adaptive-home/page.tsx\", \"kind\": \"HTTP要求\", \"expression\": \"const response = await fetch(\\\"https://emergencyalert.news/api/emergency/current\\\",{cache:\\\"no-store\\\",redirect:\\\"error\\\",signal:AbortSignal.timeout(7000)});\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/app/dev/adaptive-home/page.tsx\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"import { describe, expect, test } from \\\"vitest\\\";\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"describe(\\\"adaptive home (display only)\\\",()=>{\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"test(\\\"same official region preserves rain and snow, and counts one group\\\",()=>{\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"expect(groups).toHaveLength(1);\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"expect(groups[0].items.map(warningBadge).sort()).toEqual([\\\"雨\\\",\\\"雪\\\"].sort());\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"test(\\\"independent cancellation retains the other category\\\",()=>{\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"expect(groups[0].items.map(i=>i.kindName)).toEqual([\\\"大雪警報\\\"]);\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"test(\\\"higher priority does not erase lower priority kinds\\\",()=>{\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"expect(groups[0].tier).toBe(\\\"face\\\");\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"expect(groups[0].items).toHaveLength(2);\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"test(\\\"different official code spaces and missing points remain separate\\\",()=>{\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"expect(groups).toHaveLength(2);\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.test.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.ts\", \"kind\": \"関数・クラス定義\", \"expression\": \"export function validHomePoint(lat: unknown, lon: unknown): HomePoint | null {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if ((typeof lat !== \\\"number\\\" && typeof lat !== \\\"string\\\") || (typeof lon !== \\\"number\\\" && typeof lon !== \\\"string\\\") || String(lat).trim() === \\\"\\\" || String(lon).trim() === \\\"\\\") return null;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.ts\", \"kind\": \"関数・クラス定義\", \"expression\": \"export function warningAreas(items: readonly EmergencyViewItem[]): WarningArea[] {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (item.cancelled) continue;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!existing) {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (same === -1) existing.items.push(item);\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"else if (Date.parse(item.reportDateTime) >= Date.parse(existing.items[same].reportDateTime)) existing.items[same] = item;\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!existing.point && item.point) existing.point = validHomePoint(...item.point);\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome.ts\", \"kind\": \"関数・クラス定義\", \"expression\": \"export function nearbyWarningAreas(areas: readonly WarningArea[], place: HomePoint, maxKm = 50): WarningArea[] {\", \"url\": \"https://github.com/miyazaki1016/emergencyalert/blob/d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8/lib/weather/home/adaptiveHome.ts\"}, {\"file\": \"lib/weather/home/adaptiveHome"
+    },
     {
       "id": "pr-507",
       "title": "fix: 全国大雨事案取り込みから期限切れ掃除を分離 (#506)",
@@ -6008,6 +6040,21 @@
       "search_text": "docs/vision-021-round13-direction ブランチ差分を収録  {}   [] docs/PRODUCT_VISION_INDEX.md "
     },
     {
+      "id": "branch-9a6c3a1afaab0cb1",
+      "title": "docs/vision-021-weather-impact-514",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "開発管理"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "docs/vision-021-weather-impact-514 ブランチ差分を収録  {}   [] docs/DEVELOPMENT_LEDGER.md docs/PRODUCT_VISION_INDEX.md docs/work-history/curated.json "
+    },
+    {
       "id": "branch-2840ff2ac1e76be7",
       "title": "docs/vision-continuity-327",
       "summary": "ブランチ差分を収録",
@@ -6021,6 +6068,23 @@
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
       "production": "未確認",
       "search_text": "docs/vision-continuity-327 ブランチ差分を収録  {}   []  "
+    },
+    {
+      "id": "branch-7cd125bd808a94ac",
+      "title": "feat/adaptive-home-512",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "雨量・全国検知",
+        "開発管理",
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "feat/adaptive-home-512 ブランチ差分を収録  {}   [] app/components/LiveJapanForecastMap.tsx app/components/NationalHeavyRainForecast.tsx app/dev/adaptive-home/AdaptiveHome.tsx app/dev/adaptive-home/adaptive-home.module.css app/dev/adaptive-home/data/[kind]/route.ts app/dev/adaptive-home/page.tsx docs/DEVELOPMENT_LEDGER.md lib/weather/home/adaptiveHome.test.ts lib/weather/home/adaptiveHome.ts lib/weather/home/homeEmergencySnapshot.test.ts lib/weather/home/homeEmergencySnapshot.ts "
     },
     {
       "id": "branch-30cc105dc2cbd898",
@@ -11232,6 +11296,289 @@
       ],
       "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
       "history": []
+    },
+    {
+      "id": "VISION-001",
+      "title": "LIVE JAPANを親サイトの最終トップにする",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L6",
+      "labels": [
+        "ユーザー確定事項"
+      ],
+      "detail": "確定 ／ 製品憲章 §1、[PR #61](https://github.com/miyazaki1016/emergencyalert/pull/61)",
+      "history": []
+    },
+    {
+      "id": "VISION-002",
+      "title": "MYアメふる：登録地点の雨を見守る",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L7",
+      "labels": [
+        "ユーザー確定事項"
+      ],
+      "detail": "確定 ／ 製品憲章 §2-A",
+      "history": []
+    },
+    {
+      "id": "VISION-003",
+      "title": "全国30分以内30mm/h以上の予報と公式雨雲動画",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L8",
+      "labels": [
+        "ユーザー確定事項"
+      ],
+      "detail": "確定 ／ 製品憲章 §2-B、[PR #59](https://github.com/miyazaki1016/emergencyalert/pull/59)",
+      "history": [
+        {
+          "case": "pr-59",
+          "kind": "研究"
+        }
+      ]
+    },
+    {
+      "id": "VISION-004",
+      "title": "日照・昼夜・季節、これまで・いま・このあと",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L9",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "構想・試作 ／ 製品憲章 §1、PR #61。実時系列接続は別途確認",
+      "history": [
+        {
+          "case": "pr-61",
+          "kind": "研究"
+        }
+      ]
+    },
+    {
+      "id": "VISION-005",
+      "title": "地震・津波・気象警報の地域別表示、危険優先",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L10",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "長期構想・個別方針あり ／ [実データ接続計画](https://github.com/miyazaki1016/emergencyalert/blob/19fc21c247b934490dbc6f7c104dfc2cea233eb4/docs/LIVE_JAPAN_REAL_DATA_INTEGRATION_PLAN.md)。観測震度3以上表示、独自EEW配信対象外",
+      "history": [
+        {
+          "case": "pr-61",
+          "kind": "研究"
+        }
+      ]
+    },
+    {
+      "id": "VISION-006",
+      "title": "美咲等への構造化イベント連携",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L11",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "設計案 ／ 製品憲章 §6、[PR #60](https://github.com/miyazaki1016/emergencyalert/pull/60)（原本詳細再確認待ち）",
+      "history": [
+        {
+          "case": "pr-60",
+          "kind": "研究"
+        }
+      ]
+    },
+    {
+      "id": "VISION-007",
+      "title": "暑さ指数による生活の見守り",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L12",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "原点・将来候補 ／ 旧総覧 M-027、製品憲章 §2-B。現行要求の確定は未確認",
+      "history": []
+    },
+    {
+      "id": "VISION-008",
+      "title": "ブラウザAI",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L13",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "将来候補 ／ 旧総覧 M-006。詳細未確認",
+      "history": []
+    },
+    {
+      "id": "VISION-009",
+      "title": "土砂災害・洪水・ダム放流・防犯等",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L14",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "旧運用実績・将来範囲未確定 ／ 製品憲章 §2-B。全項目を現行機能としない",
+      "history": []
+    },
+    {
+      "id": "VISION-010",
+      "title": "親サービス名称",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L15",
+      "labels": [
+        "検討中",
+        "保留"
+      ],
+      "detail": "未確定 ／ 製品憲章のサキくる仮称、今回の依頼のさきどり表記。正式名称はユーザー確認待ち",
+      "history": []
+    },
+    {
+      "id": "VISION-011",
+      "title": "地点判定半径を選択",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L16",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "再発見・構想 ／ 旧総覧 M-012、M-009。研究の半径比較と利用者設定は別",
+      "history": []
+    },
+    {
+      "id": "VISION-012",
+      "title": "利用者の移動方向推定",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L17",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "再発見・構想 ／ M-012。M-053の登録地点監視とは別機能、追跡の許可・目的未確定",
+      "history": []
+    },
+    {
+      "id": "VISION-013",
+      "title": "強雨の前後画像・根拠履歴",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L18",
+      "labels": [
+        "ユーザー確定事項"
+      ],
+      "detail": "確定要求・詳細要照合 ／ M-003、M-012、M-023、M-062。全国動画・MY履歴・研究画像を区別",
+      "history": []
+    },
+    {
+      "id": "VISION-014",
+      "title": "浸水リスクの外部情報利用",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L19",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "再発見・構想 ／ M-012。情報源・表示範囲未確定",
+      "history": []
+    },
+    {
+      "id": "VISION-015",
+      "title": "固定気象データ費ゼロ、資金確保後の有料GRIB2検討",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L20",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "歴史的方針・現行再確認 ／ M-033、M-039",
+      "history": []
+    },
+    {
+      "id": "VISION-016",
+      "title": "気象庁パレット変更検出・意味の自動昇格禁止",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L21",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "歴史的設計・現行要照合 ／ M-034、M-037",
+      "history": []
+    },
+    {
+      "id": "VISION-017",
+      "title": "広島・滋賀の不審者メール配信",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L22",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "ユーザー実装済み申告 ／ M-001〜002、[#154](https://github.com/miyazaki1016/emergencyalert/issues/154)、[#155](https://github.com/miyazaki1016/emergencyalert/pull/155)。現行証拠未照合",
+      "history": [
+        {
+          "case": "pr-155",
+          "kind": "検証"
+        }
+      ]
+    },
+    {
+      "id": "VISION-018",
+      "title": "自動答え合わせ優先・現地回答任意",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L23",
+      "labels": [
+        "ユーザー確定事項"
+      ],
+      "detail": "確定要求 ／ M-003、M-005、M-063。対象有効時刻と時間ずれを区別",
+      "history": []
+    },
+    {
+      "id": "VISION-019",
+      "title": "MY大雨30mm/h初回独立通知",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L24",
+      "labels": [
+        "ユーザー確定事項"
+      ],
+      "detail": "確定要求 ／ M-003、M-062。通常通知済みでも独立、強度上昇で追加しない。全国投稿とは別",
+      "history": [
+        {
+          "case": "pr-91",
+          "kind": "検証"
+        }
+      ]
+    },
+    {
+      "id": "VISION-020",
+      "title": "正式公開前の通知配信安全性検証",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L25",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "歴史的必須方針・現行要照合 ／ M-022、M-024、Issue #64。現行対策の証拠確認待ち",
+      "history": []
+    },
+    {
+      "id": "VISION-021",
+      "title": "暮らしを見守り、いいことをさきどりする",
+      "source": "Draft PR #515",
+      "sha": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md#L26",
+      "labels": [
+        "検討中"
+      ],
+      "detail": "基本思想はユーザー決定（2026-12-08、第73回）。個別設計は検討中 ／ 第53回、第73回、Issue #329、PR #330/#331",
+      "history": []
     }
   ],
   "inventory": {
@@ -11254,9 +11601,45 @@
         "VISION-016",
         "VISION-018",
         "VISION-020",
+        "VISION-021",
+        "VISION-001",
+        "VISION-002",
+        "VISION-007",
+        "VISION-008",
+        "VISION-009",
+        "VISION-010",
+        "VISION-011",
+        "VISION-012",
+        "VISION-013",
+        "VISION-014",
+        "VISION-015",
+        "VISION-016",
+        "VISION-018",
+        "VISION-020",
         "VISION-021"
       ],
       "implementation_unconfirmed": [
+        "VISION-001",
+        "VISION-002",
+        "VISION-003",
+        "VISION-004",
+        "VISION-005",
+        "VISION-006",
+        "VISION-007",
+        "VISION-008",
+        "VISION-009",
+        "VISION-010",
+        "VISION-011",
+        "VISION-012",
+        "VISION-013",
+        "VISION-014",
+        "VISION-015",
+        "VISION-016",
+        "VISION-017",
+        "VISION-018",
+        "VISION-019",
+        "VISION-020",
+        "VISION-021",
         "VISION-001",
         "VISION-002",
         "VISION-003",

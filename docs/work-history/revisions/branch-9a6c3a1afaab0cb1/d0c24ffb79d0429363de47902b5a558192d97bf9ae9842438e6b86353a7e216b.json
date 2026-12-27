@@ -1,0 +1,42 @@
+{
+  "id": "branch-9a6c3a1afaab0cb1",
+  "title": "docs/vision-021-weather-impact-514",
+  "head": "16b57528dc70236edb70d7b2ec39cbc50085d46e",
+  "head_ref": "docs/vision-021-weather-impact-514",
+  "linked_prs": [
+    515
+  ],
+  "files": [
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/PRODUCT_VISION_INDEX.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/PRODUCT_VISION_INDEX.md"
+    },
+    {
+      "path": "docs/work-history/curated.json",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/16b57528dc70236edb70d7b2ec39cbc50085d46e/docs/work-history/curated.json"
+    }
+  ],
+  "commits": "16b57528dc70236edb70d7b2ec39cbc50085d46e docs(#514): index additional cost decision without replacing earlier conclusions\n33f0dc2a8e67f550f83f38ad822cbb4f38d7ad41 docs(#514): add owner-approved cost constraint to development ledger\n51e25b2686965557c309099822e17c4a93bc22da docs(#514): record zero-cost source gate and closure status distinction\nf885c17dc95aba059ee4441bdf19260e70aa0128 docs(#514): index the weather-impact decision in Japanese history\n328f6c29f49c96069783ecb9971766170e31ef82 docs(#514): record concept continuity and review boundary\nc3d2c95de5cdeaa26d17179f6cdee1c293e036b0 docs(#514): extend VISION-021 with weather-driven everyday impacts",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "cda01f82500c311eba29203b932231130ef1f1c2dcc99685f47bf2314764d428",
+  "collected_at": "2026-12-27T07:10:49.502687+00:00"
+}

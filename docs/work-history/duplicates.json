@@ -140,6 +140,7 @@
   "app/components/LiveJapanForecastMap.tsx": [
     "branch-5c76434e1a87c4e0",
     "branch-7977503da57ae121",
+    "branch-7cd125bd808a94ac",
     "branch-a650d8bfbd0015bf",
     "pr-297",
     "pr-303",
@@ -154,7 +155,8 @@
     "pr-410",
     "pr-434",
     "pr-495",
-    "pr-505"
+    "pr-505",
+    "pr-513"
   ],
   "app/components/LiveJapanGlobe.tsx": [
     "pr-366",
@@ -183,6 +185,7 @@
     "branch-100952441fa6a692",
     "branch-3cc3b2f103fcdb49",
     "branch-7977503da57ae121",
+    "branch-7cd125bd808a94ac",
     "branch-82eb6ae5e3cdd506",
     "branch-8ac7382a5a280d93",
     "branch-a051930c83883780",
@@ -209,7 +212,8 @@
     "pr-440",
     "pr-441",
     "pr-487",
-    "pr-495"
+    "pr-495",
+    "pr-513"
   ],
   "app/components/NotificationFeedbackHistory.tsx": [
     "branch-091c543ebb50d507",
@@ -320,6 +324,22 @@
     "pr-437",
     "pr-439",
     "pr-441"
+  ],
+  "app/dev/adaptive-home/AdaptiveHome.tsx": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "app/dev/adaptive-home/adaptive-home.module.css": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "app/dev/adaptive-home/data/[kind]/route.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "app/dev/adaptive-home/page.tsx": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
   ],
   "app/dev/rain-lab/RainLab.tsx": [
     "branch-22f64fc517bd98c8",
@@ -1004,6 +1024,22 @@
   "lib/weather/hazard/hazardMapLink.ts": [
     "pr-491",
     "pr-494"
+  ],
+  "lib/weather/home/adaptiveHome.test.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/weather/home/adaptiveHome.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/weather/home/homeEmergencySnapshot.test.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/weather/home/homeEmergencySnapshot.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
   ],
   "lib/weather/jmaXml/jmaEmergency.test.ts": [
     "branch-2edc72cc8757544b",
