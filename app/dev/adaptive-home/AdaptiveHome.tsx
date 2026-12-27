@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import type { EmergencyView } from "@/lib/weather/jmaXml/jmaEmergency";
 import type { SkyEvent } from "@/lib/weather/skyEvents";
 import { homeWarningDisplay } from "@/lib/weather/home/homeEmergencySnapshot";
-import { warningAreas, nearbyWarningAreas, validHomePoint, type HomePoint, type WarningArea } from "@/lib/weather/home/adaptiveHome";
+import { warningAreas, nearbyWarningAreas, validHomePoint, homeGpsFix, homeGpsError, type HomeGpsFix, type WarningArea } from "@/lib/weather/home/adaptiveHome";
 import NationalHeavyRainForecast from "@/app/components/NationalHeavyRainForecast";
 import styles from "./adaptive-home.module.css";
 
@@ -34,8 +34,13 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   const [selectedId,setSelectedId] = useState<string | null>(null);
   const [national,setNational] = useState(false);
   const [showAll,setShowAll] = useState(false);
-  const [gpsPoint,setGpsPoint] = useState<HomePoint | null>(null);
-  const [gpsState,setGpsState] = useState<"idle" | "loading" | "error">("idle");
+  const [gpsFix,setGpsFix] = useState<HomeGpsFix | null>(null);
+  const gpsPoint=gpsFix?.point??null;
+  const [gpsState,setGpsState] = useState<"idle" | "loading" | "error" | "success">("idle");
+  const [gpsError,setGpsError]=useState("");
+  const gpsRequest=useRef(0);
+  useEffect(()=>()=>{++gpsRequest.current;},[]);
+  const clearGps=()=>{++gpsRequest.current;setGpsFix(null);setGpsState("idle");setGpsError("");};
   const [lastWarnings,setLastWarnings] = useState<EmergencyView | null>(warnings);
   const [now,setNow] = useState(()=>Date.now());
   useEffect(()=>{if(warnings)setLastWarnings(warnings);},[warnings]);
@@ -47,17 +52,25 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
     return ()=>{window.clearInterval(timer);document.removeEventListener("visibilitychange",tick);};
   },[]);
   const locate=()=>{
-    if (!navigator.geolocation) {setGpsState("error");return;}
-    setGpsState("loading");
-    navigator.geolocation.getCurrentPosition(
-      pos=>{
-        const result=validHomePoint(pos.coords.latitude,pos.coords.longitude);
-        if(!result){setGpsState("error");return;}
-        setGpsPoint(result);setNational(false);setGpsState("idle");
-      },
-      ()=>setGpsState("error"),
-      {enableHighAccuracy:false,timeout:12_000,maximumAge:60_000}
-    );
+    const request=++gpsRequest.current;
+    setGpsFix(null);setNational(true);setGpsError("");setGpsState("loading");
+    const fail=(code?:number)=>{
+      if(request!==gpsRequest.current)return;
+      setGpsFix(null);setGpsState("error");setGpsError(homeGpsError(code));
+    };
+    if (!navigator.geolocation) {fail();return;}
+    try {
+      navigator.geolocation.getCurrentPosition(
+        pos=>{
+          if(request!==gpsRequest.current)return;
+          const result=homeGpsFix(pos);
+          if(!result){fail(2);return;}
+          setGpsFix(result);setNational(false);setGpsState("success");
+        },
+        error=>fail(error.code),
+        {enableHighAccuracy:true,timeout:15_000,maximumAge:0}
+      );
+    } catch {fail();}
   };
   // Read the existing signed-in user's own watch_targets. No implicit
   // sign-in, location lookup, registration, notification toggle, or mutation.
@@ -116,7 +129,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   const near=useMemo(()=>point?nearbyWarningAreas(areas,point):[],[areas,point]);
   const shown=local?near:areas;
   const priority=visibleWarnings?.faceActive?"face":visibleWarnings?.bandActive?"band":areas.length?"layer":null;
-  const mapContext=useMemo(()=>({point,warnings:visibleWarnings,previewPublic}),[point,visibleWarnings,previewPublic]);
+  const mapContext=useMemo(()=>({point,warnings:visibleWarnings,previewPublic,gps:local?gpsFix:null}),[point,visibleWarnings,previewPublic,local,gpsFix]);
   const groups=useMemo(()=>{
     const result=new Map<string,{name:string;count:number;tier:WarningArea["tier"]}>();
     for(const area of shown)for(const item of area.items){
@@ -132,12 +145,14 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
     <header className={styles.header}><div><span className={styles.brand}>さきどり</span><small>暮らしを、少し先回りする。</small></div><Link href={existingHref("/")}>現行トップ</Link></header>
     <div className={styles.lab}>検証用画面 · 既存の実データを読むだけ · 通知・登録は変更しません{previewPublic?"（本番公開APIから読取）":""}</div>
     <div className={styles.switcher}>
-      <button type="button" aria-pressed={!local} onClick={()=>setNational(true)}>全国</button>
-      <button type="button" aria-pressed={local&&!gpsPoint} disabled={!place} onClick={()=>{setGpsPoint(null);setNational(false);}}>MY地域</button>
-      <button type="button" aria-pressed={local&&!!gpsPoint} disabled={gpsState==="loading"} onClick={locate}>{gpsState==="loading"?"現在地を確認中":"現在地"}</button>
-      {placeState.status==="loading"?<small role="status">登録地点を確認中</small>:placeState.status==="unavailable"?<small role="status">登録地点を取得できません</small>:!place?<Link href={existingHref("/my-amefuru")}>登録地点を管理</Link>:<label><span className={styles.sr}>表示する登録地点</span><select value={selectedId??""} onChange={e=>{setGpsPoint(null);setSelectedId(e.target.value);setNational(false);}}>{placeState.places.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}
+      <button type="button" aria-pressed={!local} onClick={()=>{clearGps();setNational(true);}}>全国</button>
+      <button type="button" aria-pressed={local&&!gpsPoint} disabled={!place} onClick={()=>{clearGps();setNational(false);}}>MY地域</button>
+      <button type="button" aria-pressed={local&&!!gpsPoint} disabled={gpsState==="loading"} onClick={locate}>{gpsState==="loading"?"現在地を確認中…":gpsState==="success"?"現在地を再取得":"現在地"}</button>
+      {placeState.status==="loading"?<small role="status">登録地点を確認中</small>:placeState.status==="unavailable"?<small role="status">登録地点を取得できません</small>:!place?<Link href={existingHref("/my-amefuru")}>登録地点を管理</Link>:<label><span className={styles.sr}>表示する登録地点</span><select value={selectedId??""} onChange={e=>{clearGps();setSelectedId(e.target.value);setNational(false);}}>{placeState.places.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}
     </div>
-    {gpsState==="error"&&<p role="status" className={styles.unknown}>現在地を取得できません。端末設定を確認するか、全国画面をご覧ください。</p>}
+    <div role="status" aria-live="polite" className={gpsState==="error"?styles.unknown:styles.source} style={{margin:"0 0 8px",padding:"8px 10px",background:gpsState==="success"?"#e5f4fc":undefined,borderRadius:8}}>
+      {gpsState==="loading"?<strong>現在地を取得中…（最大15秒）</strong>:gpsState==="error"?<><strong>現在地を取得できませんでした</strong><br/>{gpsError}</>:gpsState==="success"&&gpsFix?<><strong>🔵 現在地を取得しました</strong><br/>端末の推定精度：{gpsFix.accuracy===null?"未取得":"約"+gpsFix.accuracy+"m"} · {gpsFix.capturedAt===null?"取得時刻未確認":timeLabel(new Date(gpsFix.capturedAt).toISOString())}<br/>{visibleWarnings?.faceActive?"緊急情報の地図表示を優先しています。":"青い点が取得した位置です。"}</>:<span>現在地は未取得。「現在地」を押すと取得します。</span>}
+    </div>
     {local&&gpsPoint&&<p className={styles.source}>現在地は今回の表示にだけ使用します。地点登録・通知開始は行いません。地図表示のため地図提供元には表示範囲が伝わる場合があります。</p>}
     {previewPublic&&<p className={styles.source}>このプレビューのURLでは本番MYのブラウザ登録・ログイン状態は共有しません。本人登録の表示動作は別途確認します。</p>}
     {priority&&<section className={styles.alert} data-tier={priority} aria-label="警報情報">
@@ -178,7 +193,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
       {sky?<><strong>{sky.name}</strong><p>{sky.date} {sky.timeLabel??""}</p><p>{sky.note}</p><a href={sky.sourceUrl}>{sky.sourceLabel??"国立天文台"}</a>{sky.pagePath&&<Link href={existingHref(sky.pagePath)}>詳細</Link>}</>:<p>次の予定は未掲載。</p>}
       <p><Link href={existingHref("/sky")}>空の予定を見る</Link></p>
     </section>
-    {local&&<details className={styles.panel}><summary>全国の広域情報</summary>{visibleWarnings===null?<p>取得できません。</p>:<AreaList areas={areas.slice(0,4)}/>}<button type="button" className={styles.more} onClick={()=>setNational(true)}>全国画面に切り替える</button></details>}
+    {local&&<details className={styles.panel}><summary>全国の広域情報</summary>{visibleWarnings===null?<p>取得できません。</p>:<AreaList areas={areas.slice(0,4)}/>}<button type="button" className={styles.more} onClick={()=>{clearGps();setNational(true);}}>全国画面に切り替える</button></details>}
     <nav className={styles.nav}><Link href={existingHref("/")}>現行トップ</Link><Link href={existingHref("/my-amefuru")}>MY管理</Link><Link href={existingHref("/emergency")}>警報</Link><Link href={existingHref("/sky")}>空</Link></nav>
   </main>;
 }
