@@ -36,14 +36,14 @@ export function warningAreas(items: readonly EmergencyViewItem[]): WarningArea[]
   }
   return [...areas.values()].sort((a,b) => rank[a.tier] - rank[b.tier] || a.areaName.localeCompare(b.areaName,"ja"));
 }
-export function nearbyWarningAreas(areas: readonly WarningArea[], place: HomePoint, maxKm = 50): WarningArea[] {
-  const r = Math.PI/180;
-  return areas.filter(a => {
-    if (!a.point) return false;
-    const sinLat = Math.sin((a.point[0]-place[0])*r/2), sinLon = Math.sin((a.point[1]-place[1])*r/2);
-    const h = Math.min(1, sinLat*sinLat + Math.cos(place[0]*r)*Math.cos(a.point[0]*r)*sinLon*sinLon);
-    return 6371 * 2 * Math.asin(Math.sqrt(h)) <= maxKm;
-  });
+export function isNearbyHomePoint(a: HomePoint, b: HomePoint, maxKm=50): boolean {
+  const r=Math.PI/180;
+  const sinLat=Math.sin((a[0]-b[0])*r/2), sinLon=Math.sin((a[1]-b[1])*r/2);
+  const h=Math.min(1,sinLat*sinLat+Math.cos(a[0]*r)*Math.cos(b[0]*r)*sinLon*sinLon);
+  return 6371*2*Math.asin(Math.sqrt(h))<=maxKm;
+}
+export function nearbyWarningAreas(areas: readonly WarningArea[], place: HomePoint, maxKm=50): WarningArea[] {
+  return areas.filter(area=>area.point!==null && isNearbyHomePoint(area.point,place,maxKm));
 }
 export function warningBadge(item: EmergencyViewItem): string {
   if (item.kindName.includes("大雪") || item.category === "snow_flash") return "雪";
