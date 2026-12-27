@@ -185,6 +185,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
         </>}
       </>}
       <Link href={existingHref("/emergency")}>全国の警報・解説・短時間大雪の情報</Link>
+      <p className={styles.source}>気象解説・短時間大雪の本文は、この検証版には未接続です。上のリンクで既存の発表情報を確認してください。</p>
       <a className={styles.official} href="https://www.jma.go.jp/bosai/warning/">気象庁の警報情報</a>
     </section>
     <section className={styles.panel}>
