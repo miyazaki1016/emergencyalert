@@ -161,7 +161,8 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       for (const area of warningAreas(emergency.items)) {
         if (!area.point) continue;
         const badges = document.createElement("span");
-        badges.style.cssText = "display:inline-flex;gap:2px;white-space:nowrap";
+        // The transparent group is one >=44px target; keep the visible badges 20px tall.
+        badges.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;width:max-content;min-width:44px;min-height:44px";
         for (const item of area.items) {
           const badge = document.createElement("span");
           const color = item.tier === "face" ? "#392040" : item.tier === "band" ? "#71286d" : "#b83239";
@@ -183,10 +184,11 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
         link.textContent = "警報の詳細";
         content.append(link);
         const marker = L.marker([area.point[0],area.point[1]],{
-          icon:L.divIcon({className:"adaptive-warning-pin",html:badges,iconSize:[20,20],iconAnchor:[10,10]}),
+          icon:L.divIcon({className:"adaptive-warning-pin",html:badges,iconSize:[44,44],iconAnchor:[22,22]}),
           title:area.areaName + " " + area.items.map(i=>i.kindName).join("・"),
           zIndexOffset:500
         }).addTo(group);
+        marker.getElement()?.setAttribute("aria-label",area.areaName+" "+area.items.map(i=>i.kindName).join("・"));
         marker.bindPopup(content);
       }
     });
