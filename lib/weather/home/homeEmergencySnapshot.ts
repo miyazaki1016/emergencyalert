@@ -20,3 +20,17 @@ export function parseHomeEmergency(value: unknown, now = Date.now()): EmergencyV
   if (x.active !== (x.items.length>0) || x.faceActive !== x.items.some(i=>i.tier==="face") || x.bandActive !== x.items.some(i=>i.tier!=="layer")) return null;
   return x as EmergencyView;
 }
+
+/** generatedAt is the read time, never an ingestion-success timestamp.
+ * Keep a previous snapshot explicitly marked as previous on read failure.
+ * No snapshot, including a coherent empty read, proves feed coverage.
+ */
+export function homeWarningDisplay(latest: EmergencyView | null, previous: EmergencyView | null, now: number) {
+  const current = parseHomeEmergency(latest, now);
+  const view = current ?? latest ?? previous;
+  return {
+    view,
+    readState: current ? "read" as const : view ? "previous" as const : "unavailable" as const,
+    feedState: "unverified" as const,
+  };
+}
