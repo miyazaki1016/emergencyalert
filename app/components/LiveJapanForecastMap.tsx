@@ -28,7 +28,7 @@ function overview(map: LeafletMap) {
   map.fitBounds(japan, { padding: [18, 18], maxZoom: 6, animate: true });
 }
 
-function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs, casePreparing: boolean) {
+function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs, casePreparing: boolean, previewPublic = false) {
   const content = document.createElement("div");
   content.className = styles.markerDetails;
   const showArea = (area: Area) => {
@@ -53,7 +53,7 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
       const href = rainCaseHref(caseSlugs[area.code], area.code);
       if (href) {
         const link = document.createElement("a");
-        link.href = href;
+        link.href = previewPublic ? "https://emergencyalert.news" + href : href;
         link.textContent = `${area.prefecture} ${area.municipality}の事案を見る`;
         content.append(link);
         continue;
@@ -72,7 +72,7 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
   return content;
 }
 
-export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null };
+export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null; previewPublic?: boolean };
 
 export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false, home }: {
   glow?: boolean;
@@ -87,6 +87,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   const [map, setMap] = useState<LeafletMap>();
   const [polledEmergency, setEmergency] = useState<EmergencyView | null>(null);
   const homeMode = home !== undefined;
+  const previewPublic = home?.previewPublic === true;
   const emergency = homeMode ? home.warnings : polledEmergency;
   const focusLat = home?.point?.[0], focusLon = home?.point?.[1];
   const emergencyFramed = useRef(false);
@@ -176,7 +177,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
           content.append(line);
         }
         const link = document.createElement("a");
-        link.href = "/emergency";
+        link.href = previewPublic ? "https://emergencyalert.news/emergency" : "/emergency";
         link.textContent = "警報の詳細";
         content.append(link);
         const marker = L.marker([area.point[0],area.point[1]],{
@@ -188,7 +189,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       }
     });
     return () => { disposed = true; layer?.remove(); };
-  }, [map, homeMode, emergency]);
+  }, [map, homeMode, emergency,previewPublic]);
 
   // Follow the user's selected registered place; never override the
   // existing level-5 emergency framing while that mode is active.
@@ -392,11 +393,11 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
               .sort((a, b) => b.minimumMmPerHour - a.minimumMmPerHour);
             const caseHref = nearby.length === 1 ? rainCaseHref(caseSlugs[nearby[0].code], nearby[0].code) : undefined;
             if (caseHref) {
-              window.location.assign(caseHref);
+              window.location.assign(previewPublic ? "https://emergencyalert.news"+caseHref : caseHref);
               return;
             }
             L.popup({ className: styles.markerPopup }).setLatLng(location)
-              .setContent(popupDetails(nearby, peaks, caseSlugs, casePreparing)).openOn(map);
+              .setContent(popupDetails(nearby, peaks, caseSlugs, casePreparing,previewPublic)).openOn(map);
           });
         }
       }
@@ -411,7 +412,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       };
     });
     return () => { disposed = true; removeLayers?.(); };
-  }, [map, frame, peaks, caseSlugs, casePreparing, glow]);
+  }, [map, frame, peaks, caseSlugs, casePreparing, glow,previewPublic]);
 
   // Emergency band (levels 5 and 4), same rule as the globe: level 3
   // never raises the band, and a face-tier item speaks alone.
@@ -423,7 +424,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""}`}>
     <div ref={element} className={styles.map} role="region" aria-label="日本地図・全国の大雨予報" />
     {emergency?.bandActive && (
-      <a href="/emergency" className={styles.emergencyBand}>
+      <a href={previewPublic?"https://emergencyalert.news/emergency":"/emergency"} className={styles.emergencyBand}>
         <strong>緊急 {[...new Set(bandShown.map(item => item.kindName))].join("・")}</strong>
         <span>{bandShown.find(item => !item.cancelled)?.headline ?? bandShown[0]?.headline}</span>
       </a>
