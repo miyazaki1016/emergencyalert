@@ -6,6 +6,8 @@ import { forecastTime, NATIONAL_FORECAST_FRESHNESS_MS, type NationalForecastSnap
 import { forecastMapSelection, type ForecastMapBand } from "../../lib/weather/rain/nationalForecastMap";
 import { rainCaseHref, rainCasePreparing, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import ForecastMapTimeline from "./ForecastMapTimeline";
+import { homeRainSummary } from "../../lib/weather/home/homeRainSummary";
+import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import LiveJapanForecastMap, { type AdaptiveMapContext } from "./LiveJapanForecastMap";
 import styles from "./national-heavy-rain-forecast.module.css";
 
@@ -212,6 +214,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
   const latestTime = (forecast?.extendedFrames?.filter(frame => !frame.basetimes || frame.basetimes.length).slice(-1)[0] ?? forecast?.frames.filter(frame => !frame.basetimes || frame.basetimes.length).slice(-1)[0])?.validTime;
   const waitingForUpdate = forecast && Date.now() - forecastTime(forecast.basetime) > NATIONAL_FORECAST_FRESHNESS_MS;
   const casePreparing = rainCasePreparing(forecast?.basetime, Date.now());
+  const homeRows=homeMode?homeRainSummary(forecast,Date.now(),home?.point??null,municipalityPoints):[];
 
   if (glow) return <section className={styles.glowTheater} aria-label="LIVE JAPAN 光の地図">
     <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow home={home} />
@@ -227,6 +230,18 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
             {!forecast.extendedFrames&&<p>35〜60分先の予報は未取得です。</p>}
           </>:homeReadFailed?<p>全国の大雨予報を取得できません。大雨がないことを確認したものではありません。</p>:<p>全国の大雨予報を確認中。</p>}
         </div>}
+        {homeMode&&homeRows.length>0&&<section className={styles.homeOutlook} aria-label="大雨のこのあと">
+          <strong>{home?.point?"周辺の大雨のこのあと（参考）":"全国の大雨のこのあと"}</strong>
+          <p>{home?.point?"代表地点が50km以内の市区町村。登録地点で降ることを示す予報ではありません。":"市区町村単位の30mm/h以上の予報。時刻を押すと地図に反映。"}</p>
+          <div className={styles.homeTimes}>
+            {homeRows.map(row=><button key={row.time} type="button" aria-pressed={activeTime===row.time} data-tier={row.maximum||undefined} onClick={()=>{setBand("all");chooseTime(row.time);}}>
+              <strong>{formatTime.format(row.time)}</strong>
+              {row.state==="missing"?<span>未取得</span>:row.count?<><b>{row.maximum} mm/h以上</b><span>{row.count} 地域</span></>:<span>該当行なし</span>}
+              {row.state==="partial"&&<small>一部未確認</small>}
+              {row.updating&&<small>一部前回版</small>}
+            </button>)}
+          </div>
+        </section>}
         <ForecastMapTimeline key={band} slots={slots} activeTime={activeTime}
           expired={expired || timeExpired} setTime={chooseTime} formatTime={time => formatTime.format(time)}
           label={selectedTimeLabel} />
