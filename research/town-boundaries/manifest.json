@@ -1,6 +1,6 @@
 {
  "dataset": "さきどり 全国町丁・字等境界データセット",
- "version": "v2020-2026-12-27.2",
+ "version": "v2020-2026-12-27.3",
  "source": "総務省 令和2年国勢調査 小地域(町丁・字等)境界データ(政府統計の総合窓口 e-Stat、dlserveyId=A002005212020、都道府県単位Shapefile)をさきどりで加工",
  "source_url_pattern": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=<都道府県2桁>&coordSys=1&format=shape&downloadType=5&datum=2011",
  "attribution": "総務省 令和2年国勢調査 小地域(町丁・字等)境界データ(政府統計の総合窓口 e-Stat)をさきどりで加工",
@@ -8,7 +8,7 @@
  "reference_only": "CODH Geoshape 国勢調査町丁・字等別境界データセット doi:10.20676/00000450 は参考資料。本データセットの入力ではない。",
  "acquired": "2026-12-27",
  "boundary_basis": "2020年国勢調査の調査区境界。住居表示の実際の町丁・字境界・名称と一致しない場合がある。町名表示は参考であり、実際の住所・安全を保証しない。",
- "format": "市区町村単位TopoJSON (objects.towns)、アーク単位Douglas-Peucker簡略化(原則約25m、invalid geometryが出る市区町村は段階的に弱める。市区町村ごとの値はindex.simplify_eps_m)、量子化prequantize=100000(修復不能な市区町村のみ1000000)、gzip圧縮",
+ "format": "市区町村単位TopoJSON (objects.towns)、アーク単位Douglas-Peucker簡略化(原則約25m、量子化整数グリッドと緯度経度デコード後の両方でinvalid geometryが出る市区町村は段階的に弱める。市区町村ごとの値はindex.simplify_eps_m/prequantize)、gzip圧縮",
  "properties": {
   "code": "町丁・字等コード(KEY_CODE、文字列のまま保持。9桁=市区町村5桁+4桁、11桁=市区町村5桁+6桁、2桁等の非標準コードも原データどおり保持)",
   "name": "町丁・字等名(S_NAME。空名は原データどおり空)",
@@ -26,15 +26,16 @@
   "8154": 351
  },
  "source_invalid_fixed": 130,
- "invalid_at_25m_total": 362,
+ "invalid_at_25m_total": 363,
  "invalid_unrepaired_total": 0,
+ "validity_check": "全形状を量子化整数グリッドと緯度経度デコード後の両方でShapely is_valid検査。両方validになる簡略化/量子化条件を市区町村ごとに採用",
  "simplify_eps_m_distribution": {
   "25": 1625,
   "3.125": 29,
   "12.5": 158,
   "0": 4,
-  "6.25": 72,
-  "1.5625": 9
+  "6.25": 74,
+  "1.5625": 7
  },
  "repaired_municipalities": [
   {
@@ -555,7 +556,7 @@
   },
   {
    "municipality_code": "14218",
-   "eps_m": 1.5625,
+   "eps_m": 12.5,
    "prequantize": 1000000,
    "invalid_remaining": 0
   },
@@ -591,7 +592,7 @@
   },
   {
    "municipality_code": "15108",
-   "eps_m": 12.5,
+   "eps_m": 6.25,
    "prequantize": 100000,
    "invalid_remaining": 0
   },
@@ -927,7 +928,7 @@
   },
   {
    "municipality_code": "25209",
-   "eps_m": 1.5625,
+   "eps_m": 6.25,
    "prequantize": 1000000,
    "invalid_remaining": 0
   },
@@ -1673,7 +1674,7 @@
  "unknown_flagged_total": 298,
  "unknown_list_file": "unknown.json",
  "municipality_files": 1897,
- "total_bytes_gz": 25919602,
+ "total_bytes_gz": 25886065,
  "largest_file": {
   "bytes_gz": 155470,
   "code": "07203",
@@ -11329,10 +11330,10 @@
    "municipality": "綾瀬市",
    "shapes": 135,
    "file": "14218.topojson.gz",
-   "bytes_gz": 19832,
-   "bytes_raw": 56547,
-   "sha256": "e1327c091c1f2e380ec8585f1e1502531c153be0ab8d0c059fd94dfd8a74b609",
-   "simplify_eps_m": 1.5625,
+   "bytes_gz": 12521,
+   "bytes_raw": 39577,
+   "sha256": "fa6418199768bb74fc1932b713cd668e73a47f1472eb0d47fae0cd69bd1d7757",
+   "simplify_eps_m": 12.5,
    "prequantize": 1000000,
    "invalid_remaining": 0
   },
@@ -11593,10 +11594,10 @@
    "municipality": "新潟市西蒲区",
    "shapes": 234,
    "file": "15108.topojson.gz",
-   "bytes_gz": 24674,
-   "bytes_raw": 75844,
-   "sha256": "56a37b48331afb0576e0b7c2ec856d9e856e281f332e6dc9ef513236bcdd8f0b",
-   "simplify_eps_m": 12.5,
+   "bytes_gz": 27790,
+   "bytes_raw": 84083,
+   "sha256": "b71dd2f0b34eabeecc2b45d970767f9fe7eef2dde5f27913897113b2e577c869",
+   "simplify_eps_m": 6.25,
    "prequantize": 100000,
    "invalid_remaining": 0
   },
@@ -16093,10 +16094,10 @@
    "municipality": "甲賀市",
    "shapes": 182,
    "file": "25209.topojson.gz",
-   "bytes_gz": 84003,
-   "bytes_raw": 226344,
-   "sha256": "9ea01c89df1e060106ebd0a12617e489a6cff94e360a1815ddf6c81280af013a",
-   "simplify_eps_m": 1.5625,
+   "bytes_gz": 54661,
+   "bytes_raw": 147358,
+   "sha256": "35619b3c62a083638c117fa96d155b858e5fc0f81ec9beaf84709a0dfbd80a8a",
+   "simplify_eps_m": 6.25,
    "prequantize": 1000000,
    "invalid_remaining": 0
   },
