@@ -4,6 +4,14 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## 新トップの検証（2026-12-27、#512）
+
+- 所有者「実際の作り込みできる？」、試作v10の全国／MY・雨雪同時警報を支持。既存の登録地点を表示と通知に共用し、表示のみでは通知を開始しない方向を相談。今回の第1段階は既存登録の読取と表示。新規の表示専用保存・通知設定編集・スキーマ変更は行わない。
+- [Issue #512](https://github.com/miyazaki1016/emergencyalert/issues/512)／[着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/52069381600)：REVIEW_RECORDED・publication confirmed・preflight/publish成功。対象main `2602ef79b70cb6405298096e7e1552f8031672d0`、Issue指紋 `5f68d9de4ccb3a03ce3ab224c98f0b9cc9a1802f93bac2b348a05a9a3ff2b16f` 独立一致。
+- ブランチ `feat/adaptive-home-512`、コードHEAD `07eb0cd21ae46a3433aa5a9635ee71f15166f7ea`。独立 `/dev/adaptive-home`、既存 `readEmergencyView` を再利用（読取失敗は未取得表示、配信鮮度独立確認は未接続）。既存 `watch_targets` の本人読取、既存地図の新トップ限定オプション、同じ公式気象警報区域の複数警報を保持、既存レベル4/5表示・動作を保護。MYは代表地点50km以内の参考表示で区域包含判定ではない。空の公式カレンダーを再利用（MY観賞計算は未接続）。
+- 既存データ源：pull #61の優先順位／イベント契約を継承、#251の予報API再利用、#181の低ズーム走査は対象外。従来トップ／通知／事案／SNS／DB／本番は変更しない。
+- 次の一手：純粋関数fixtureテスト、CI・PR前照合、検証用URLでの実データ・MY本人認証・スマホ表示を確認。実データ受入・CI・実機・本番は現時点未確認。Muse監査、本番公開・登録編集/通知設定・降雪量予報・交通波及は別工程。
+
 ## 全国大雨事案記録の復旧（2026-12-26）
 
 [Issue #506](https://github.com/miyazaki1016/emergencyalert/issues/506) · [原因・本番読み取り証拠](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8062010136) · [6自治体の再現](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8069981639) · [着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/51818298410)
