@@ -12,6 +12,7 @@
 - 既存データ源：pull #61の優先順位／イベント契約を継承、#251の予報API再利用、#181の低ズーム走査は対象外。従来トップ／通知／事案／SNS／DB／本番は変更しない。
 - 次の一手：純粋関数fixtureテスト、CI・PR前照合、検証用URLでの実データ・MY本人認証・スマホ表示を確認。実データ受入・CI・実機・本番は現時点未確認。Muse監査、本番公開・登録編集/通知設定・降雪量予報・交通波及は別工程。
 
+- Draft [PR #513](https://github.com/miyazaki1016/emergencyalert/pull/513) 初版HEAD `6a69cbd611c410a44c4e75e62dff8b58b5252613`：[CI 52069976923](https://github.com/miyazaki1016/emergencyalert/actions/runs/52069976923) 5ジョブ成功・638テスト（新規5）・Next build。PR照合 [52070070677](https://github.com/miyazaki1016/emergencyalert/actions/runs/52070070677) 合格。Preview初版はREADY、`/dev/adaptive-home` HTTP200、警報保存情報未取得を表示。Preview API雨503／警報fallback（faceActive/bandActive欠落）、本番公開APIは雨200・警報25件を取得（15:42 JST）。Previewに本番DB設定や秘密鍵を移さず、Preview限定で本番の既存公開GET APIを利用する。警報応答の欠落・生成時刻3分超・整合不良を未取得扱い、収集源の鮮度はなお独立未確認。本番MYのブラウザセッションが異なるオリジンに共有されないことを明示。新規登録なし。コードHEAD `7ac7cc8c08397c31fe783d511bbca55d1d1962ee` で追加テスト4、再CI・再Preview待ち。\n
 ## 全国大雨事案記録の復旧（2026-12-26）
 
 [Issue #506](https://github.com/miyazaki1016/emergencyalert/issues/506) · [原因・本番読み取り証拠](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8062010136) · [6自治体の再現](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8069981639) · [着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/51818298410)
