@@ -10,7 +10,7 @@ import { GLOW_CLUSTER_MAX_ZOOM, GLOW_INITIAL_ZOOM, initialGlowBounds, initialGlo
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import { hazardHrefFromNationalMap } from "../../lib/weather/hazard/hazardMapHandoff";
 import type { EmergencyView } from "../../lib/weather/jmaXml/jmaEmergency";
-import { warningAreas, warningBadge, type HomePoint } from "../../lib/weather/home/adaptiveHome";
+import { warningAreas, warningBadge, type HomePoint, type HomeGpsFix } from "../../lib/weather/home/adaptiveHome";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
 import styles from "./live-japan-forecast-map.module.css";
@@ -72,7 +72,7 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
   return content;
 }
 
-export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null; previewPublic?: boolean };
+export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null; previewPublic?: boolean; gps?: HomeGpsFix | null };
 
 export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false, home }: {
   glow?: boolean;
@@ -91,6 +91,8 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   const emergency = homeMode ? home.warnings : polledEmergency;
   const focusLat = home?.point?.[0], focusLon = home?.point?.[1];
   const emergencyFramed = useRef(false);
+  const gps = home?.gps;
+  const gpsRevision = gps?.capturedAt;
 
   // Emergency Mode (case #407): poll the current warning state so the
   // flat map switches together with the globe.
@@ -197,7 +199,27 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     if (!map || !homeMode || emergency?.faceActive) return;
     if (focusLat !== undefined && focusLon !== undefined) map.setView([focusLat,focusLon],regionalZoom,{animate:false});
     else overview(map);
-  }, [map,homeMode,focusLat,focusLon,emergency?.faceActive]);
+  }, [map,homeMode,focusLat,focusLon,emergency?.faceActive,gpsRevision]);
+
+  // The verified browser fix is a separate blue point, not a rainfall or
+  // warning marker. Never change emergency framing to show the point.
+  useEffect(() => {
+    if (!map || !gps) return;
+    let disposed=false;
+    let layer:{remove:()=>void}|undefined;
+    void import("leaflet").then(L=>{
+      if(disposed)return;
+      const group=L.layerGroup().addTo(map);
+      layer=group;
+      const dot=document.createElement("span");
+      dot.style.cssText="display:block;width:18px;height:18px;background:#1678d8;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #1257a1";
+      L.marker([gps.point[0],gps.point[1]],{
+        icon:L.divIcon({className:"adaptive-gps-point",html:dot,iconSize:[18,18],iconAnchor:[9,9]}),
+        title:"現在地（端末取得）",alt:"現在地（端末取得）",zIndexOffset:-100
+      }).addTo(group).bindTooltip("現在地（端末取得）",{direction:"top"});
+    });
+    return()=>{disposed=true;layer?.remove();};
+  },[map,gps]);
 
   useEffect(() => {
     let disposed = false;
