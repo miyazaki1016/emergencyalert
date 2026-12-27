@@ -8,7 +8,7 @@ import type { EmergencyView } from "@/lib/weather/jmaXml/jmaEmergency";
 import type { SkyEvent } from "@/lib/weather/skyEvents";
 import { homeWarningDisplay } from "@/lib/weather/home/homeEmergencySnapshot";
 import { warningAreas, nearbyWarningAreas, validHomePoint, homeGpsFix, homeGpsError, type HomeGpsFix, type WarningArea } from "@/lib/weather/home/adaptiveHome";
-import { lookupHomeTown, couldUseTokyoTown, type NearbyTown } from "@/lib/weather/home/homeTown";
+import { lookupHomeTown, lookupPreviewHomeTown, couldUseTokyoTown, type DisplayHomeTown } from "@/lib/weather/home/homeTown";
 import NationalHeavyRainForecast from "@/app/components/NationalHeavyRainForecast";
 import styles from "./adaptive-home.module.css";
 
@@ -39,7 +39,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   const gpsPoint=gpsFix?.point??null;
   const [gpsState,setGpsState] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [gpsError,setGpsError]=useState("");
-  const [town,setTown]=useState<NearbyTown | null>(null);
+  const [town,setTown]=useState<DisplayHomeTown | null>(null);
   const [townState,setTownState]=useState<"idle"|"loading"|"ready"|"unknown"|"outside">("idle");
   const gpsRequest=useRef(0);
   useEffect(()=>()=>{++gpsRequest.current;},[]);
@@ -69,9 +69,10 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
           const result=homeGpsFix(pos);
           if(!result){fail(2);return;}
           setGpsFix(result);setNational(false);setGpsState("success");
-          if(!couldUseTokyoTown(result)){setTownState("outside");return;}
+          if(!previewPublic&&!couldUseTokyoTown(result)){setTownState("outside");return;}
           setTownState("loading");
-          void lookupHomeTown(result).then(name=>{if(request===gpsRequest.current){setTown(name);setTownState(name?"ready":"unknown");}}).catch(()=>{if(request===gpsRequest.current){setTown(null);setTownState("unknown");}});
+          const lookup=previewPublic?lookupPreviewHomeTown(result):lookupHomeTown(result).then(name=>name?{name:name.name+"付近",source:"abr" as const}:null);
+          void lookup.then(name=>{if(request===gpsRequest.current){setTown(name);setTownState(name?"ready":"unknown");}}).catch(()=>{if(request===gpsRequest.current){setTown(null);setTownState("unknown");}});
         },
         error=>fail(error.code),
         {enableHighAccuracy:true,timeout:15_000,maximumAge:0}
@@ -157,9 +158,9 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
       {placeState.status==="loading"?<small role="status">登録地点を確認中</small>:placeState.status==="unavailable"?<small role="status">登録地点を取得できません</small>:!place?<Link href={existingHref("/my-amefuru")}>登録地点を管理</Link>:<label><span className={styles.sr}>表示する登録地点</span><select value={selectedId??""} onChange={e=>{clearGps();setSelectedId(e.target.value);setNational(false);}}>{placeState.places.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}
     </div>
     <div role="status" aria-live="polite" className={gpsState==="error"?styles.unknown:styles.source} style={{margin:"0 0 8px",padding:"8px 10px",background:gpsState==="success"?"#e5f4fc":undefined,borderRadius:8}}>
-      {gpsState==="loading"?<strong>現在地を取得中…（最大15秒）</strong>:gpsState==="error"?<><strong>現在地を取得できませんでした</strong><br/>{gpsError}</>:gpsState==="success"&&gpsFix?<><strong>🔵 現在地を取得しました</strong><br/>{townState==="ready"&&town?<><strong style={{fontSize:16}}>{town.name}付近</strong><br/><small>最寄りの街区代表点による参考地名（住所・区域確定ではありません）</small><br/></>:townState==="loading"?<>近くの地名を確認中…<br/></>:townState==="outside"?<>町名データは東京都の検証範囲のみです。<br/></>:townState==="unknown"?<>近くの町名は確認できませんでした。<br/></>:null}端末の推定精度：{gpsFix.accuracy===null?"未取得":"約"+gpsFix.accuracy+"m"} · {gpsFix.capturedAt===null?"取得時刻未確認":timeLabel(new Date(gpsFix.capturedAt).toISOString())}<br/>{visibleWarnings?.faceActive?"緊急情報の地図表示を優先しています。":"青い点が取得した位置です。"}</>:<span>現在地は未取得。「現在地」を押すと取得します。</span>}
+      {gpsState==="loading"?<strong>現在地を取得中…（最大15秒）</strong>:gpsState==="error"?<><strong>現在地を取得できませんでした</strong><br/>{gpsError}</>:gpsState==="success"&&gpsFix?<><strong>🔵 現在地を取得しました</strong><br/>{townState==="ready"&&town?<><strong style={{fontSize:16}}>{town.name}</strong><br/><small>{town.source==="census"?"2020年国勢調査の町丁・字等境界による参考地名（住所・区域確定ではありません）":"最寄りの街区代表点による参考地名（住所・区域確定ではありません）"}</small><br/></>:townState==="loading"?<>近くの地名を確認中…<br/></>:townState==="outside"?<>町名データは東京都の検証範囲のみです。<br/></>:townState==="unknown"?<>近くの町名は判定不能です（境界・精度・データ取得状況等）。<br/></>:null}端末の推定精度：{gpsFix.accuracy===null?"未取得":"約"+gpsFix.accuracy+"m"} · {gpsFix.capturedAt===null?"取得時刻未確認":timeLabel(new Date(gpsFix.capturedAt).toISOString())}<br/>{visibleWarnings?.faceActive?"緊急情報の地図表示を優先しています。":"青い点が取得した位置です。"}</>:<span>現在地は未取得。「現在地」を押すと取得します。</span>}
     </div>
-    {local&&gpsPoint&&<p className={styles.source}>現在地は今回の表示にだけ使用します。地点登録・通知開始は行いません。地図表示のため地図提供元には表示範囲が伝わる場合があります。{townState==="ready"&&<> 地名：<a href="https://www.digital.go.jp/policies/base_registry_address">デジタル庁アドレス・ベース・レジストリ</a>の東京都街区代表点（原典2020年、2025-10公表）を加工。位置は地名照合のため外部に送信しません。</>}</p>}
+    {local&&gpsPoint&&<p className={styles.source}>現在地は今回の表示にだけ使用します。地点登録・通知開始は行いません。地図表示のため地図提供元には表示範囲が伝わる場合があります。{previewPublic&&<>町名照合ではGPS座標を逆引きサービスに送らず、当サイトには候補自治体コードのみが伝わります。</>}{townState==="ready"&&<> 地名：{town?.source==="census"?<>総務省 令和2年国勢調査 小地域（町丁・字等）境界データ（<a href="https://www.e-stat.go.jp/">政府統計の総合窓口 e-Stat</a>）をさきどりで加工。調査区境界は現在の町名・行政区域と異なる場合があります。</>:<><a href="https://www.digital.go.jp/policies/base_registry_address">デジタル庁アドレス・ベース・レジストリ</a>の東京都街区代表点（原典2020年、2025-10公表）を加工。</>}</>}</p>}
     {previewPublic&&<p className={styles.source}>このプレビューのURLでは本番MYのブラウザ登録・ログイン状態は共有しません。本人登録の表示動作は別途確認します。</p>}
     {priority&&<section className={styles.alert} data-tier={priority} aria-label="警報情報">
       <strong>{priority==="face"?"最優先の緊急情報":priority==="band"?"緊急の気象・防災情報":"保存されている警報情報"}</strong>
