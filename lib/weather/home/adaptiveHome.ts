@@ -1,0 +1,57 @@
+import type { EmergencyViewItem } from "../jmaXml/jmaEmergency";
+export type HomePoint = readonly [number, number];
+export type WarningArea = {
+  key: string;
+  areaName: string;
+  point: HomePoint | null;
+  items: EmergencyViewItem[];
+  tier: EmergencyViewItem["tier"];
+};
+const rank = { face: 0, band: 1, layer: 2 } as const;
+export function validHomePoint(lat: unknown, lon: unknown): HomePoint | null {
+  if ((typeof lat !== "number" && typeof lat !== "string") || (typeof lon !== "number" && typeof lon !== "string") || String(lat).trim() === "" || String(lon).trim() === "") return null;
+  const a = Number(lat), b = Number(lon);
+  return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 ? [a,b] : null;
+}
+export function warningAreas(items: readonly EmergencyViewItem[]): WarningArea[] {
+  const areas = new Map<string, WarningArea>();
+  for (const item of items) {
+    if (item.cancelled) continue;
+    // Preserve the official area code, not a display-name match. Other
+    // products may use different code spaces (river reaches, tsunami zones).
+    const key = item.category + ":" + item.areaCode;
+    const existing = areas.get(key);
+    if (!existing) {
+      areas.set(key, { key, areaName: item.areaName, point: item.point ? validHomePoint(...item.point) : null, items: [item], tier: item.tier });
+      continue;
+    }
+    const same = existing.items.findIndex(x => x.kindName === item.kindName);
+    if (same === -1) existing.items.push(item);
+    else if (Date.parse(item.reportDateTime) >= Date.parse(existing.items[same].reportDateTime)) existing.items[same] = item;
+    if (!existing.point && item.point) existing.point = validHomePoint(...item.point);
+  }
+  for (const area of areas.values()) {
+    area.items.sort((a,b) => rank[a.tier] - rank[b.tier] || a.kindName.localeCompare(b.kindName,"ja"));
+    area.tier = area.items[0].tier;
+  }
+  return [...areas.values()].sort((a,b) => rank[a.tier] - rank[b.tier] || a.areaName.localeCompare(b.areaName,"ja"));
+}
+export function nearbyWarningAreas(areas: readonly WarningArea[], place: HomePoint, maxKm = 50): WarningArea[] {
+  const r = Math.PI/180;
+  return areas.filter(a => {
+    if (!a.point) return false;
+    const sinLat = Math.sin((a.point[0]-place[0])*r/2), sinLon = Math.sin((a.point[1]-place[1])*r/2);
+    const h = Math.min(1, sinLat*sinLat + Math.cos(place[0]*r)*Math.cos(a.point[0]*r)*sinLon*sinLon);
+    return 6371 * 2 * Math.asin(Math.sqrt(h)) <= maxKm;
+  });
+}
+export function warningBadge(item: EmergencyViewItem): string {
+  if (item.kindName.includes("大雪") || item.category === "snow_flash") return "雪";
+  if (item.kindName.includes("大雨") || item.category === "senjo_forecast") return "雨";
+  if (item.kindName.includes("暴風雪")) return "風雪";
+  if (item.kindName.includes("暴風")) return "風";
+  if (item.category === "tsunami") return "津波";
+  if (item.category === "sediment") return "土砂";
+  if (item.category === "river_flood" || item.kindName.includes("洪水")) return "洪水";
+  return item.kindName;
+}
