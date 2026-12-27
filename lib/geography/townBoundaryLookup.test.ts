@@ -21,6 +21,18 @@ describe("shared town reference (#517)",()=>{
   expect(resolveTownReference([139.0202,35.005],10,index,data)).toBeNull();
   expect(resolveTownReference([139.005,35.005],10,index,[])).toBeNull();
  });
+ it("labels all seven historical Hamamatsu wards by city only, without bypassing uncertainty",()=>{
+  for(const code of ["22131","22132","22133","22134","22135","22136","22137"]){
+   const a={...asset,municipalityCode:code,municipalityLabel:"静岡県浜松市"};
+   const i={...index,expectedCodes:[code],assets:[a]};
+   const data=[{asset:a,features:decoded}];
+   expect(resolveTownReference([139.005,35.005],10,i,data)?.name).toBe("静岡県浜松市");
+   expect(resolveTownReference([139.01,35.005],10,i,data)?.name).toBe("静岡県浜松市");
+   expect(resolveTownReference([139.005,35.005],101,i,data)).toBeNull();
+   expect(resolveTownReference([139.005,35.005],10,i,[{asset:a,features:[{...decoded[0],unknown:true},decoded[1]]}])).toBeNull();
+   expect(resolveTownReference([139.005,35.005],10,i,[])).toBeNull();
+  }
+ });
  it("fails closed on unknown, different names and real-name rounding collision",()=>{
   expect(resolveTownReference([139.01,35.005],10,index,[{asset,features:[decoded[0],{...decoded[1],unknown:true}]}])).toBeNull();
   expect(resolveTownReference([139.01,35.005],10,index,[{asset,features:[decoded[0],{...decoded[1],name:"木場"}]}])).toBeNull();
