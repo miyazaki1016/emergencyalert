@@ -55,3 +55,19 @@ export function warningBadge(item: EmergencyViewItem): string {
   if (item.category === "river_flood" || item.kindName.includes("洪水")) return "洪水";
   return item.kindName;
 }
+
+/** Browser position only: no reverse geocoding, registration or persistence. */
+export type HomeGpsFix = { point: HomePoint; accuracy: number | null; capturedAt: number | null };
+export function homeGpsFix(position: Pick<GeolocationPosition,"coords"|"timestamp">): HomeGpsFix | null {
+  const point=validHomePoint(position.coords.latitude,position.coords.longitude);
+  if(!point)return null;
+  const accuracy=position.coords.accuracy;
+  const capturedAt=position.timestamp;
+  return {point,accuracy:Number.isFinite(accuracy)&&accuracy>=0?Math.ceil(accuracy):null,capturedAt:Number.isFinite(capturedAt)&&capturedAt>0&&capturedAt<=8.64e15?capturedAt:null};
+}
+export function homeGpsError(code?: number): string {
+  if(code===1)return "位置情報の許可が必要です。iPhoneの設定とブラウザの位置情報許可を確認して、もう一度押してください。";
+  if(code===2)return "端末から位置情報を取得できませんでした。電波や位置情報設定を確認してください。";
+  if(code===3)return "位置情報の取得に時間がかかり、終了しました。もう一度押してください。";
+  return "この環境では現在地を取得できません。ブラウザで開くか、全国・MY地域をご利用ください。";
+}
