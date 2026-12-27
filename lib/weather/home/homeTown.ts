@@ -57,3 +57,40 @@ export async function lookupHomeTown(fix: HomeGpsFix): Promise<NearbyTown | null
   if(!cached)cached=loadTokyoIndex().catch(error=>{cached=undefined;throw error;});
   return nearestHomeTown(fix,await cached);
 }
+
+
+// Preview-only: data was independently checked in #516 and is copied at
+// build time from the immutable own archive, never fetched from e-Stat per GPS lookup.
+import { lookupTownReference, validateTownIndex, type ApprovedTownIndex } from "../../geography/townBoundaryLookup";
+const BOUNDARY_INDEX_URL="/home-places/town-boundaries/v2020-2026-12-27.3/index.json";
+const BOUNDARY_INDEX_BYTES=476082;
+const BOUNDARY_INDEX_SHA="d2973d7197d3f40c649b12525a167a05d292eb16e252df5bfdfad3d1a1938b3a";
+let boundaryIndexCache: Promise<ApprovedTownIndex> | undefined;
+export type DisplayHomeTown = {name:string;source:"census"|"abr"};
+
+async function loadBoundaryIndex(request:typeof fetch):Promise<ApprovedTownIndex>{
+  const res=await request(BOUNDARY_INDEX_URL,{cache:"force-cache"});
+  if(!res.ok||!res.body)throw Error("Town index unavailable");
+  const reader=res.body.getReader(),bytes=new Uint8Array(BOUNDARY_INDEX_BYTES);
+  let offset=0;
+  try{while(true){const {value,done}=await reader.read();if(done)break;if(offset+value.length>bytes.length)throw Error("Town index too large");bytes.set(value,offset);offset+=value.length;}}
+  finally{await reader.cancel().catch(()=>{});}
+  if(offset!==bytes.length)throw Error("Town index size");
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+  if(digest!==BOUNDARY_INDEX_SHA)throw Error("Town index digest");
+  const value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes)) as ApprovedTownIndex;
+  if(value.version!=="v2020-2026-12-27.3"||!validateTownIndex(value))throw Error("Town index contract");
+  return value;
+}
+/** For Preview use only. Never silently fall back from a missing or ambiguous
+ * nationwide boundary to a nearby address. GPS coordinates stay in memory. */
+export async function lookupPreviewHomeTown(fix:HomeGpsFix,request:typeof fetch=fetch):Promise<DisplayHomeTown|null>{
+  if(fix.accuracy===null||fix.accuracy>100)return null;
+  try{
+    if(request===fetch&&!boundaryIndexCache)boundaryIndexCache=loadBoundaryIndex(request).catch(e=>{boundaryIndexCache=undefined;throw e;});
+    const index=request===fetch?await boundaryIndexCache!:await loadBoundaryIndex(request);
+    const [lat,lon]=fix.point;
+    const town=await lookupTownReference([lon,lat],fix.accuracy,index,request);
+    return town?{name:town.name,source:"census"}:null;
+  }catch{return null;}
+}
