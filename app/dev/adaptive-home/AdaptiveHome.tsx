@@ -13,7 +13,6 @@ import styles from "./adaptive-home.module.css";
 type SavedPlace = { id: string; label: string; enabled: boolean; notifications_enabled: boolean; latitude: number | string | null; longitude: number | string | null };
 type PlaceState = { status: "loading" | "unavailable" | "ready"; places: SavedPlace[] };
 const clock = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-const severity = { face:"最上位",band:"緊急帯",layer:"警報" } as const;
 function timeLabel(value: string) {
   const time = Date.parse(value);
   return Number.isFinite(time) ? clock.format(time) + " JST" : "時刻未取得";
@@ -28,7 +27,7 @@ function AreaList({ areas }: { areas: WarningArea[] }) {
   </article>)}</div>;
 }
 
-export default function AdaptiveHome({ warnings, sky }: { warnings: EmergencyView | null; sky: SkyEvent | null }) {
+export default function AdaptiveHome({ warnings, sky, previewPublic = false }: { warnings: EmergencyView | null; sky: SkyEvent | null; previewPublic?: boolean }) {
   const router = useRouter();
   const [placeState,setPlaceState] = useState<PlaceState>({status:"loading",places:[]});
   const [selectedId,setSelectedId] = useState<string | null>(null);
@@ -89,23 +88,25 @@ export default function AdaptiveHome({ warnings, sky }: { warnings: EmergencyVie
   const near=useMemo(()=>point?nearbyWarningAreas(areas,point):[],[areas,point]);
   const shown=local?near:areas;
   const priority=warnings?.faceActive?"face":warnings?.bandActive?"band":areas.length?"layer":null;
-  const mapContext=useMemo(()=>({point,warnings}),[point,warnings]);
+  const mapContext=useMemo(()=>({point,warnings,previewPublic}),[point,warnings,previewPublic]);
+  const existingHref=(path:string)=>previewPublic?"https://emergencyalert.news"+path:path;
   const topTitle=local?place?.label+"のこれから":"日本のいま、このあと";
   return <main className={styles.shell}>
-    <header className={styles.header}><div><span className={styles.brand}>さきどり</span><small>暮らしを、少し先回りする。</small></div><Link href="/">現行トップ</Link></header>
-    <div className={styles.lab}>検証用画面 · 既存の実データを読むだけ · 通知・登録は変更しません</div>
+    <header className={styles.header}><div><span className={styles.brand}>さきどり</span><small>暮らしを、少し先回りする。</small></div><Link href={existingHref("/")}>現行トップ</Link></header>
+    <div className={styles.lab}>検証用画面 · 既存の実データを読むだけ · 通知・登録は変更しません{previewPublic?"（本番公開APIから読取）":""}</div>
     <div className={styles.switcher}>
       <button type="button" aria-pressed={!local} onClick={()=>setNational(true)}>全国</button>
       <button type="button" aria-pressed={local} disabled={!place} onClick={()=>setNational(false)}>MY地域</button>
-      {placeState.status==="loading"?<small role="status">登録地点を確認中</small>:placeState.status==="unavailable"?<small role="status">登録地点を取得できません</small>:!place?<Link href="/my-amefuru">登録地点を管理</Link>:<label><span className={styles.sr}>表示する登録地点</span><select value={selectedId??""} onChange={e=>{setSelectedId(e.target.value);setNational(false);}}>{placeState.places.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}
+      {placeState.status==="loading"?<small role="status">登録地点を確認中</small>:placeState.status==="unavailable"?<small role="status">登録地点を取得できません</small>:!place?<Link href={existingHref("/my-amefuru")}>登録地点を管理</Link>:<label><span className={styles.sr}>表示する登録地点</span><select value={selectedId??""} onChange={e=>{setSelectedId(e.target.value);setNational(false);}}>{placeState.places.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}
     </div>
+    {previewPublic&&<p className={styles.source}>このプレビューのURLでは本番MYのブラウザ登録・ログイン状態は共有しません。本人登録の表示動作は別途確認します。</p>}
     {priority&&<section className={styles.alert} data-tier={priority} aria-label="警報情報">
       <strong>{priority==="face"?"最優先の緊急情報":priority==="band"?"緊急の気象・防災情報":"発表中の警報情報"}</strong>
-      <span>{areas.length?Array.from(new Set(areas.flatMap(a=>a.items.map(i=>i.kindName)))).join("・"):"解除後の表示保持中（現行仕様）"}</span><Link href="/emergency">公式発表の詳細を見る</Link>
+      <span>{areas.length?Array.from(new Set(areas.flatMap(a=>a.items.map(i=>i.kindName)))).join("・"):"解除後の表示保持中（現行仕様）"}</span><Link href={existingHref("/emergency")}>公式発表の詳細を見る</Link>
     </section>}
     <section className={styles.panel} aria-labelledby="home-title">
       <h1 id="home-title">{topTitle}</h1>
-      {local&&place&&<><p>既存のMY登録地点を表示に使用しています。</p><p>見張り：{place.enabled?"ON":"OFF"}　地点の通知設定：{place.notifications_enabled?"ON":"OFF"}　<Link href="/my-amefuru">管理</Link></p>{!point&&<p role="status">登録地点の座標が未取得です（地図は全国表示）。</p>}</>}
+      {local&&place&&<><p>既存のMY登録地点を表示に使用しています。</p><p>見張り：{place.enabled?"ON":"OFF"}　地点の通知設定：{place.notifications_enabled?"ON":"OFF"}　<Link href={existingHref("/my-amefuru")}>管理</Link></p>{!point&&<p role="status">登録地点の座標が未取得です（地図は全国表示）。</p>}</>}
       <h2>{local?"周辺の警報":"全国の警報"}</h2>
       {warnings===null?<p role="status" className={styles.unknown}>警報の保存情報を取得できません。安全を確認したものではありません。</p>:<>
         <p className={styles.source}>気象庁発表をもとにした保存情報 · 読取 {timeLabel(warnings.generatedAt)} · 配信鮮度の独立確認は未接続</p>
@@ -116,7 +117,7 @@ export default function AdaptiveHome({ warnings, sky }: { warnings: EmergencyVie
         {shown.length>4&&<button type="button" className={styles.more} onClick={()=>setShowAll(x=>!x)}>{showAll?"一部を閉じる":"全"+shown.length+"区域を見る"}</button>}
         </>}
       </>}
-      <Link href="/emergency">全国の警報・解説・短時間大雪の情報</Link>
+      <Link href={existingHref("/emergency")}>全国の警報・解説・短時間大雪の情報</Link>
       <a className={styles.official} href="https://www.jma.go.jp/bosai/warning/">気象庁の警報情報</a>
     </section>
     <section className={styles.panel}>
@@ -128,10 +129,10 @@ export default function AdaptiveHome({ warnings, sky }: { warnings: EmergencyVie
       <h2>いいことのさきどり</h2>
       {local&&<p className={styles.source}>MY地点からの観賞条件は未計算。以下は全国の公式予定です。</p>}
       {priority&&<p className={styles.source}>警報情報を優先しています。</p>}
-      {sky?<><strong>{sky.name}</strong><p>{sky.date} {sky.timeLabel??""}</p><p>{sky.note}</p><a href={sky.sourceUrl}>{sky.sourceLabel??"国立天文台"}</a>{sky.pagePath&&<Link href={sky.pagePath}>詳細</Link>}</>:<p>次の予定は未掲載。</p>}
-      <p><Link href="/sky">空の予定を見る</Link></p>
+      {sky?<><strong>{sky.name}</strong><p>{sky.date} {sky.timeLabel??""}</p><p>{sky.note}</p><a href={sky.sourceUrl}>{sky.sourceLabel??"国立天文台"}</a>{sky.pagePath&&<Link href={existingHref(sky.pagePath)}>詳細</Link>}</>:<p>次の予定は未掲載。</p>}
+      <p><Link href={existingHref("/sky")}>空の予定を見る</Link></p>
     </section>
     {local&&<details className={styles.panel}><summary>全国の広域情報</summary>{warnings===null?<p>取得できません。</p>:<AreaList areas={areas.slice(0,4)}/>}<button type="button" className={styles.more} onClick={()=>setNational(true)}>全国画面に切り替える</button></details>}
-    <nav className={styles.nav}><Link href="/">現行トップ</Link><Link href="/my-amefuru">MY管理</Link><Link href="/emergency">警報</Link><Link href="/sky">空</Link></nav>
+    <nav className={styles.nav}><Link href={existingHref("/")}>現行トップ</Link><Link href={existingHref("/my-amefuru")}>MY管理</Link><Link href={existingHref("/emergency")}>警報</Link><Link href={existingHref("/sky")}>空</Link></nav>
   </main>;
 }
