@@ -16,6 +16,6 @@ export default async function AdaptiveHomePage() {
       const response = await fetch("https://emergencyalert.news/api/emergency/current",{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(7000)});
       return response.ok ? parseHomeEmergency(await response.json()) : null;
     } catch { return null; }
-  })() : await readEmergencyView().catch(() => null);
+  })() : await readEmergencyView().then(value => parseHomeEmergency(value)).catch(() => null);
   return <AdaptiveHome warnings={warnings} sky={nextSkyEvent(new Date())} previewPublic={previewPublic} />;
 }
