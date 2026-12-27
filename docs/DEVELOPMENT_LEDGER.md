@@ -469,3 +469,10 @@
 | #143 | Complete reviewed ledger and main operations-index fact proposals | merged | `88d196dc952cb4b1d86c7ae40cf3ce3386043ec5` | 2026-11-02T16:05:01Z |
 | #145 | fix: avoid proposal branch collisions on GitHub Actions reruns | merged | `73ca67612e27f6413a7f5a5c33a9c2620c8be144` | 2026-11-02T16:21:06Z |
 <!-- INVENTORY_FACTS_END -->
+
+
+### 2026-12-27 #517：全国町丁目の共通地理判定（接続準備、#512子工程）
+- [#517](https://github.com/miyazaki1016/emergencyalert/issues/517) [着手前照合 52090327985](https://github.com/miyazaki1016/emergencyalert/actions/runs/52090327985) REVIEW_RECORDED・confirmed。既存 #59 の町境界リング型・検証・point-in-ringとTopoJSON proof のdelta/reverse/stitchを継承 (`lib/geography/townBoundaryGeometry.ts`, `townBoundaryLookup.ts`)。旧Node manifest gate の独立inventory・hash方針をブラウザWebCrypto・版付き自治体ファイルに適合。初版の東京都ABR・既存画面の実データ経路は変更なし。
+- [#516 独立QA 初版](https://github.com/miyazaki1016/emergencyalert/issues/516#issuecomment-8117085493) → [v2再QA](https://github.com/miyazaki1016/emergencyalert/issues/516#issuecomment-8117413899)：Muse固定 `a69072aa495912c7ba58b2bbee23a8f2984a650d`、1,897ファイル/231,668形状/UNKNOWN298の実体整合。緯度経度invalid=0、整数グリッドinvalid=1（15108角田浜、修正待ち）。原47ZIPのメタデータ一致、原ファイル再取得なし。浜松新旧境界の実空間対応は未検証。
+- 接続側の隔離Vitest7件・厳密tsc PASS。独立QA用の仮bbox index（公開用ではない）とv2実体1,897ファイルをTSで全231,668形状デコード、エラー0、塩浜1/2の公開形状内点と共有境界で個別名/塩浜付近PASS。新しい全国データの配布URLは未有効。GPS生座標を逆引きAPIに送らない、自治体IDのGETだけ（閲覧地域は同一ホストに伝わる）。欠損/無名/曖昧/ハッシュ不一致はUNKNOWN。境界からGPS精度＋50m、同一自治体の丁目枝番のみ丸め、衝突や別自治体の曖昧はUNKNOWN。圧縮・展開サイズを上限と一致確認。緯度経度の投影誤差・JGD2011/WGS84の対応・現行N03コードの厳密な空間照合・スマホ実機は未確認。
+- 実装保存HEAD `bef6fd41461e36b94073d0df399c0966013ae224` の後続台帳コミットで最新CIを再確認。最終資材の再QA全合格後、固定版・独立対象自治体inventory・現行区名対応を採用するPreview資材の配布経路を検証し、トップのGPS名表示に接続する。既存MY/通知/雨判定/事案/Storage/mainは変更しない。実機/Muse監査/本番投入承認と区分。
