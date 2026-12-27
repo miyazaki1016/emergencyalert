@@ -6,7 +6,7 @@ import { forecastTime, NATIONAL_FORECAST_FRESHNESS_MS, type NationalForecastSnap
 import { forecastMapSelection, type ForecastMapBand } from "../../lib/weather/rain/nationalForecastMap";
 import { rainCaseHref, rainCasePreparing, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import ForecastMapTimeline from "./ForecastMapTimeline";
-import LiveJapanForecastMap from "./LiveJapanForecastMap";
+import LiveJapanForecastMap, { type AdaptiveMapContext } from "./LiveJapanForecastMap";
 import styles from "./national-heavy-rain-forecast.module.css";
 
 const formatTime = new Intl.DateTimeFormat("ja-JP", {
@@ -110,7 +110,7 @@ function ForecastBand({ frames, basetime, extended, tileVersions, caseSlugs }: {
   );
 }
 
-export default function NationalHeavyRainForecast({ view = "map", glow = false }: { view?: "map" | "list"; glow?: boolean }) {
+export default function NationalHeavyRainForecast({ view = "map", glow = false, home }: { view?: "map" | "list"; glow?: boolean; home?: AdaptiveMapContext }) {
   const [band, setBand] = useState<ForecastMapBand>("all");
   const [time, setTime] = useState<number | null>(null);
   const [forecast, setForecast] = useState<NationalForecastSnapshot | null>();
@@ -205,7 +205,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
   const casePreparing = rainCasePreparing(forecast?.basetime, Date.now());
 
   if (glow) return <section className={styles.glowTheater} aria-label="LIVE JAPAN 光の地図">
-    <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow />
+    <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow home={home} />
     <div className={styles.glowStatus} role="status">{!hasCoverage ? "予報データ未取得" : selectedTimeLabel + "の予報"}{waitingForUpdate ? "・更新待ち" : ""}{frame?.incomplete ? "・一部未取得" : ""}</div>
   </section>;
 
@@ -216,7 +216,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
           expired={expired || timeExpired} setTime={chooseTime} formatTime={time => formatTime.format(time)}
           label={selectedTimeLabel} />
         <div className={styles.forecastMapShell}>
-          <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow={glow} />
+          <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow={glow} home={home} />
           <output className={styles.timelineTime} htmlFor="forecast-map-time">{selectedTimeLabel}</output>
         </div>
         <div className={styles.controls} aria-label="予報帯">
