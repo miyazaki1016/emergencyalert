@@ -109,7 +109,11 @@ function distToRing(p:Point, ring:number[][]):number{
   }
   return best;
 }
-const roundChome=(name:string)=>name.match(/^(.+?)[一二三四五六七八九十百0-9０-９]+丁目$/u)?.[1]??name;
+const roundChome=(name:string)=>{
+  const base=name.match(/^(.+?)[一二三四五六七八九十百0-9０-９]+丁目$/u)?.[1];
+  // A name consisting only of a number + 丁目 is already a town name.
+  return base&&/[^一二三四五六七八九十百0-9０-９\s]/u.test(base)?base:name;
+};
 /** No nearest-neighbour substitution. If an uncertainty circle intersects
  * another town, merge only the same chome family within one municipality,
  * never different towns or missing/unknown coverage. */
