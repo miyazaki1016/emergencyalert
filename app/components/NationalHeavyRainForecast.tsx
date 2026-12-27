@@ -111,6 +111,7 @@ function ForecastBand({ frames, basetime, extended, tileVersions, caseSlugs }: {
 }
 
 export default function NationalHeavyRainForecast({ view = "map", glow = false, home }: { view?: "map" | "list"; glow?: boolean; home?: AdaptiveMapContext }) {
+  const previewPublic = home?.previewPublic === true;
   const [band, setBand] = useState<ForecastMapBand>("all");
   const [time, setTime] = useState<number | null>(null);
   const [forecast, setForecast] = useState<NationalForecastSnapshot | null>();
@@ -119,7 +120,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
     const controller = new AbortController();
     async function refresh() {
       try {
-        const response = await fetch("/api/rain/national-forecast", { cache: "no-store", signal: controller.signal });
+        const response = await fetch(previewPublic?"/dev/adaptive-home/data/forecast":"/api/rain/national-forecast", { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error("Forecast unavailable");
         const snapshot: NationalForecastSnapshot = await response.json();
         if (!controller.signal.aborted) setForecast(snapshot);
@@ -129,7 +130,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
     }
     async function refreshCaseSlugs() {
       try {
-        const response = await fetch("/api/rain/active-cases", { cache: "no-store", signal: controller.signal });
+        const response = await fetch(previewPublic?"/dev/adaptive-home/data/cases":"/api/rain/active-cases", { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error("Case links unavailable");
         const slugs: ActiveRainCaseSlugs = await response.json();
         if (!controller.signal.aborted) setCaseSlugs(slugs);
@@ -147,7 +148,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
       controller.abort();
       window.clearInterval(interval);
     };
-  }, []);
+  }, [previewPublic]);
 
   useEffect(() => {
     if (!forecast) return;
@@ -234,7 +235,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
             {frame?.incomplete && <p role="status">一部の時刻・地域は未取得です。地図にマーカーがない場所でも、大雨なしとは限りません。</p>}
             {!frame?.municipalities.length && <p>取得済みの範囲で30mm/h以上の予報はありません。</p>}
           </>}
-        <Link className={styles.forecastLink} href="/?view=forecast">全国の大雨予報一覧を見る →</Link>
+        <Link className={styles.forecastLink} href={previewPublic?"https://emergencyalert.news/?view=forecast":"/?view=forecast"}>全国の大雨予報一覧を見る →</Link>
       </section> : <>
       <div className={styles.summary}>
         <div>
