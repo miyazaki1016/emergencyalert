@@ -112,6 +112,8 @@ function ForecastBand({ frames, basetime, extended, tileVersions, caseSlugs }: {
 
 export default function NationalHeavyRainForecast({ view = "map", glow = false, home }: { view?: "map" | "list"; glow?: boolean; home?: AdaptiveMapContext }) {
   const previewPublic = home?.previewPublic === true;
+  const homeMode = home !== undefined;
+  const [homeReadFailed,setHomeReadFailed]=useState(false);
   const [band, setBand] = useState<ForecastMapBand>("all");
   const [time, setTime] = useState<number | null>(null);
   const [forecast, setForecast] = useState<NationalForecastSnapshot | null>();
@@ -123,9 +125,15 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
         const response = await fetch(previewPublic?"/dev/adaptive-home/data/forecast":"/api/rain/national-forecast", { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error("Forecast unavailable");
         const snapshot: NationalForecastSnapshot = await response.json();
-        if (!controller.signal.aborted) setForecast(snapshot);
+        if (!controller.signal.aborted) {
+          setForecast(snapshot);
+          if(homeMode)setHomeReadFailed(false);
+        }
       } catch {
-        if (!controller.signal.aborted) setForecast(current => current ?? null);
+        if (!controller.signal.aborted) {
+          setForecast(current => current ?? null);
+          if(homeMode)setHomeReadFailed(true);
+        }
       }
     }
     async function refreshCaseSlugs() {
@@ -148,7 +156,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
       controller.abort();
       window.clearInterval(interval);
     };
-  }, [previewPublic]);
+  }, [previewPublic,homeMode]);
 
   useEffect(() => {
     if (!forecast) return;
@@ -213,6 +221,12 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
   return (
     <section className={styles.forecast} aria-label={view === "map" ? "全国の大雨を地図で見る" : undefined} aria-labelledby={view === "map" ? undefined : "national-rain-heading"}>
       {view === "map" ? <section aria-label="全国の大雨を地図で見る" className={`${styles.band} ${styles.bandFlush}`}>
+        {homeMode&&<div role="status" className={styles.summaryNote}>
+          {forecast?<>気象庁の予報基準 {timeLabel(forecast.basetime)} JST{latestTime?<> · 取得済みの予報 {timeLabel(latestTime)}まで</>:null}
+            {(homeReadFailed||waitingForUpdate)&&<p>最新予報に更新できていません。前回取得分を表示。</p>}
+            {!forecast.extendedFrames&&<p>35〜60分先の予報は未取得です。</p>}
+          </>:homeReadFailed?<p>全国の大雨予報を取得できません。大雨がないことを確認したものではありません。</p>:<p>全国の大雨予報を確認中。</p>}
+        </div>}
         <ForecastMapTimeline key={band} slots={slots} activeTime={activeTime}
           expired={expired || timeExpired} setTime={chooseTime} formatTime={time => formatTime.format(time)}
           label={selectedTimeLabel} />
