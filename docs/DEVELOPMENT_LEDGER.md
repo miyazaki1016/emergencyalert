@@ -16,6 +16,8 @@
 - 12/27 15:46 JST 第1段階の受入：[CI 52070520679](https://github.com/miyazaki1016/emergencyalert/actions/runs/52070520679) 5件成功、642テスト／88ファイル、PR照合 [52070520705](https://github.com/miyazaki1016/emergencyalert/actions/runs/52070520705) 合格。HEAD `d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8` の独立Previewで公開GETから実警報と雨予報取得。[報告](https://github.com/miyazaki1016/emergencyalert/issues/512#issuecomment-8114157181)。
 - 12/27 16:50 JST 所有者「検証版にどんどん肉付けしていこう」「りょ」。同一Issue本文の既存照合済み範囲・同一mainで継続。VISION-001/002/003/005/021に対応。新ホームだけに、現在地一時表示（端末の許可を得て画面内の表示に使用、DB保存・通知なし）、取得済み警報の種類別区域数、前回読取保持と最新配信未確認の明示、44px以上の主操作、既存全国大雨予報の時刻別カード（地図への時刻選択、地域は代表地点50km以内の参考値、欠損・更新待ちを別表示）を追加。既存の予報階級・データをそのまま利用し新規の雨予測はしない。読み取り時刻は取込カバレッジの証拠ではないため、正常な空応答・部分失敗・取込停止をこの既存契約から区別できないことを明示。前回情報は解除扱いしない。コードHEAD `0eefef604cfc79ad36d21c20ed14e44b195882c0`。実機・本人MY・最新配信の独立確認・気象解説のデータ接続・生活波及の取得は残る。現行本番・DB・通知・SNS・契約は未変更。新しい最新CI・Preview受入の証拠はIssue #512へ追記する。
 
+- 12/27 17:32 JST 所有者「現在地が取れてるのかわからない」。同一検証範囲でGPSの未取得／取得中／成功／失敗、端末報告の推定精度と取得時刻、地図上の青点を明示。許可拒否・タイムアウト・測位不可能を区別。再取得はブラウザキャッシュを要求せず、全国／MY切替後の古いコールバックは無視。緊急レベル5の地図優先を維持。登録・通知・本番の変更なし。コードHEAD `bf2aa3062d94d4667c81bc7aca00dc84bbb2538b`、最新CIとプレビュー・実機確認は別途記録。
+
 ## 全国大雨事案記録の復旧（2026-12-26）
 
 [Issue #506](https://github.com/miyazaki1016/emergencyalert/issues/506) · [原因・本番読み取り証拠](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8062010136) · [6自治体の再現](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8069981639) · [着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/51818298410)
