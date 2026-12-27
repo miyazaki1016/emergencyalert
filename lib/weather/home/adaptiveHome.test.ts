@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { EmergencyViewItem } from "../jmaXml/jmaEmergency";
-import { warningAreas, nearbyWarningAreas, validHomePoint, warningBadge } from "./adaptiveHome";
+import { warningAreas, nearbyWarningAreas, validHomePoint, warningBadge, homeGpsFix, homeGpsError } from "./adaptiveHome";
 const make = (kindName: string, overrides: Partial<EmergencyViewItem> = {}): EmergencyViewItem => ({
   category:"weather",kindName,tier:"layer",areaCode:"1520100",areaName:"新潟市",
   headline:"fixture",publishingOffice:"fixture",reportDateTime:"2026-12-27T00:00:00+09:00",
@@ -31,5 +31,19 @@ describe("adaptive home (display only)",()=>{
     expect(validHomePoint("","")).toBeNull();
     expect(validHomePoint("37.9","139")).toEqual([37.9,139]);
     expect(validHomePoint(91,139)).toBeNull();
+  });
+});
+
+describe("home GPS display",()=>{
+  const position=(latitude:number,longitude:number,accuracy:number,timestamp=1798358400000)=>({coords:{latitude,longitude,accuracy,altitude:null,altitudeAccuracy:null,heading:null,speed:null},timestamp});
+  test("preserves actual coordinates and reported accuracy",()=>{
+    expect(homeGpsFix(position(35.7,139.8,5.1))).toEqual({point:[35.7,139.8],accuracy:6,capturedAt:1798358400000});
+  });
+  test("invalid position never becomes a success; missing metadata remains unknown",()=>{
+    expect(homeGpsFix(position(NaN,139.8,5))).toBeNull();
+    expect(homeGpsFix(position(35.7,139.8,NaN,0))).toEqual({point:[35.7,139.8],accuracy:null,capturedAt:null});
+  });
+  test("permission, unavailable and timeout are distinct",()=>{
+    expect(new Set([1,2,3,undefined].map(homeGpsError)).size).toBe(4);
   });
 });
