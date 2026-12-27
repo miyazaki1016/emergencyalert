@@ -1339,6 +1339,17 @@
         "https://github.com/miyazaki1016/emergencyalert/pull/339/checks",
         "https://github.com/miyazaki1016/emergencyalert/issues/338#issuecomment-7242247676"
       ]
+    },
+    "515": {
+      "summary": "VISION-021構想継承：気象を起点に、暮らしへの波及を先回りする",
+      "conclusion": "2026-12-27所有者決定を、既存VISION-021の延長として正式台帳追補候補へ記録。冬は大雪と交通・停電・宅配（MY地域）を先行、夏は熱中症、分散情報の休校・イベントは後。警報優先、公式の予告・実施・復旧の区別、欠測や未発表を安全扱いしない原則を維持。取得経路、契約・費用・実装仕様は未確定。既存台帳追記のみ、Draft PRで監査待ち。アプリ・DB・SNS・通知・main・本番変更は未実施。",
+      "evidence": [
+        "https://github.com/miyazaki1016/emergencyalert/issues/327#issuecomment-8112596738",
+        "https://github.com/miyazaki1016/emergencyalert/issues/514",
+        "https://github.com/miyazaki1016/emergencyalert/pull/515",
+        "https://github.com/miyazaki1016/emergencyalert/actions/runs/52070766001",
+        "https://github.com/miyazaki1016/emergencyalert/blob/c3d2c95de5cdeaa26d17179f6cdee1c293e036b0/docs/PRODUCT_VISION_INDEX.md"
+      ]
     }
   }
 }
