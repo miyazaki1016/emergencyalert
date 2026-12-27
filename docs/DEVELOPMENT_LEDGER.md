@@ -476,3 +476,9 @@
 - [#516 独立QA 初版](https://github.com/miyazaki1016/emergencyalert/issues/516#issuecomment-8117085493) → [v2再QA](https://github.com/miyazaki1016/emergencyalert/issues/516#issuecomment-8117413899)：Muse固定 `a69072aa495912c7ba58b2bbee23a8f2984a650d`、1,897ファイル/231,668形状/UNKNOWN298の実体整合。緯度経度invalid=0、整数グリッドinvalid=1（15108角田浜、修正待ち）。原47ZIPのメタデータ一致、原ファイル再取得なし。浜松新旧境界の実空間対応は未検証。
 - 接続側の隔離Vitest7件・厳密tsc PASS。独立QA用の仮bbox index（公開用ではない）とv2実体1,897ファイルをTSで全231,668形状デコード、エラー0、塩浜1/2の公開形状内点と共有境界で個別名/塩浜付近PASS。新しい全国データの配布URLは未有効。GPS生座標を逆引きAPIに送らない、自治体IDのGETだけ（閲覧地域は同一ホストに伝わる）。欠損/無名/曖昧/ハッシュ不一致はUNKNOWN。境界からGPS精度＋50m、同一自治体の丁目枝番のみ丸め、衝突や別自治体の曖昧はUNKNOWN。圧縮・展開サイズを上限と一致確認。緯度経度の投影誤差・JGD2011/WGS84の対応・現行N03コードの厳密な空間照合・スマホ実機は未確認。
 - 実装保存HEAD `bef6fd41461e36b94073d0df399c0966013ae224` の後続台帳コミットで最新CIを再確認。最終資材の再QA全合格後、固定版・独立対象自治体inventory・現行区名対応を採用するPreview資材の配布経路を検証し、トップのGPS名表示に接続する。既存MY/通知/雨判定/事案/Storage/mainは変更しない。実機/Muse監査/本番投入承認と区分。
+
+
+### 2026-12-27 #517：v3最終資材のPreview接続
+- [#516 v3合格](https://github.com/miyazaki1016/emergencyalert/issues/516#issuecomment-8117642057) 固定SHA `3a33dd320d524fb5f7bcebb6873657de1cdddd86`、全231,668形状を整数グリッド/緯度経度で検証し両方invalid0、1,897全SHA・UNKNOWN298一致。v2→v3の3自治体のみ差分、名前/コード保持。元47 ZIPは再取得なし、原地形への誤差・現行行政区との空間検証・実機未確認。
+- 独立Previewのビルド時だけ自己管理GitHub固定版ZIP（26,318,276B、SHA `17c6a698ba4f70057e7002220463b34638320b4ed1938eaaa98dca9c38822ecc`）を取得し、検証済み配布物・独立取得済み1,897コード集合SHA・各ファイルSHA/サイズを照合し同一オリジン静的ファイルとして配置。実行時にGitHub/e-Stat・外部逆引きAPIへ問い合わせない。`scripts/prepare-home-town-preview.mjs` は本番と他ブランチでは何もしない。Preview以外は東京ABR参考表示維持。固定 index SHA `d2973d7197d3f40c649b12525a167a05d292eb16e252df5bfdfad3d1a1938b3a`、476,082B、GPS取得時に遅延ロードしブラウザで照合。候補自治体コードGETのみ。2020統計境界の参考地名であり、浜松旧新区は区名を断定せず市名まで。不明時は推定表示せずGPS青点は維持。
+- ローカル実物ZIPからビルド資材作成PASS、全1,897ファイルのTSデコードと塩浜1/2内点・境界上で実データ同一オリジン相当fetch/ハッシュ照合・「付近」表示PASS。実装HEAD `74e4d83538e8f6a10455648cfc24a7f17dc5e189`、最新CI・Vercel Preview READY/実配信・実機を別確認する。既存本番Storage/N03/main/通知/事案/SNSへの変更なし。
