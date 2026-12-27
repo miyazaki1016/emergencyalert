@@ -24,6 +24,7 @@ describe("shared town reference (#517)",()=>{
  it("fails closed on unknown, different names and real-name rounding collision",()=>{
   expect(resolveTownReference([139.01,35.005],10,index,[{asset,features:[decoded[0],{...decoded[1],unknown:true}]}])).toBeNull();
   expect(resolveTownReference([139.01,35.005],10,index,[{asset,features:[decoded[0],{...decoded[1],name:"木場"}]}])).toBeNull();
+  expect(resolveTownReference([139.01,35.005],10,index,[{asset,features:[{...decoded[0],name:"十一丁目"},{...decoded[1],name:"十二丁目"}]}])).toBeNull();
   const a={...asset,features:3},i={...index,assets:[a]};
   expect(resolveTownReference([139.01,35.005],10,i,[{asset:a,features:[...decoded,{...decoded[0],name:"塩浜"}]}])).toBeNull();
  });
