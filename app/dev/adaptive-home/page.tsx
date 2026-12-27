@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { readEmergencyView } from "@/app/emergency/loadEmergency";
+import { parseHomeEmergency } from "@/lib/weather/home/homeEmergencySnapshot";
 import { nextSkyEvent } from "@/lib/weather/skyEvents";
 import AdaptiveHome from "./AdaptiveHome";
 
@@ -9,6 +10,12 @@ export const metadata: Metadata = { title: "さきどり 新ホーム検証", ro
 // Preview route only. A failed storage read must not become an empty and
 // apparently safe warning feed. Use the existing read-only source directly.
 export default async function AdaptiveHomePage() {
-  const warnings = await readEmergencyView().catch(() => null);
-  return <AdaptiveHome warnings={warnings} sky={nextSkyEvent(new Date())} />;
+  const previewPublic = process.env.VERCEL_ENV === "preview";
+  const warnings = previewPublic ? await (async () => {
+    try {
+      const response = await fetch("https://emergencyalert.news/api/emergency/current",{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(7000)});
+      return response.ok ? parseHomeEmergency(await response.json()) : null;
+    } catch { return null; }
+  })() : await readEmergencyView().catch(() => null);
+  return <AdaptiveHome warnings={warnings} sky={nextSkyEvent(new Date())} previewPublic={previewPublic} />;
 }
