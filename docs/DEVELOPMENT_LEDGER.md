@@ -4,6 +4,14 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## 構想継承 VISION-021：気象を起点とする暮らしの波及情報（2026-12-27）
+
+- [#514 追補案件](https://github.com/miyazaki1016/emergencyalert/issues/514) · [#327 所有者決定の根拠](https://github.com/miyazaki1016/emergencyalert/issues/327#issuecomment-8112596738) · [着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/52070766001) は NO_STRONG_MATCH、publication confirmed、preflight / publish success。依頼本文の指紋 `073d446d7f4583a1d4e9d949cb548e98976c51320318ea1156b57f9dbc5a67de` を独立照合し一致。強い候補なしは新規性の証明ではなく、既存 VISION-021（第73回）・大雪（第78回）の延長を判断。
+- 独立文書ブランチ `docs/vision-021-weather-impact-514`、[構想台帳追補コミット](https://github.com/miyazaki1016/emergencyalert/commit/c3d2c95de5cdeaa26d17179f6cdee1c293e036b0)。既存ID・過去回・根拠を維持し、決定済み思想、冬からの実施優先順、設計案、未確定条件を分離。#512/#513 のトップ改修とは独立。新ID、本番・DB・通知・SNSの変更なし。
+- 続き：Draft PR、最新HEADのCI、Muse監査、所有者による思想適合の確認を経て文書main統合を別途判断。検証画面・実機・実データ接続は別案件。取得できない情報を安全と表示しない、公式の予告・実施・復旧の区別、通知の分離を後続受入へ引き継ぐ。情報源の契約・機械可読性・取得費用は未確認。
+
+- 2026-12-27 所有者追加決定：無料かつ機械取得・再利用できる公式発表のみ（最重要）。VISION-015 と接続、有料契約・JARTICリアルタイム配信は費用を賄える柱ができるまで保留。予防的／突発的通行止めの種別・原因、予告／実施中／解除見込み／解除済の区別を追補。個別情報源の取得・再公開可否調査は未確認。追加[着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/52071265652) は NO_STRONG_MATCH / confirmed / preflight・publish success、指紋 `4ad98cb38ebe6267141864009ee987df1331dad962234220d7bc96aaa910106d` 独立一致。[追加文書コミット](https://github.com/miyazaki1016/emergencyalert/commit/51e25b2686965557c309099822e17c4a93bc22da)、[Draft PR #515](https://github.com/miyazaki1016/emergencyalert/pull/515) に保持。契約・支払い・本番変更なし。
+
 ## 全国大雨事案記録の復旧（2026-12-26）
 
 [Issue #506](https://github.com/miyazaki1016/emergencyalert/issues/506) · [原因・本番読み取り証拠](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8062010136) · [6自治体の再現](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8069981639) · [着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/51818298410)
