@@ -18,6 +18,8 @@
 
 - 12/27 17:32 JST 所有者「現在地が取れてるのかわからない」。同一検証範囲でGPSの未取得／取得中／成功／失敗、端末報告の推定精度と取得時刻、地図上の青点を明示。許可拒否・タイムアウト・測位不可能を区別。再取得はブラウザキャッシュを要求せず、全国／MY切替後の古いコールバックは無視。緊急レベル5の地図優先を維持。登録・通知・本番の変更なし。コードHEAD `bf2aa3062d94d4667c81bc7aca00dc84bbb2538b`、最新CIとプレビュー・実機確認は別途記録。
 
+- 12/27 17:35–17:42 JST 所有者「できたら地名くらいわかれば」「塩浜までは難しい？」「町名データは持ってるよね？」。現行の住所入力は [Geolonia正規化](https://github.com/miyazaki1016/emergencyalert/blob/main/lib/places/searchPlaces.ts)（依存^3.1.0、外部全国住所データ）、GPS逆引きは既存Nominatim。現行N03は市区町村境界、Storage48ファイル（47都道府県＋manifest）、市区町村代表点1,905。現行DB public全40テーブル・Storage名を読取確認、町字専用マスター／境界は確認できず、MY個別登録にdisplay_address等あり。町名表示のため既存公共Nominatimに精密GPSを送信しない。新規検証のみ：[デジタル庁ABR東京都住居表示-街区マスター位置参照拡張](https://data.address-br.digital.go.jp/mt_rsdtdsp_blk_pos/pref/mt_rsdtdsp_blk_pos_pref13.csv.zip)、街区原典2020年・公開zip内2025-10-27、[利用規約](https://www.digital.go.jp/policies/base_registry_address_tos)に従い加工・出典明記。SHA256 `2de7b38314b176535976ac48aa72a4af08dd9c17e92eb5c23588352bc216a493`。137,290元行→137,210重複除外済み代表点、3,675参考地名、圧縮565,741B／Base64 754,324BをGPS取得後に同一オリジン固定URLから遅延読込。端末内位置照合・局所近似距離と端末誤差の上限・異名近接時は未確認。住所確定・区域包含判定はしない。町字の中心点だけでは近隣の別町に取り違えることを確認したため街区代表点を使用。ユーザーの座標は記録しない。対象は東京都の街区データがある場所のみ。全国化、2027年1月予定のABR形式変更、iPhone実機は残課題。処理コード・再生成手順HEAD `75964fd7d349bea0baef45920edf6d75c020340f`。本番・DB・既存住所検索機能・通知は変更なし。
+
 ## 全国大雨事案記録の復旧（2026-12-26）
 
 [Issue #506](https://github.com/miyazaki1016/emergencyalert/issues/506) · [原因・本番読み取り証拠](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8062010136) · [6自治体の再現](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8069981639) · [着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/51818298410)
