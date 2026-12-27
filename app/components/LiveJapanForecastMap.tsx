@@ -10,6 +10,7 @@ import { GLOW_CLUSTER_MAX_ZOOM, GLOW_INITIAL_ZOOM, initialGlowBounds, initialGlo
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import { hazardHrefFromNationalMap } from "../../lib/weather/hazard/hazardMapHandoff";
 import type { EmergencyView } from "../../lib/weather/jmaXml/jmaEmergency";
+import { warningAreas, warningBadge, type HomePoint } from "../../lib/weather/home/adaptiveHome";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
 import styles from "./live-japan-forecast-map.module.css";
@@ -71,8 +72,11 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
   return content;
 }
 
-export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false }: {
+export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null };
+
+export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false, home }: {
   glow?: boolean;
+  home?: AdaptiveMapContext;
   frame?: NationalForecastFrame;
   peaks: ReadonlyMap<string, { time: string }>;
   caseSlugs: ActiveRainCaseSlugs;
@@ -81,12 +85,16 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   const element = useRef<HTMLDivElement>(null);
   const initialViewApplied = useRef(false);
   const [map, setMap] = useState<LeafletMap>();
-  const [emergency, setEmergency] = useState<EmergencyView | null>(null);
+  const [polledEmergency, setEmergency] = useState<EmergencyView | null>(null);
+  const homeMode = home !== undefined;
+  const emergency = homeMode ? home.warnings : polledEmergency;
+  const focusLat = home?.point?.[0], focusLon = home?.point?.[1];
   const emergencyFramed = useRef(false);
 
   // Emergency Mode (case #407): poll the current warning state so the
   // flat map switches together with the globe.
   useEffect(() => {
+    if (homeMode) return;
     let alive = true;
     const load = async () => {
       try {
@@ -101,7 +109,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     void load();
     const id = setInterval(load, 60_000);
     return () => { alive = false; clearInterval(id); };
-  }, []);
+  }, [homeMode]);
 
   // Emergency markers follow the same tiers as the globe (owner
   // decision 2026-12-18): only the face tier (alert level 5) gets
@@ -136,6 +144,60 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     });
     return () => { disposed = true; layer?.remove(); };
   }, [map, emergency]);
+
+  // Only the isolated new home opts into grouped markers for every
+  // warning kind. The existing theater / map face tiers are unchanged.
+  useEffect(() => {
+    if (!map || !homeMode || !emergency) return;
+    let disposed = false;
+    let layer: { remove: () => void } | undefined;
+    void import("leaflet").then(L => {
+      if (disposed) return;
+      const group = L.layerGroup().addTo(map);
+      layer = group;
+      for (const area of warningAreas(emergency.items)) {
+        if (!area.point) continue;
+        const badges = document.createElement("span");
+        badges.style.cssText = "display:inline-flex;gap:2px;white-space:nowrap";
+        for (const item of area.items) {
+          const badge = document.createElement("span");
+          const color = item.tier === "face" ? "#392040" : item.tier === "band" ? "#71286d" : "#b83239";
+          Object.assign(badge.style,{display:"inline-block",fontSize:"11px",lineHeight:"20px",height:"20px",padding:"0 4px",background:color,color:"white",fontWeight:"700",border:"1px solid white",borderRadius:"5px"});
+          badge.textContent = warningBadge(item);
+          badges.append(badge);
+        }
+        const content = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = area.areaName + "（代表地点）";
+        content.append(title);
+        for (const item of area.items) {
+          const line = document.createElement("p");
+          line.textContent = item.kindName + " ／ " + item.reportDateTime;
+          content.append(line);
+        }
+        const link = document.createElement("a");
+        link.href = "/emergency";
+        link.textContent = "警報の詳細";
+        content.append(link);
+        const marker = L.marker([area.point[0],area.point[1]],{
+          icon:L.divIcon({className:"adaptive-warning-pin",html:badges,iconSize:[20,20],iconAnchor:[10,10]}),
+          title:area.areaName + " " + area.items.map(i=>i.kindName).join("・"),
+          zIndexOffset:500
+        }).addTo(group);
+        marker.bindPopup(content);
+      }
+    });
+    return () => { disposed = true; layer?.remove(); };
+  }, [map, homeMode, emergency]);
+
+  // Follow the user's selected registered place; never override the
+  // existing level-5 emergency framing while that mode is active.
+  useEffect(() => {
+    if (!map || !homeMode || emergency?.faceActive) return;
+    if (focusLat !== undefined && focusLon !== undefined) map.setView([focusLat,focusLon],regionalZoom,{animate:false});
+    else overview(map);
+  }, [map,homeMode,focusLat,focusLon,emergency?.faceActive]);
+
   useEffect(() => {
     let disposed = false;
     let instance: LeafletMap | undefined;
@@ -163,7 +225,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   // cluster's bounds, clamped to [6.5, 8], so a tight cluster opens
   // closer and a wide one keeps every glowing point in frame.
   useEffect(() => {
-    if (!map || !glow || !frame || initialViewApplied.current) return;
+    if (!map || !glow || homeMode || !frame || initialViewApplied.current) return;
     initialViewApplied.current = true;
     const center = initialGlowCenter(frame.municipalities, representatives);
     let zoom = GLOW_INITIAL_ZOOM;
@@ -173,7 +235,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       zoom = Math.min(GLOW_CLUSTER_MAX_ZOOM, Math.max(GLOW_INITIAL_ZOOM, fitted));
     }
     map.setView(center, zoom, { animate: false });
-  }, [map, frame, glow]);
+  }, [map, frame, glow, homeMode]);
 
   useEffect(() => {
     if (!map || !glow) return;
