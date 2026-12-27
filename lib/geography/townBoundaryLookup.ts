@@ -154,7 +154,13 @@ export function resolveTownReference(p:Point,accuracy:number|null,index:Approved
     if(features.some(f=>f.name===name))return null;
   }
   // Every match is explicitly a reference name, even when far from boundary.
-  return {name:first.a.municipalityLabel+name+"付近",municipalityCode:city,basis:"2020年国勢調査の参考町名"};
+  // The 2020 Hamamatsu wards were reorganized in 2024. The pinned index
+  // deliberately identifies the city only; do not publish an old ward/town
+  // suffix as if it were a current address. Keep all ambiguity checks above.
+  const displayName=/^2213[1-7]$/.test(city)&&first.a.municipalityLabel==="静岡県浜松市"
+    ? first.a.municipalityLabel
+    : first.a.municipalityLabel+name+"付近";
+  return {name:displayName,municipalityCode:city,basis:"2020年国勢調査の参考町名"};
 }
 /** Only same-origin, version + municipal code URLs; no GPS parameters.
  * Read bounded compressed bytes and verify the approved digest before decode.
