@@ -234,8 +234,10 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     let instance: LeafletMap | undefined;
     void import("leaflet").then(L => {
       if (disposed || !element.current) return;
+      const homeTouch=homeMode && window.matchMedia("(pointer: coarse)").matches;
       instance = L.map(element.current, {
         minZoom: 2, maxZoom: homeMode?HOME_MAX_ZOOM:municipalZoom, zoomSnap: 0.25, zoomControl: false, scrollWheelZoom: false,
+        ...(homeMode ? { dragging: !homeTouch, doubleClickZoom: !homeTouch, touchZoom: true } : {}),
       });
       overview(instance);
       L.control.zoom({ position: "bottomright" }).addTo(instance);
@@ -453,7 +455,8 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
 
   return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""} ${homeMode ? styles.homeShell : ""}`}>
     <div ref={element} className={styles.map} role="region" aria-label="日本地図・全国の大雨予報" />
-    {emergency?.bandActive && (
+    {homeMode&&<span className={styles.touchHint}>2本指で移動・拡大</span>}
+    {!homeMode && emergency?.bandActive && (
       <a href={previewPublic?"https://emergencyalert.news/emergency":"/emergency"} className={styles.emergencyBand}>
         <strong>緊急 {[...new Set(bandShown.map(item => item.kindName))].join("・")}</strong>
         <span>{bandShown.find(item => !item.cancelled)?.headline ?? bandShown[0]?.headline}</span>
@@ -471,7 +474,8 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
         // location) to the hazard map, at a zoom where inundation
         // areas stay readable.
         const center = map.getCenter();
-        window.location.assign(hazardHrefFromNationalMap([center.lat, center.lng], map.getZoom()));
+        const href=hazardHrefFromNationalMap([center.lat, center.lng], map.getZoom());
+        window.location.assign(previewPublic ? "https://emergencyalert.news"+href : href);
       }}>ハザードマップで見る</button>
     )}
   </div>;
