@@ -67,6 +67,18 @@ jobs:
         env:
           PGPASSWORD: local-test-only
         run: psql -h localhost -U postgres -d phase1_test -v ON_ERROR_STOP=1 -f tests/sql/national-rain-cases-integration.sql
+      - name: Test shared place registration and owner isolation in a disposable database
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: local-test-only
+          PGDATABASE: home_registration_test
+        run: |
+          createdb --maintenance-db=phase1_test home_registration_test
+          psql -v ON_ERROR_STOP=1 -f tests/sql/home-place-registration-setup.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/home-place-registration-518.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/home-place-registration-assert.sql
+          python tests/home-place-registration-concurrency.py
 
   phase1-feedback-http:
     runs-on: ubuntu-latest
