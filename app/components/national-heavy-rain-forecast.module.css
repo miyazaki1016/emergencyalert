@@ -131,3 +131,13 @@
 
 /* Home-only: readable forecast time cards reuse the map time selection. */
 .homeOutlook{margin:10px 0;padding:9px;border:1px solid #dce6e9;border-radius:10px;background:#f5f9fa;color:#153040;font-size:14px;min-width:0}.homeOutlook>p{margin:4px 0 8px;font-size:12px;line-height:1.5;color:#456272}.homeTimes{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:2px 2px 8px}.homeTimes button{flex:0 0 94px;min-height:76px;padding:8px 5px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;border:1px solid #c6d8df;border-radius:8px;background:#fff;color:#153040;font:inherit;font-size:12px;scroll-snap-align:start;cursor:pointer}.homeTimes button strong{font-size:16px}.homeTimes button[data-tier="30"]{background:#fff1dc;color:#654100;border-top:4px solid #ff9900}.homeTimes button[data-tier="50"]{background:#ffe8e1;color:#872713;border-top:4px solid #ff2800}.homeTimes button[data-tier="80"]{background:#f9e2f0;color:#77144e;border-top:4px solid #b40068}.homeTimes button[aria-pressed=true]{outline:3px solid #176079;outline-offset:-3px}.homeTimes button small{font-size:10px}.homeTimes button:focus-visible{outline:3px solid #0086b5}
+
+/* Home is a light card unlike the existing dark forecast/globe route. */
+.homeOnly .legend,.homeOnly .timelineTicks small,.homeOnly .timelineTicks [data-missing] small,.homeOnly .timelineNotice{color:#476575}
+.homeOnly .timelineTicks>span{background:#377b98}
+.homeOnly .forecastLink{color:white;background:#176079;border-radius:9px;font-size:14px}
+.homeOnly .homeTimes button{min-height:72px;flex-basis:104px}
+.homeOnly .homeTimes button b{font-size:12px}
+.homeOnly .summaryNote{font-size:12px;color:#476575;margin:0 0 6px}
+.homeOnly details{font-size:13px;color:#48616d;border-top:1px solid #e1e9ec;margin-top:7px}
+.homeOnly details summary{font-weight:650;min-height:44px;display:flex;align-items:center;cursor:pointer;color:#17667f}
