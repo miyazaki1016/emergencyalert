@@ -1,12 +1,12 @@
 -- Disposable Postgres fixture only; mirrors 2026-12-28 read-only schema.
 -- Roles are cluster-wide; earlier isolated CI fixtures may already create them.
-DO $ BEGIN
+DO $$ BEGIN
  IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
  IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
  IF EXISTS(SELECT FROM pg_roles WHERE rolname IN ('authenticated','anon') AND (rolsuper OR rolbypassrls)) THEN
    RAISE EXCEPTION 'unsafe test role';
  END IF;
-END $;
+END $$;
 CREATE SCHEMA auth;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
