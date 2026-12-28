@@ -33,3 +33,24 @@ describe("home read-only rain summary",()=>{
   expect(homeRainSummary(null,now,null,reps)).toEqual([]);
  });
 });
+
+describe("overlapping detail / extended slots",()=>{
+ test("same forecast time is one card, unique municipality counts and maximum tier match the all-band map",()=>{
+  const same={...snapshot,extendedFrames:[
+   frame("20261227075500",{municipalities:[municipality("11111",50),municipality("44444",50)]}),
+   frame("20261227080000",{municipalities:[municipality("33333",50),municipality("22222",30)],refreshPending:true}),
+   frame("20261227081500",{municipalities:[municipality("55555",30)]})
+  ]};
+  const rows=homeRainSummary(same,now,null,reps);
+  expect(rows).toHaveLength(5);
+  expect(new Set(rows.map(x=>x.time)).size).toBe(rows.length);
+  expect(rows[0]).toMatchObject({count:3,maximum:80,state:"stored"});
+  expect(rows[1]).toMatchObject({count:2,maximum:80,state:"partial",updating:true});
+ });
+ test("one missing overlapping band is partial and contributes no inconsistent municipalities",()=>{
+  const same={...snapshot,extendedFrames:[frame("20261227075500",{basetimes:[],municipalities:[municipality("99999",80)]}),frame("20261227080500",{basetimes:[],municipalities:[municipality("99999",80)]})]};
+  const rows=homeRainSummary(same,now,null,reps);
+  expect(rows[0]).toMatchObject({count:2,maximum:80,state:"partial"});
+  expect(rows[2]).toMatchObject({count:0,maximum:0,state:"missing"});
+ });
+});
