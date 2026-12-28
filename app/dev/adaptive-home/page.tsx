@@ -20,5 +20,5 @@ export default async function AdaptiveHomePage() {
       return response.ok ? parseHomeEmergency(await response.json()) : null;
     } catch { return null; }
   })() : await readEmergencyView().then(value => parseHomeEmergency(value)).catch(() => null);
-  return <AdaptiveHome warnings={warnings} sky={nextSkyEvent(new Date())} previewPublic={previewPublic} />;
+  return <AdaptiveHome warnings={warnings} warningsReadAt={warnings?new Date().toISOString():null} sky={nextSkyEvent(new Date())} previewPublic={previewPublic} />;
 }
