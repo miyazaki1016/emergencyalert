@@ -282,6 +282,7 @@
   ],
   "app/components/live-japan-forecast-map.module.css": [
     "branch-7977503da57ae121",
+    "branch-7cd125bd808a94ac",
     "branch-a650d8bfbd0015bf",
     "pr-297",
     "pr-313",
@@ -290,7 +291,8 @@
     "pr-404",
     "pr-410",
     "pr-437",
-    "pr-495"
+    "pr-495",
+    "pr-513"
   ],
   "app/components/live-japan-globe.module.css": [
     "pr-366",
@@ -308,6 +310,7 @@
   ],
   "app/components/national-heavy-rain-forecast.module.css": [
     "branch-7977503da57ae121",
+    "branch-7cd125bd808a94ac",
     "branch-a051930c83883780",
     "branch-a650d8bfbd0015bf",
     "branch-d5162b95174defec",
@@ -323,7 +326,8 @@
     "pr-404",
     "pr-437",
     "pr-439",
-    "pr-441"
+    "pr-441",
+    "pr-513"
   ],
   "app/dev/adaptive-home/AdaptiveHome.tsx": [
     "branch-7cd125bd808a94ac",
@@ -740,6 +744,18 @@
     "branch-a5f2511bf36597a1",
     "pr-76"
   ],
+  "lib/geography/townBoundaryGeometry.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/geography/townBoundaryLookup.test.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/geography/townBoundaryLookup.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
   "lib/jaspic/admin-authorization.ts": [
     "branch-b84bde7f845491a7",
     "pr-167"
@@ -1038,6 +1054,30 @@
     "pr-513"
   ],
   "lib/weather/home/homeEmergencySnapshot.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/weather/home/homeRainSummary.test.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/weather/home/homeRainSummary.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/weather/home/homeRegistration.test.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/weather/home/homeRegistration.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/weather/home/homeTown.test.ts": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
+  "lib/weather/home/homeTown.ts": [
     "branch-7cd125bd808a94ac",
     "pr-513"
   ],
@@ -1916,6 +1956,10 @@
     "branch-aa03068761c4cdeb",
     "pr-313"
   ],
+  "public/home-places/tokyo-blocks-abr2020.json.gz.b64": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
+  ],
   "public/sw.js": [
     "branch-8850eea2b9e8ed04",
     "branch-d5162b95174defec",
@@ -1948,6 +1992,10 @@
   "scripts/bluesky-national-forecast-dry-run.ts": [
     "branch-ec7f6a5ca74ddaea",
     "pr-306"
+  ],
+  "scripts/build-home-town-index.py": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
   ],
   "scripts/build-national-map-municipality-points.py": [
     "branch-a650d8bfbd0015bf",
@@ -2765,6 +2813,10 @@
   "scripts/pr_review_handoff.py": [
     "branch-136d018fe1cd5ebc",
     "pr-139"
+  ],
+  "scripts/prepare-home-town-preview.mjs": [
+    "branch-7cd125bd808a94ac",
+    "pr-513"
   ],
   "scripts/prepare-n03-storage-data.ts": [
     "branch-2d0caa2b5330cf58",

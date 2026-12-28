@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-27T07:10:49.502687+00:00
+更新 (UTC): 2026-12-28T08:04:51.620180+00:00
 
 ## 全案件
 
@@ -62,6 +62,7 @@
 | [feat/globe-face-365](cases/branch-26d71c15c5d1eebd.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [automation/ledger-facts-41477958167](cases/branch-2714dafd1fe20f53.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [docs/vision-continuity-327](cases/branch-2840ff2ac1e76be7.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [research/town-boundaries-214](cases/branch-28ae7cc25fdbd762.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [chore-remove-push-test-ui](cases/branch-28cc10b2d6d01d4c.md) | 通知・配信・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/national-rain-cases-307](cases/branch-28ea85fa6e490e62.md) | 雨量・全国検知：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/inventory-actions-read-permission-20261101](cases/branch-28fc3c410f8d2108.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -756,9 +757,9 @@
 - app/components/RadarPlayer.tsx：[branch-100952441fa6a692](cases/branch-100952441fa6a692.md), [branch-2f39ba052e67a212](cases/branch-2f39ba052e67a212.md), [branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [pr-314](cases/pr-314.md), [pr-318](cases/pr-318.md), [pr-323](cases/pr-323.md), [pr-344](cases/pr-344.md), [pr-349](cases/pr-349.md), [pr-351](cases/pr-351.md), [pr-378](cases/pr-378.md), [pr-402](cases/pr-402.md)
 - app/components/ResumeDiagnosticsPanel.tsx：[branch-1df54a47e158f2ad](cases/branch-1df54a47e158f2ad.md), [branch-6a8121b2550dbe9c](cases/branch-6a8121b2550dbe9c.md), [branch-705f3ba77d283676](cases/branch-705f3ba77d283676.md), [branch-7cf91be9fae8af1b](cases/branch-7cf91be9fae8af1b.md), [branch-a5f2511bf36597a1](cases/branch-a5f2511bf36597a1.md), [branch-b5bac1644f15f8e7](cases/branch-b5bac1644f15f8e7.md), [branch-c05c32337717821c](cases/branch-c05c32337717821c.md), [branch-d6fc6f60ebda9d5a](cases/branch-d6fc6f60ebda9d5a.md), [pr-76](cases/pr-76.md), [pr-77](cases/pr-77.md), [pr-81](cases/pr-81.md), [pr-82](cases/pr-82.md), [pr-83](cases/pr-83.md), [pr-85](cases/pr-85.md), [pr-86](cases/pr-86.md), [pr-87](cases/pr-87.md)
 - app/components/SiteHeader.tsx：[pr-437](cases/pr-437.md), [pr-438](cases/pr-438.md), [pr-439](cases/pr-439.md)
-- app/components/live-japan-forecast-map.module.css：[branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [pr-297](cases/pr-297.md), [pr-313](cases/pr-313.md), [pr-318](cases/pr-318.md), [pr-355](cases/pr-355.md), [pr-404](cases/pr-404.md), [pr-410](cases/pr-410.md), [pr-437](cases/pr-437.md), [pr-495](cases/pr-495.md)
+- app/components/live-japan-forecast-map.module.css：[branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [pr-297](cases/pr-297.md), [pr-313](cases/pr-313.md), [pr-318](cases/pr-318.md), [pr-355](cases/pr-355.md), [pr-404](cases/pr-404.md), [pr-410](cases/pr-410.md), [pr-437](cases/pr-437.md), [pr-495](cases/pr-495.md), [pr-513](cases/pr-513.md)
 - app/components/live-japan-globe.module.css：[pr-366](cases/pr-366.md), [pr-380](cases/pr-380.md), [pr-390](cases/pr-390.md), [pr-392](cases/pr-392.md), [pr-394](cases/pr-394.md), [pr-396](cases/pr-396.md), [pr-398](cases/pr-398.md), [pr-410](cases/pr-410.md), [pr-415](cases/pr-415.md), [pr-435](cases/pr-435.md), [pr-437](cases/pr-437.md), [pr-439](cases/pr-439.md)
-- app/components/national-heavy-rain-forecast.module.css：[branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [branch-a051930c83883780](cases/branch-a051930c83883780.md), [branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [branch-d5162b95174defec](cases/branch-d5162b95174defec.md), [branch-fd5202c6b3114feb](cases/branch-fd5202c6b3114feb.md), [pr-252](cases/pr-252.md), [pr-253](cases/pr-253.md), [pr-282](cases/pr-282.md), [pr-303](cases/pr-303.md), [pr-313](cases/pr-313.md), [pr-318](cases/pr-318.md), [pr-337](cases/pr-337.md), [pr-355](cases/pr-355.md), [pr-404](cases/pr-404.md), [pr-437](cases/pr-437.md), [pr-439](cases/pr-439.md), [pr-441](cases/pr-441.md)
+- app/components/national-heavy-rain-forecast.module.css：[branch-7977503da57ae121](cases/branch-7977503da57ae121.md), [branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [branch-a051930c83883780](cases/branch-a051930c83883780.md), [branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [branch-d5162b95174defec](cases/branch-d5162b95174defec.md), [branch-fd5202c6b3114feb](cases/branch-fd5202c6b3114feb.md), [pr-252](cases/pr-252.md), [pr-253](cases/pr-253.md), [pr-282](cases/pr-282.md), [pr-303](cases/pr-303.md), [pr-313](cases/pr-313.md), [pr-318](cases/pr-318.md), [pr-337](cases/pr-337.md), [pr-355](cases/pr-355.md), [pr-404](cases/pr-404.md), [pr-437](cases/pr-437.md), [pr-439](cases/pr-439.md), [pr-441](cases/pr-441.md), [pr-513](cases/pr-513.md)
 - app/dev/adaptive-home/AdaptiveHome.tsx：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
 - app/dev/adaptive-home/adaptive-home.module.css：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
 - app/dev/adaptive-home/data/[kind]/route.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
@@ -810,6 +811,9 @@
 - app/sky/page.tsx：[branch-bc0e3c430566ba66](cases/branch-bc0e3c430566ba66.md), [pr-406](cases/pr-406.md), [pr-468](cases/pr-468.md)
 - components/weather/NationalRainPlayer.tsx：[branch-2dd17474ef4e7083](cases/branch-2dd17474ef4e7083.md), [pr-222](cases/pr-222.md)
 - lib/diagnostics/pwaResumeDiagnostics.ts：[branch-a5f2511bf36597a1](cases/branch-a5f2511bf36597a1.md), [pr-76](cases/pr-76.md)
+- lib/geography/townBoundaryGeometry.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
+- lib/geography/townBoundaryLookup.test.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
+- lib/geography/townBoundaryLookup.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
 - lib/jaspic/admin-authorization.ts：[branch-b84bde7f845491a7](cases/branch-b84bde7f845491a7.md), [pr-167](cases/pr-167.md)
 - lib/jaspic/bulk-send-budget.ts：[branch-1a34f59f12c294d3](cases/branch-1a34f59f12c294d3.md), [branch-1d61765cd085a548](cases/branch-1d61765cd085a548.md), [pr-236](cases/pr-236.md), [pr-240](cases/pr-240.md)
 - lib/jaspic/delivery-routing.ts：[branch-f257789f539b6669](cases/branch-f257789f539b6669.md), [pr-174](cases/pr-174.md)
@@ -873,6 +877,12 @@
 - lib/weather/home/adaptiveHome.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
 - lib/weather/home/homeEmergencySnapshot.test.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
 - lib/weather/home/homeEmergencySnapshot.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
+- lib/weather/home/homeRainSummary.test.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
+- lib/weather/home/homeRainSummary.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
+- lib/weather/home/homeRegistration.test.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
+- lib/weather/home/homeRegistration.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
+- lib/weather/home/homeTown.test.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
+- lib/weather/home/homeTown.ts：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
 - lib/weather/jmaXml/jmaEmergency.test.ts：[branch-2edc72cc8757544b](cases/branch-2edc72cc8757544b.md), [pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md), [pr-476](cases/pr-476.md), [pr-503](cases/pr-503.md)
 - lib/weather/jmaXml/jmaEmergency.ts：[branch-2edc72cc8757544b](cases/branch-2edc72cc8757544b.md), [pr-410](cases/pr-410.md), [pr-434](cases/pr-434.md), [pr-451](cases/pr-451.md), [pr-460](cases/pr-460.md), [pr-476](cases/pr-476.md), [pr-503](cases/pr-503.md)
 - lib/weather/providers/jma/JmaEarlyRainForecastProvider.ts：[branch-d157f5472723004f](cases/branch-d157f5472723004f.md), [pr-20](cases/pr-20.md)
@@ -996,12 +1006,14 @@
 - public/hakone-guide/index.html：[branch-46ded6fe1e990c79](cases/branch-46ded6fe1e990c79.md), [branch-a340a18cf43767d4](cases/branch-a340a18cf43767d4.md), [pr-272](cases/pr-272.md), [pr-425](cases/pr-425.md)
 - public/hakone.html：[branch-d3098223d84bfb12](cases/branch-d3098223d84bfb12.md), [pr-271](cases/pr-271.md)
 - public/header-cityrain.webp：[branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [branch-aa03068761c4cdeb](cases/branch-aa03068761c4cdeb.md), [pr-313](cases/pr-313.md)
+- public/home-places/tokyo-blocks-abr2020.json.gz.b64：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
 - public/sw.js：[branch-8850eea2b9e8ed04](cases/branch-8850eea2b9e8ed04.md), [branch-d5162b95174defec](cases/branch-d5162b95174defec.md), [branch-ed8571ecfbfa4b90](cases/branch-ed8571ecfbfa4b90.md), [branch-fd5202c6b3114feb](cases/branch-fd5202c6b3114feb.md), [pr-2](cases/pr-2.md), [pr-253](cases/pr-253.md), [pr-282](cases/pr-282.md), [pr-8](cases/pr-8.md)
 - scripts/audit-ending-radar.mjs：[branch-f481c53a0ffb9f36](cases/branch-f481c53a0ffb9f36.md), [pr-63](cases/pr-63.md)
 - scripts/audit-rain-images.cjs：[branch-62efc69d0291dcce](cases/branch-62efc69d0291dcce.md), [pr-103](cases/pr-103.md)
 - scripts/benchmark_rain_tile.py：[branch-06febc013000a880](cases/branch-06febc013000a880.md), [pr-98](cases/pr-98.md)
 - scripts/bluesky-case-publication.ts：[branch-412dd553f3658b32](cases/branch-412dd553f3658b32.md), [branch-9b08db6b1cc6f009](cases/branch-9b08db6b1cc6f009.md), [pr-321](cases/pr-321.md), [pr-402](cases/pr-402.md), [pr-507](cases/pr-507.md)
 - scripts/bluesky-national-forecast-dry-run.ts：[branch-ec7f6a5ca74ddaea](cases/branch-ec7f6a5ca74ddaea.md), [pr-306](cases/pr-306.md)
+- scripts/build-home-town-index.py：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
 - scripts/build-national-map-municipality-points.py：[branch-a650d8bfbd0015bf](cases/branch-a650d8bfbd0015bf.md), [pr-313](cases/pr-313.md)
 - scripts/census-town-boundary-benchmark.test.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/census-town-boundary-benchmark.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
@@ -1126,6 +1138,7 @@
 - scripts/pr_promotion_policy.py：[branch-f70b38dbc740ec35](cases/branch-f70b38dbc740ec35.md), [pr-137](cases/pr-137.md)
 - scripts/pr_promotion_review.py：[branch-a448d35df12eb780](cases/branch-a448d35df12eb780.md), [pr-138](cases/pr-138.md)
 - scripts/pr_review_handoff.py：[branch-136d018fe1cd5ebc](cases/branch-136d018fe1cd5ebc.md), [pr-139](cases/pr-139.md)
+- scripts/prepare-home-town-preview.mjs：[branch-7cd125bd808a94ac](cases/branch-7cd125bd808a94ac.md), [pr-513](cases/pr-513.md)
 - scripts/prepare-n03-storage-data.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
 - scripts/render-national-rain-mp4.ts：[pr-252](cases/pr-252.md), [pr-377](cases/pr-377.md)
 - scripts/upload-n03-storage-data.ts：[branch-2d0caa2b5330cf58](cases/branch-2d0caa2b5330cf58.md), [branch-377b0cfa46ba51e5](cases/branch-377b0cfa46ba51e5.md), [branch-64503a3847e876c9](cases/branch-64503a3847e876c9.md), [branch-8ac7382a5a280d93](cases/branch-8ac7382a5a280d93.md), [pr-59](cases/pr-59.md)
