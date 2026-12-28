@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { readEmergencyView } from "@/app/emergency/loadEmergency";
 import { parseHomeEmergency } from "@/lib/weather/home/homeEmergencySnapshot";
 import { nextSkyEvent } from "@/lib/weather/skyEvents";
@@ -10,6 +11,8 @@ export const metadata: Metadata = { title: "さきどり 新ホーム検証", ro
 // Preview route only. A failed storage read must not become an empty and
 // apparently safe warning feed. Use the existing read-only source directly.
 export default async function AdaptiveHomePage() {
+  // Keep the experimental route closed in production until release approval.
+  if(process.env.VERCEL_ENV === "production") notFound();
   const previewPublic = process.env.VERCEL_ENV === "preview";
   const warnings = previewPublic ? await (async () => {
     try {
