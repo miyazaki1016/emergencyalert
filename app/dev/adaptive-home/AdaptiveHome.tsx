@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import type { EmergencyView } from "@/lib/weather/jmaXml/jmaEmergency";
 import type { SkyEvent } from "@/lib/weather/skyEvents";
 import { homeWarningDisplay } from "@/lib/weather/home/homeEmergencySnapshot";
-import { warningAreas, nearbyWarningAreas, validHomePoint, homeGpsFix, homeGpsError, type HomeGpsFix, type WarningArea } from "@/lib/weather/home/adaptiveHome";
+import { warningAreas, nearbyWarningAreas, validHomePoint, homeGpsFix, homeGpsError, rememberHomeGpsMode, shouldRestoreHomeGpsMode, type HomeGpsFix, type WarningArea } from "@/lib/weather/home/adaptiveHome";
 import { lookupHomeTown, lookupPreviewHomeTown, couldUseTokyoTown, type DisplayHomeTown } from "@/lib/weather/home/homeTown";
 import NationalHeavyRainForecast from "@/app/components/NationalHeavyRainForecast";
 import styles from "./adaptive-home.module.css";
+import { previewRegisterDisplayOnly, type HomeSavedPlace, type PreviewPlace } from "@/lib/weather/home/homeRegistration";
 
-type SavedPlace = { id: string; label: string; enabled: boolean; notifications_enabled: boolean; latitude: number | string | null; longitude: number | string | null };
+type SavedPlace = HomeSavedPlace;
 type PlaceState = { status: "loading" | "unavailable" | "ready"; places: SavedPlace[] };
 const clock = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 function timeLabel(value: string) {
@@ -33,6 +34,11 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   const router = useRouter();
   const [placeState,setPlaceState] = useState<PlaceState>({status:"loading",places:[]});
   const [selectedId,setSelectedId] = useState<string | null>(null);
+  const [previewPlaces,setPreviewPlaces]=useState<PreviewPlace[]>([]);
+  const previewPlacesRef=useRef<PreviewPlace[]>([]);
+  const [previewLabel,setPreviewLabel]=useState("");
+  const [previewStatus,setPreviewStatus]=useState("");
+  const previewPlaceCounter=useRef(0);
   const [national,setNational] = useState(false);
   const [showAll,setShowAll] = useState(false);
   const [gpsFix,setGpsFix] = useState<HomeGpsFix | null>(null);
@@ -43,7 +49,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   const [townState,setTownState]=useState<"idle"|"loading"|"ready"|"unknown"|"outside">("idle");
   const gpsRequest=useRef(0);
   useEffect(()=>()=>{++gpsRequest.current;},[]);
-  const clearGps=()=>{++gpsRequest.current;setGpsFix(null);setGpsState("idle");setGpsError("");setTown(null);setTownState("idle");};
+  const clearGps=()=>{try{rememberHomeGpsMode(window.localStorage,false);}catch{}++gpsRequest.current;setGpsFix(null);setGpsState("idle");setGpsError("");setTown(null);setTownState("idle");};
   const [lastWarnings,setLastWarnings] = useState<EmergencyView | null>(warnings);
   const [now,setNow] = useState(()=>Date.now());
   useEffect(()=>{if(warnings)setLastWarnings(warnings);},[warnings]);
@@ -54,11 +60,13 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
     document.addEventListener("visibilitychange",tick);
     return ()=>{window.clearInterval(timer);document.removeEventListener("visibilitychange",tick);};
   },[]);
-  const locate=()=>{
+  const locate=useCallback(()=>{
+    try{rememberHomeGpsMode(window.localStorage,true);}catch{}
     const request=++gpsRequest.current;
     setGpsFix(null);setNational(true);setGpsError("");setGpsState("loading");setTown(null);setTownState("idle");
     const fail=(code?:number)=>{
       if(request!==gpsRequest.current)return;
+      if(code===1){try{rememberHomeGpsMode(window.localStorage,false);}catch{}}
       setGpsFix(null);setGpsState("error");setGpsError(homeGpsError(code));
     };
     if (!navigator.geolocation) {fail();return;}
@@ -78,10 +86,12 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
         {enableHighAccuracy:true,timeout:15_000,maximumAge:0}
       );
     } catch {fail();}
-  };
+  },[previewPublic]);
+  useEffect(()=>{try{if(shouldRestoreHomeGpsMode(window.localStorage))locate();}catch{}},[locate]);
   // Read the existing signed-in user's own watch_targets. No implicit
   // sign-in, location lookup, registration, notification toggle, or mutation.
   useEffect(()=>{
+    if(previewPublic){setPlaceState({status:"ready",places:[]});return;}
     let alive=true, generation=0;
     let authCleanup: (()=>void) | undefined;
     let refresh: number | undefined;
@@ -120,14 +130,25 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
       void load();
     } catch {setPlaceState({status:"unavailable",places:[]});}
     return ()=>{alive=false;++generation;authCleanup?.();if(refresh!==undefined)window.clearTimeout(refresh);};
-  },[]);
+  },[previewPublic]);
   useEffect(()=>{
     const refresh=()=>{if(document.visibilityState==="visible")router.refresh();};
     const timer=window.setInterval(refresh,60_000);
     document.addEventListener("visibilitychange",refresh);
     return ()=>{window.clearInterval(timer);document.removeEventListener("visibilitychange",refresh);};
   },[router]);
-  const place=placeState.status==="ready"?placeState.places.find(p=>p.id===selectedId):undefined;
+  const selectablePlaces=useMemo(()=>[...(placeState.status==="ready"?placeState.places:[]),...(previewPublic?previewPlaces:[])],[placeState,previewPublic,previewPlaces]);
+  const place=selectablePlaces.find(p=>p.id===selectedId);
+  // Rehearsal only: keep a preview row in memory. It must never create a
+  // Supabase session, write watch_targets, or send a GPS coordinate.
+  const savePreviewPlace=()=>{
+    if(!previewPublic)return;
+    const result=previewRegisterDisplayOnly(gpsFix,previewLabel,townState==="ready"?town?.name??null:null,[...(placeState.status==="ready"?placeState.places:[]),...previewPlacesRef.current],`preview-display-${++previewPlaceCounter.current}`);
+    if(result.status==="invalid"){setPreviewStatus("登録できません。GPS精度100m以内で再取得し、名前は30文字以内にしてください。");return;}
+    if(result.status==="created"){previewPlacesRef.current=[...previewPlacesRef.current,result.place];setPreviewPlaces(previewPlacesRef.current);}
+    setSelectedId(result.place.id);setNational(false);clearGps();setPreviewLabel("");
+    setPreviewStatus(result.status==="created"?"表示専用の仮登録ができました。見張り・通知はOFFです。":"既存の地点を選択しました。見張り・通知設定は変えていません。");
+  };
   const local=Boolean((gpsPoint||place)&&!national);
   const point=useMemo(()=>local?(gpsPoint??(place?validHomePoint(place.latitude,place.longitude):null)):null,[local,place,gpsPoint]);
   const warningDisplay=useMemo(()=>homeWarningDisplay(warnings,lastWarnings,now),[warnings,lastWarnings,now]);
@@ -136,7 +157,8 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   const near=useMemo(()=>point?nearbyWarningAreas(areas,point):[],[areas,point]);
   const shown=local?near:areas;
   const priority=visibleWarnings?.faceActive?"face":visibleWarnings?.bandActive?"band":areas.length?"layer":null;
-  const mapContext=useMemo(()=>({point,warnings:visibleWarnings,previewPublic,gps:local?gpsFix:null}),[point,visibleWarnings,previewPublic,local,gpsFix]);
+  const [focusRevision,setFocusRevision]=useState(0);
+  const mapContext=useMemo(()=>({point,warnings:visibleWarnings,previewPublic,gps:local?gpsFix:null,focusRevision,focusLabel:local?(gpsPoint?"現在地":place?.label??"選択地点"):undefined}),[point,visibleWarnings,previewPublic,local,gpsFix,focusRevision,gpsPoint,place?.label]);
   const groups=useMemo(()=>{
     const result=new Map<string,{name:string;count:number;tier:WarningArea["tier"]}>();
     for(const area of shown)for(const item of area.items){
@@ -150,18 +172,20 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   const topTitle=local?(gpsPoint?"現在地のこれから":place?.label+"のこれから"):"日本のいま、このあと";
   return <main className={styles.shell}>
     <header className={styles.header}><div><span className={styles.brand}>さきどり</span><small>暮らしを、少し先回りする。</small></div><Link href={existingHref("/")}>現行トップ</Link></header>
-    <div className={styles.lab}>検証用画面 · 既存の実データを読むだけ · 通知・登録は変更しません{previewPublic?"（本番公開APIから読取）":""}</div>
+    <div className={styles.lab}>検証用画面 · 既存の実データは読取のみ · 本番登録・通知は変更しません{previewPublic?"（本番公開APIから読取）":""}</div>
     <div className={styles.switcher}>
       <button type="button" aria-pressed={!local} onClick={()=>{clearGps();setNational(true);}}>全国</button>
       <button type="button" aria-pressed={local&&!gpsPoint} disabled={!place} onClick={()=>{clearGps();setNational(false);}}>MY地域</button>
       <button type="button" aria-pressed={local&&!!gpsPoint} disabled={gpsState==="loading"} onClick={locate}>{gpsState==="loading"?"現在地を確認中…":gpsState==="success"?"現在地を再取得":"現在地"}</button>
-      {placeState.status==="loading"?<small role="status">登録地点を確認中</small>:placeState.status==="unavailable"?<small role="status">登録地点を取得できません</small>:!place?<Link href={existingHref("/my-amefuru")}>登録地点を管理</Link>:<label><span className={styles.sr}>表示する登録地点</span><select value={selectedId??""} onChange={e=>{clearGps();setSelectedId(e.target.value);setNational(false);}}>{placeState.places.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}
+      {selectablePlaces.length?<label><span className={styles.sr}>表示する登録地点</span><select value={selectedId??""} onChange={e=>{clearGps();setSelectedId(e.target.value||null);setNational(false);}}><option value="" disabled>地点を選択</option>{selectablePlaces.map(p=><option key={p.id} value={p.id}>{p.label}{p.id.startsWith("preview-display-")?"（仮登録）":""}</option>)}</select></label>:previewPublic?<small>検証版は本番MY未接続</small>:placeState.status==="loading"?<small role="status">登録地点を確認中</small>:placeState.status==="unavailable"?<small role="status">登録地点を取得できません</small>:<Link href={existingHref("/my-amefuru")}>登録地点を管理</Link>}
     </div>
     <div role="status" aria-live="polite" className={gpsState==="error"?styles.unknown:styles.source} style={{margin:"0 0 8px",padding:"8px 10px",background:gpsState==="success"?"#e5f4fc":undefined,borderRadius:8}}>
       {gpsState==="loading"?<strong>現在地を取得中…（最大15秒）</strong>:gpsState==="error"?<><strong>現在地を取得できませんでした</strong><br/>{gpsError}</>:gpsState==="success"&&gpsFix?<><strong>🔵 現在地を取得しました</strong><br/>{townState==="ready"&&town?<><strong style={{fontSize:16}}>{town.name}</strong><br/><small>{town.source==="census"?"2020年国勢調査の町丁・字等境界による参考地名（住所・区域確定ではありません）":"最寄りの街区代表点による参考地名（住所・区域確定ではありません）"}</small><br/></>:townState==="loading"?<>近くの地名を確認中…<br/></>:townState==="outside"?<>町名データは東京都の検証範囲のみです。<br/></>:townState==="unknown"?<>近くの町名は判定不能です（境界・精度・データ取得状況等）。<br/></>:null}端末の推定精度：{gpsFix.accuracy===null?"未取得":"約"+gpsFix.accuracy+"m"} · {gpsFix.capturedAt===null?"取得時刻未確認":timeLabel(new Date(gpsFix.capturedAt).toISOString())}<br/>{visibleWarnings?.faceActive?"緊急情報の地図表示を優先しています。":"青い点が取得した位置です。"}</>:<span>現在地は未取得。「現在地」を押すと取得します。</span>}
     </div>
-    {local&&gpsPoint&&<p className={styles.source}>現在地は今回の表示にだけ使用します。地点登録・通知開始は行いません。地図表示のため地図提供元には表示範囲が伝わる場合があります。{previewPublic&&<>町名照合ではGPS座標を逆引きサービスに送らず、当サイトには候補自治体コードのみが伝わります。</>}{townState==="ready"&&<> 地名：{town?.source==="census"?<>総務省 令和2年国勢調査 小地域（町丁・字等）境界データ（<a href="https://www.e-stat.go.jp/">政府統計の総合窓口 e-Stat</a>）をさきどりで加工。調査区境界は現在の町名・行政区域と異なる場合があります。</>:<><a href="https://www.digital.go.jp/policies/base_registry_address">デジタル庁アドレス・ベース・レジストリ</a>の東京都街区代表点（原典2020年、2025-10公表）を加工。</>}</>}</p>}
-    {previewPublic&&<p className={styles.source}>このプレビューのURLでは本番MYのブラウザ登録・ログイン状態は共有しません。本人登録の表示動作は別途確認します。</p>}
+    {previewPublic&&gpsState==="success"&&gpsFix&&<form className={styles.panel} onSubmit={e=>{e.preventDefault();savePreviewPlace();}}><h2>この地点を表示専用で登録（検証）</h2><p>画面内だけの仮登録です。再読み込みで消え、本番MYには保存されません。通知・見張りは開始しません。</p><label>地点名 <input value={previewLabel} maxLength={30} style={{boxSizing:"border-box",width:"100%",minHeight:44,fontSize:16}} onChange={e=>setPreviewLabel(e.target.value)} placeholder={townState==="ready"?town?.name??"現在地":"現在地"}/></label><button type="submit" className={styles.more}>表示専用で仮登録</button></form>}
+    {previewPublic&&previewStatus&&<p role="status" className={styles.source}>{previewStatus}</p>}
+    {local&&gpsPoint&&<p className={styles.source}>GPS座標は保存せず表示にだけ使用します。このモードを選ぶと、次回も新しい現在地を取得し直します。全国・MY地域に切り替えると自動取得は解除されます。地点登録・通知開始は行いません。地図表示のため地図提供元には表示範囲が伝わる場合があります。{previewPublic&&<>町名照合ではGPS座標を逆引きサービスに送らず、当サイトには候補自治体コードのみが伝わります。</>}{townState==="ready"&&<> 地名：{town?.source==="census"?<>総務省 令和2年国勢調査 小地域（町丁・字等）境界データ（<a href="https://www.e-stat.go.jp/">政府統計の総合窓口 e-Stat</a>）をさきどりで加工。調査区境界は現在の町名・行政区域と異なる場合があります。</>:<><a href="https://www.digital.go.jp/policies/base_registry_address">デジタル庁アドレス・ベース・レジストリ</a>の東京都街区代表点（原典2020年、2025-10公表）を加工。</>}</>}</p>}
+    {previewPublic&&<p className={styles.source}>この検証版は本番MYの読み書きを行いません。現在地表示と仮登録を試せます。本番の登録は現行トップで管理してください。</p>}
     {priority&&<section className={styles.alert} data-tier={priority} aria-label="警報情報">
       <strong>{priority==="face"?"最優先の緊急情報":priority==="band"?"緊急の気象・防災情報":"保存されている警報情報"}</strong>
       <span>{warningDisplay.readState==="previous"?"前回取得分・現在の状況は未確認":"公式配信の最新状況は未確認"}</span>
@@ -169,7 +193,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
     </section>}
     <section className={styles.panel} aria-labelledby="home-title">
       <h1 id="home-title">{topTitle}</h1>
-      {local&&place&&!gpsPoint&&<><p>既存のMY登録地点を表示に使用しています。</p><p>見張り：{place.enabled?"ON":"OFF"}　地点の通知設定：{place.notifications_enabled?"ON":"OFF"}　<Link href={existingHref("/my-amefuru")}>管理</Link></p>{!point&&<p role="status">登録地点の座標が未取得です（地図は全国表示）。</p>}</>}
+      {local&&place&&!gpsPoint&&<><p>{place.id.startsWith("preview-display-")?"表示専用の仮登録地点（この画面内のみ）を表示しています。":"既存のMY登録地点を表示に使用しています。"}</p><p>見張り：{place.enabled?"ON":"OFF"}　地点の通知設定：{place.notifications_enabled?"ON":"OFF"}　{!place.id.startsWith("preview-display-")&&<Link href={existingHref("/my-amefuru")}>管理</Link>}</p>{!point&&<p role="status">登録地点の座標が未取得です（地図は全国表示）。</p>}</>}
       <h2>{local?"周辺の警報":"全国の警報"}</h2>
       <p role="status" className={styles.unknown}>最新の警報配信を確認できていません。{warningDisplay.readState==="previous"?"前回取得分を表示しています。":warningDisplay.readState==="unavailable"?"保存情報も未取得です。":"保存情報のみ取得できています。"} 安全・解除の確認ではありません。</p>
       {visibleWarnings===null?null:<>
@@ -192,6 +216,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
       <h2>{local?(gpsPoint?"現在地周辺の地図":"MY周辺の地図"):"全国の雨・警報地図"}</h2>
       {warningDisplay.readState==="previous"&&<p className={styles.unknown}>警報のマーカーは前回取得分です。最新状況は未確認。</p>}
       <p className={styles.source}>既存の全国大雨予報を再利用。雨の階級と警報は別表示。全国に戻る操作も可能。</p>
+      {local&&point&&<><button type="button" className={styles.more} disabled={visibleWarnings?.faceActive} onClick={()=>setFocusRevision(x=>x+1)}>地点を地図の中央へ</button><p className={styles.source}>青い点は選んだ地点。雨・警報のマーカーは自治体等の代表地点で、地点そのものの予報や区域判定ではありません。</p></>}
       <NationalHeavyRainForecast view="map" home={mapContext}/>
     </section>
     <section className={styles.panel}>
