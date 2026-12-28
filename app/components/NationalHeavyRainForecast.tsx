@@ -222,17 +222,17 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
   </section>;
 
   return (
-    <section className={styles.forecast} aria-label={view === "map" ? "全国の大雨を地図で見る" : undefined} aria-labelledby={view === "map" ? undefined : "national-rain-heading"}>
+    <section className={`${styles.forecast} ${homeMode?styles.homeOnly:""}`} aria-label={view === "map" ? "全国の大雨を地図で見る" : undefined} aria-labelledby={view === "map" ? undefined : "national-rain-heading"}>
       {view === "map" ? <section aria-label="全国の大雨を地図で見る" className={`${styles.band} ${styles.bandFlush}`}>
         {homeMode&&<div role="status" className={styles.summaryNote}>
-          {forecast?<>気象庁の予報基準 {timeLabel(forecast.basetime)} JST{latestTime?<> · 取得済みの予報 {timeLabel(latestTime)}まで</>:null}
+          {forecast?<>気象庁 {timeLabel(forecast.basetime)} 基準{latestTime?<> · {timeLabel(latestTime)}まで</>:null}
             {(homeReadFailed||waitingForUpdate)&&<p>最新予報に更新できていません。前回取得分を表示。</p>}
             {!forecast.extendedFrames&&<p>35〜60分先の予報は未取得です。</p>}
           </>:homeReadFailed?<p>全国の大雨予報を取得できません。大雨がないことを確認したものではありません。</p>:<p>全国の大雨予報を確認中。</p>}
         </div>}
         {homeMode&&homeRows.length>0&&<section className={styles.homeOutlook} aria-label="大雨のこのあと">
           <strong>{home?.point?"周辺の大雨のこのあと（参考）":"全国の大雨のこのあと"}</strong>
-          <p>{home?.point?"代表地点が50km以内の市区町村。登録地点で降ることを示す予報ではありません。":"市区町村単位の30mm/h以上の予報。自治体数は合計、雨の階級は最大。時刻を押すと地図に反映。"}</p>
+          <p>{home?.point?"周辺の自治体・最大階級（地点予報ではありません）":"30mm/h以上の自治体数・最大階級"}</p>
           <div className={styles.homeTimes}>
             {homeRows.map(row=><button key={row.time} type="button" aria-pressed={activeTime===row.time} data-tier={row.maximum||undefined} onClick={()=>{setBand("all");chooseTime(row.time);}}>
               <strong>{formatTime.format(row.time)}</strong>
@@ -264,6 +264,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
             {frame?.incomplete && <p role="status">一部の時刻・地域は未取得です。地図にマーカーがない場所でも、大雨なしとは限りません。</p>}
             {!frame?.municipalities.length && <p>取得済みの範囲で30mm/h以上の予報はありません。</p>}
           </>}
+        {homeMode&&<details><summary>時刻カード・予報の詳細</summary><p>同じ予報時刻の市区町村を重複せず集計し、最大階級を表示します。時刻を押すとその時刻の地図に反映します。MYは代表地点50km以内の参考情報で、選択地点で降ることを示す予報ではありません。</p></details>}
         <Link className={styles.forecastLink} href={previewPublic?"https://emergencyalert.news/?view=forecast":"/?view=forecast"}>全国の大雨予報一覧を見る →</Link>
       </section> : <>
       <div className={styles.summary}>
