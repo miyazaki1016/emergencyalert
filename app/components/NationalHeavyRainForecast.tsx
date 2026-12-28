@@ -216,6 +216,8 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
   const casePreparing = rainCasePreparing(forecast?.basetime, Date.now());
   const homeRows=homeMode?homeRainSummary(forecast,Date.now(),home?.point??null,municipalityPoints):[];
 
+  if(homeMode&&home?.layer&&home.layer!=="rain")return <section className={styles.homeMapCompact} aria-label="警報地図"><LiveJapanForecastMap peaks={peaks} caseSlugs={caseSlugs} home={home}/></section>;
+
   if (glow) return <section className={styles.glowTheater} aria-label="LIVE JAPAN 光の地図">
     <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow home={home} />
     <div className={styles.glowStatus} role="status">{!hasCoverage ? "予報データ未取得" : selectedTimeLabel + "の予報"}{waitingForUpdate ? "・更新待ち" : ""}{frame?.incomplete ? "・一部未取得" : ""}</div>
