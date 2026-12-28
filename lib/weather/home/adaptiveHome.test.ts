@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { EmergencyViewItem } from "../jmaXml/jmaEmergency";
-import { warningAreas, nearbyWarningAreas, validHomePoint, warningBadge, homeGpsFix, homeGpsError } from "./adaptiveHome";
+import { warningAreas, nearbyWarningAreas, validHomePoint, warningBadge, homeGpsFix, homeGpsError, rememberHomeGpsMode, shouldRestoreHomeGpsMode, HOME_POINT_ZOOM, HOME_MAX_ZOOM } from "./adaptiveHome";
 const make = (kindName: string, overrides: Partial<EmergencyViewItem> = {}): EmergencyViewItem => ({
   category:"weather",kindName,tier:"layer",areaCode:"1520100",areaName:"新潟市",
   headline:"fixture",publishingOffice:"fixture",reportDateTime:"2026-12-27T00:00:00+09:00",
@@ -46,4 +46,11 @@ describe("home GPS display",()=>{
   test("permission, unavailable and timeout are distinct",()=>{
     expect(new Set([1,2,3,undefined].map(homeGpsError)).size).toBe(4);
   });
+});
+
+test("GPS mode restoration stores no geographic data and clears on national selection",()=>{
+ const data=new Map<string,string>();const storage={setItem:(k:string,v:string)=>{data.set(k,v);},removeItem:(k:string)=>{data.delete(k);},getItem:(k:string)=>data.get(k)??null};
+ expect(shouldRestoreHomeGpsMode(storage)).toBe(false);rememberHomeGpsMode(storage,true);expect(shouldRestoreHomeGpsMode(storage)).toBe(true);expect([...data.values()]).toEqual(["current"]);rememberHomeGpsMode(storage,false);expect(shouldRestoreHomeGpsMode(storage)).toBe(false);
+ expect(shouldRestoreHomeGpsMode({getItem:()=>{throw Error("blocked");}})).toBe(false);
+ expect(HOME_POINT_ZOOM).toBe(13);expect(HOME_MAX_ZOOM).toBe(16);
 });
