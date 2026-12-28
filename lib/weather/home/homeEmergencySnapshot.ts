@@ -34,3 +34,9 @@ export function homeWarningDisplay(latest: EmergencyView | null, previous: Emerg
     feedState: "unverified" as const,
   };
 }
+
+/** Scenic mode is a labelled reference, never evidence of no danger. A
+ * missing/stale read or any active warning suppresses it entirely. */
+export function homeSceneryAllowed(display:ReturnType<typeof homeWarningDisplay>):boolean {
+  return display.readState==="read"&&display.view!==null&&!display.view.active&&!display.view.faceActive&&!display.view.bandActive;
+}
