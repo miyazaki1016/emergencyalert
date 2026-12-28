@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { displayRegistrationInput, previewRegisterDisplayOnly, type HomeSavedPlace } from "./homeRegistration";
+import { displayRegistrationInput, previewRegisterDisplayOnly, previewRegisterSearchPlace, parseHomeSearchResults, type HomeSavedPlace } from "./homeRegistration";
 import type { HomeGpsFix } from "./adaptiveHome";
 const gps:HomeGpsFix={point:[35,139],accuracy:10,capturedAt:1};
 const id="preview-display-1";
@@ -30,5 +30,19 @@ describe("#518 display-only registration rehearsal",()=>{
    if(first.status!=="created")throw Error("expected created");
    expect(previewRegisterDisplayOnly(gps,"再送",null,[first.place],"preview-display-2")).toEqual({status:"existing",place:first.place});
    expect(displayRegistrationInput(gps,"",null)?.p_label).toBe("現在地");
+ });
+});
+
+describe("search registration",()=>{
+ const result={id:"fixture",displayName:"駅",displayAddress:"東京都・試験駅",latitude:35,longitude:139};
+ it("uses the chosen search result, creates both flags OFF and reuses existing unchanged",()=>{
+   expect(previewRegisterSearchPlace(result,"",[],id)).toEqual({status:"created",place:{id,label:"駅",latitude:35,longitude:139,enabled:false,notifications_enabled:false}});
+   expect(previewRegisterSearchPlace(result,"別名",[row],id)).toEqual({status:"existing",place:row});
+   expect(previewRegisterSearchPlace(null,"",[],id).status).toBe("invalid");
+   expect(previewRegisterSearchPlace({...result,latitude:91},"",[],id).status).toBe("invalid");
+ });
+ it("rejects malformed search payload and filters invalid coordinates",()=>{
+  expect(()=>parseHomeSearchResults({error:"unavailable"})).toThrow();
+  expect(parseHomeSearchResults({results:[result,{...result,longitude:NaN},null]})).toEqual([result]);
  });
 });
