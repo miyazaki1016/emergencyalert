@@ -17,6 +17,28 @@ export function displayRegistrationInput(fix:HomeGpsFix|null,label:string,refere
 export function previewRegisterDisplayOnly(fix:HomeGpsFix|null,label:string,referenceName:string|null,places:readonly HomeSavedPlace[],newId:PreviewPlace["id"]) {
   const input=displayRegistrationInput(fix,label,referenceName);
   if(!input)return {status:"invalid"} as const;
+  return registerPreviewPoint(input,places,newId);
+}
+
+export type HomeSearchPlace = {id:string;displayName:string;displayAddress:string;latitude:number;longitude:number};
+export function parseHomeSearchResults(value:unknown):HomeSearchPlace[] {
+  if(!value||typeof value!=="object"||!Array.isArray((value as {results?:unknown}).results))throw new Error("invalid search response");
+  return (value as {results:unknown[]}).results.flatMap(x=>{
+    if(!x||typeof x!=="object")return [];
+    const p=x as Partial<HomeSearchPlace>;
+    if(typeof p.id!=="string"||typeof p.displayName!=="string"||typeof p.displayAddress!=="string"||typeof p.latitude!=="number"||typeof p.longitude!=="number"||!validHomePoint(p.latitude,p.longitude))return [];
+    return [p as HomeSearchPlace];
+  });
+}
+/** Search coordinates are a selected provider result, not a GPS fix. */
+export function previewRegisterSearchPlace(result:HomeSearchPlace|null,label:string,places:readonly HomeSavedPlace[],newId:PreviewPlace["id"]) {
+  if(!result)return {status:"invalid"} as const;
+  const p=validHomePoint(result.latitude,result.longitude);
+  const name=label.trim()||Array.from(result.displayName.trim()||result.displayAddress.trim()||"検索地点").slice(0,30).join("");
+  if(!p||Array.from(name).length>30)return {status:"invalid"} as const;
+  return registerPreviewPoint({p_label:name,p_latitude:p[0],p_longitude:p[1]},places,newId);
+}
+function registerPreviewPoint(input:{p_label:string;p_latitude:number;p_longitude:number},places:readonly HomeSavedPlace[],newId:PreviewPlace["id"]){
   const duplicate=places.map(place=>{
     const p=validHomePoint(place.latitude,place.longitude);
     if(!p)return null;
