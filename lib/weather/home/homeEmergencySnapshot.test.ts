@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseHomeEmergency, homeWarningDisplay } from "./homeEmergencySnapshot";
+import { parseHomeEmergency, homeWarningDisplay, homeSceneryAllowed } from "./homeEmergencySnapshot";
 const now=Date.parse("2026-12-27T06:45:00Z"), generatedAt=new Date(now).toISOString();
 describe("home public emergency snapshot",()=>{
  test("legacy fallback must not imply clear",()=>expect(parseHomeEmergency({active:false,items:[],generatedAt},now)).toBeNull());
@@ -28,4 +28,16 @@ describe("home warning display",()=>{
  test("no read and no previous data remain unavailable",()=>{
   expect(homeWarningDisplay(null,null,now).readState).toBe("unavailable");
  });
+});
+
+test("scenery is a reference for a coherent empty read only; stale, absent and warning views suppress it",()=>{
+ const empty={active:false,faceActive:false,bandActive:false,items:[],generatedAt};
+ const usable=homeWarningDisplay(empty,null,now);
+ expect(homeSceneryAllowed(usable)).toBe(true);
+ expect(usable.feedState).toBe("unverified");
+ expect(homeSceneryAllowed(homeWarningDisplay(null,empty,now))).toBe(false);
+ expect(homeSceneryAllowed(homeWarningDisplay(null,null,now))).toBe(false);
+ expect(homeSceneryAllowed(homeWarningDisplay(empty,null,now+181000))).toBe(false);
+ expect(homeSceneryAllowed({...usable,view:{...empty,active:true}})).toBe(false);
+ expect(homeSceneryAllowed({...usable,view:{...empty,bandActive:true}})).toBe(false);
 });
