@@ -10,6 +10,7 @@ import { GLOW_CLUSTER_MAX_ZOOM, GLOW_INITIAL_ZOOM, initialGlowBounds, initialGlo
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import { hazardHrefFromNationalMap } from "../../lib/weather/hazard/hazardMapHandoff";
 import type { EmergencyView } from "../../lib/weather/jmaXml/jmaEmergency";
+import { warningAreas, warningBadge, HOME_POINT_ZOOM, HOME_MAX_ZOOM, type HomePoint, type HomeGpsFix } from "../../lib/weather/home/adaptiveHome";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
 import styles from "./live-japan-forecast-map.module.css";
@@ -27,7 +28,7 @@ function overview(map: LeafletMap) {
   map.fitBounds(japan, { padding: [18, 18], maxZoom: 6, animate: true });
 }
 
-function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs, casePreparing: boolean) {
+function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }>, caseSlugs: ActiveRainCaseSlugs, casePreparing: boolean, previewPublic = false) {
   const content = document.createElement("div");
   content.className = styles.markerDetails;
   const showArea = (area: Area) => {
@@ -52,7 +53,7 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
       const href = rainCaseHref(caseSlugs[area.code], area.code);
       if (href) {
         const link = document.createElement("a");
-        link.href = href;
+        link.href = previewPublic ? "https://emergencyalert.news" + href : href;
         link.textContent = `${area.prefecture} ${area.municipality}の事案を見る`;
         content.append(link);
         continue;
@@ -71,8 +72,11 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
   return content;
 }
 
-export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false }: {
+export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null; previewPublic?: boolean; gps?: HomeGpsFix | null; focusRevision?: number; focusLabel?: string; layer?: "warning"|"rain"|"snow"; scene?:"live"|"day"|"dusk"|"night" };
+
+export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false, home }: {
   glow?: boolean;
+  home?: AdaptiveMapContext;
   frame?: NationalForecastFrame;
   peaks: ReadonlyMap<string, { time: string }>;
   caseSlugs: ActiveRainCaseSlugs;
@@ -81,12 +85,24 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   const element = useRef<HTMLDivElement>(null);
   const initialViewApplied = useRef(false);
   const [map, setMap] = useState<LeafletMap>();
-  const [emergency, setEmergency] = useState<EmergencyView | null>(null);
+  const [polledEmergency, setEmergency] = useState<EmergencyView | null>(null);
+  const homeMode = home !== undefined;
+  const homeScene=home?.scene;
+  const ambiance=glow||homeScene!==undefined;
+  const visualDate=()=>{const date=new Date();if(!homeScene||homeScene==="live")return date;const jst=new Date(date.getTime()+9*3600_000);jst.setUTCHours(homeScene==="day"?12:homeScene==="dusk"?17:22,0,0,0);return new Date(jst.getTime()-9*3600_000);};
+  const previewPublic = home?.previewPublic === true;
+  const emergency = homeMode ? home.warnings : polledEmergency;
+  const focusLat = home?.point?.[0], focusLon = home?.point?.[1];
   const emergencyFramed = useRef(false);
+  const gps = home?.gps;
+  const gpsRevision = gps?.capturedAt;
+  const focusRevision=home?.focusRevision;
+  const focusLabel=home?.focusLabel;
 
   // Emergency Mode (case #407): poll the current warning state so the
   // flat map switches together with the globe.
   useEffect(() => {
+    if (homeMode) return;
     let alive = true;
     const load = async () => {
       try {
@@ -101,7 +117,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     void load();
     const id = setInterval(load, 60_000);
     return () => { alive = false; clearInterval(id); };
-  }, []);
+  }, [homeMode]);
 
   // Emergency markers follow the same tiers as the globe (owner
   // decision 2026-12-18): only the face tier (alert level 5) gets
@@ -136,13 +152,92 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     });
     return () => { disposed = true; layer?.remove(); };
   }, [map, emergency]);
+
+  // Only the isolated new home opts into grouped markers for every
+  // warning kind. The existing theater / map face tiers are unchanged.
+  useEffect(() => {
+    if (!map || !homeMode || !emergency) return;
+    let disposed = false;
+    let layer: { remove: () => void } | undefined;
+    void import("leaflet").then(L => {
+      if (disposed) return;
+      const group = L.layerGroup().addTo(map);
+      layer = group;
+      for (const area of warningAreas(emergency.items)) {
+        if (!area.point) continue;
+        const badges = document.createElement("span");
+        // The transparent group is one >=44px target; keep the visible badges 20px tall.
+        badges.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;width:max-content;min-width:44px;min-height:44px";
+        for (const item of area.items) {
+          const badge = document.createElement("span");
+          const color = item.tier === "face" ? "#392040" : item.tier === "band" ? "#71286d" : "#b83239";
+          Object.assign(badge.style,{display:"inline-block",fontSize:"11px",lineHeight:"20px",height:"20px",padding:"0 4px",background:color,color:"white",fontWeight:"700",border:"1px solid white",borderRadius:"5px"});
+          badge.textContent = warningBadge(item);
+          badges.append(badge);
+        }
+        const content = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = area.areaName + "（代表地点）";
+        content.append(title);
+        for (const item of area.items) {
+          const line = document.createElement("p");
+          line.textContent = item.kindName + " ／ " + item.reportDateTime;
+          content.append(line);
+        }
+        const link = document.createElement("a");
+        link.href = previewPublic ? "https://emergencyalert.news/emergency" : "/emergency";
+        link.textContent = "警報の詳細";
+        content.append(link);
+        const marker = L.marker([area.point[0],area.point[1]],{
+          icon:L.divIcon({className:"adaptive-warning-pin",html:badges,iconSize:[44,44],iconAnchor:[22,22]}),
+          title:area.areaName + " " + area.items.map(i=>i.kindName).join("・"),
+          zIndexOffset:500
+        }).addTo(group);
+        marker.getElement()?.setAttribute("aria-label",area.areaName+" "+area.items.map(i=>i.kindName).join("・"));
+        marker.bindPopup(content);
+      }
+    });
+    return () => { disposed = true; layer?.remove(); };
+  }, [map, homeMode, emergency,previewPublic]);
+
+  // Follow the user's selected registered place; never override the
+  // existing level-5 emergency framing while that mode is active.
+  useEffect(() => {
+    if (!map || !homeMode || emergency?.faceActive) return;
+    if (focusLat !== undefined && focusLon !== undefined) map.setView([focusLat,focusLon],HOME_POINT_ZOOM,{animate:false});
+    else overview(map);
+  }, [map,homeMode,focusLat,focusLon,emergency?.faceActive,gpsRevision,focusRevision]);
+
+  // The verified browser fix is a separate blue point, not a rainfall or
+  // warning marker. Never change emergency framing to show the point.
+  useEffect(() => {
+    if (!map || !homeMode || focusLat===undefined || focusLon===undefined) return;
+    let disposed=false;
+    let layer:{remove:()=>void}|undefined;
+    void import("leaflet").then(L=>{
+      if(disposed)return;
+      const group=L.layerGroup().addTo(map);
+      layer=group;
+      const dot=document.createElement("span");
+      dot.style.cssText="display:block;width:18px;height:18px;background:#1678d8;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #1257a1";
+      const caption=gps?"現在地（端末取得）":(focusLabel??"選択地点");
+      L.marker([focusLat,focusLon],{
+        icon:L.divIcon({className:"adaptive-gps-point",html:dot,iconSize:[18,18],iconAnchor:[9,9]}),
+        title:caption,alt:caption,zIndexOffset:-100
+      }).addTo(group).bindTooltip(caption,{direction:"top"});
+    });
+    return()=>{disposed=true;layer?.remove();};
+  },[map,homeMode,focusLat,focusLon,gps,focusLabel]);
+
   useEffect(() => {
     let disposed = false;
     let instance: LeafletMap | undefined;
     void import("leaflet").then(L => {
       if (disposed || !element.current) return;
+      const homeTouch=homeMode && window.matchMedia("(pointer: coarse)").matches;
       instance = L.map(element.current, {
-        minZoom: 2, maxZoom: municipalZoom, zoomSnap: 0.25, zoomControl: false, scrollWheelZoom: false,
+        minZoom: 2, maxZoom: homeMode?HOME_MAX_ZOOM:municipalZoom, zoomSnap: 0.25, zoomControl: false, scrollWheelZoom: false,
+        ...(homeMode ? { dragging: !homeTouch, doubleClickZoom: !homeTouch, touchZoom: true } : {}),
       });
       overview(instance);
       L.control.zoom({ position: "bottomright" }).addTo(instance);
@@ -163,7 +258,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   // cluster's bounds, clamped to [6.5, 8], so a tight cluster opens
   // closer and a wide one keeps every glowing point in frame.
   useEffect(() => {
-    if (!map || !glow || !frame || initialViewApplied.current) return;
+    if (!map || !glow || homeMode || !frame || initialViewApplied.current) return;
     initialViewApplied.current = true;
     const center = initialGlowCenter(frame.municipalities, representatives);
     let zoom = GLOW_INITIAL_ZOOM;
@@ -173,10 +268,10 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       zoom = Math.min(GLOW_CLUSTER_MAX_ZOOM, Math.max(GLOW_INITIAL_ZOOM, fitted));
     }
     map.setView(center, zoom, { animate: false });
-  }, [map, frame, glow]);
+  }, [map, frame, glow, homeMode]);
 
   useEffect(() => {
-    if (!map || !glow) return;
+    if (!map || !ambiance) return;
     let disposed = false;
     let cleanup: (() => void) | undefined;
     void import("leaflet").then(L => {
@@ -186,7 +281,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       pane.style.pointerEvents = "none";
       const layer = L.layerGroup().addTo(map);
       const render = () => {
-        const url = solarRaster(new Date());
+        const url = solarRaster(visualDate());
         if (!url) return;
         layer.clearLayers();
         L.imageOverlay(url, [[-85.05112878, -180], [85.05112878, 180]], { pane: "solarAmbience", interactive: false }).addTo(layer);
@@ -196,10 +291,10 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       cleanup = () => { window.clearInterval(timer); layer.remove(); };
     });
     return () => { disposed = true; cleanup?.(); };
-  }, [map, glow]);
+  }, [map, ambiance, homeScene]);
 
   useEffect(() => {
-    if (!map || !glow) return;
+    if (!map || !ambiance) return;
     let disposed = false;
     let cleanup: (() => void) | undefined;
     const controller = new AbortController();
@@ -221,7 +316,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
         ctx.clearRect(0,0,256,256);
         ctx.drawImage(image,0,0,256,256);
         const pixels = ctx.getImageData(0,0,256,256);
-        const sun = sunPosition(new Date());
+        const sun = sunPosition(visualDate());
         const n = 2 ** coords.z;
         for (let y=0;y<256;y++) {
           const lat = Math.atan(Math.sinh(Math.PI*(1-2*(coords.y+(y+.5)/256)/n)))*180/Math.PI;
@@ -254,7 +349,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       cleanup = () => { window.clearInterval(timer); layer.remove(); tiles.clear(); };
     })().catch(() => { /* No observed night-light data: do not fabricate lights. */ });
     return () => { disposed = true; controller.abort(); cleanup?.(); };
-  }, [map, glow]);
+  }, [map, ambiance, homeScene]);
 
   useEffect(() => {
     if (!map || !frame) return;
@@ -330,11 +425,11 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
               .sort((a, b) => b.minimumMmPerHour - a.minimumMmPerHour);
             const caseHref = nearby.length === 1 ? rainCaseHref(caseSlugs[nearby[0].code], nearby[0].code) : undefined;
             if (caseHref) {
-              window.location.assign(caseHref);
+              window.location.assign(previewPublic ? "https://emergencyalert.news"+caseHref : caseHref);
               return;
             }
             L.popup({ className: styles.markerPopup }).setLatLng(location)
-              .setContent(popupDetails(nearby, peaks, caseSlugs, casePreparing)).openOn(map);
+              .setContent(popupDetails(nearby, peaks, caseSlugs, casePreparing,previewPublic)).openOn(map);
           });
         }
       }
@@ -349,7 +444,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       };
     });
     return () => { disposed = true; removeLayers?.(); };
-  }, [map, frame, peaks, caseSlugs, casePreparing, glow]);
+  }, [map, frame, peaks, caseSlugs, casePreparing, glow,previewPublic]);
 
   // Emergency band (levels 5 and 4), same rule as the globe: level 3
   // never raises the band, and a face-tier item speaks alone.
@@ -358,10 +453,11 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     ? bandItems.filter(item => item.tier === "face")
     : bandItems;
 
-  return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""}`}>
+  return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""} ${homeMode ? styles.homeShell : ""}`}>
     <div ref={element} className={styles.map} role="region" aria-label="日本地図・全国の大雨予報" />
-    {emergency?.bandActive && (
-      <a href="/emergency" className={styles.emergencyBand}>
+    {homeMode&&<span className={styles.touchHint}>2本指で移動・拡大</span>}
+    {!homeMode && emergency?.bandActive && (
+      <a href={previewPublic?"https://emergencyalert.news/emergency":"/emergency"} className={styles.emergencyBand}>
         <strong>緊急 {[...new Set(bandShown.map(item => item.kindName))].join("・")}</strong>
         <span>{bandShown.find(item => !item.cancelled)?.headline ?? bandShown[0]?.headline}</span>
       </a>
@@ -378,7 +474,8 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
         // location) to the hazard map, at a zoom where inundation
         // areas stay readable.
         const center = map.getCenter();
-        window.location.assign(hazardHrefFromNationalMap([center.lat, center.lng], map.getZoom()));
+        const href=hazardHrefFromNationalMap([center.lat, center.lng], map.getZoom());
+        window.location.assign(previewPublic ? "https://emergencyalert.news"+href : href);
       }}>ハザードマップで見る</button>
     )}
   </div>;

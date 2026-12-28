@@ -6,7 +6,9 @@ import { forecastTime, NATIONAL_FORECAST_FRESHNESS_MS, type NationalForecastSnap
 import { forecastMapSelection, type ForecastMapBand } from "../../lib/weather/rain/nationalForecastMap";
 import { rainCaseHref, rainCasePreparing, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import ForecastMapTimeline from "./ForecastMapTimeline";
-import LiveJapanForecastMap from "./LiveJapanForecastMap";
+import { homeRainSummary } from "../../lib/weather/home/homeRainSummary";
+import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
+import LiveJapanForecastMap, { type AdaptiveMapContext } from "./LiveJapanForecastMap";
 import styles from "./national-heavy-rain-forecast.module.css";
 
 const formatTime = new Intl.DateTimeFormat("ja-JP", {
@@ -110,7 +112,11 @@ function ForecastBand({ frames, basetime, extended, tileVersions, caseSlugs }: {
   );
 }
 
-export default function NationalHeavyRainForecast({ view = "map", glow = false }: { view?: "map" | "list"; glow?: boolean }) {
+export default function NationalHeavyRainForecast({ view = "map", glow = false, home }: { view?: "map" | "list"; glow?: boolean; home?: AdaptiveMapContext }) {
+  const previewPublic = home?.previewPublic === true;
+  const homeMode = home !== undefined;
+  const [homeReadFailed,setHomeReadFailed]=useState(false);
+  const [homeReadAt,setHomeReadAt]=useState<number|null>(null);
   const [band, setBand] = useState<ForecastMapBand>("all");
   const [time, setTime] = useState<number | null>(null);
   const [forecast, setForecast] = useState<NationalForecastSnapshot | null>();
@@ -119,17 +125,23 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
     const controller = new AbortController();
     async function refresh() {
       try {
-        const response = await fetch("/api/rain/national-forecast", { cache: "no-store", signal: controller.signal });
+        const response = await fetch(previewPublic?"/dev/adaptive-home/data/forecast":"/api/rain/national-forecast", { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error("Forecast unavailable");
         const snapshot: NationalForecastSnapshot = await response.json();
-        if (!controller.signal.aborted) setForecast(snapshot);
+        if (!controller.signal.aborted) {
+          setForecast(snapshot);
+          if(homeMode){setHomeReadFailed(false);setHomeReadAt(Date.now());}
+        }
       } catch {
-        if (!controller.signal.aborted) setForecast(current => current ?? null);
+        if (!controller.signal.aborted) {
+          setForecast(current => current ?? null);
+          if(homeMode)setHomeReadFailed(true);
+        }
       }
     }
     async function refreshCaseSlugs() {
       try {
-        const response = await fetch("/api/rain/active-cases", { cache: "no-store", signal: controller.signal });
+        const response = await fetch(previewPublic?"/dev/adaptive-home/data/cases":"/api/rain/active-cases", { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error("Case links unavailable");
         const slugs: ActiveRainCaseSlugs = await response.json();
         if (!controller.signal.aborted) setCaseSlugs(slugs);
@@ -147,7 +159,7 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
       controller.abort();
       window.clearInterval(interval);
     };
-  }, []);
+  }, [previewPublic,homeMode]);
 
   useEffect(() => {
     if (!forecast) return;
@@ -203,20 +215,55 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
   const latestTime = (forecast?.extendedFrames?.filter(frame => !frame.basetimes || frame.basetimes.length).slice(-1)[0] ?? forecast?.frames.filter(frame => !frame.basetimes || frame.basetimes.length).slice(-1)[0])?.validTime;
   const waitingForUpdate = forecast && Date.now() - forecastTime(forecast.basetime) > NATIONAL_FORECAST_FRESHNESS_MS;
   const casePreparing = rainCasePreparing(forecast?.basetime, Date.now());
+  const homeRows=homeMode?homeRainSummary(forecast,Date.now(),home?.point??null,municipalityPoints):[];
+
+  if(homeMode&&home?.layer&&home.layer!=="rain"){
+    const strongest=homeRows.filter(row=>row.count>0).sort((a,b)=>b.maximum-a.maximum||a.time-b.time)[0];
+    const incomplete=!forecast?.extendedFrames||!homeRows.length||homeRows.some(row=>row.state!=="stored");
+    return <section className={styles.homeMapCompact} aria-label="警報地図">
+      <LiveJapanForecastMap peaks={peaks} caseSlugs={caseSlugs} home={home}/>
+      <div className={styles.homeOutlook} aria-label="大雨のこのあと・要約">
+        <strong>{home.point?"周辺の大雨のこのあと（参考）":"全国の大雨のこのあと"}</strong>
+        {strongest?<p>{formatTime.format(strongest.time)}ごろ · 最大 {strongest.maximum}mm/h以上 · {strongest.count}自治体（その時刻）</p>:<p>{homeReadFailed||!forecast||waitingForUpdate||incomplete?"予報未取得・確認中":"取得済み予報に30mm/h以上の該当行なし"}</p>}
+        {(homeReadFailed||waitingForUpdate)&&<p role="status">最新予報を確認できません。{forecast?"前回取得分を参照しています。":"予報データ未取得です。"}</p>}
+        {incomplete&&<p>未取得の時刻・地域を含みます。大雨なしを確認したものではありません。</p>}
+        <small>気象庁 · {forecast?timeLabel(forecast.basetime)+" 基準":"基準時刻未取得"} · {homeReadAt!==null?formatTime.format(homeReadAt)+" 読取":"読取時刻未取得"}</small>
+        <p><a href={previewPublic?"https://emergencyalert.news/?view=forecast":"/?view=forecast"}>全国大雨予測・事案記録の詳細</a></p>
+      </div>
+    </section>;
+  }
 
   if (glow) return <section className={styles.glowTheater} aria-label="LIVE JAPAN 光の地図">
-    <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow />
+    <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow home={home} />
     <div className={styles.glowStatus} role="status">{!hasCoverage ? "予報データ未取得" : selectedTimeLabel + "の予報"}{waitingForUpdate ? "・更新待ち" : ""}{frame?.incomplete ? "・一部未取得" : ""}</div>
   </section>;
 
   return (
-    <section className={styles.forecast} aria-label={view === "map" ? "全国の大雨を地図で見る" : undefined} aria-labelledby={view === "map" ? undefined : "national-rain-heading"}>
+    <section className={`${styles.forecast} ${homeMode?styles.homeOnly:""}`} aria-label={view === "map" ? "全国の大雨を地図で見る" : undefined} aria-labelledby={view === "map" ? undefined : "national-rain-heading"}>
       {view === "map" ? <section aria-label="全国の大雨を地図で見る" className={`${styles.band} ${styles.bandFlush}`}>
+        {homeMode&&<div role="status" className={styles.summaryNote}>
+          {forecast?<>気象庁 {timeLabel(forecast.basetime)} 基準{homeReadAt!==null?<> · {formatTime.format(homeReadAt)} 読取</>:null}{latestTime?<> · {timeLabel(latestTime)}まで</>:null}
+            {(homeReadFailed||waitingForUpdate)&&<p>最新予報に更新できていません。前回取得分を表示。</p>}
+            {!forecast.extendedFrames&&<p>35〜60分先の予報は未取得です。</p>}
+          </>:homeReadFailed?<p>全国の大雨予報を取得できません。大雨がないことを確認したものではありません。</p>:<p>全国の大雨予報を確認中。</p>}
+        </div>}
+        {homeMode&&homeRows.length>0&&<section className={styles.homeOutlook} aria-label="大雨のこのあと">
+          <strong>{home?.point?"周辺の大雨のこのあと（参考）":"全国の大雨のこのあと"}</strong>
+          <p>{home?.point?"周辺の自治体・最大階級（地点予報ではありません）":"30mm/h以上の自治体数・最大階級"}</p>
+          <div className={styles.homeTimes}>
+            {homeRows.map(row=><button key={row.time} type="button" aria-pressed={activeTime===row.time} data-tier={row.maximum||undefined} onClick={()=>{setBand("all");chooseTime(row.time);}}>
+              <strong>{formatTime.format(row.time)}</strong>
+              {row.state==="missing"?<span>未取得</span>:row.count?<><b>最大 {row.maximum} mm/h以上</b><span>合計 {row.count} 自治体</span></>:<span>該当行なし</span>}
+              {row.state==="partial"&&<small>一部未確認</small>}
+              {row.updating&&<small>一部前回版</small>}
+            </button>)}
+          </div>
+        </section>}
         <ForecastMapTimeline key={band} slots={slots} activeTime={activeTime}
           expired={expired || timeExpired} setTime={chooseTime} formatTime={time => formatTime.format(time)}
           label={selectedTimeLabel} />
         <div className={styles.forecastMapShell}>
-          <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow={glow} />
+          <LiveJapanForecastMap frame={frame} peaks={peaks} caseSlugs={caseSlugs} casePreparing={casePreparing} glow={glow} home={home} />
           <output className={styles.timelineTime} htmlFor="forecast-map-time">{selectedTimeLabel}</output>
         </div>
         <div className={styles.controls} aria-label="予報帯">
@@ -234,7 +281,8 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false }
             {frame?.incomplete && <p role="status">一部の時刻・地域は未取得です。地図にマーカーがない場所でも、大雨なしとは限りません。</p>}
             {!frame?.municipalities.length && <p>取得済みの範囲で30mm/h以上の予報はありません。</p>}
           </>}
-        <Link className={styles.forecastLink} href="/?view=forecast">全国の大雨予報一覧を見る →</Link>
+        {homeMode&&<details><summary>時刻カード・予報の詳細</summary><p>同じ予報時刻の市区町村を重複せず集計し、最大階級を表示します。時刻を押すとその時刻の地図に反映します。MYは代表地点50km以内の参考情報で、選択地点で降ることを示す予報ではありません。</p></details>}
+        <Link className={styles.forecastLink} href={previewPublic?"https://emergencyalert.news/?view=forecast":"/?view=forecast"}>全国の大雨予報一覧を見る →</Link>
       </section> : <>
       <div className={styles.summary}>
         <div>

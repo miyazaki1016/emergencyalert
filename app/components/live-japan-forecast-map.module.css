@@ -77,3 +77,12 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+
+/* Adaptive home uses the mock's compact map, not the full-screen theater. */
+.homeShell .map{height:clamp(225px,34vh,290px);border:0;border-radius:0}.homeShell .overview{top:8px;left:8px;min-height:44px;font-size:11px;padding:4px 8px}.homeShell .hazardHandoff{top:56px;left:8px;min-height:44px;font-size:11px;padding:4px 8px}.homeShell .emergencyBand{display:flex;top:auto;bottom:6px;left:6px;transform:none;width:calc(100% - 65px);padding:4px 7px;font-size:11px}.homeShell .emergencyBand strong{white-space:normal}.homeShell :global(.leaflet-control-zoom a){width:36px;height:36px;line-height:36px}
+
+/* Only the new home opts into full-height mobile map and cooperative gestures. */
+.homeShell .map{height:clamp(410px,63vh,700px);height:clamp(410px,63svh,700px)}
+.homeShell :global(.leaflet-control-zoom a){width:44px;height:44px;line-height:44px}
+.touchHint{display:none}
+@media (pointer:coarse){.homeShell .map{touch-action:pan-y}.homeShell .touchHint{display:block;position:absolute;bottom:26px;left:8px;z-index:450;background:#fff;color:#153040;border-radius:6px;padding:4px 7px;font-size:11px;pointer-events:none}}

@@ -4,6 +4,22 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## 新トップの検証（2026-12-27、#512）
+
+- 所有者「実際の作り込みできる？」、試作v10の全国／MY・雨雪同時警報を支持。既存の登録地点を表示と通知に共用し、表示のみでは通知を開始しない方向を相談。今回の第1段階は既存登録の読取と表示。新規の表示専用保存・通知設定編集・スキーマ変更は行わない。
+- [Issue #512](https://github.com/miyazaki1016/emergencyalert/issues/512)／[着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/52069381600)：REVIEW_RECORDED・publication confirmed・preflight/publish成功。対象main `2602ef79b70cb6405298096e7e1552f8031672d0`、Issue指紋 `5f68d9de4ccb3a03ce3ab224c98f0b9cc9a1802f93bac2b348a05a9a3ff2b16f` 独立一致。
+- ブランチ `feat/adaptive-home-512`、コードHEAD `07eb0cd21ae46a3433aa5a9635ee71f15166f7ea`。独立 `/dev/adaptive-home`、既存 `readEmergencyView` を再利用（読取失敗は未取得表示、配信鮮度独立確認は未接続）。既存 `watch_targets` の本人読取、既存地図の新トップ限定オプション、同じ公式気象警報区域の複数警報を保持、既存レベル4/5表示・動作を保護。MYは代表地点50km以内の参考表示で区域包含判定ではない。空の公式カレンダーを再利用（MY観賞計算は未接続）。
+- 既存データ源：pull #61の優先順位／イベント契約を継承、#251の予報API再利用、#181の低ズーム走査は対象外。従来トップ／通知／事案／SNS／DB／本番は変更しない。
+- 次の一手：純粋関数fixtureテスト、CI・PR前照合、検証用URLでの実データ・MY本人認証・スマホ表示を確認。実データ受入・CI・実機・本番は現時点未確認。Muse監査、本番公開・登録編集/通知設定・降雪量予報・交通波及は別工程。
+
+- Draft [PR #513](https://github.com/miyazaki1016/emergencyalert/pull/513) 初版HEAD `6a69cbd611c410a44c4e75e62dff8b58b5252613`：[CI 52069976923](https://github.com/miyazaki1016/emergencyalert/actions/runs/52069976923) 5ジョブ成功・638テスト（新規5）・Next build。PR照合 [52070070677](https://github.com/miyazaki1016/emergencyalert/actions/runs/52070070677) 合格。Preview初版はREADY、`/dev/adaptive-home` HTTP200、警報保存情報未取得を表示。Preview API雨503／警報fallback（faceActive/bandActive欠落）、本番公開APIは雨200・警報25件を取得（15:42 JST）。Previewに本番DB設定や秘密鍵を移さず、Preview限定で本番の既存公開GET APIを利用する。警報応答の欠落・生成時刻3分超・整合不良を未取得扱い、収集源の鮮度はなお独立未確認。本番MYのブラウザセッションが異なるオリジンに共有されないことを明示。新規登録なし。コードHEAD `7ac7cc8c08397c31fe783d511bbca55d1d1962ee` で追加テスト4、再CI・再Preview待ち。\n
+- 12/27 15:46 JST 第1段階の受入：[CI 52070520679](https://github.com/miyazaki1016/emergencyalert/actions/runs/52070520679) 5件成功、642テスト／88ファイル、PR照合 [52070520705](https://github.com/miyazaki1016/emergencyalert/actions/runs/52070520705) 合格。HEAD `d8bbe25b5a5e26b30f106944b5d8d87748f1d6f8` の独立Previewで公開GETから実警報と雨予報取得。[報告](https://github.com/miyazaki1016/emergencyalert/issues/512#issuecomment-8114157181)。
+- 12/27 16:50 JST 所有者「検証版にどんどん肉付けしていこう」「りょ」。同一Issue本文の既存照合済み範囲・同一mainで継続。VISION-001/002/003/005/021に対応。新ホームだけに、現在地一時表示（端末の許可を得て画面内の表示に使用、DB保存・通知なし）、取得済み警報の種類別区域数、前回読取保持と最新配信未確認の明示、44px以上の主操作、既存全国大雨予報の時刻別カード（地図への時刻選択、地域は代表地点50km以内の参考値、欠損・更新待ちを別表示）を追加。既存の予報階級・データをそのまま利用し新規の雨予測はしない。読み取り時刻は取込カバレッジの証拠ではないため、正常な空応答・部分失敗・取込停止をこの既存契約から区別できないことを明示。前回情報は解除扱いしない。コードHEAD `0eefef604cfc79ad36d21c20ed14e44b195882c0`。実機・本人MY・最新配信の独立確認・気象解説のデータ接続・生活波及の取得は残る。現行本番・DB・通知・SNS・契約は未変更。新しい最新CI・Preview受入の証拠はIssue #512へ追記する。
+
+- 12/27 17:32 JST 所有者「現在地が取れてるのかわからない」。同一検証範囲でGPSの未取得／取得中／成功／失敗、端末報告の推定精度と取得時刻、地図上の青点を明示。許可拒否・タイムアウト・測位不可能を区別。再取得はブラウザキャッシュを要求せず、全国／MY切替後の古いコールバックは無視。緊急レベル5の地図優先を維持。登録・通知・本番の変更なし。コードHEAD `bf2aa3062d94d4667c81bc7aca00dc84bbb2538b`、最新CIとプレビュー・実機確認は別途記録。
+
+- 12/27 17:35–17:42 JST 所有者「できたら地名くらいわかれば」「塩浜までは難しい？」「町名データは持ってるよね？」。現行の住所入力は [Geolonia正規化](https://github.com/miyazaki1016/emergencyalert/blob/main/lib/places/searchPlaces.ts)（依存^3.1.0、外部全国住所データ）、GPS逆引きは既存Nominatim。現行N03は市区町村境界、Storage48ファイル（47都道府県＋manifest）、市区町村代表点1,905。現行DB public全40テーブル・Storage名を読取確認、町字専用マスター／境界は確認できず、MY個別登録にdisplay_address等あり。町名表示のため既存公共Nominatimに精密GPSを送信しない。新規検証のみ：[デジタル庁ABR東京都住居表示-街区マスター位置参照拡張](https://data.address-br.digital.go.jp/mt_rsdtdsp_blk_pos/pref/mt_rsdtdsp_blk_pos_pref13.csv.zip)、街区原典2020年・公開zip内2025-10-27、[利用規約](https://www.digital.go.jp/policies/base_registry_address_tos)に従い加工・出典明記。SHA256 `2de7b38314b176535976ac48aa72a4af08dd9c17e92eb5c23588352bc216a493`。137,290元行→137,210重複除外済み代表点、3,675参考地名、圧縮565,741B／Base64 754,324BをGPS取得後に同一オリジン固定URLから遅延読込。端末内位置照合・局所近似距離と端末誤差の上限・異名近接時は未確認。住所確定・区域包含判定はしない。町字の中心点だけでは近隣の別町に取り違えることを確認したため街区代表点を使用。ユーザーの座標は記録しない。対象は東京都の街区データがある場所のみ。全国化、2027年1月予定のABR形式変更、iPhone実機は残課題。処理コード・再生成手順HEAD `75964fd7d349bea0baef45920edf6d75c020340f`。本番・DB・既存住所検索機能・通知は変更なし。
+
 ## 全国大雨事案記録の復旧（2026-12-26）
 
 [Issue #506](https://github.com/miyazaki1016/emergencyalert/issues/506) · [原因・本番読み取り証拠](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8062010136) · [6自治体の再現](https://github.com/miyazaki1016/emergencyalert/issues/506#issuecomment-8069981639) · [着手前照合](https://github.com/miyazaki1016/emergencyalert/actions/runs/51818298410)
@@ -453,3 +469,38 @@
 | #143 | Complete reviewed ledger and main operations-index fact proposals | merged | `88d196dc952cb4b1d86c7ae40cf3ce3386043ec5` | 2026-11-02T16:05:01Z |
 | #145 | fix: avoid proposal branch collisions on GitHub Actions reruns | merged | `73ca67612e27f6413a7f5a5c33a9c2620c8be144` | 2026-11-02T16:21:06Z |
 <!-- INVENTORY_FACTS_END -->
+
+
+### 2026-12-27 #517：全国町丁目の共通地理判定（接続準備、#512子工程）
+- [#517](https://github.com/miyazaki1016/emergencyalert/issues/517) [着手前照合 52090327985](https://github.com/miyazaki1016/emergencyalert/actions/runs/52090327985) REVIEW_RECORDED・confirmed。既存 #59 の町境界リング型・検証・point-in-ringとTopoJSON proof のdelta/reverse/stitchを継承 (`lib/geography/townBoundaryGeometry.ts`, `townBoundaryLookup.ts`)。旧Node manifest gate の独立inventory・hash方針をブラウザWebCrypto・版付き自治体ファイルに適合。初版の東京都ABR・既存画面の実データ経路は変更なし。
+- [#516 独立QA 初版](https://github.com/miyazaki1016/emergencyalert/issues/516#issuecomment-8117085493) → [v2再QA](https://github.com/miyazaki1016/emergencyalert/issues/516#issuecomment-8117413899)：Muse固定 `a69072aa495912c7ba58b2bbee23a8f2984a650d`、1,897ファイル/231,668形状/UNKNOWN298の実体整合。緯度経度invalid=0、整数グリッドinvalid=1（15108角田浜、修正待ち）。原47ZIPのメタデータ一致、原ファイル再取得なし。浜松新旧境界の実空間対応は未検証。
+- 接続側の隔離Vitest7件・厳密tsc PASS。独立QA用の仮bbox index（公開用ではない）とv2実体1,897ファイルをTSで全231,668形状デコード、エラー0、塩浜1/2の公開形状内点と共有境界で個別名/塩浜付近PASS。新しい全国データの配布URLは未有効。GPS生座標を逆引きAPIに送らない、自治体IDのGETだけ（閲覧地域は同一ホストに伝わる）。欠損/無名/曖昧/ハッシュ不一致はUNKNOWN。境界からGPS精度＋50m、同一自治体の丁目枝番のみ丸め、衝突や別自治体の曖昧はUNKNOWN。圧縮・展開サイズを上限と一致確認。緯度経度の投影誤差・JGD2011/WGS84の対応・現行N03コードの厳密な空間照合・スマホ実機は未確認。
+- 実装保存HEAD `bef6fd41461e36b94073d0df399c0966013ae224` の後続台帳コミットで最新CIを再確認。最終資材の再QA全合格後、固定版・独立対象自治体inventory・現行区名対応を採用するPreview資材の配布経路を検証し、トップのGPS名表示に接続する。既存MY/通知/雨判定/事案/Storage/mainは変更しない。実機/Muse監査/本番投入承認と区分。
+
+
+### 2026-12-27 #517：v3最終資材のPreview接続
+- [#516 v3合格](https://github.com/miyazaki1016/emergencyalert/issues/516#issuecomment-8117642057) 固定SHA `3a33dd320d524fb5f7bcebb6873657de1cdddd86`、全231,668形状を整数グリッド/緯度経度で検証し両方invalid0、1,897全SHA・UNKNOWN298一致。v2→v3の3自治体のみ差分、名前/コード保持。元47 ZIPは再取得なし、原地形への誤差・現行行政区との空間検証・実機未確認。
+- 独立Previewのビルド時だけ自己管理GitHub固定版ZIP（26,318,276B、SHA `17c6a698ba4f70057e7002220463b34638320b4ed1938eaaa98dca9c38822ecc`）を取得し、検証済み配布物・独立取得済み1,897コード集合SHA・各ファイルSHA/サイズを照合し同一オリジン静的ファイルとして配置。実行時にGitHub/e-Stat・外部逆引きAPIへ問い合わせない。`scripts/prepare-home-town-preview.mjs` は本番と他ブランチでは何もしない。Preview以外は東京ABR参考表示維持。固定 index SHA `d2973d7197d3f40c649b12525a167a05d292eb16e252df5bfdfad3d1a1938b3a`、476,082B、GPS取得時に遅延ロードしブラウザで照合。候補自治体コードGETのみ。2020統計境界の参考地名であり、浜松旧新区は区名を断定せず市名まで。不明時は推定表示せずGPS青点は維持。
+- ローカル実物ZIPからビルド資材作成PASS、全1,897ファイルのTSデコードと塩浜1/2内点・境界上で実データ同一オリジン相当fetch/ハッシュ照合・「付近」表示PASS。実装HEAD `74e4d83538e8f6a10455648cfc24a7f17dc5e189`、最新CI・Vercel Preview READY/実配信・実機を別確認する。既存本番Storage/N03/main/通知/事案/SNSへの変更なし。
+
+### 2026-12-27 #512 / #517：Muse監査のPreview修正
+- 21:32 JSTの条件付き合格（本番不可）を受領。既存 #512 / #517 の確定合格・原本一致、main `2602ef79b70cb6405298096e7e1552f8031672d0`、Draft #513 `edeae8ee7f14c9fdc404e89eab9ef19992a281a1` を確認して同じ表示検証の範囲で継続。VISION-001/005、警報・実データ優先、表示専用の原則を維持。
+- 新トップ限定の区域別警報マーカーは見える20px高の雨雪表示を維持し透明44×44px以上の当たり判定に変更。同一区域の全警報は同一ポップアップへ。ARIAラベルは区域名＋全種別。近接区域の重なりはズーム・一覧でも確認。旧地図の緊急face/bandは変更しない。
+- 浜松旧7区は町名まで推定表示せず厳密に「静岡県浜松市」のみ（2020境界、現行区未照合）。既存の不明・精度・曖昧境界拒否後に適用。新規fixtureで7旧区、境界、欠損・無名・粗精度拒否を検証。v3実物全1,897ファイル231,668形状再デコード、公開データ由来の旧7区の各内点で市名のみ、塩浜1/2・共有境界と範囲外の再検証PASS。隔離Vitest8件PASS。
+- 気象解説・短時間大雪の本文未接続を明記し、現行公式発表詳細へのリンクを残す。動画は未接続（危険時停止・表示専用登録の通知OFF・既存設定不変・実iPhoneは別受入）。本番ビルド時に同名ブランチ・存在しないローカルarchive指定でも資材スクリプトがexit0・作業ディレクトリ無変更を隔離実測。実機・最新CI・Previewでの実画面は別途確認する。本番/Storage/main/DB/通知/SNS変更なし。
+
+### 2026-12-28 #518：表示専用地点登録・既存MY共用の隔離検証、#512実機指摘修正
+- Museの再監査：Draft #513 HEAD `d698423c0afa2fff38876aac66cda721c879921a` はPreview検証合格、main/本番投入不可。#518 [着手前照合 52212004274](https://github.com/miyazaki1016/emergencyalert/actions/runs/52212004274) REVIEW_RECORDED・confirmed、本文・判断記録一致、preflight/publish成功。VISION-001/002/019/020、既存#512/#517のGPS・MY表示の続き。既存本番停止・通知設定は勝手に変更しない。
+- 本番watch_targetsスキーマのみ読取照合：両フラグdefault true、owner限定RLS、位置重複のunique制約・非内部triggerなし。既存MYは50m以内を登録済として新規INSERTせず、追加時両フラグtrue、見張り切替はenabledのみ。watch-rainはenabled=trueを対象、通知判定はnotifications_enabledを照合。したがって表示専用地点は両falseで新規保存、同地点の既存設定をいかなる登録意図でも変えない。明示的通知ON操作は別受入（既存enabledだけの切替では通知ONにならない）。
+- `docs/sql/home-place-registration-518.sql` は隔離試験用候補、migrationではなく未適用。既存50m判定を継承し、同一本人のDISPLAY_ONLY/START_WATCHをadvisory transaction lockで直列化、SECURITY INVOKER/本人RLS・入力検証・既存行を更新しない・匿名拒否。旧MY直INSERTをまだ置き換えていないため、両入口の同時実登録の安全は接続後に再受入。本番ルートは公開承認まで404。新UIでは本番MYを読まない/書かない。GPSから仮登録して画面内だけ保持し、明示的に通知OFF、再読込で仮登録が消える旨を表示。実DBに見せかけない。
+- 11:52 JST 所有者の実iPhoneスクショで参考町名・GPS精度表示と青点が表示されたことを確認（処理秒数は未計測）。MY未取得の説明不足、地図が広すぎる、閉じるとGPSモードがリセットの指摘。新トップ限定にMY本番未接続明記、初期ズーム7→13・最大16、地点再中央化、登録地点も青点、警報区域以外の地点予報と誤認しない注記。現在地モードだけ同一オリジンlocalStorageへ記録し再表示時に新しいGPSを取得する。座標・精度・時刻は保存しない。全国/MY選択・許可拒否で解除、ストレージ不可なら記憶しない。新しいPreviewのiPhone再開・ズーム動作は未確認。
+- 隔離Vitest13件、PGlite実SQLの認証/RLS・既存3種フラグ不変・重複・入力検証・本人分離・新規表示専用両OFF/明示見張り両ONのテストPASS。CIの隔離Postgresで別コネクション16同時登録・8回再利用試験を追加（最新CI確認前）。本番DB/Storage/main/通知/雨判定/事案/SNS/既存MYページは変更しない。残：本番同一オリジンの共用RPC・既存MY明示通知ON入口・本番route/資材の公開承認・実iPhone・最新CI・Muse監査・警報鮮度/解説/動画。
+
+- 11:55 JST 所有者実iPhone：同じ時刻カードが2回出る。前Previewの実公開GETを12/28 11:56 JSTに照合、基準11:50 JST・detail5 + extended11、5時刻が重複。原因は新トップhomeRainSummaryが両配列の同時刻を別々に並べていたこと。時刻単位でまとめ、自治体コードごとに保存階級の最大値を採る（既存all-band地図と同じ）。未取得・部分欠測・更新待ちを保持、予報本体変更なし。fixture6件PASS、実配信データ16入力→11時刻カード、全11時刻地図の自治体数/最大階級とローカル一致。最新CI・新Preview実機は別確認。
+
+- 11:57–11:59 JST 所有者「ここに全部並べたら、わけわかんなくなる」「デザインは最初のモックのほうがよかったかな」「細かい説明は詳細のところに入れて」。旧モックv2の実HTML/CSS（濃紺ヘッダー、簡潔な白カード、余白、警報例内訳、空の小カード）を再確認し、実データ接続の新トップにその情報階層を再利用。全国/MY・時刻カードは要約（最大階級と30mm/h以上の全自治体数を明確に区別）、全自治体名は詳細。GPS成功は地名・精度・時刻のみ目立たせ、出典・取得方法、MY検証条件、予報地図の解説、警報区域内訳、空の注記を開閉式詳細へ。未取得・安全/解除未確認・緊急情報は畳まない。新トップだけ凡例・時刻・リンクのコントラスト修正、優先警報を上部に。既存本番ルートの変更なし。隔離TSX変換と19件Vitest PASS、CI隔離SQL fixtureのcluster共通role衝突を修正（PGlite再確認PASS）、最新CIとPreview実機は別受入。
+
+### 2026-12-28 #512：所有者指定のv13平常・警報2画面構成とGPS／検索登録入口
+- 12:52–12:55 JST 所有者決定：v13モックの2画面で実装。地域登録カードからGPS・住所/地名/施設検索。[#512更新後着手前照合 52220583156](https://github.com/miyazaki1016/emergencyalert/actions/runs/52220583156) REVIEW_RECORDED/confirmed、preflight・publish success、本文と判断記録再取得一致、main `2602ef79b70cb6405298096e7e1552f8031672d0`。VISION-001/005/021と#518の通知分離方針を継承。
+- Draft #513 の既存実データ・地図・GPS・町名・仮登録・雨予報を再利用。全国/MY、警報・雨・雪タブ、分類別警報、GPS・検索登録、暮らし4分類、景色カード、空の予定、下部ナビ。雪量・生活影響は未接続/未取得（現況や異常なしではない）。既存searchPlacesを明示検索にだけ使用、結果を選択して画面内の仮登録、通知/見張りOFFと既存行不変。GPSと検索結果の座標は区別、GPS座標は逆引き外部送信なし。検索文字列は既存検索先へ送信。警報時/読取失敗・古い読取時は景色カード非描画、無音動画も停止。景色は再現・演出、天体日時/地点未計算。VIIRSは蓄積値。最新警報配信の独立鮮度確認はまだ未接続のため、保存警報なしを安全・解除とは表示しない。現行本番、main、DB、通知、Storageは未変更。
+- Previewの検索先・動画URL、iPhone表示・GPS・検索・仮登録、本番連携/認証、CIとMuse監査は別途検証する。
