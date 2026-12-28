@@ -8,27 +8,33 @@ type Representatives = Record<string, readonly number[] | undefined>;
 // precipitation at the actual registered point or official area coverage.
 export function homeRainSummary(snapshot: NationalForecastSnapshot | null | undefined, now: number, point: HomePoint | null, representatives: Representatives) {
   if (!snapshot) return [];
-  const frames=[...(snapshot.frames??[]),...(snapshot.extendedFrames??[])];
-  return frames.filter(f=>forecastTime(f.validTime)>now)
-    .sort((a,b)=>forecastTime(a.validTime)-forecastTime(b.validTime))
-    .map(frame=>{
-      const counts=new Map<string,number>();
-      const unavailable=Array.isArray(frame.basetimes)&&frame.basetimes.length===0;
-      let unmapped=false;
-      if(!unavailable) for (const area of frame.municipalities) {
-        if(point){
-          const coords=representatives[area.code];
-          const rep=coords?validHomePoint(coords[0],coords[1]):null;
-          if(!rep){unmapped=true;continue;}
-          if(!isNearbyHomePoint(rep,point))continue;
-        }
-        counts.set(area.code,Math.max(counts.get(area.code)??0,area.minimumMmPerHour));
+  const byTime=new Map<number,NonNullable<NationalForecastSnapshot["frames"]>>();
+  for(const frame of [...(snapshot.frames??[]),...(snapshot.extendedFrames??[])]){
+    const time=forecastTime(frame.validTime);
+    if(!(time>now))continue;
+    const frames=byTime.get(time)??[];
+    frames.push(frame);
+    byTime.set(time,frames);
+  }
+  // The public snapshot can contain two spatial forecast bands at the same
+  // valid time. Match the all-band map: one time, one municipality, maximum
+  // recorded tier. Never sum the counts or let a missing frame imply clear.
+  return [...byTime.entries()].sort(([a],[b])=>a-b).map(([time,frames])=>{
+    const counts=new Map<string,number>();
+    const available=frames.filter(frame=>!Array.isArray(frame.basetimes)||frame.basetimes.length>0);
+    let unmapped=false;
+    for(const frame of available)for(const area of frame.municipalities){
+      if(point){
+        const coords=representatives[area.code];
+        const rep=coords?validHomePoint(coords[0],coords[1]):null;
+        if(!rep){unmapped=true;continue;}
+        if(!isNearbyHomePoint(rep,point))continue;
       }
-      return {
-        time:forecastTime(frame.validTime), count:counts.size,
-        maximum:Math.max(0,...counts.values()),
-        state:unavailable?"missing" as const:frame.incomplete||unmapped?"partial" as const:"stored" as const,
-        updating:frame.refreshPending===true,
-      };
-    });
+      counts.set(area.code,Math.max(counts.get(area.code)??0,area.minimumMmPerHour));
+    }
+    const partial=available.length<frames.length||unmapped||frames.some(frame=>frame.incomplete||(snapshot.tileVersions&&frame.tileCoverage?.some(tile=>!tile.basetime)));
+    return {time,count:counts.size,maximum:Math.max(0,...counts.values()),
+      state:!available.length?"missing" as const:partial?"partial" as const:"stored" as const,
+      updating:frames.some(frame=>frame.refreshPending===true)};
+  });
 }
