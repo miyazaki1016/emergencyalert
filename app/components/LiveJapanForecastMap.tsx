@@ -10,7 +10,7 @@ import { GLOW_CLUSTER_MAX_ZOOM, GLOW_INITIAL_ZOOM, initialGlowBounds, initialGlo
 import { rainCaseHref, type ActiveRainCaseSlugs } from "../../lib/weather/rain/nationalRainCaseDisplay";
 import { hazardHrefFromNationalMap } from "../../lib/weather/hazard/hazardMapHandoff";
 import type { EmergencyView } from "../../lib/weather/jmaXml/jmaEmergency";
-import { warningAreas, warningBadge, type HomePoint, type HomeGpsFix } from "../../lib/weather/home/adaptiveHome";
+import { warningAreas, warningBadge, HOME_POINT_ZOOM, HOME_MAX_ZOOM, type HomePoint, type HomeGpsFix } from "../../lib/weather/home/adaptiveHome";
 import municipalityPoints from "../../lib/weather/rain/nationalMapMunicipalityPoints.json";
 import { solarRaster, solarAltitude, sunPosition } from "../../lib/weather/solarAmbience";
 import styles from "./live-japan-forecast-map.module.css";
@@ -72,7 +72,7 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
   return content;
 }
 
-export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null; previewPublic?: boolean; gps?: HomeGpsFix | null };
+export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null; previewPublic?: boolean; gps?: HomeGpsFix | null; focusRevision?: number; focusLabel?: string };
 
 export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false, home }: {
   glow?: boolean;
@@ -93,6 +93,8 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   const emergencyFramed = useRef(false);
   const gps = home?.gps;
   const gpsRevision = gps?.capturedAt;
+  const focusRevision=home?.focusRevision;
+  const focusLabel=home?.focusLabel;
 
   // Emergency Mode (case #407): poll the current warning state so the
   // flat map switches together with the globe.
@@ -199,14 +201,14 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   // existing level-5 emergency framing while that mode is active.
   useEffect(() => {
     if (!map || !homeMode || emergency?.faceActive) return;
-    if (focusLat !== undefined && focusLon !== undefined) map.setView([focusLat,focusLon],regionalZoom,{animate:false});
+    if (focusLat !== undefined && focusLon !== undefined) map.setView([focusLat,focusLon],HOME_POINT_ZOOM,{animate:false});
     else overview(map);
-  }, [map,homeMode,focusLat,focusLon,emergency?.faceActive,gpsRevision]);
+  }, [map,homeMode,focusLat,focusLon,emergency?.faceActive,gpsRevision,focusRevision]);
 
   // The verified browser fix is a separate blue point, not a rainfall or
   // warning marker. Never change emergency framing to show the point.
   useEffect(() => {
-    if (!map || !gps) return;
+    if (!map || !homeMode || focusLat===undefined || focusLon===undefined) return;
     let disposed=false;
     let layer:{remove:()=>void}|undefined;
     void import("leaflet").then(L=>{
@@ -215,13 +217,14 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       layer=group;
       const dot=document.createElement("span");
       dot.style.cssText="display:block;width:18px;height:18px;background:#1678d8;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #1257a1";
-      L.marker([gps.point[0],gps.point[1]],{
+      const caption=gps?"現在地（端末取得）":(focusLabel??"選択地点");
+      L.marker([focusLat,focusLon],{
         icon:L.divIcon({className:"adaptive-gps-point",html:dot,iconSize:[18,18],iconAnchor:[9,9]}),
-        title:"現在地（端末取得）",alt:"現在地（端末取得）",zIndexOffset:-100
-      }).addTo(group).bindTooltip("現在地（端末取得）",{direction:"top"});
+        title:caption,alt:caption,zIndexOffset:-100
+      }).addTo(group).bindTooltip(caption,{direction:"top"});
     });
     return()=>{disposed=true;layer?.remove();};
-  },[map,gps]);
+  },[map,homeMode,focusLat,focusLon,gps,focusLabel]);
 
   useEffect(() => {
     let disposed = false;
@@ -229,7 +232,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     void import("leaflet").then(L => {
       if (disposed || !element.current) return;
       instance = L.map(element.current, {
-        minZoom: 2, maxZoom: municipalZoom, zoomSnap: 0.25, zoomControl: false, scrollWheelZoom: false,
+        minZoom: 2, maxZoom: homeMode?HOME_MAX_ZOOM:municipalZoom, zoomSnap: 0.25, zoomControl: false, scrollWheelZoom: false,
       });
       overview(instance);
       L.control.zoom({ position: "bottomright" }).addTo(instance);
