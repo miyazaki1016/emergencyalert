@@ -232,11 +232,11 @@ export default function NationalHeavyRainForecast({ view = "map", glow = false, 
         </div>}
         {homeMode&&homeRows.length>0&&<section className={styles.homeOutlook} aria-label="大雨のこのあと">
           <strong>{home?.point?"周辺の大雨のこのあと（参考）":"全国の大雨のこのあと"}</strong>
-          <p>{home?.point?"代表地点が50km以内の市区町村。登録地点で降ることを示す予報ではありません。":"市区町村単位の30mm/h以上の予報。時刻を押すと地図に反映。"}</p>
+          <p>{home?.point?"代表地点が50km以内の市区町村。登録地点で降ることを示す予報ではありません。":"市区町村単位の30mm/h以上の予報。自治体数は合計、雨の階級は最大。時刻を押すと地図に反映。"}</p>
           <div className={styles.homeTimes}>
             {homeRows.map(row=><button key={row.time} type="button" aria-pressed={activeTime===row.time} data-tier={row.maximum||undefined} onClick={()=>{setBand("all");chooseTime(row.time);}}>
               <strong>{formatTime.format(row.time)}</strong>
-              {row.state==="missing"?<span>未取得</span>:row.count?<><b>{row.maximum} mm/h以上</b><span>{row.count} 地域</span></>:<span>該当行なし</span>}
+              {row.state==="missing"?<span>未取得</span>:row.count?<><b>最大 {row.maximum} mm/h以上</b><span>合計 {row.count} 自治体</span></>:<span>該当行なし</span>}
               {row.state==="partial"&&<small>一部未確認</small>}
               {row.updating&&<small>一部前回版</small>}
             </button>)}
