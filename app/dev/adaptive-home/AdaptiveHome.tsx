@@ -30,7 +30,7 @@ function AreaList({ areas }: { areas: WarningArea[] }) {
   </article>)}</div>;
 }
 
-export default function AdaptiveHome({ warnings, sky, previewPublic = false }: { warnings: EmergencyView | null; sky: SkyEvent | null; previewPublic?: boolean }) {
+export default function AdaptiveHome({ warnings, warningsReadAt = null, sky, previewPublic = false }: { warnings: EmergencyView | null; warningsReadAt?: string | null; sky: SkyEvent | null; previewPublic?: boolean }) {
   const router = useRouter();
   const [placeState,setPlaceState] = useState<PlaceState>({status:"loading",places:[]});
   const [selectedId,setSelectedId] = useState<string | null>(null);
@@ -59,11 +59,15 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   const [town,setTown]=useState<DisplayHomeTown | null>(null);
   const [townState,setTownState]=useState<"idle"|"loading"|"ready"|"unknown"|"outside">("idle");
   const gpsRequest=useRef(0);
+  // A GPS lookup started inside the registration form is provisional.
+  // Closing it or switching to search must not let stale callbacks restore location mode.
+  const registerGpsPrevious=useRef<{fix:HomeGpsFix|null;state:typeof gpsState;error:string;town:DisplayHomeTown|null;townState:typeof townState;national:boolean;remembered:boolean}|null>(null);
   useEffect(()=>()=>{++gpsRequest.current;},[]);
-  const clearGps=()=>{try{rememberHomeGpsMode(window.localStorage,false);}catch{}++gpsRequest.current;setGpsFix(null);setGpsState("idle");setGpsError("");setTown(null);setTownState("idle");};
+  const clearGps=()=>{registerGpsPrevious.current=null;try{rememberHomeGpsMode(window.localStorage,false);}catch{}++gpsRequest.current;setGpsFix(null);setGpsState("idle");setGpsError("");setTown(null);setTownState("idle");};
   const [lastWarnings,setLastWarnings] = useState<EmergencyView | null>(warnings);
+  const [lastWarningReadAt,setLastWarningReadAt]=useState(warningsReadAt);
   const [now,setNow] = useState(()=>Date.now());
-  useEffect(()=>{if(warnings)setLastWarnings(warnings);},[warnings]);
+  useEffect(()=>{if(warnings){setLastWarnings(warnings);setLastWarningReadAt(warningsReadAt);}},[warnings,warningsReadAt]);
   useEffect(()=>{
     const tick=()=>setNow(Date.now());
     tick();
@@ -72,7 +76,6 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
     return ()=>{window.clearInterval(timer);document.removeEventListener("visibilitychange",tick);};
   },[]);
   const locate=useCallback(()=>{
-    try{rememberHomeGpsMode(window.localStorage,true);}catch{}
     const request=++gpsRequest.current;
     setGpsFix(null);setNational(true);setGpsError("");setGpsState("loading");setTown(null);setTownState("idle");
     const fail=(code?:number)=>{
@@ -87,6 +90,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
           if(request!==gpsRequest.current)return;
           const result=homeGpsFix(pos);
           if(!result){fail(2);return;}
+          try{rememberHomeGpsMode(window.localStorage,true);}catch{}
           setGpsFix(result);setNational(false);setGpsState("success");
           if(!previewPublic&&!couldUseTokyoTown(result)){setTownState("outside");return;}
           setTownState("loading");
@@ -176,10 +180,25 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
       setSearchResults(results);setSearchState("ready");
     }catch{if(request===searchGeneration.current)setSearchState("error");}
   };
+  const cancelRegistrationGps=()=>{
+    const previous=registerGpsPrevious.current;
+    if(!previous)return;
+    registerGpsPrevious.current=null;
+    ++gpsRequest.current;
+    try{rememberHomeGpsMode(window.localStorage,previous.remembered);}catch{}
+    setGpsFix(previous.fix);setNational(previous.national);setGpsError(previous.error);
+    setGpsState(previous.state==="loading"?"idle":previous.state);
+    setTown(previous.town);setTownState(previous.townState==="loading"?"unknown":previous.townState);
+  };
   const openRegister=(mode:"gps"|"search")=>{
     setRegisterMode(mode);setPreviewLabel("");setPreviewStatus("");++searchGeneration.current;
     setSearchState("idle");setSearchResults([]);setSearchSelected(null);
-    if(mode==="gps")locate();
+    if(mode==="search"){cancelRegistrationGps();return;}
+    if(!registerGpsPrevious.current){
+      let remembered=false;try{remembered=shouldRestoreHomeGpsMode(window.localStorage);}catch{}
+      registerGpsPrevious.current={fix:gpsFix,state:gpsState,error:gpsError,town,townState,national,remembered};
+    }
+    locate();
   };
   const local=Boolean((gpsPoint||place)&&!national);
   const point=useMemo(()=>local?(gpsPoint??(place?validHomePoint(place.latitude,place.longitude):null)):null,[local,place,gpsPoint]);
@@ -208,7 +227,9 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   const existingHref=(path:string)=>previewPublic?"https://emergencyalert.news"+path:path;
   const topTitle=local?(gpsPoint?"現在地のこれから":place?.label+"のこれから"):"日本のいま、このあと";
   const both=shown.filter(a=>a.items.some(i=>i.kindName.includes("大雨"))&&a.items.some(i=>i.kindName.includes("大雪")));
-  const emergencyNames=Array.from(new Set(areas.flatMap(a=>a.items.map(i=>i.kindName))));
+  const emergencyItems=areas.flatMap(a=>a.items);
+  const emergencyNames=Array.from(new Set(emergencyItems.filter(item=>item.tier===priority).map(item=>item.kindName)));
+  const latestReport=emergencyItems.map(item=>item.reportDateTime).filter(value=>Number.isFinite(Date.parse(value))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
   const clips=[
     {id:"fuji",title:"雪化粧の富士山・ダイヤモンド富士",note:"斜め上空の仮想視点。雪・太陽の重なりは演出。観賞日時・場所未計算",credit:"国土地理院 標高タイル（加工）"},
     {id:"sakura",title:"夕暮れの桜島",note:"斜め上空の仮想視点。夕暮れ・水面は演出。観賞日時・場所未計算",credit:"国土地理院 DEM5A＋10B（加工）"},
@@ -219,14 +240,15 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
   return <main className={styles.shell} data-priority={priority??(canShowScenery?"normal":"unknown")}>
     <div className={styles.lab}>検証版 · 実データ読取／本番登録・通知なし</div>
     <header className={styles.header}><div><span className={styles.brand}><span aria-hidden="true" className={styles.sunmark}>◉</span> さきどり <span className={styles.liveTag}>LIVE JAPAN</span></span><small>暮らしを、少し先回りする。</small></div><Link href={existingHref("/")}>現行トップ</Link></header>
+    <div className={styles.entryLinks}><Link href={existingHref("/?view=forecast")}>全国の大雨予測・事案記録</Link><Link href={existingHref("/my-amefuru")}>MYアメふる・通知設定</Link></div>
     <div className={styles.switcher} aria-label="表示地域">
       <button type="button" aria-pressed={!local} onClick={()=>{clearGps();setNational(true);}}>未登録　全国</button>
       <button type="button" aria-pressed={local} onClick={()=>{if(place){clearGps();setNational(false);}else if(!gpsPoint)document.getElementById("register-place")?.scrollIntoView({block:"center"});else setNational(false);}}>登録後　MY地域</button>
     </div>
     {priority&&<section className={styles.alert} data-tier={priority} aria-label="警報情報">
       <div className={styles.alertKicker}>❗ エマージェンシー情報 <small>最新配信未確認</small></div>
-      <div className={styles.alertMain}><div><strong>{priority==="face"?"最優先の緊急情報":priority==="band"?"緊急の気象・防災情報":(emergencyNames.slice(0,3).join("・")||"警報情報")}</strong><p>全国 {areas.length} 発表区域（重複除外）{emergencyNames.length>3?"・ほか":""}</p></div><Link href={existingHref("/emergency")}>警報を確認</Link></div>
-      <div className={styles.alertFoot}>保存情報{warningDisplay.readState==="previous"?"・前回取得分":""}／安全・解除の確認ではありません。</div>
+      <div className={styles.alertMain}><div><strong>{priority==="face"?"最優先":priority==="band"?"緊急":"警報"} · {emergencyNames.slice(0,2).join("・")||"防災情報"}{emergencyNames.length>2?" ほか":""}</strong><p>全国 {areas.length} 発表区域（重複除外）{local&&near.length>0?` · 周辺 ${near.length}区域（参考）`:""}</p></div><Link href={existingHref("/emergency")}>警報を確認</Link></div>
+      <div className={styles.alertFoot}>気象庁 · 最新発表 {latestReport?timeLabel(latestReport):"時刻未取得"} · {warningDisplay.readState==="previous"?"前回取得分":"保存情報"}／安全・解除の確認ではありません。</div>
     </section>}
     {!priority&&!canShowScenery&&<p role="status" className={styles.unknown}>最新警報は未確認。安全・解除の確認ではありません。</p>}
     {local&&<section className={styles.panel} id="my-region"><h2>{topTitle}</h2>
@@ -243,13 +265,13 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
       {warningDisplay.readState==="previous"&&<p className={styles.unknown}>警報のマーカーは前回取得分です。</p>}
       <NationalHeavyRainForecast view="map" home={mapContext}/>
       <div className={styles.mapLegend}><span className={styles.rainBadge}>雨</span> 大雨警報 <span className={styles.rainBadge}>雪</span> 大雪警報　<small>同じ区域は併記</small></div>
-      <p role="status" className={styles.statusLine}>最新警報は未確認{warningDisplay.readState==="previous"?"・前回取得分":warningDisplay.readState==="unavailable"?"・保存分も未取得":""}。安全・解除の確認ではありません。</p>
+      <p role="status" className={styles.statusLine}>気象庁 · 最新警報は未確認{warningDisplay.readState==="previous"?"・前回取得分":warningDisplay.readState==="unavailable"?"・保存分も未取得":""}。安全・解除の確認ではありません。</p>
       {mapLayer==="snow"&&<p className={styles.statusLine}>降雪量予報は未接続。地図は取得済み警報の代表地点を表示。</p>}
       {mapContextScene&&<p className={styles.statusLine}>夜景はVIIRSの蓄積データをもとに再現。現在の映像ではありません。</p>}
-      <div className={styles.sectionHead}><strong>{local?"周辺の重要な変化":"全国の重要な変化はここに"}</strong><small>保存情報</small></div>
+      <div className={styles.sectionHead}><strong>{local?"周辺の重要な変化":"全国の重要な変化"}</strong><small>保存情報</small></div>
       {both.length>0&&<div className={styles.bothNotice}><strong>同じ発表区域に大雨・大雪</strong><p>{both.length} 区域 · 両方の警報を併記</p></div>}
       {shown.length>0?<div className={styles.warningRows}>{groups.map(group=><div key={group.name}><span className={styles.warnLabel} data-tier={group.tier}>{group.name}</span><strong>{group.count} 区域</strong></div>)}</div>:<p className={styles.statusLine}>{visibleWarnings?"取得した保存分に該当する警報はありません。":"保存警報を取得できません。"}</p>}
-      <details className={styles.compactDetails}><summary>地域の内訳を見る</summary>{shown.length?<><AreaList areas={showAll?shown:shown.slice(0,4)}/>{shown.length>4&&<button type="button" className={styles.more} onClick={()=>setShowAll(x=>!x)}>{showAll?"一部を閉じる":"全"+shown.length+"区域を見る"}</button>}</>:<p>表示可能な区域なし。</p>}<p>発表区域は重複除外。MYは代表地点50km以内の参考表示で、正確な区域包含や地点予報ではありません。</p>{visibleWarnings&&<p>保存分 {timeLabel(visibleWarnings.generatedAt)} 読取。配信鮮度の独立確認は未接続。</p>}<Link href={existingHref("/emergency")}>警報・気象解説・短時間大雪の詳細</Link><p>解説本文・短時間大雪本文は未接続。<a href="https://www.jma.go.jp/bosai/warning/">気象庁</a></p></details>
+      <details className={styles.compactDetails}><summary>地域の内訳を見る</summary>{shown.length?<><AreaList areas={showAll?shown:shown.slice(0,4)}/>{shown.length>4&&<button type="button" className={styles.more} onClick={()=>setShowAll(x=>!x)}>{showAll?"一部を閉じる":"全"+shown.length+"区域を見る"}</button>}</>:<p>表示可能な区域なし。</p>}<p>発表区域は重複除外。MYは代表地点50km以内の参考表示で、正確な区域包含や地点予報ではありません。</p>{visibleWarnings&&<p>保存情報生成 {timeLabel(visibleWarnings.generatedAt)}。読取 {((warningDisplay.readState==="previous"?lastWarningReadAt:warningsReadAt) ? timeLabel((warningDisplay.readState==="previous"?lastWarningReadAt:warningsReadAt)!) : "時刻未取得")}。出典：気象庁。配信鮮度の独立確認は未接続。</p>}<Link href={existingHref("/emergency")}>警報・気象解説・短時間大雪の詳細</Link><p>解説本文・短時間大雪本文は未接続。<a href="https://www.jma.go.jp/bosai/warning/">気象庁</a></p></details>
     </section>
     <section className={styles.register} id="register-place">
       <div className={styles.registerHead}><div><strong>{local?"表示する地域を追加":"ここを、あなたの画面に。"}</strong><p>地域を登録すると、身近な天気・暮らしの変化・空の楽しみにフォーカス。</p></div></div>
@@ -265,7 +287,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
       </div>}
       {registerMode&&previewPublic&&((registerMode==="gps"&&gpsFix&&gpsState==="success")||(registerMode==="search"&&searchSelected))&&<form className={styles.registerForm} onSubmit={e=>{e.preventDefault();savePreviewPlace();}}><label>地点名<input className={styles.input} value={previewLabel} maxLength={30} onChange={e=>setPreviewLabel(e.target.value)} placeholder={registerMode==="gps"?town?.name??"現在地":searchSelected?.displayName??"検索地点"}/></label><button type="submit">この地点を表示用に仮登録</button><small>通知・見張りOFF。本番MYには保存されません（再読み込みで消えます）。</small></form>}
       {previewStatus&&<p role="status">{previewStatus}</p>}
-      {registerMode&&<button className={styles.cancelRegister} type="button" onClick={()=>{setRegisterMode(null);++searchGeneration.current;setSearchState("idle");setSearchResults([]);setSearchSelected(null);}}>閉じる</button>}
+      {registerMode&&<button className={styles.cancelRegister} type="button" onClick={()=>{cancelRegistrationGps();setRegisterMode(null);++searchGeneration.current;setSearchState("idle");setSearchResults([]);setSearchSelected(null);}}>閉じる</button>}
       <details className={styles.compactDetails}><summary>検証版について</summary><p>本番MYは未接続。GPS取得と検索は表示専用の仮登録です。登録済み地点の通知設定は変えません。</p><Link href={existingHref("/my-amefuru")}>既存MYを管理</Link></details>
     </section>
     <section className={styles.panel} id="life"><div className={styles.sectionHead}><h2>暮らしのさきどり</h2><span className={styles.pill}>未接続</span></div><p className={styles.source}>天気から波及する、移動・暮らしへの影響。</p><strong>{local?"周辺":"全国"}　<small>実際の情報は未取得</small></strong>
@@ -277,7 +299,7 @@ export default function AdaptiveHome({ warnings, sky, previewPublic = false }: {
       <details><summary>景色の形状データ・検証結果</summary><p>富士山・桜島は標高データ、スカイツリーは簡略LOD2外形。天体・天気は演出。観賞日時・地点は未計算。</p><a href="https://sakidori-home-lab.miyazaki1016.chatgpt.site">形状検証の試作</a></details></section>}
     <section className={styles.panel} id="sky"><div className={styles.sectionHead}><h2>いいことのさきどり</h2><small>空・季節</small></div><details className={styles.goodDetails}><summary><span className={styles.moonIcon}>☾</span><span><strong>次に空を見上げる日</strong><small>{sky?sky.name:"満月・ダイヤモンド富士・ISS"}</small></span><b>＋</b></summary>{local&&<p>選択地点からの観賞条件は未計算。全国の公式予定です。</p>}{sky?<><p>{sky.date} {sky.timeLabel??""} · {sky.note}</p><a href={sky.sourceUrl}>{sky.sourceLabel??"国立天文台"}</a>{sky.pagePath&&<Link href={existingHref(sky.pagePath)}>詳細</Link>}</>:<p>次の予定は未掲載。</p>}<p><Link href={existingHref("/sky")}>空の予定を見る</Link> · <a href="https://live-japan-landscape-lab.miyazaki1016.chatgpt.site">地球儀の試作</a></p></details></section>
     {local&&<details className={styles.panel}><summary>全国の広域情報</summary>{visibleWarnings===null?<p>取得できません。</p>:<AreaList areas={areas.slice(0,4)}/>}<button type="button" className={styles.more} onClick={()=>{clearGps();setNational(true);}}>全国画面に切り替える</button></details>}
-    <nav className={styles.nav}><a href="#register-place">⌂<span>MY</span></a><a href="#national-map" onClick={()=>{clearGps();setNational(true);}}>◎<span>全国</span></a><a href="#life">⌁<span>暮らし</span></a><a href="#sky">☾<span>空の楽しみ</span></a></nav>
+    <nav className={styles.nav}><a href="#register-place">⌂<span>地点登録</span></a><a href="#national-map" onClick={()=>{clearGps();setNational(true);}}>◎<span>全国</span></a><a href="#life">⌁<span>暮らし</span></a><a href="#sky">☾<span>空の楽しみ</span></a></nav>
     <footer className={styles.footer}>検証用UI・本番登録なし。未取得を安全と表示しません。<br/>夜景：EOG VIIRS（蓄積データ）／地形：国土地理院 標高タイル、PLATEAU 墨田区2025（加工）</footer>
   </main>;
 }
