@@ -72,7 +72,7 @@ function popupDetails(areas: Area[], peaks: ReadonlyMap<string, { time: string }
   return content;
 }
 
-export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null; previewPublic?: boolean; gps?: HomeGpsFix | null; focusRevision?: number; focusLabel?: string };
+export type AdaptiveMapContext = { point: HomePoint | null; warnings: EmergencyView | null; previewPublic?: boolean; gps?: HomeGpsFix | null; focusRevision?: number; focusLabel?: string; layer?: "warning"|"rain"|"snow"; scene?:"live"|"day"|"dusk"|"night" };
 
 export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePreparing = false, glow = false, home }: {
   glow?: boolean;
@@ -87,6 +87,9 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   const [map, setMap] = useState<LeafletMap>();
   const [polledEmergency, setEmergency] = useState<EmergencyView | null>(null);
   const homeMode = home !== undefined;
+  const homeScene=home?.scene;
+  const ambiance=glow||homeScene!==undefined;
+  const visualDate=()=>{const date=new Date();if(!homeScene||homeScene==="live")return date;const jst=new Date(date.getTime()+9*3600_000);jst.setUTCHours(homeScene==="day"?12:homeScene==="dusk"?17:22,0,0,0);return new Date(jst.getTime()-9*3600_000);};
   const previewPublic = home?.previewPublic === true;
   const emergency = homeMode ? home.warnings : polledEmergency;
   const focusLat = home?.point?.[0], focusLon = home?.point?.[1];
@@ -266,7 +269,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
   }, [map, frame, glow, homeMode]);
 
   useEffect(() => {
-    if (!map || !glow) return;
+    if (!map || !ambiance) return;
     let disposed = false;
     let cleanup: (() => void) | undefined;
     void import("leaflet").then(L => {
@@ -276,7 +279,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       pane.style.pointerEvents = "none";
       const layer = L.layerGroup().addTo(map);
       const render = () => {
-        const url = solarRaster(new Date());
+        const url = solarRaster(visualDate());
         if (!url) return;
         layer.clearLayers();
         L.imageOverlay(url, [[-85.05112878, -180], [85.05112878, 180]], { pane: "solarAmbience", interactive: false }).addTo(layer);
@@ -286,10 +289,10 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       cleanup = () => { window.clearInterval(timer); layer.remove(); };
     });
     return () => { disposed = true; cleanup?.(); };
-  }, [map, glow]);
+  }, [map, ambiance, homeScene]);
 
   useEffect(() => {
-    if (!map || !glow) return;
+    if (!map || !ambiance) return;
     let disposed = false;
     let cleanup: (() => void) | undefined;
     const controller = new AbortController();
@@ -311,7 +314,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
         ctx.clearRect(0,0,256,256);
         ctx.drawImage(image,0,0,256,256);
         const pixels = ctx.getImageData(0,0,256,256);
-        const sun = sunPosition(new Date());
+        const sun = sunPosition(visualDate());
         const n = 2 ** coords.z;
         for (let y=0;y<256;y++) {
           const lat = Math.atan(Math.sinh(Math.PI*(1-2*(coords.y+(y+.5)/256)/n)))*180/Math.PI;
@@ -344,7 +347,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
       cleanup = () => { window.clearInterval(timer); layer.remove(); tiles.clear(); };
     })().catch(() => { /* No observed night-light data: do not fabricate lights. */ });
     return () => { disposed = true; controller.abort(); cleanup?.(); };
-  }, [map, glow]);
+  }, [map, ambiance, homeScene]);
 
   useEffect(() => {
     if (!map || !frame) return;
@@ -448,7 +451,7 @@ export default function LiveJapanForecastMap({ frame, peaks, caseSlugs, casePrep
     ? bandItems.filter(item => item.tier === "face")
     : bandItems;
 
-  return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""}`}>
+  return <div className={`${styles.mapShell} ${glow ? styles.glowShell : ""} ${homeMode ? styles.homeShell : ""}`}>
     <div ref={element} className={styles.map} role="region" aria-label="日本地図・全国の大雨予報" />
     {emergency?.bandActive && (
       <a href={previewPublic?"https://emergencyalert.news/emergency":"/emergency"} className={styles.emergencyBand}>
