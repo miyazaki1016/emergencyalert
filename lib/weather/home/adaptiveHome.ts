@@ -71,3 +71,16 @@ export function homeGpsError(code?: number): string {
   if(code===3)return "位置情報の取得に時間がかかり、終了しました。もう一度押してください。";
   return "この環境では現在地を取得できません。ブラウザで開くか、全国・MY地域をご利用ください。";
 }
+
+// Remember the viewing mode, never the GPS coordinates or time. Storage can
+// be denied/ephemeral (including iOS in-app browsers); fail harmlessly.
+const GPS_VIEW_KEY="sakidori-home-gps-view-v1";
+export function rememberHomeGpsMode(storage:Pick<Storage,"setItem"|"removeItem">,enabled:boolean){
+  try{if(enabled)storage.setItem(GPS_VIEW_KEY,"current");else storage.removeItem(GPS_VIEW_KEY);}catch{/* storage unavailable */}
+}
+export function shouldRestoreHomeGpsMode(storage:Pick<Storage,"getItem">):boolean{
+  try{return storage.getItem(GPS_VIEW_KEY)==="current";}catch{return false;}
+}
+// Point-level centering is new-home-only; the warning geometry remains regional.
+export const HOME_POINT_ZOOM=13;
+export const HOME_MAX_ZOOM=16;
