@@ -1,0 +1,240 @@
+{
+  "id": "branch-7cd125bd808a94ac",
+  "title": "feat/adaptive-home-512",
+  "head": "317531a3380f29f3c422ee19fca2bf709f4c084c",
+  "head_ref": "feat/adaptive-home-512",
+  "linked_prs": [
+    513
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/.github/workflows/ci.yml"
+    },
+    {
+      "path": "app/components/LiveJapanForecastMap.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/app/components/LiveJapanForecastMap.tsx"
+    },
+    {
+      "path": "app/components/NationalHeavyRainForecast.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/app/components/NationalHeavyRainForecast.tsx"
+    },
+    {
+      "path": "app/components/live-japan-forecast-map.module.css",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/app/components/live-japan-forecast-map.module.css"
+    },
+    {
+      "path": "app/components/national-heavy-rain-forecast.module.css",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/app/components/national-heavy-rain-forecast.module.css"
+    },
+    {
+      "path": "app/dev/adaptive-home/AdaptiveHome.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/app/dev/adaptive-home/AdaptiveHome.tsx"
+    },
+    {
+      "path": "app/dev/adaptive-home/adaptive-home.module.css",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/app/dev/adaptive-home/adaptive-home.module.css"
+    },
+    {
+      "path": "app/dev/adaptive-home/data/[kind]/route.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/app/dev/adaptive-home/data/%5Bkind%5D/route.ts"
+    },
+    {
+      "path": "app/dev/adaptive-home/page.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/app/dev/adaptive-home/page.tsx"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/sql/home-place-registration-518.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/docs/sql/home-place-registration-518.sql"
+    },
+    {
+      "path": "lib/geography/townBoundaryGeometry.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/geography/townBoundaryGeometry.ts"
+    },
+    {
+      "path": "lib/geography/townBoundaryLookup.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/geography/townBoundaryLookup.test.ts"
+    },
+    {
+      "path": "lib/geography/townBoundaryLookup.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/geography/townBoundaryLookup.ts"
+    },
+    {
+      "path": "lib/weather/home/adaptiveHome.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/adaptiveHome.test.ts"
+    },
+    {
+      "path": "lib/weather/home/adaptiveHome.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/adaptiveHome.ts"
+    },
+    {
+      "path": "lib/weather/home/homeEmergencySnapshot.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/homeEmergencySnapshot.test.ts"
+    },
+    {
+      "path": "lib/weather/home/homeEmergencySnapshot.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/homeEmergencySnapshot.ts"
+    },
+    {
+      "path": "lib/weather/home/homeRainSummary.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/homeRainSummary.test.ts"
+    },
+    {
+      "path": "lib/weather/home/homeRainSummary.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/homeRainSummary.ts"
+    },
+    {
+      "path": "lib/weather/home/homeRegistration.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/homeRegistration.test.ts"
+    },
+    {
+      "path": "lib/weather/home/homeRegistration.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/homeRegistration.ts"
+    },
+    {
+      "path": "lib/weather/home/homeTown.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/homeTown.test.ts"
+    },
+    {
+      "path": "lib/weather/home/homeTown.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/lib/weather/home/homeTown.ts"
+    },
+    {
+      "path": "package.json",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/package.json"
+    },
+    {
+      "path": "public/home-places/tokyo-blocks-abr2020.json.gz.b64",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/public/home-places/tokyo-blocks-abr2020.json.gz.b64"
+    },
+    {
+      "path": "scripts/build-home-town-index.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/scripts/build-home-town-index.py"
+    },
+    {
+      "path": "scripts/prepare-home-town-preview.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/scripts/prepare-home-town-preview.mjs"
+    },
+    {
+      "path": "tests/home-place-registration-concurrency.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/tests/home-place-registration-concurrency.py"
+    },
+    {
+      "path": "tests/sql/home-place-registration-assert.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/tests/sql/home-place-registration-assert.sql"
+    },
+    {
+      "path": "tests/sql/home-place-registration-setup.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/emergencyalert/blob/317531a3380f29f3c422ee19fca2bf709f4c084c/tests/sql/home-place-registration-setup.sql"
+    }
+  ],
+  "commits": "317531a3380f29f3c422ee19fca2bf709f4c084c #512 Preview: v19 NationalHeavyRainForecast.tsx read-only integration\n24862bc6a387bc60f03420e9fb3795bcf37a4f97 #512 Preview: v19 live-japan-forecast-map.module.css read-only integration\n8a6a951ddbfc4f16db74ad292ef79ed5a0b0f04c #512 Preview: v19 LiveJapanForecastMap.tsx read-only integration\n651dd0603aa01b9480c1c4cedb7449ebbe9ea66e #512 Preview: v19 adaptive-home.module.css read-only integration\nde47ab877d46f5ecdb698eadb5343d7deba3e69d #512 Preview: v19 page.tsx read-only integration\n3d35919d7bfad993334bd36c77b862f9f1d9fe43 #512 Preview: v19 AdaptiveHome.tsx read-only integration\ne56cf48da98c63bf209b4213ad4bd5c429cf1131 feat(#512): approved calm/emergency home and GPS/search registration (AdaptiveHome.tsx)\n665fffd0884422c9db12d0e0b655e0e1b180ec5a feat(#512): approved calm/emergency home and GPS/search registration (DEVELOPMENT_LEDGER.md)\nde3140c23674409029fd9236398fdc6627b64bed feat(#512): approved calm/emergency home and GPS/search registration (homeEmergencySnapshot.test.ts)\n4b4f7e002dcb3017f52a3a6d3302b7cf1d6f2584 feat(#512): approved calm/emergency home and GPS/search registration (homeEmergencySnapshot.ts)\n50ccd0edb85b09be45cbe5720d6bf43c94922150 feat(#512): approved calm/emergency home and GPS/search registration (route.ts)\nd63e251e0bc1a188d7528da3aa00d2d1ae7b834f feat(#512): approved calm/emergency home and GPS/search registration (homeRegistration.test.ts)\n4dcee4b292967fe41119c67c12771feaacfe9d08 feat(#512): approved calm/emergency home and GPS/search registration (homeRegistration.ts)\n3f6a1090598a95785be6025a85dd8151998e9f20 feat(#512): approved calm/emergency home and GPS/search registration (NationalHeavyRainForecast.tsx)\nbe29561823aa03df2224f3f5243684e7a58e04f1 feat(#512): approved calm/emergency home and GPS/search registration (live-japan-forecast-map.module.css)\n2b6d99a2d3c92d1cefca5f61ac496fbfd6f13303 feat(#512): approved calm/emergency home and GPS/search registration (LiveJapanForecastMap.tsx)\n1183fbe3f17d81ed03d913836d93f2d147e0609e feat(#512): approved calm/emergency home and GPS/search registration (adaptive-home.module.css)\n58d917887ffb4d3699224c268bf3afb66b38873e docs: #512 preserve owner compact home design decision and validation\n35afa80dbb93366a9089715ac0e407ace9147e84 style: #512 restore compact mock design and disclosure details\nef210b895a4e1087504a8a6c0a49a5a10a5035fd style: #512 restore compact mock design and disclosure details\ne4e5afcb48a7c29ba4cce6f58c4ad2b27d3c5fc0 style: #512 restore compact mock design and disclosure details\n5372bb6dc7be20d8c01f115f3cdc6f7e8f027da1 style: #512 restore compact mock design and disclosure details\n495663e4068c96254af0cb42151f1098e8eb5b6f test: correct fixture PL/pgSQL delimiters\n180401bcbf161589d67b858071b21a1a835147b4 fix: distinguish maximum rain tier from total municipality count (#512)\n91e7c5afcf89c188b03dbe29fdd49bf3656a4092 test: reuse existing disposable CI roles without bypassing RLS\n6fcd414c3694ba43966fbbba2d767c605d2ecbd5 docs: #512 record duplicate-time iPhone report and real-data regression\n07c24d6a5e910cb050aeb6c8b0f028609fc15d72 fix: #512 unify overlapping national forecast time cards\n0042368f5888e4828591a2331e6651bc8d581589 fix: #512 unify overlapping national forecast time cards\n2cff7ef23c1b02fdfe16bb452f9ba5354668dd7a feat: #512 #518 isolated home registration / GPS review DEVELOPMENT_LEDGER.md\n1e944c7bf2acd95dee7a552d4c00f67423056b56 feat: #512 #518 isolated home registration / GPS review ci.yml\n723ff978b3336921aa2f0221ac38836b8112a89d feat: #518 isolated home registration home-place-registration-concurrency.py\n8e3327f3574835e948be990def3b8042c98dad2c feat: #518 isolated home registration home-place-registration-assert.sql\n55e39b4791efd7e44228c9dbec50da229072c954 feat: #518 isolated home registration home-place-registration-setup.sql\n72b85731a78b067aaef5ec6253f6bc70f8b4f74a feat: #518 isolated home registration home-place-registration-518.sql\n9b8a44a2988f6763fb3414debf6a781dc011b979 feat: #512 #518 isolated home registration / GPS review page.tsx\na28d5dffbd6eb107c1366647122f19b10521b0d5 feat: #512 #518 isolated home registration / GPS review AdaptiveHome.tsx\n439f79f54e9ab6bb8c153f89d70fafde6f22fa1d feat: #512 #518 isolated home registration / GPS review LiveJapanForecastMap.tsx\nd7f127a616aec511a95bffe9afc1a9776b9d89a3 feat: #512 #518 isolated home registration / GPS review adaptiveHome.test.ts\n51fc847658e96d3e5bac5a855d9e9608d896d383 feat: #512 #518 isolated home registration / GPS review adaptiveHome.ts\n3e9bdce993623d8c052d7104f5e5f76da660fd84 feat: #518 isolated home registration homeRegistration.test.ts\nab9169e067d258e2d2fae28d35314f9c327ecbd8 feat: #518 isolated home registration homeRegistration.ts\nd698423c0afa2fff38876aac66cda721c879921a docs: record Muse review follow-up (#512 #517)\n9f7be366ea646255a2249e37849b3276ffeec451 docs: clarify weather commentary not connected in preview (#512)\n325fee82ff0e74c5d74c514e708c6308e0557ee2 test: cover all historical Hamamatsu wards and unknown (#517)\n556fb15b10a17b6872c1e286d1a779f527718861 fix: limit historical Hamamatsu town label to city (#517)\nee94357d00d12a591b6e18168e5df2fadf44538c fix: expand adaptive warning pin touch area (#512)\nedeae8ee7f14c9fdc404e89eab9ef19992a281a1 #517 record v3 full QA and isolated preview integration\n74e4d83538e8f6a10455648cfc24a7f17dc5e189 #517 stage verified assets at Preview build only\nae97abcd691e7281eb64a3f6b6c055a8616d8e7d #517 use verified town polygons on GPS Preview, no production changes\nbc9683ac847ef859ec4042bc2a4c57741f89b604 #517 use verified town polygons on GPS Preview, no production changes\ne272b4fbb00b4c600311529f21a416f75db839aa #517 prepare audit-pinned v3 geographic assets only for isolated Preview\n2f4df2013d47745d00fb8103a436fdb561162ec6 #517 protect numeric-only town names from chome rounding\n252e373f4c5a5d3e036e9d71414ef7aabada9b14 #517 protect numeric-only town names from chome rounding\n4146ed10826eacde1c804cc73776bc342315f562 #517 record isolated town-boundary lookup and v2 independent QA\nbef6fd41461e36b94073d0df399c0966013ae224 #517 add townBoundaryLookup.test.ts (isolated town reference lookup)\n93dc6681b1dbc380a0b57a884d99e8ab4916bc46 #517 add townBoundaryLookup.ts (isolated town reference lookup)\n375893da837db8c152ce0f42d453b5fc842722f1 #517 add townBoundaryGeometry.ts (isolated town reference lookup)\n494c38710caf73897ff872d7523883c01526a448 docs #512: 既存町名データの所在とABR検証の限界\n75964fd7d349bea0baef45920edf6d75c020340f docs #512: 町名用ABR加工の再現手順と資料出典\n57f4482dd25b3b47f5cf366fc2abea459fe8fb6f feat #512: GPS取得時に近い街区名を表示\n7a45ce198ff20d34ea9c6da5f8707ac57f012b4b feat #512: 現在地の参考町名をブラウザ内で照合\nc3d9ef136a39763a7b1f23c862bfafe2296f9509 feat #512: 現在地の参考町名をブラウザ内で照合\n0129fd5f37c4e2e2c58713eaa34753ae91e8dc68 data #512: デジタル庁街区代表点（東京都・加工）を検証用に収録\nbc2bf136f2539121d2a4adb1a4890b5f4fa5e1a2 docs #512: 現在地取得表示の受入項目を記録\nbf2aa3062d94d4667c81bc7aca00dc84bbb2538b fix #512: 現在地の取得状態と地図上の位置を明示\n9c3b500032d2ef642b7e35c7ac5f255fc553360a fix #512: 現在地の取得状態と地図上の位置を明示\n424b8c2fa40734bee9988ae26af1a8b5e4c1cf29 fix #512: 現在地の取得状態と地図上の位置を明示\n2173862eeaf542f78c3fbf0593e74777a58ba3fc fix #512: 現在地の取得状態と地図上の位置を明示\n6a564614f20b9778fd9469000cc68ba99b74def2 Record adaptive home stage 2 and remaining data verification\n0eefef604cfc79ad36d21c20ed14e44b195882c0 Match the established 30/50/80 rain legend colors\n3360b6d6ab3cc95a71bfafa3f9b83d5b8257412f Style home-only forecast cards for touch and clear numeric labels\n2ba04d8b021332b9ae5d8e66dc322dfee0f1a988 Add compact official forecast time cards to the adaptive map\n792c599242ab38032eb2a830488b3937c911c885 Test scoped official-frame rows, missing coverage and time cutoffs\n1f24bccbb5ae29370c39a34da6109fba6a77bf22 Summarize existing nationwide rain frames for the selected home scope\ncbe96614805866d07d9fec36c279fa2dbaf4665f Reuse the same approximate distance rule for regional home context\n57590d11706d35c8fa7f6eccc2022c737d5c2857 Expose real forecast time and failed refresh only on adaptive home\n8edc171921ba38d7a31dbc3bc74bdda64723a96c Validate both home snapshot read paths before display\nae65374621f1aa3f6cbdf6b33901718d66d6cf10 Compact warning categories and 44px mobile targets\ndfa97602c1cacbb97dddd2bfa224350cfc01aec3 Refine adaptive home warning summary and temporary current location focus\nc0f5d7a2012290d3404a9c231a89afee2a1c3aeb Exercise missing, previous and unverifiable warning states\nd009fcdc971ec012482930901e944ee85dfdaf85 Keep home warning read freshness separate from feed coverage\nd8bbe25b5a5e26b30f106944b5d8d87748f1d6f8 docs #512: preview evidence, public read fallback, next verification\n7ac7cc8c08397c31fe783d511bbca55d1d1962ee feat #512: reuse public read API only in preview environment\nf48f485ce373410a66a2c2e630f32652d6fd3fe1 feat #512: reuse public read API only in preview environment\n1f10a01f7cc57ea97e250b1bfe07cea743fa5ae2 feat #512: reuse public read API only in preview environment\nebc8d6d44bb490235f51474c1aa110803e177cdb feat #512: reuse public read API only in preview environment\n79e16179eacfa2b8291d884a09acc7d656ce322c feat #512: preview-only public read and fail-closed emergency response\n7b87f101cce40f0d63a80314fe5372042edf7254 feat #512: preview-only public read and fail-closed emergency response\n5a789578697586de7f08a1e3e5f87f2b6a3436cc feat #512: preview-only public read and fail-closed emergency response\n6a69cbd611c410a44c4e75e62dff8b58b5252613 docs #512: record isolated home implementation and next verification\n07eb0cd21ae46a3433aa5a9635ee71f15166f7ea feat #512: opt-in existing map reuse with MY focus and grouped warnings\ne21a2171f4d14f13e69312787f4c84c41a7d2f3a feat #512: opt-in existing map reuse with MY focus and grouped warnings\n4b73cdb8030203d339d9e4bbe873d3c0c939864d feat #512: isolated adaptive home preview\n8bbbeb0bc448830bafda50855bb377e97b078573 feat #512: isolated adaptive home preview\n3e3e884546fd987174481ffb037f9dd49d996f4f feat #512: isolated adaptive home preview\n851d8d4cf2601bfc6a4db2578f14aae4dbda49d2 feat #512: adaptive home warning grouping and verification\n5a384bfbf41e035c3c099b24f16d2ff972fafb48 feat #512: adaptive home warning grouping and verification",
+  "topics": [
+    "雨量・全国検知",
+    "開発管理",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "47a824124ec8288de1163c288997dfb2a6937a5feac177e4b3cbb5ed87e58ca9",
+  "collected_at": "2026-12-29T08:19:16.216670+00:00"
+}
